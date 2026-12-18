@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>RDP Lateral Movement Detection · HTB Academy Library</title>
+<meta name="description" content="Remote Desktop Protocol (RDP), originally developed by Microsoft for remote system administration, has become one of the most abused protocols for lateral movement during network intrusions. While RDP provides…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">RDP Lateral Movement Detection</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>RDP Lateral Movement Detection</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>RDP Lateral Movement Detection</h1>
+    <p class="module-summary">Remote Desktop Protocol (RDP), originally developed by Microsoft for remote system administration, has become one of the most abused protocols for lateral movement during network intrusions. While RDP provides…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>7 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±23 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>61 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>5.069 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="rdp-lateral-movement-detection" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/rdp-lateral-movement-detection.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Remote Desktop Protocol (RDP), originally developed by Microsoft for remote system administration, has become one of the most abused protocols for lateral movement during network intrusions. While RDP provides legitimate graphical remote control of Windows systems, attackers exploit it to expand their access within compromised environments.</p>
+<p>Lateral movement refers to techniques attackers use to move a network horizontally after gaining initial access. Unlike vertical movement (penetrating deeper into a single system), lateral movement targets systems at the same trust level to:</p>
+<ul>
+<li>
+<p>Access valuable data</p>
+</li>
+<li>
+<p>Establish persistence</p>
+</li>
+<li>
+<p>Evade detection</p>
+</li>
+</ul>
+<p>RDP is prevalent in corporate environments due to its convenience for remote work. It is used to fix system issues and install updates. However, this also makes it a prime target for attackers because:</p>
+<ul>
+<li>
+<p>It provides full GUI control of remote systems.</p>
+</li>
+<li>
+<p>Attackers can operate undetected without physical access.</p>
+</li>
+<li>
+<p>Legitimate usage masks malicious activity.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-1-h2-1" class="anchored">How RDP Works</h2>
+<p>To understand how attackers exploit RDP for lateral movement, we must first examine the protocol's technical operation. An RDP connection establishes a remote graphical session through these sequential steps:</p>
+<ul>
+<li>
+<p><code>Connection Initiation:</code>The client machine connects to the target server via TCP port 3389 (RDP's default port).</p>
+</li>
+<li>
+<p><code>Security Negotiation:</code>The server and client establish encryption protocols and exchange digital certificates to create a secure channel.</p>
+</li>
+<li>
+<p><code>Authentication:</code>The client provides valid credentials (username/password) for server verification.</p>
+</li>
+<li>
+<p><code>Session Establishment:</code>After authentication, the server transmits graphical interface data to the client while receiving keyboard and mouse inputs in return.</p>
+</li>
+</ul>
+<p>This process creates a fully interactive session that provides complete GUI control of the remote system - functionality that benefits both administrators and attackers alike.</p>
+<hr>
+<h2 id="section-1-h2-2" class="anchored">Why RDP is the Most Abused Remote Access Protocol</h2>
+<p>Remote Desktop Protocol (RDP) is a common target for attackers because it serves a legitimate and essential role. Employees and system administrators use it regularly for remote access. The key to identifying potential threats lies in establishing a baseline of normal RDP usage.</p>
+<p>Consider this example: if employees use RDP to connect to their workstations remotely, their activity typically follows a regular pattern, such as standard business hours from 9 AM to 5 PM. While connections outside this timeframe might not be immediately suspicious, they should still be reviewed. An employee may simply be working late or meeting a critical deadline.</p>
+<p>However, if RDP activity occurs at 3 AM on a weekend or public holiday, the context becomes much more suspicious. Attackers often take advantage of non-working hours to avoid detection and reduce the chances of raising alerts.</p>
+<p>In addition to unusual timing, other anomalies can signal malicious activity. For example, if a computer in the human resources department attempts to authenticate to a system in the finance department using RDP, that would be highly irregular and should prompt further investigation.</p>
+<p>By monitoring these behavioral patterns, organizations can more effectively detect and respond to malicious RDP activity.</p>
+<hr>
+<h2 id="section-1-h2-3" class="anchored">Common RDP Lateral Movement Techniques</h2>
+<h4>Credential Theft and Reuse</h4>
+<p>The most common approach to RDP lateral movement involves stealing credentials and using them to authenticate to other systems. Attackers employ multiple methods to harvest credentials:</p>
+<ul>
+<li>
+<p><code>LSASS Memory Extraction:</code> Tools like Mimikatz recover plaintext passwords from system memory.</p>
+</li>
+<li>
+<p><code>Keystroke Logging:</code>Capturing credentials during legitimate authentication.</p>
+</li>
+<li>
+<p><code>Credential Cache Attacks:</code> Exploiting Windows' credential storage mechanisms.</p>
+</li>
+</ul>
+<p>A common tactic is Pass-the-Hash (PtH), where attackers use captured NTLM hashes to authenticate to systems without needing to crack the password.</p>
+<p>Once credentials are obtained, attackers use standard RDP clients to connect to other systems where the credentials are valid.</p>
+<h4>RDP Session Hijacking</h4>
+<p>Instead of establishing new connections, attackers may hijack existing RDP sessions. This technique involves the following steps:</p>
+<ul>
+<li>
+<p>Identifying active RDP sessions on a compromised system</p>
+</li>
+<li>
+<p>Elevating privileges to the SYSTEM level</p>
+</li>
+<li>
+<p>Taking control of the session token</p>
+</li>
+<li>
+<p>Redirecting the session to the attacker's client</p>
+</li>
+</ul>
+<p>This method is particularly stealthy because it does not generate new logon events and can bypass certain monitoring controls. It is difficult to detect and falls outside the scope of this module.</p>
+<h4>Exploiting RDP Vulnerabilities</h4>
+<p>The RDP protocol has vulnerabilities that have enabled lateral movement without requiring valid credentials. The most infamous example is BlueKeep (CVE-2019-0708), a remote code execution vulnerability that affects older Windows systems. Similarly, vulnerabilities like DejaBlue allow attackers to move between systems by exploiting RDP security flaws.</p>
+<hr>
+<h2 id="section-1-h2-4" class="anchored">Real-World Attack Scenario</h2>
+<p>To understand how attackers use RDP for lateral movement, consider the following scenario:</p>
+<ul>
+<li>
+<p>An attacker gains initial access to a workstation through a phishing email.</p>
+</li>
+<li>
+<p>Using privilege escalation techniques, the attacker obtains administrative access to the workstation.</p>
+</li>
+<li>
+<p>The attacker runs Mimikatz to extract credentials from memory, retrieving the password hash of a domain administrator who previously logged into the system.</p>
+</li>
+<li>
+<p>With these credentials, the attacker establishes RDP connections to other systems within the network.</p>
+</li>
+<li>
+<p>Each compromised system yields new credentials, allowing access to additional systems.</p>
+</li>
+<li>
+<p>Eventually, the attacker reaches the domain controllers and gains persistent control over the entire network.</p>
+</li>
+</ul>
+<p>This example illustrates how a single compromised endpoint can lead to a full-scale network compromise through RDP-based lateral movement.</p>
+<p>In this module, we will explore various Windows artifacts and data sources that help identify patterns of RDP lateral movement within an environment. We will take an in-depth look at digital forensics techniques and examine key artifacts such as Event Logs, the Windows Registry, Bitmap Cache, and process execution evidence including Prefetch files and Amcache data.</p>
+<p>The next section will cover <code>Detecting RDP Activity via Event Logs</code>.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Detecting RDP Activity via Event Logs<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In this section, we will explore how event logs can help us understand and investigate Remote Desktop Protocol (RDP) connections within a network. We will examine multiple event log sources, as it is essential to become familiar with all available sources. This is especially important because threat actors may clear specific logs. However, if one log source is cleared, it is often still possible to retrieve useful information from others.</p>
+<p>When analyzing RDP-related events, it is important to understand that both the source computer (the system initiating the RDP session) and the destination computer (the system being accessed) store logs related to the session. This dual logging is critical for detecting lateral movement within a network.</p>
+<ul>
+<li>
+<p>In cases of internal RDP activity, such as an attacker moving laterally between internal workstations, logs from the source computer become especially valuable.</p>
+</li>
+<li>
+<p>For external attacks, where a threat actor connects to an internet-facing RDP server, we typically only have logs from the destination system, as we do not have access to the attacker's machine.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Visualizing RDP Lateral Movement</h2>
+<p>Let’s look at a visual representation of the RDP lateral movement chain:</p>
+<p><img class="md-image" src="../../assets/media/8b/8bc3628d80880e79.webp" alt="" width="377" height="297" loading="lazy" decoding="async" data-full="../../assets/media/8b/8bc3628d80880e79.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/62/6283a6c8bddd256d.webp" alt="" width="450" height="287" loading="lazy" decoding="async" data-full="../../assets/media/62/6283a6c8bddd256d.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/3b/3b5d2ce1b4d8b7cc.webp" alt="" width="453" height="297" loading="lazy" decoding="async" data-full="../../assets/media/3b/3b5d2ce1b4d8b7cc.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/fa/fa6ad1afc0065b94.webp" alt="" width="396" height="362" loading="lazy" decoding="async" data-full="../../assets/media/fa/fa6ad1afc0065b94.webp" data-caption=""></p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Exploring Terminal Services Remote Connection Logs</h2>
+<p>Before we dive deeper into more verbose log sources, let's first examine a key event log source:</p>
+<ul>
+<li>Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational</li>
+</ul>
+<p>This event log is particularly useful as it captures RDP connection attempts regardless of whether the connection was successful or not. This makes it a valuable indicator when investigating potential RDP activity.</p>
+<p>One important Event ID from this log is 1149. Event ID 1149 is recorded every time an RDP connection attempt is made, whether it results in a successful connection, a reconnection, or even a failed attempt. Because of this, Event ID 1149 should be interpreted as an indicator of an attempted RDP connection, not definitive proof of a successful logon.</p>
+<p>Here’s an example of what you might see in Event ID 1149:</p>
+<p><img class="md-image" src="../../assets/media/8e/8ec9ff40b1d649e0.webp" alt="" width="450" height="174" loading="lazy" decoding="async" data-full="../../assets/media/8e/8ec9ff40b1d649e0.webp" data-caption=""></p>
+<p><code>Note:</code> The phrase "User authentication succeeded" in the event description refers to network-level authentication (NLA), not full user logon.</p>
+<p>You will see this event again when we cover RDP brute-force attacks.</p>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Successful Session Logon</h2>
+<p>Windows Security event logs are one of the most comprehensive sources of event data, especially for authentication activities.</p>
+<h4>Event ID 4624 – "An account was successfully logged on"</h4>
+<p>This event includes important contextual information such as:</p>
+<ul>
+<li>
+<p>Timestamp in UTC</p>
+</li>
+<li>
+<p>User account performing the logon</p>
+</li>
+<li>
+<p>Domain or Computer Name</p>
+</li>
+<li>
+<p>Source IP Address</p>
+</li>
+<li>
+<p>Logon Type</p>
+</li>
+<li>
+<p>Source Computer Name</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/bf/bfabbe702c19bf33.webp" alt="" width="496" height="509" loading="lazy" decoding="async" data-full="../../assets/media/bf/bfabbe702c19bf33.webp" data-caption=""></p>
+<p>To effectively identify potential RDP lateral movement in an investigation, security analysts must understand Windows logon types. Windows Event Logs record nine distinct logon types, with these being particularly relevant for RDP investigations:</p>
+<ul>
+<li>
+<p><code>Logon Type 2 - Interactive:</code> Occurs when a user physically logs on to a computer locally using the keyboard and screen.</p>
+</li>
+<li>
+<p><code>Logon Type 3 - Network:</code> Generated when a user or computer logs on the system remotely over the network.</p>
+</li>
+<li>
+<p><code>Logon Type 4 - Batch:</code> Used by batch servers. Scheduled tasks are executed on a user's behalf without human intervention.</p>
+</li>
+<li>
+<p><code>Logon Type 5 - Service:</code> Initiated when Windows services authenticate to run background processes under service accounts.</p>
+</li>
+<li>
+<p><code>Logon Type 7 - Unlock:</code> Recorded when a user unlocks a previously locked workstation.</p>
+</li>
+<li>
+<p><code>Logon Type 10 - RemoteInteractive:</code> Specific to remote desktop sessions, occurring when users connect via RDP, Remote Assistance, or Terminal Services.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-2-h2-4" class="anchored">Understanding Logon Types</h2>
+<p>There are several logon types in Windows. For RDP analysis, we focus on:</p>
+<ul>
+<li>
+<p><code>Logon Type 2:</code> Interactive (physical logon)</p>
+</li>
+<li>
+<p><code>Logon Type 3:</code> Network logon (used in conjunction with others)</p>
+</li>
+<li>
+<p><code>Logon Type 7:</code> Unlock (session unlock)</p>
+</li>
+<li>
+<p><code>Logon Type 10:</code> Remote interactive (RDP or Terminal Services)</p>
+</li>
+</ul>
+<p>Logon Type 10 occurs only when a user connects to a system using RDP and the account is not already logged in.</p>
+<h4>Example</h4>
+<ul>
+<li>
+<p>Let’s consider that Alice is already logged in (or the session is locked), and someone RDPs using Alice's credentials. It means that Logon Type 7 is recorded.</p>
+</li>
+<li>
+<p>If a different user logs in via RDP, Logon Type 10 is recorded.</p>
+</li>
+</ul>
+<p>In both cases, Logon Type 3 (network logon) is also logged just before either type 7 or type 10.</p>
+<p>As you can see in the following screenshot, this event tells us that the user account “LD-LAB\LetsDefend” logged in at “2025-03-24T11:30:40.0245917Z”.</p>
+<p><img class="md-image" src="../../assets/media/00/006492fd2a8b14e7.webp" alt="" width="507" height="530" loading="lazy" decoding="async" data-full="../../assets/media/00/006492fd2a8b14e7.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/04/04919ae9c012e7e9.webp" alt="" width="492" height="83" loading="lazy" decoding="async" data-full="../../assets/media/04/04919ae9c012e7e9.webp" data-caption=""></p>
+<p>The Logon Type 3 event provides the source workstation name, which helps identify the origin of the RDP connection—critical for tracing lateral movement.</p>
+<p><img class="md-image" src="../../assets/media/7d/7d5772b93371769d.webp" alt="" width="512" height="501" loading="lazy" decoding="async" data-full="../../assets/media/7d/7d5772b93371769d.webp" data-caption=""></p>
+<p>Here we can see that the workstation name “DESKTOP-JKSHT8L” is the system from which the logon was initiated. This is useful in identifying lateral movement, as it shows the origin of the RDP session. The naming convention of machines can also provide helpful context when analyzing events.</p>
+<p>These events are followed by entries from another event log source:</p>
+<ul>
+<li>Microsoft-Windows-TerminalServices-LocalSessionManager/Operational</li>
+</ul>
+<p><code>Note:</code> In all events from the Terminal Services logs, the Session ID is important to track, as it uniquely identifies a session. This is different from the Logon ID found in the Security event logs.</p>
+<p><img class="md-image" src="../../assets/media/6c/6c2afff5dc414702.webp" alt="" width="313" height="80" loading="lazy" decoding="async" data-full="../../assets/media/6c/6c2afff5dc414702.webp" data-caption=""></p>
+<p>We should focus on two important Event IDs here: 21 and 22.</p>
+<p><img class="md-image" src="../../assets/media/9a/9ac77fd3c732a4f8.webp" alt="" width="506" height="135" loading="lazy" decoding="async" data-full="../../assets/media/9a/9ac77fd3c732a4f8.webp" data-caption=""></p>
+<p><code>Event ID 21</code> : Remote Desktop Services: Session logon succeeded.</p>
+<p><img class="md-image" src="../../assets/media/43/43e85897260d7e2f.webp" alt="" width="398" height="189" loading="lazy" decoding="async" data-full="../../assets/media/43/43e85897260d7e2f.webp" data-caption=""></p>
+<p><code>Event ID 22</code> : Remote Desktop Services: Shell start notification received.</p>
+<p><img class="md-image" src="../../assets/media/c6/c65602882d8a8790.webp" alt="" width="407" height="101" loading="lazy" decoding="async" data-full="../../assets/media/c6/c65602882d8a8790.webp" data-caption=""></p>
+<p>These events confirm that the user session has started and a shell (e.g., Windows Explorer GUI) has been initialized for the user.</p>
+<hr>
+<h2 id="section-2-h2-5" class="anchored">Session Reconnect</h2>
+<p>Now, instead of signing out of a remote session, if a user simply disconnects—such as by closing the RDP client—the session is not terminated but remains active in a locked state. If the user reconnects to that session later, a full new login is not initiated.</p>
+<p>In this case, <code>Logon Type 10 will not be recorded.</code> Instead, <code>Logon Type 7</code> , indicating a session unlock, will be recorded. As with all logons, this will be preceded by <code>Logon Type 3 (network logon)</code> .</p>
+<p><img class="md-image" src="../../assets/media/93/939c3563efffa2b4.webp" alt="" width="440" height="427" loading="lazy" decoding="async" data-full="../../assets/media/93/939c3563efffa2b4.webp" data-caption=""></p>
+<p>As you can see in the image below, Logon Type 7 signifies that an existing session was reconnected rather than a new session being started.</p>
+<p><img class="md-image" src="../../assets/media/c9/c927dbf3a4b2f5ad.webp" alt="" width="448" height="411" loading="lazy" decoding="async" data-full="../../assets/media/c9/c927dbf3a4b2f5ad.webp" data-caption=""></p>
+<p>This is a key distinction because threat actors often keep reconnecting to compromised sessions. In such scenarios, you'll often see repeated Logon Type 7 events rather than Type 10, making this an important behavior to monitor.</p>
+<p>In our earlier discussion on session logons, we introduced events from this log source:</p>
+<ul>
+<li>Microsoft-Windows-TerminalServices-LocalSessionManager/Operational</li>
+</ul>
+<p>In the case of RDP session reconnects, we are interested in a different set of Event IDs.</p>
+<p><code>Event ID 25 –</code> Remote Desktop Services: Session reconnection succeeded.</p>
+<p><img class="md-image" src="../../assets/media/91/913c762d23bd656c.webp" alt="" width="376" height="153" loading="lazy" decoding="async" data-full="../../assets/media/91/913c762d23bd656c.webp" data-caption=""></p>
+<p><code>Event ID 40</code> : SESSION X has been disconnected.</p>
+<p><img class="md-image" src="../../assets/media/64/64742b22750091a0.webp" alt="" width="344" height="150" loading="lazy" decoding="async" data-full="../../assets/media/64/64742b22750091a0.webp" data-caption=""></p>
+<hr>
+<h2 id="section-2-h2-6" class="anchored">Session Disconnect</h2>
+<p>Session disconnect occurs when a user ends the RDP session without signing out. Instead of terminating the session, it remains in memory in a locked state, ready for reconnection. This is a normal behavior but can also be leveraged by attackers to maintain persistent access.</p>
+<p>From the “Microsoft-Windows-TerminalServices-LocalSessionManager/Operational” source, we are interested in the following Event IDs: 24, 39, and 40.</p>
+<p><code>Event ID 24</code> : Session has been disconnected.</p>
+<p><img class="md-image" src="../../assets/media/50/5080e9f7636ad1f6.webp" alt="" width="427" height="163" loading="lazy" decoding="async" data-full="../../assets/media/50/5080e9f7636ad1f6.webp" data-caption=""></p>
+<p><code>Event ID 39</code> : Session X has been disconnected by Session X (This is useful in cases where one user session forces another session to disconnect—often seen when a new user logs in and terminates an existing RDP session.)</p>
+<p><img class="md-image" src="../../assets/media/e5/e59be03cbe714861.webp" alt="" width="357" height="166" loading="lazy" decoding="async" data-full="../../assets/media/e5/e59be03cbe714861.webp" data-caption=""></p>
+<p><code>Event ID 40</code> : Session X has been disconnected, reason code X (This event gives a reason code explaining why the session was disconnected (e.g., user action, timeout, etc.).</p>
+<p><img class="md-image" src="../../assets/media/bc/bce96f52468dc586.webp" alt="" width="391" height="120" loading="lazy" decoding="async" data-full="../../assets/media/bc/bce96f52468dc586.webp" data-caption=""></p>
+<p>This sequence of events is often followed by Event ID 4634 in the Security event log, which confirms that the account was logged off.</p>
+<p><img class="md-image" src="../../assets/media/c7/c7fdfded526ced7c.webp" alt="" width="1142" height="259" loading="lazy" decoding="async" data-full="../../assets/media/c7/c7fdfded526ced7c.webp" data-caption=""></p>
+<hr>
+<h2 id="section-2-h2-7" class="anchored">RDP Session LogOff</h2>
+<p>When a user completely signs out of the RDP session, rather than simply disconnecting, the session is fully terminated. This generates a slightly different pattern of events.</p>
+<p>We need to focus on:</p>
+<ul>
+<li>
+<p><code>Event ID 23</code> from “Microsoft-Windows-TerminalServices-LocalSessionManager/Operational”</p>
+</li>
+<li>
+<p><code>Event ID 4634</code> and <code>4647</code> from Security event logs.</p>
+</li>
+</ul>
+<p><code>Event ID 23</code> : Remote Desktop Services: Session logoff succeeded:</p>
+<p><img class="md-image" src="../../assets/media/15/158c4c01523c5ecd.webp" alt="" width="348" height="177" loading="lazy" decoding="async" data-full="../../assets/media/15/158c4c01523c5ecd.webp" data-caption=""></p>
+<p><code>Event ID 4634</code> : An account was logged off.</p>
+<p><img class="md-image" src="../../assets/media/97/976a77b8a28ff07d.webp" alt="" width="371" height="225" loading="lazy" decoding="async" data-full="../../assets/media/97/976a77b8a28ff07d.webp" data-caption=""></p>
+<p><code>Event ID 4647</code> : User initiated Logoff.</p>
+<p><img class="md-image" src="../../assets/media/a2/a2ffcff81250b14a.webp" alt="" width="336" height="189" loading="lazy" decoding="async" data-full="../../assets/media/a2/a2ffcff81250b14a.webp" data-caption=""></p>
+<p>In corporate environments where RDP is widely used, it can be difficult to determine whether a session is legitimate or potentially malicious. However, as discussed in the introductory section, we can combine multiple contextual clues to form hypotheses and investigate further.</p>
+<p>Let’s walk through an example:</p>
+<p>You are analyzing Security event logs for unusual RDP activity. Most logon events occur during normal business hours, which forms a behavioral baseline. Any RDP activity occurring outside of this baseline—such as in the middle of the night or on weekends—warrants closer inspection.</p>
+<p>Additionally, you should consider whether the source and destination machines make sense for the context. For instance, a connection from an IT administrator’s machine to an HR workstation may be routine. However, a connection from an HR workstation to a domain controller or IT system is much more suspicious.</p>
+<p>In external attack scenarios, workstation names can also serve as indicators of compromise. For example, the machine name <code>mikespc</code> is known to be associated with the Conti ransomware group, who have used it as a staging system for RDP connections into victim networks.</p>
+<p>By correlating unusual event patterns, odd workstation names, off-hours logons, and unexpected session behaviors, analysts can detect potential RDP-based lateral movement and identify malicious activity.</p>
+<p><code>Note</code> : If Network Level Authentication (NLA) is enabled, you will typically observe Logon Type 3 followed by either Type 10 (for new sessions) or Type 7 (for reconnections).</p>
+<hr>
+<h2 id="section-2-h2-8" class="anchored">Summary</h2>
+<p>In this section, we thoroughly explored how to use event logs to investigate and understand different types of RDP activity. We covered the logon process, session reconnects, disconnects, and full logoffs using various log sources.</p>
+<p>In the next section, we will examine process execution artifacts, which can provide additional evidence of RDP usage and help complete the picture of an attacker’s movement through the network.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Detecting RDP Activity via Process Execution<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In this section, we will discuss and analyze the processes related to RDP activity and the process execution artifacts that provide evidence of their use.</p>
+<p>We'll approach this from two perspectives:</p>
+<ul>
+<li>
+<p><code>The Source Machine:</code> Where the RDP session was initiated.</p>
+</li>
+<li>
+<p><code>The Target Machine:</code> The system that was accessed remotely.</p>
+</li>
+</ul>
+<p>This distinction is critical during lateral movement investigations, as we need to determine both ends of the RDP connection to map the path an attacker may have taken through the network.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Source Computer</h2>
+<p>Let’s walk through a practical example to understand the importance of identifying process execution artifacts. Suppose an attacker already has access to a workstation inside the corporate network, perhaps through social engineering or some other initial access vector. The attacker identifies a Windows server that is reachable from their current access point.</p>
+<p>When they initiate an RDP session, the process “mstsc.exe” is executed. This is the Microsoft Remote Desktop Client, used to connect to and control remote computers or Remote Desktop Session Host (RDSH) servers.</p>
+<p>We can find process execution evidence of “mstsc.exe” through various artifacts such as:</p>
+<ul>
+<li>
+<p>RecentApps</p>
+</li>
+<li>
+<p>Prefetch</p>
+</li>
+<li>
+<p>UserAssist</p>
+</li>
+<li>
+<p>BAM (Background Activity Moderator)</p>
+</li>
+</ul>
+<p>It’s important to note that when examining the source system, we rely heavily on GUI-based execution artifacts (UserAssist, RecentApps), as RDP clients are typically launched through the GUI. We also consider general execution artifacts like prefetch, which log background and command-line executions.</p>
+<p>In contrast, the target system receives the RDP session passively. RDP-related processes are initiated in the background by the system, not the user—so GUI-focused artifacts like UserAssist won't log them. Instead, we focus on prefetch and other system-level artifacts.</p>
+<p>In this section, we will examine UserAssist and BAM artifacts to identify execution of “mstsc.exe”, or its registered name, Microsoft.Windows.RemoteDesktop.</p>
+<p>In our scenario, the attacker initiates an RDP session to the IP address “172.17.79.143”.</p>
+<p><img class="md-image" src="../../assets/media/b9/b91f95c5ad7d400a.webp" alt="" width="416" height="242" loading="lazy" decoding="async" data-full="../../assets/media/b9/b91f95c5ad7d400a.webp" data-caption=""></p>
+<p>After conducting activity on the remote system, the attacker moves on. During post-incident analysis, we investigate the source system for process execution of “mstsc.exe”.</p>
+<p>The <code>UserAssist</code> artifact is stored in the user's “NTUSER.DAT” registry hive. Open it with Registry Explorer to examine the path:</p>
+<ul>
+<li>Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/0d/0da917be2885c2d0.webp" alt="" width="731" height="68" loading="lazy" decoding="async" data-full="../../assets/media/0d/0da917be2885c2d0.webp" data-caption=""></p>
+<p>Here we see the program name instead of the exact executable (mstsc.exe). In this case, Microsoft.Windows.RemoteDesktop.</p>
+<ul>
+<li>
+<p><code>Run Counter:</code> Indicates how many times the app has been executed.</p>
+</li>
+<li>
+<p><code>Focus Time:</code> Shows how long the app's GUI was active (in focus).</p>
+</li>
+<li>
+<p><code>Last Executed:</code> Shows the most recent timestamp of execution.</p>
+</li>
+</ul>
+<p>From this data, we confirm that the RDP client was last run at: <code>2025-04-07 05:40:30</code>.</p>
+<p>Next, we examine the <code>BAM (Background Activity Moderator)</code>, which is stored in the SYSTEM registry hive at:</p>
+<ul>
+<li>SYSTEM\bam\State\UserSettings&lt;USER-SID&gt;</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/d5/d543539b2bb215e0.webp" alt="" width="392" height="306" loading="lazy" decoding="async" data-full="../../assets/media/d5/d543539b2bb215e0.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/8c/8c5b459d676b942a.webp" alt="" width="426" height="64" loading="lazy" decoding="async" data-full="../../assets/media/8c/8c5b459d676b942a.webp" data-caption=""></p>
+<p>The BAM entry also shows “mstsc.exe” and a matching timestamp, reinforcing the finding from “UserAssist”.</p>
+<p><img class="md-image" src="../../assets/media/fa/fa5f930514400d3a.webp" alt="" width="766" height="330" loading="lazy" decoding="async" data-full="../../assets/media/fa/fa5f930514400d3a.webp" data-caption=""></p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Target System</h2>
+<p>On the target system, we look for execution of the following RDP-related processes:</p>
+<ul>
+<li>
+<p>rdpclip.exe – Manages clipboard redirection during RDP sessions.</p>
+</li>
+<li>
+<p>tstheme.exe – Handles remote desktop theming.</p>
+</li>
+</ul>
+<p>These processes are spawned by the system, not manually executed by a user. Therefore, artifacts like “UserAssist” or “RecentDocs” will not contain evidence of their activity.</p>
+<p>Instead, we turn to the prefetch artifact.</p>
+<p><code>Note:</code> Windows Server often has prefetch disabled by default, in which case we can use other artifacts like “Shimcache” or “Amcache”. In this example, we use Prefetch.</p>
+<p>We will continue to use the same machine as in our previous example: the one accessed remotely via RDP. The execution timestamps here should align with the evidence found on the source machine.</p>
+<p>To parse prefetch data, we use PECmd by Eric Zimmerman.</p>
+<p><img class="md-image" src="../../assets/media/b5/b5b972451b698c29.webp" alt="" width="766" height="77" loading="lazy" decoding="async" data-full="../../assets/media/b5/b5b972451b698c29.webp" data-caption=""></p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">PECmd.exe -d "C:\Windows\Prefetch\" --csvf targetsystem.csv --csv .
+</code></pre></div><p>This command parses all prefetch files located at “C:\Windows\Prefetch” and exports the results to “targetsystem.csv”. You can also parse individual prefetch files if needed.</p>
+<p>We find evidence of “TSTHEME.exe” in prefetch.</p>
+<p><img class="md-image" src="../../assets/media/38/387412fdd220c2db.webp" alt="" width="976" height="291" loading="lazy" decoding="async" data-full="../../assets/media/38/387412fdd220c2db.webp" data-caption=""></p>
+<p>Note the last run timestamp is: <code>2025-04-07 05:42:22</code></p>
+<p>This matches the expected timeline. The RDP session was initiated at 05:40:30 (from the source), and the connection was fully established by around 05:40:38. The later timestamp likely reflects the end of the session.</p>
+<p>The 7-second gap between source and target logs is normal and represents the time it took to establish the session.</p>
+<p>We also check for evidence of RDPClip.exe, which similarly gets executed during RDP sessions. Again, look for this in <code>prefetch</code> <code>, “Shimcache</code> <code>,</code> or <code>Amcache</code> depending on the system configuration.</p>
+<p><img class="md-image" src="../../assets/media/d0/d07677269df7dfb5.webp" alt="" width="747" height="309" loading="lazy" decoding="async" data-full="../../assets/media/d0/d07677269df7dfb5.webp" data-caption=""></p>
+<p>Evidence of <code>rdpclip.exe</code> found in process execution artifacts.</p>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">Summary</h2>
+<p>In this section, we discussed how to use process execution artifacts from the source and target systems to determine when RDP activity began and ended. We investigated UserAssist, BAM, and prefetch artifacts to ascertain this, and conversed about RDP associated processes such as "mstsc.exe," "tstheme.exe," and "rdpclip.exe."</p>
+<p>The next section will cover the <code>Detecting RDP Activity via Registry</code>.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Detecting RDP Activity via Registry<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In this section, we will explore the Windows Registry and review a registry key that helps identify RDP activity, which can aid in mapping lateral movement within a network.</p>
+<p>We will focus on the Remote Desktop Connection MRU (Most Recently Used) artifact, located in the following registry path:</p>
+<ul>
+<li>NTUSER\Software\Microsoft\Terminal Server Client\Servers</li>
+</ul>
+<p>Since this key resides within the user account’s “NTUSER.DAT” hive, it provides direct user attribution—an essential detail when building a timeline of attacker activity.</p>
+<p>This artifact is only available when the connection is made using the default Windows RDP client: “Microsoft Remote Desktop Connection (RDC)”.</p>
+<p><img class="md-image" src="../../assets/media/cb/cbc37e45203ad06f.webp" alt="" width="417" height="251" loading="lazy" decoding="async" data-full="../../assets/media/cb/cbc37e45203ad06f.webp" data-caption=""></p>
+<p>This is the built-in RDP client for Windows, which leverages the Remote Desktop Protocol through Terminal Services (or Remote Desktop Services) to provide remote access to systems, applications, and files.</p>
+<p>This artifact is located on the source system—the system from which the RDP session was initiated. Let’s open the “NTUSER.DAT” registry hive for the “letsdefend” user account using “Registry Explorer”.</p>
+<p><img class="md-image" src="../../assets/media/79/79d5cc7d8874d57a.webp" alt="" width="408" height="139" loading="lazy" decoding="async" data-full="../../assets/media/79/79d5cc7d8874d57a.webp" data-caption=""></p>
+<p>Under the default key, you'll find entries beginning with “MRU” followed by a number (e.g., MRU0, MRU1). These entries represent a list of RDP connections in the order they were made.</p>
+<ul>
+<li>
+<p><code>MRU0</code> is the most recent connection,</p>
+</li>
+<li>
+<p>Subsequent numbers represent older connections.</p>
+</li>
+</ul>
+<p>Each MRU entry contains the hostname or IP address of the system the user connected to.</p>
+<p><img class="md-image" src="../../assets/media/9b/9b4f4d240d3357a7.webp" alt="" width="311" height="91" loading="lazy" decoding="async" data-full="../../assets/media/9b/9b4f4d240d3357a7.webp" data-caption=""></p>
+<p>If you click on the “Terminal Server Client” root key, you’ll see a summary of RDP connection history. This includes:</p>
+<ul>
+<li>
+<p>The hostname or IP address</p>
+</li>
+<li>
+<p>The user account used to initiate the connection</p>
+</li>
+<li>
+<p>The last write timestamp of the key</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/54/54c41a524597705d.webp" alt="" width="400" height="138" loading="lazy" decoding="async" data-full="../../assets/media/54/54c41a524597705d.webp" data-caption=""></p>
+<p>In this example, there are two different RDP connections:</p>
+<ul>
+<li>
+<p>On March 24 at 11:13:01 UTC, the user “letsdefend” connected to host “LD-LAB”.</p>
+</li>
+<li>
+<p>On April 14 at 03:39:19 UTC, a connection was made to “172.17.79.144”.</p>
+</li>
+</ul>
+<p>Although this artifact is relatively simple, it is highly valuable for tracking RDP usage and correlating it to specific user accounts. This is especially important because RDP activity is often legitimate by design—so context and attribution are critical when investigating potential abuse.</p>
+<p>In this section, we examined a registry key that helps identify and attribute RDP activity. In the next section, we will explore a lesser-known artifact that can provide visual confirmation of remote desktop sessions.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Detecting RDP Activity via Bitmap Cache<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In this section, we will examine an artifact called the “Bitmap Cache”, which can provide visual insight into Remote Desktop Protocol (RDP) sessions. According to Microsoft documentation:</p>
+<p>“Bitmap caches are used by the client and server to store graphic bitmaps. Each bitmap cache holds bitmaps of a specified size in pixels (known as the ‘tile size’). If a bitmap does not fit into a single cache entry, the server uses a tiling algorithm to divide the bitmap into tiles that will fit into the cache entries so that they can be stored separately into the cache.”</p>
+<p>In simpler terms, this caching mechanism helps improve the performance of RDP sessions by storing frequently used graphical elements.</p>
+<p>Bitmap cache files are located at:</p>
+<ul>
+<li><code>Bitmap Cache</code> : C:\Users[Username]\AppData\Local\Microsoft\Terminal Server Client\Cache\</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/5f/5f2cab2667713386.webp" alt="" width="808" height="172" loading="lazy" decoding="async" data-full="../../assets/media/5f/5f2cab2667713386.webp" data-caption=""></p>
+<p>In this example, we observe three cache files with numerical suffixes like “00”, “01”, and “02”. These represent different RDP sessions, with the highest number (e.g., “02”) typically being the most recent.</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Parsing Cache to Extract Bitmap Images</h2>
+<p>The cache files by themselves aren't very readable. To extract usable images from them, we can use a tool called <a href="https://github.com/ANSSI-FR/bmc-tools" target="_blank" rel="noopener noreferrer">BMC-TOOLS</a> , available on GitHub. This tool converts raw bitmap cache data into actual image files.</p>
+<p><img class="md-image" src="../../assets/media/98/985f98ba78443745.webp" alt="" width="1520" height="512" loading="lazy" decoding="async" data-full="../../assets/media/98/985f98ba78443745.webp" data-caption=""></p>
+<p>Let’s run the tool to extract the bitmaps.</p>
+<p><img class="md-image" src="../../assets/media/d5/d5f775444f7c6141.webp" alt="" width="1018" height="73" loading="lazy" decoding="async" data-full="../../assets/media/d5/d5f775444f7c6141.webp" data-caption=""></p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 bmc-tools.py -s "C:\Users\LetsDefend\AppData\Local\Microsoft\Terminal Server Client\Cache" -d "C:\Users\LetsDefend\Downloads\bitmap_parsed_LetsDefend" -b
+</code></pre></div><ul>
+<li>
+<p><code>-s</code> : Source directory containing the bitmap cache files.</p>
+</li>
+<li>
+<p><code>-d</code> : Destination directory where the extracted images will be saved.</p>
+</li>
+<li>
+<p><code>-b</code> : Creates a collage of the extracted bitmaps for easier review.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/b0/b027b5a1c5c0c811.webp" alt="" width="1024" height="279" loading="lazy" decoding="async" data-full="../../assets/media/b0/b027b5a1c5c0c811.webp" data-caption=""></p>
+<p>Since we're primarily interested in the most recent RDP session, we will focus only on images extracted from the “Cache0002” file.</p>
+<p><img class="md-image" src="../../assets/media/da/da008dfee9154ff9.webp" alt="" width="1600" height="712" loading="lazy" decoding="async" data-full="../../assets/media/da/da008dfee9154ff9.webp" data-caption=""></p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Analyzing the Bitmap Images</h2>
+<p>Now that we have extracted hundreds of bitmap images from the cache files, we need to analyze them to understand what happened during the RDP session. These individual image tiles are often fragmented and not meaningful on their own. To help reconstruct them into readable screenshots, we will use a powerful tool called <a href="https://github.com/BSI-Bund/RdpCacheStitcher" target="_blank" rel="noopener noreferrer">RDP Cache Sticher</a> .</p>
+<p>Before using the tool, let’s briefly review the collage image generated during extraction. This provides a rough overview by combining all tiles into a single large image.</p>
+<p><img class="md-image" src="../../assets/media/12/12c4d010359cdc9d.webp" alt="" width="237" height="144" loading="lazy" decoding="async" data-full="../../assets/media/12/12c4d010359cdc9d.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/1d/1d23ced77b3e9ce8.webp" alt="" width="1150" height="485" loading="lazy" decoding="async" data-full="../../assets/media/1d/1d23ced77b3e9ce8.webp" data-caption=""></p>
+<p>By zooming into parts of the collage, we can start identifying specific behaviors. Here, we notice suspicious activity: Microsoft Defender is visible, along with a GitHub repository for a post-exploitation tool called <code>SeatBelt</code>.</p>
+<p>To further enhance the visibility of the session, we use a tool called “RDP Cache Stitcher”.</p>
+<p><img class="md-image" src="../../assets/media/c1/c1382e1c9f6e9a16.webp" alt="" width="982" height="803" loading="lazy" decoding="async" data-full="../../assets/media/c1/c1382e1c9f6e9a16.webp" data-caption=""></p>
+<p>Launch the application and click “New Case”. Then navigate to the folder containing your extracted images.</p>
+<p><img class="md-image" src="../../assets/media/45/4556e51bbb08012d.webp" alt="" width="261" height="147" loading="lazy" decoding="async" data-full="../../assets/media/45/4556e51bbb08012d.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/e9/e9a13ce711d326bc.webp" alt="" width="430" height="172" loading="lazy" decoding="async" data-full="../../assets/media/e9/e9a13ce711d326bc.webp" data-caption=""></p>
+<p>Once loaded, you’ll see stitched images that provide a much clearer view of the RDP session activity. Although the order may not be perfect, the accuracy is quite high (around 90%).</p>
+<p><img class="md-image" src="../../assets/media/0d/0d22cc4f4d7f2261.webp" alt="" width="1444" height="794" loading="lazy" decoding="async" data-full="../../assets/media/0d/0d22cc4f4d7f2261.webp" data-caption=""></p>
+<p>From the reconstructed images, we can draw several conclusions about the session:</p>
+<ul>
+<li>
+<p>The user opened <code>Microsoft Edge</code> and visited the <code>GhostPack</code> GitHub repository.</p>
+</li>
+<li>
+<p>The specific <code>SeatBelt</code> repository was accessed and the binary was downloaded.</p>
+</li>
+<li>
+<p><code>Windows Defender</code> initially blocked the binary.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/eb/eb0b4af6c0000075.webp" alt="" width="1409" height="430" loading="lazy" decoding="async" data-full="../../assets/media/eb/eb0b4af6c0000075.webp" data-caption=""></p>
+<p>Afterward, the user disabled Windows Defender and re-downloaded the tool successfully.</p>
+<p>There is also PowerShell activity, a ping to the letsdefend domain.</p>
+<p><img class="md-image" src="../../assets/media/b4/b4c00b6f6b356da0.webp" alt="" width="938" height="380" loading="lazy" decoding="async" data-full="../../assets/media/b4/b4c00b6f6b356da0.webp" data-caption=""></p>
+<p>This exercise demonstrated the forensic value of the bitmap cache artifact, offering a visual replay of user actions during an RDP session, which is something that is rarely possible using traditional forensic artifacts alone.</p>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">Summary</h2>
+<p>In this section, we examined the Bitmap Cache artifact, which provides a visual representation of RDP session activity. We explored how to extract and reconstruct images using forensic tools, which helped us piece together user behavior during remote access.</p>
+<p>In the final section, we will revisit event logs, focusing on a common threat actor technique: password spraying and brute-force attacks.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Detecting RDP Bruteforce Activity<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In this section, we’ll discuss a universal, old technique still used by attackers today: bruteforce/password spraying. These attacks remain extremely common in enterprise environments, especially by ransomware groups or opportunistic attackers who prioritize achieving their goals over stealth or evading security operations (SecOps).</p>
+<p>Many organizations lack security policies or mechanisms to detect these attacks on their internal networks, often due to a false sense of security (e.g., "This is our internal network—no one can access it").</p>
+<hr>
+<h2 id="section-6-h2-1" class="anchored">How Attackers Exploit Weak Credentials</h2>
+<p>Attackers may gain initial access via a low-privilege domain or local account.</p>
+<p>They then use tools like Hydra or simple PowerShell scripts to launch bruteforce attacks across the subnet accessible from their compromised machine.</p>
+<p>Weak credentials remain a critical vulnerability, enabling lateral movement once valid credentials are obtained.</p>
+<p>In this section, we’ll discuss:</p>
+<ul>
+<li>
+<p>How attackers execute these attacks.</p>
+</li>
+<li>
+<p>How to detect them using event logs.</p>
+</li>
+<li>
+<p>How to automate detection/hunting with DeepBlueCLI.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">Performing a Bruteforce Attack</h2>
+<p>If the attacker plans to use RDP as part of their attack, their first step is to identify hosts with port 3389 open. They can do this using tools such as Nmap or basic PowerShell scripts.</p>
+<p><img class="md-image" src="../../assets/media/ec/ec63dc3dcf4ad772.webp" alt="" width="997" height="901" loading="lazy" decoding="async" data-full="../../assets/media/ec/ec63dc3dcf4ad772.webp" data-caption=""></p>
+<p>Here, a basic Nmap scan was run against the subnet, and a few systems with open RDP ports were identified. Let's target the host “172.17.79.144.”</p>
+<p>First, a userlist file is created containing possible usernames that might exist on the target system. In real-world attacks, this list is often generated through OSINT—harvesting employee names, emails, and constructing common username variations.</p>
+<p>You can see the entries in userlist below:</p>
+<p><img class="md-image" src="../../assets/media/50/50f4724607851215.webp" alt="" width="331" height="251" loading="lazy" decoding="async" data-full="../../assets/media/50/50f4724607851215.webp" data-caption=""></p>
+<p>Similarly, there is a password list as well.</p>
+<p><img class="md-image" src="../../assets/media/4d/4d88eff292d4a54a.webp" alt="" width="451" height="709" loading="lazy" decoding="async" data-full="../../assets/media/4d/4d88eff292d4a54a.webp" data-caption=""></p>
+<p>Next, we use a tool called Hydra, which supports multithreaded brute-force attacks across various protocols.</p>
+<p><img class="md-image" src="../../assets/media/b6/b638f63e9f587401.webp" alt="" width="925" height="81" loading="lazy" decoding="async" data-full="../../assets/media/b6/b638f63e9f587401.webp" data-caption=""></p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">hydra -L [userlist] -P [passwordist] protocol://[IP_Address]
+</code></pre></div><p><img class="md-image" src="../../assets/media/88/889ae4eff81d1afd.webp" alt="" width="1309" height="469" loading="lazy" decoding="async" data-full="../../assets/media/88/889ae4eff81d1afd.webp" data-caption=""></p>
+<p>Hydra reports that there is a valid set of credentials for RDP on the target host.</p>
+<hr>
+<h2 id="section-6-h2-3" class="anchored">Detecting RDP Bruteforce Attacks</h2>
+<p>First, open Windows Event Viewer and filter the Security event logs using two important Event IDs:</p>
+<ul>
+<li>
+<p>4624</p>
+</li>
+<li>
+<p>4625</p>
+</li>
+</ul>
+<p><code>Note:</code> Filter for 4625 first to see the total number of failed attempts, and then add 4624 as a filter.</p>
+<p><img class="md-image" src="../../assets/media/a4/a480c3ea8578cb10.webp" alt="" width="854" height="274" loading="lazy" decoding="async" data-full="../../assets/media/a4/a480c3ea8578cb10.webp" data-caption=""></p>
+<p>Here, we see 179 failed logon attempts in under a minute. Note that no account lockout policy was triggered. This is common in environments with default configurations.</p>
+<p>Add the 4624 filter to see successful logons. Start reviewing from the bottom (earliest) entries.</p>
+<p><code>Note</code> : In real-world situations, you will need to add a time filter to determine when brute-force activity began. This is because there are many legitimate successful logins, and filtering solely based on the event ID is no longer practical.</p>
+<p>Let’s analyze a failed logon event. It reveals:</p>
+<ul>
+<li>
+<p>Username: admin</p>
+</li>
+<li>
+<p>Source Workstation: kali</p>
+</li>
+<li>
+<p>Source IP address: 172.17.79.135</p>
+</li>
+</ul>
+<p>The hostname “kali” is a red flag, as it indicates a potential attacker system. Even if the hostname was internal, that system would now fall under incident response scope. In the real world, this is still very common, as adversaries use their infrastructure, which is connected via a compromised VPN or a network tunnel.</p>
+<p><img class="md-image" src="../../assets/media/fe/fe8c1422d4428a30.webp" alt="" width="468" height="607" loading="lazy" decoding="async" data-full="../../assets/media/fe/fe8c1422d4428a30.webp" data-caption=""></p>
+<p>We also observe a successful logon event from the same workstation (kali).</p>
+<p><img class="md-image" src="../../assets/media/68/68b36f67174bfdb4.webp" alt="" width="448" height="563" loading="lazy" decoding="async" data-full="../../assets/media/68/68b36f67174bfdb4.webp" data-caption=""></p>
+<p>This logon is of type 3 (network). As discussed in previous sections, RDP logon done by brute force tools are recorded as network logons first, then type 10 follows.</p>
+<p><img class="md-image" src="../../assets/media/7c/7caa1fc8b4c0725b.webp" alt="" width="573" height="565" loading="lazy" decoding="async" data-full="../../assets/media/7c/7caa1fc8b4c0725b.webp" data-caption=""></p>
+<p>The screenshot reveals that the workstation name is not "kali," but rather the target system where the user logged on. This is due to the way Windows processes logons. Initially, it occurs at the network level (type 3), and then the local system handles it as a local remote logon. However, we can see that the IP address is still malicious. Also, this event is recorded at the same time as the previous Type 3 login, so we know it is related to the previous one.</p>
+<hr>
+<h2 id="section-6-h2-4" class="anchored">Using DeepBlueCli</h2>
+<p>The manual log review process can be automated using a tool called “DeepBlueCLI”, a PowerShell-based log parser for detecting suspicious Windows logon activity.</p>
+<p>Before using it, you may need to enable script execution:</p>
+<p><img class="md-image" src="../../assets/media/39/39443fa2f8776fe7.webp" alt="" width="817" height="215" loading="lazy" decoding="async" data-full="../../assets/media/39/39443fa2f8776fe7.webp" data-caption=""></p>
+<h4>Command for Enabling Script Execution:</h4>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">powershell -ep bypass
+</code></pre></div><h4>Command for Using Deepblue to Process Logs</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">C:\&gt; .\deepbluecli.ps1 -log Security
+</code></pre></div><p>DeepBlueCLI organizes logon events and highlights anomalies, such as:</p>
+<ul>
+<li>
+<p>Multiple logons to one account (e.g., LetsDefend)</p>
+</li>
+<li>
+<p>High volume of failed logon attempts for several accounts (letsdefend, gunal, umut etc.)</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/6a/6aecf14871f0f88e.webp" alt="" width="439" height="365" loading="lazy" decoding="async" data-full="../../assets/media/6a/6aecf14871f0f88e.webp" data-caption=""></p>
+<p>It also provides a unified summary showing patterns and outliers across all logon attempts.</p>
+<p><img class="md-image" src="../../assets/media/5d/5dad2f596a72ae27.webp" alt="" width="531" height="101" loading="lazy" decoding="async" data-full="../../assets/media/5d/5dad2f596a72ae27.webp" data-caption=""></p>
+<p>In this section, we explored how attackers use brute-force and password spraying to target RDP. We looked at how these attacks are carried out, how to detect them using event logs, and how tools like DeepBlueCLI can simplify detection. This technique remains common and highlights the importance of monitoring internal activity and enforcing strong credential policies.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>RDP Lateral Movement Detection<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/rdp-lateral-movement-detection" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/rdp-lateral-movement-detection" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">7 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">How RDP Works</a></li><li><a href="#section-1-h2-2" data-toc-link="section-1-h2-2">Why RDP is the Most Abused Remote Access Protocol</a></li><li><a href="#section-1-h2-3" data-toc-link="section-1-h2-3">Common RDP Lateral Movement Techniques</a></li><li><a href="#section-1-h2-4" data-toc-link="section-1-h2-4">Real-World Attack Scenario</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Detecting RDP Activity via Event Logs</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Visualizing RDP Lateral Movement</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Exploring Terminal Services Remote Connection Logs</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Successful Session Logon</a></li><li><a href="#section-2-h2-4" data-toc-link="section-2-h2-4">Understanding Logon Types</a></li><li><a href="#section-2-h2-5" data-toc-link="section-2-h2-5">Session Reconnect</a></li><li><a href="#section-2-h2-6" data-toc-link="section-2-h2-6">Session Disconnect</a></li><li><a href="#section-2-h2-7" data-toc-link="section-2-h2-7">RDP Session LogOff</a></li><li><a href="#section-2-h2-8" data-toc-link="section-2-h2-8">Summary</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Detecting RDP Activity via Process Execution</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Source Computer</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Target System</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">Summary</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Detecting RDP Activity via Registry</span></a></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Detecting RDP Activity via Bitmap Cache</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Parsing Cache to Extract Bitmap Images</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Analyzing the Bitmap Images</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Summary</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Detecting RDP Bruteforce Activity</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">How Attackers Exploit Weak Credentials</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Performing a Bruteforce Attack</a></li><li><a href="#section-6-h2-3" data-toc-link="section-6-h2-3">Detecting RDP Bruteforce Attacks</a></li><li><a href="#section-6-h2-4" data-toc-link="section-6-h2-4">Using DeepBlueCli</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>RDP Lateral Movement Detection</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../python-for-blue-team/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Python for Blue Team</strong></a>
+  <a class="module-nav-link next" href="../registry-forensics-2/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Registry Forensics - 2</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

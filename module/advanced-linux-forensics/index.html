@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Advanced Linux Forensics · HTB Academy Library</title>
+<meta name="description" content="The Linux operating system is one of the most widely used operating systems today. Because of its widespread use, Linux operating systems can be targeted by attackers. Attacks against Linux operating systems often…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Advanced Linux Forensics</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Advanced Linux Forensics</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>Advanced Linux Forensics</h1>
+    <p class="module-summary">The Linux operating system is one of the most widely used operating systems today. Because of its widespread use, Linux operating systems can be targeted by attackers. Attacks against Linux operating systems often…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>8 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±26 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>38 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>5.822 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="advanced-linux-forensics" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/advanced-linux-forensics.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>The Linux operating system is one of the most widely used operating systems today. Because of its widespread use, Linux operating systems can be targeted by attackers. Attacks against Linux operating systems often involve modifying numerous files on the system or executing commands to achieve their goals. Almost every action taken by an attacker leaves a trace on the system. These traces can be found in several different parts of the system. Performing forensic analysis on the system is critical to understanding the attacker's behavior and identifying the root cause of a security breach, as forensic analysis can provide critical information about the attacker or the attack itself.</p>
+<p>This module will discuss important log files that need to be examined within Linux, as well as commands that can be used to gather evidence from the system. It will build on the basic concepts, provide a more in-depth look, and will conclude the first module, <a href="https://academy.hackthebox.com/app/module/531" target="_blank" rel="noopener noreferrer">Digital Forensics on Linux</a>, which it is highly recommended that you complete before proceeding with this module.</p>
+<p>For ease of learning, the topics in this module are divided into modular classes. The module includes the following sections:</p>
+<ul>
+<li>
+<p>Linux Log Files Analysis</p>
+</li>
+<li>
+<p>Linux Log Files Analysis - 2</p>
+</li>
+<li>
+<p>Linux Log Files Analysis - 3</p>
+</li>
+<li>
+<p>Linux Evidence Acquisition with Commands</p>
+</li>
+<li>
+<p>Linux Evidence Acquisition with Commands - 2</p>
+</li>
+<li>
+<p>Linux Evidence Acquisition with Autopsy</p>
+</li>
+</ul>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Linux Log File Analysis<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In Linux operating systems, many critical pieces of information, such as system events, user activities, system errors, and security-related incidents, are recorded in log files. The analysis of these log files plays a crucial role in forensic examinations because it helps understand potential security breaches, system changes, and user behaviors. Linux Log Files Analysis refers to the systematic examination and evaluation of these files.</p>
+<p>Log files in Linux systems serve as valuable sources of information for system administrators and security professionals. They are used to create timelines of events, detect security breaches, and analyze system errors.</p>
+<p>These log files maintain a detailed record of events occurring on Linux systems and serve as valuable sources of information during forensic analysis. Each log file provides specialized content about different types of events and information, making them vital for forensic experts to understand what transpired on the system.</p>
+<p>Important Linux log files to consider during Linux forensic analysis include:</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">“/var/log/syslog” and “/var/log/messages”</h2>
+<p>These two log files contain basic system logs on Linux systems. They generally contain similar information but may vary depending on the Linux distribution and configuration. These files record system events, changes in service states, system errors, warnings, and other critical system information.</p>
+<h4>Importance in Linux Forensics</h4>
+<p><code>Event Timeline:</code> These log files are crucial in determining when events occurred. Through the analysis of these logs, the analysts can view the changes made, errors that occurred, or specific events that took place on the system.</p>
+<p><code>Error Detection and Troubleshooting:</code> System errors, warnings, and other significant status messages are recorded in these logs, which are vital in identifying the root cause of a security breach or a system issue.</p>
+<p><code>System Changes:</code> Configuration changes, software updates, and other system modifications are typically logged in these files. This is critical to understanding system integrity, as it helps to identify who made changes to the system and when.</p>
+<p><code>User and Service Activities:</code> User logins, logouts, started or stopped services, and operations performed on the system can be tracked through these logs.</p>
+<h4>Analysis Points in Forensics</h4>
+<p><code>Login/Logout Records:</code> Contains a list of users logged into or out of the system.</p>
+<p><code>Error Messages:</code> Generated by the system or applications, particularly those related to security issues.</p>
+<p><code>Warnings and Important Information:</code> Critical system alerts, such as security warnings, disk space problems, and network issues.</p>
+<p><code>Service State:</code> Startups, shutdowns, and state changes of system services (e.g., SSH, FTP, web servers).</p>
+<p><code>Authorization Failures:</code> Authentication errors and failed login attempts provide information about brute-force attacks or unauthorized access attempts.</p>
+<p><code>System Changes:</code> Includes new software installations, configuration changes, and significant system updates.</p>
+<h4>What Essential Information Is Included?</h4>
+<ul>
+<li>
+<p>Event records with timestamps.</p>
+</li>
+<li>
+<p>User activities with usernames and IP addresses.</p>
+</li>
+<li>
+<p>Service and application error messages.</p>
+</li>
+<li>
+<p>Information on system alerts and security incidents.</p>
+</li>
+<li>
+<p>Started or stopped system services and background tasks.</p>
+</li>
+</ul>
+<p>Example file content is illustrated in the image below:</p>
+<p><img class="md-image" src="../../assets/media/b0/b02375c377ecdf7e.webp" alt="" width="1464" height="412" loading="lazy" decoding="async" data-full="../../assets/media/b0/b02375c377ecdf7e.webp" data-caption=""></p>
+<p>These details are necessary for an analyst to understand what occurred on the system, detect security breaches, and create timelines of events. Therefore, "/var/log/syslog" and "/var/log/messages" files are fundamental sources in Linux Forensics studies.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">“/var/log/auth.log” or “/var/log/secure”</h2>
+<p>These log files record authentication-related events on Linux systems. Debian-based systems typically use "/var/log/auth.log". Red Hat-based systems use "/var/log/secure". These files contain information about user logins (login), sudo access, SSH sessions, and other authentication events.</p>
+<h4>Importance in Linux Forensics</h4>
+<p><code>User Activity and Access Attempts:</code> The files maintain logs of authentication attempts on the system. Successful and failed login attempts are all detailed.</p>
+<p><code>Unauthorized Access Detection:</code> Failed login attempts are critical indicators of suspicious activity and potential unauthorized access attempts.</p>
+<p><code>Users Making Changes on the System:</code> Records of sudo commands and other authorization operations are included in these logs, helping to identify which users have made changes to the system or executed critical commands.</p>
+<h4>Analysis Points in Forensics</h4>
+<p><code>Failed Login Attempts:</code> Multiple failed login attempts, especially within a short timeframe, are critical signs of brute-force attacks or unauthorized access attempts.</p>
+<p><code>Successful Logins:</code> Determining which user successfully logged into the system and when helps create timelines of events and monitor system access.</p>
+<p><code>Sudo and Other Authorization Events:</code> Records of users executing commands using the sudo command or other authorization mechanisms provide information about individuals with the authority to make critical changes on the system.</p>
+<p><code>Remote Access Events:</code> Logins via SSH and other remote access tools should be thoroughly examined, particularly the IP addresses used and usernames involved.</p>
+<h4>What Essential Information Is Included?</h4>
+<ul>
+<li>
+<p><code>Timestamps</code>, indicating when events occurred.</p>
+</li>
+<li>
+<p><code>Usernames</code>, indicating who attempted or successfully accessed the system.</p>
+</li>
+<li>
+<p><code>IP addresses</code>, used during remote access attempts.</p>
+</li>
+<li>
+<p><code>Login outcomes</code>, indicating whether attempts were successful or not.</p>
+</li>
+<li>
+<p><code>Commands</code>, executed by users via sudo or other authorization mechanisms.</p>
+</li>
+</ul>
+<p>Example file contents are shown below:</p>
+<p><img class="md-image" src="../../assets/media/88/883761aa67c75260.webp" alt="" width="1600" height="407" loading="lazy" decoding="async" data-full="../../assets/media/88/883761aa67c75260.webp" data-caption=""></p>
+<p>During Linux Forensics analysis, these details and information are the basis for identifying security breaches, unauthorized access attempts, and critical changes to the system.</p>
+<p>Important log files to analyze in Linux have been discussed in this section. This topic will be expanded upon in the next section of the module, <code>Linux Log File Analysis - 2</code>.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Linux Log Files Analysis - 2<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-3-h2-1" class="anchored">/var/log/audit.log</h2>
+<p>This log file stores audit records on Linux systems. Managed by the auditd service, it is a meticulous record of security events on the system. It contains details of user actions, system calls, SELinux policy breaches, and other events.</p>
+<h4>Importance in Linux Forensics</h4>
+<p><code>Monitoring User Actions:</code> This file maintains a detailed record of all user actions on the system, which is crucial for determining who did what and when.</p>
+<p><code>Detecting Security Breaches:</code> Security breaches, system calls, file accesses, and other critical events are logged here, aiding in identifying potential security threats and violations.</p>
+<p><code>SELinux Policy Violations:</code> SELinux security and policy violations are logged in this file, helping to understand whether security policies have been breached.</p>
+<h4>Analysis Points in Forensics</h4>
+<p><code>User Commands:</code> Commands executed on the system should be examined to understand what actions users performed.</p>
+<p><code>File Access Attempts:</code> Successful and unsuccessful file access attempts should be reviewed to detect unauthorized access attempts or operations on critical files.</p>
+<p><code>System Calls:</code> Critical system calls provide insights into changes made to the system.</p>
+<p><code>SELinux Violations:</code> Details of SELinux policy violations are crucial for understanding potential security breaches.</p>
+<h4>What Essential Information Is Included?</h4>
+<p><code>Timestamps:</code> Provide detailed information about when events occurred.</p>
+<p><code>User Identifiers (UID):</code> Show the identity of the user who performed the action.</p>
+<p><code>Detailed Event Information:</code> Describes what the action was, which objects were affected, and the outcome of the action.</p>
+<p><code>SELinux Label Information:</code> Indicates whether access attempts comply with SELinux security policies.</p>
+<p><code>Network Information:</code> Includes details like source and destination IP addresses and port numbers for network-related events.</p>
+<h4>Importance of Knowing Audit Types in Logs:</h4>
+<p><code>LOGIN:</code> Logs user login and logout events, including both successful and failed login attempts.</p>
+<p><code>CWD (Current Working Directory):</code> Logs the current working directory of users during events, which helps in understanding where commands were executed.</p>
+<p><code>PATH:</code> Logs paths of files and directories accessed or modified, assisting in identifying which files were affected.</p>
+<p><code>EXECVE:</code> Logs the commands and arguments executed by users, enabling analysis of the commands run on the system.</p>
+<p><code>SYSCALL:</code> Logs system calls, which are crucial for understanding low-level operations performed on the system.</p>
+<p><code>USER_CMD:</code> Logs commands executed by users via the sudo command, useful for tracking privilege escalation and user commands.</p>
+<p><code>USER_LOGIN:</code> Logs user login events, helping to determine who logged in and when <code>.</code></p>
+<p><code>USER_LOGOUT:</code> Logs user logout events, useful for tracking when users log out of the system.</p>
+<p><code>USER_AUTH:</code> Logs user authentication attempts; determines whether authentication was successful and which methods were used during credential verification.</p>
+<p><img class="md-image" src="../../assets/media/a8/a8af8e3211fc6a2c.webp" alt="" width="1600" height="470" loading="lazy" decoding="async" data-full="../../assets/media/a8/a8af8e3211fc6a2c.webp" data-caption=""></p>
+<h4>Sample Log</h4>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">type=SYSCALL msg=audit(1722078602.266:1650): arch=c000003e syscall=59 success=yes exit=0 a0=57a1b48b19d0 a1=57a1b48b5140 a2=57a1b48dcf50 a3=8 items=2 ppid=6143 pid=6229 auid=1001 uid=1001 gid=1001 euid=0 suid=0 fsuid=0 egid=1001 sgid=1001 fsgid=1001 tty=pts2 ses=9 comm="sudo" exe="/usr/bin/sudo" subj=unconfined key="priv_esc" ARCH=x86_64 SYSCALL=execve AUID="admin" UID="admin" GID="admin" EUID="root" SUID="root" FSUID="root" EGID="admin" SGID="admin" FSGID="admin"
+</code></pre></div><h4>Field Descriptions:</h4>
+<p><code>type=SYSCALL:</code> Indicates that the event is related to a system call.</p>
+<p><code>msg=audit(1722078602.266:1650):</code></p>
+<ul>
+<li>
+<p><code>1722078602.266:</code> Timestamp of the event (in epoch time format).</p>
+</li>
+<li>
+<p><code>1650:</code> Unique identifier of the event.</p>
+</li>
+</ul>
+<p><code>arch=c000003e:</code> Processor architecture (x86_64).</p>
+<p><code>syscall=59:</code> Number of the system calls performed. The number 59 corresponds to the <code>execve</code></p>
+<p>system call.</p>
+<p><code>success=yes:</code> Indicates whether the system call was successful. (yes - successful)</p>
+<p><code>exit=0:</code> Exit status of the system call. (0 - successful)</p>
+<h4>Other Example Exit Codes:</h4>
+<p><code>exit=0:</code> Success</p>
+<p><code>exit=-13 (EACCES):</code> Permission denied</p>
+<p><code>exit=-2 (ENOENT):</code> No such file or directory</p>
+<p><code>exit=-1 (EPERM):</code> Operation not permitted</p>
+<p><code>exit=-5 (EIO):</code> I/O error</p>
+<p><code>Note:</code> For more details, refer to the following link: <a href="https://github.com/torvalds/linux/blob/master/include/uapi/asm-generic/errno-base.h" target="_blank" rel="noopener noreferrer">Linux Error Codes</a></p>
+<p><code>a0=57a1b48b19d0, a1=57a1b48b5140, a2=57a1b48dcf50, a3=8:</code> Arguments passed to the system call.</p>
+<p><code>items=2:</code> Number of related items.</p>
+<p><code>ppid=6143:</code> Parent Process ID.</p>
+<p><code>pid=6229:</code> Process ID.</p>
+<p><code>auid=1001:</code> Audit User ID of the user who initiated the event.</p>
+<p><code>uid=1001:</code> User ID of the user who initiated the process.</p>
+<p><code>gid=1001:</code> Group ID of the user who initiated the process.</p>
+<p><code>euid=0:</code> Effective User ID of the user operating (root).</p>
+<p><code>suid=0:</code> Set User ID (root).</p>
+<p><code>fsuid=0:</code> File System User ID (root).</p>
+<p><code>egid=1001:</code> Effective Group ID.</p>
+<p><code>sgid=1001:</code> Set Group ID.</p>
+<p><code>fsgid=1001:</code> File System Group ID.</p>
+<p><code>tty=pts2:</code> Terminal where the process was initiated.</p>
+<p><code>ses=9:</code> Session ID.</p>
+<p><code>comm="sudo":</code> Command name.</p>
+<p><code>exe="/usr/bin/sudo":</code> Path of the executed file.</p>
+<p><code>subj=unconfined:</code> Security context.</p>
+<p><code>key="priv_esc":</code> Keyword or label associated with the event (privilege escalation).</p>
+<h4>Additional Information:</h4>
+<p><code>ARCH=x86_64:</code> Processor architecture (reiterated).</p>
+<p><code>SYSCALL=execve:</code> Name of the system call performed.</p>
+<p><code>AUID="admin":</code> Audit User ID of the user who initiated the event.</p>
+<p><code>UID="admin":</code> User ID of the user who initiated the process.</p>
+<p><code>GID="admin":</code> Group ID of the user who initiated the process.</p>
+<p><code>EUID="root":</code> Effective User ID of the user operating (root).</p>
+<p><code>SUID="root":</code> Set User ID (root).</p>
+<p><code>FSUID="root":</code> File System User ID (root).</p>
+<p><code>EGID="admin":</code> Effective Group ID.</p>
+<p><code>SGID="admin":</code> Set Group ID.</p>
+<p><code>FSGID="admin":</code> File System Group ID.</p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">/var/log/boot.log</h2>
+<p>“/var/log/boot.log” records events that occur during boot on Linux systems. It logs services started, drivers loaded, and other startup messages.</p>
+<h4>Importance in Linux Forensics</h4>
+<p><code>System Boot Process:</code> Provides detailed information on how the system booted, which is essential for checking for errors during startup or whether specific services were initiated.</p>
+<p><code>Error Detection and Troubleshooting:</code> Logs errors that occur during the boot, which is useful for determining what went wrong after system crashes or boot issues.</p>
+<p><code>Unauthorized Changes:</code> Unexpected services or drivers loading during boot may indicate unauthorized changes or malware.</p>
+<h4>Analysis Points in Forensics</h4>
+<p><code>Boot Errors:</code> Types and times of errors during the boot process.</p>
+<p><code>Service and Driver States:</code> Services and drivers that were successfully or unsuccessfully started can have potential security implications.</p>
+<p><code>Timestamps:</code> States the time of each event, vital for creating a timeline of events.</p>
+<p><code>Anomalous Messages:</code> Unexpected or abnormal messages during boot, which could signal potential issues or security concerns.</p>
+<h4>What Essential Information Is Included?</h4>
+<p><code>Boot Sequence:</code> Chronological order of events during system startup.</p>
+<p><code>Service Start Messages:</code> Details services and drivers that started or failed to start.</p>
+<p><code>System Errors:</code> Error messages logged during the boot process.</p>
+<p><code>Configuration Changes:</code> Configuration changes during the boot process.</p>
+<p>Below is an example of the file content:</p>
+<p><img class="md-image" src="../../assets/media/21/21958c4c8fdf1ee4.webp" alt="" width="1312" height="688" loading="lazy" decoding="async" data-full="../../assets/media/21/21958c4c8fdf1ee4.webp" data-caption=""></p>
+<p>These details are vital in Linux forensics analysis to determine if the system boot was performed correctly and securely. It can also help detect whether malware or unauthorized users have interfered with the boot process.</p>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">/var/log/dmesg</h2>
+<p>This file contains messages generated by the kernel on Linux systems. It provides information about hardware detected, drivers loaded, and other boot events. Kernel error messages, hardware detection reports, and additional kernel announcements can also be listed here.</p>
+<h4>Importance in Linux Forensics</h4>
+<p><code>Hardware Issues and Kernel Errors:</code> Provides critical information about hardware conflicts, faulty drivers, or other kernel-level issues, helping with identifying problems that may cause system crashes or unexpected behavior.</p>
+<p><code>System Boot Events:</code> Offers information about hardware detected and drivers loaded during system startup, which can provide insights into system configuration and boot order.</p>
+<p><code>Malware Detection:</code> Some malware may load as a kernel module or make hardware-level changes. Suspicious messages in <code>/var/log/dmesg</code> can indicate such activities.</p>
+<h4>Analysis Points in Forensics</h4>
+<p><code>Anomalous Messages:</code> Any abnormal or unexpected kernel messages may indicate potential problems or vulnerabilities.</p>
+<p><code>Hardware Detection:</code> New devices or unexpected hardware changes could indicate unauthorized changes or physical tampering.</p>
+<p><code>Kernel Errors and Warnings:</code> Critical errors, kernel panics, and other warnings may indicate serious system issues.</p>
+<p><code>Driver Load Messages:</code> Information on driver loading or failures can provide clues about system stability and security issues.</p>
+<h4>What Essential Information Is Included?</h4>
+<p><code>Timestamps:</code> Exact times when kernel events occurred (note that dmesg timestamps may not always be active).</p>
+<p><code>Hardware Information:</code> Details about detected hardware devices and their status.</p>
+<p><code>Kernel Events:</code> Events, errors, and status messages generated by the kernel.</p>
+<p><code>Driver Status Messages:</code> Details of kernel driver status (loading, stopping, and errors encountered)</p>
+<p>Below is an example of the file content:</p>
+<p><img class="md-image" src="../../assets/media/64/64c1a7a662e4fc42.webp" alt="" width="1600" height="387" loading="lazy" decoding="async" data-full="../../assets/media/64/64c1a7a662e4fc42.webp" data-caption=""></p>
+<p>The <code>/var/log/dmesg</code> file provides valuable insights into how and when the system was booted, which hardware and drivers were used, and the presence of any system-level issues. Therefore, the content of this file is critically important in Linux Forensics analysis, especially for investigating issues related to hardware or the system kernel.</p>
+<p>This section has covered the essential log files to examine in the digital forensics process. The next section will continue the topic as its 3rd part: <code>Linux Log File Analysis - 3</code>.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Linux Log Files Analysis - 3<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-4-h2-1" class="anchored">/var/log/faillog</h2>
+<p>The <code>/var/log/faillog</code> file records failed login attempts for user accounts on Linux systems. This file contains the number of failed login attempts for each user on the system, the date and time of the most recent failed attempt, and information about the failure thresholds.</p>
+<h4>Importance In Linux Forensics</h4>
+<p><code>Unauthorized Access Attempts:</code> Since the <code>/var/log/faillog</code> logs failed login attempts, it is crucial for detecting unauthorized access attempts. Multiple failed attempts can be indicative of brute force attacks or other unauthorized access efforts.</p>
+<p><code>Account Security Analysis:</code> Repeated failed login attempts for a specific account may indicate that the account is at risk, which is particularly important for high-privilege users.</p>
+<p><code>Event Timeline:</code> Timestamps of failed login attempts can help construct a timeline of an attack or security breach.</p>
+<h4>Analysis Points in Forensics</h4>
+<p><code>Failed Login Count:</code> The number of recorded failed login attempts for an account. High counts may signal potential security threats.</p>
+<p><code>Timestamps:</code> The date and time when the failed login attempts occurred. They help identify patterns or increased activity during specific time periods.</p>
+<p><code>Affected User Accounts:</code> The user accounts that experienced failed login attempts. Accounts that are frequently targeted or have high privileges require special attention.</p>
+<p><code>Login Attempt Threshold:</code> The threshold for failed login attempts set for user accounts. This setting might be part of the system security policy.</p>
+<h4>What Essential Information Is Included?</h4>
+<ul>
+<li>
+<p><code>User IDs and Usernames:</code> Accounts for which failed login attempts occurred.</p>
+</li>
+<li>
+<p><code>Number of Failed Login Attempts:</code> Number of failed login attempts recorded for each user.</p>
+</li>
+<li>
+<p><code>Time of Last Failed Login Attempt:</code> Timestamp of the most recent failed login attempt for each account.</p>
+</li>
+<li>
+<p><code>Failed Login Attempt Threshold:</code> Maximum number of failed login attempts allowed for accounts.</p>
+</li>
+</ul>
+<p><code>/var/log/faillog</code> can provide early warning signals of security breaches and play a critical role in identifying malicious activities. Therefore, its content should be carefully examined during Linux Forensics analysis.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">“/var/log/wtmp” and “/var/log/btmp”</h2>
+<p>These two files record user session information on Linux systems. The <code>/var/log/wtmp</code> file contains records of successful user logins and logouts, system reboots, and shutdown events, while the <code>/var/log/btmp</code> file logs failed login attempts.</p>
+<ul>
+<li>
+<p><code>/var/log/wtmp</code> stores information about successful user logins, system reboots, and other system events. The last command is used to view this file.</p>
+</li>
+<li>
+<p><code>/var/log/btmp</code> records failed user login attempts. The last command is used to read this file.</p>
+</li>
+</ul>
+<h4>Importance In Linux Forensics</h4>
+<p><code>User Session Activity:</code> <code>/var/log/wtmp</code> logs the times when users logged in and out of the system. This activity record can be used to understand which users accessed the system, when, and how frequently.</p>
+<p><code>Unauthorized Access Attempts:</code> <code>/var/log/btmp</code> logs failed login attempts. Multiple failed attempts can indicate unauthorized access efforts or brute force attacks.</p>
+<p><code>System Access Patterns:</code> Both log files can reveal abnormal access patterns, such as increased or unexpected login attempts at specific times.</p>
+<h4>Analysis Points in Forensics</h4>
+<p><code>Successful Logins:</code> <code>/var/log/wtmp</code> contains records of successful login and logout times, usernames, and IP addresses.</p>
+<p><code>Failed Login Attempts:</code> <code>/var/log/btmp</code> includes timestamps of failed login attempts, attempted usernames, and source IP addresses of the login attempts.</p>
+<p><code>Abnormal Activity:</code> Unexpected patterns in login and logout times, logins at midnight or outside normal working hours, and frequent user changes can indicate abnormal activities.</p>
+<p><code>IP Addresses and Host Information:</code> IP addresses and hostnames showing where users are connected to the system.</p>
+<h4>What Essential Information Is Included?</h4>
+<ul>
+<li>
+<p><code>Usernames:</code> The users have logged in or out of the system or have made failed login attempts.</p>
+</li>
+<li>
+<p><code>Timestamps:</code> The date and time of each login, logout, and failed login attempt.</p>
+</li>
+<li>
+<p><code>IP Addresses:</code> The IP addresses of remote machines from which users have logged in or attempted to log in.</p>
+</li>
+<li>
+<p><code>Login Results:</code> The outcomes of successful and failed login attempts.</p>
+</li>
+</ul>
+<p>Example command outputs for the <code>last</code> and <code>lastb</code> commands are shown in the following visual:</p>
+<p><img class="md-image" src="../../assets/media/52/52e58d8590dd6126.webp" alt="" width="1296" height="834" loading="lazy" decoding="async" data-full="../../assets/media/52/52e58d8590dd6126.webp" data-caption=""></p>
+<p>The information contained in the <code>/var/log/wtmp</code> and <code>/var/log/btmp</code> files are vital to the understanding of user access patterns and potential security breaches in a Linux forensic investigation. Analysis of these log files plays a critical role in identifying unauthorized access attempts, security vulnerabilities, and other security-related issues. These logs provide valuable information about system access and user activity that is essential for a detailed investigation of security incidents.</p>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">Conclusion</h2>
+<p>Log files on Linux systems log and contain critical information about system events, user activities, system errors, and security incidents, playing a crucial role in forensics analysis. Files like <code>/var/log/syslog</code> , <code>/var/log/messages</code> , <code>/var/log/auth.log</code> , <code>/var/log/secure</code> , and <code>/var/log/boot.log</code> provide detailed records of system events. These logs provide help to identify security breaches, user behaviors, and system changes, enabling the creation of an event timeline and performing forensics analysis.</p>
+<p>This section concludes the topic of Log File Analysis. The next section of the module will cover the first part of <code>Linux Evidence Acquisition with Commands</code>.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Linux Evidence Acquisition with Commands<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Evidence collection forms the cornerstone of digital forensics examinations on Linux systems. During a forensic analysis of Linux systems, the evidence collection process is crucial for the accuracy and reliability of the analysis. Proper and effective evidence collection ensures a comprehensive understanding of the incident and maintains the integrity of the analysis process.</p>
+<p>In Linux forensic analysis, a set of commands is used to gather in-depth information from the system, examine potential security breaches, and construct a timeline of events. These commands and their purposes are outlined below:</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">uname</h2>
+<p>The uname command provides information about the operating system (e.g., kernel version, machine type, operating system name). These details can be used to determine the operating system and version of the system under investigation. Attack vectors and security vulnerabilities can also be identified using this information. You can use the “-a” parameter with the uname command for more detailed output.</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">uname -a
+</code></pre></div><p><img class="md-image" src="../../assets/media/9c/9cc9dcc81032610f.webp" alt="" width="1230" height="236" loading="lazy" decoding="async" data-full="../../assets/media/9c/9cc9dcc81032610f.webp" data-caption=""></p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">tcpdump</h2>
+<p>The tcpdump command is utilized to capture and analyze network traffic. It can be employed to collect evidence of attacks, malicious network traffic, or other suspicious network activities. Also, it is vital to create a timeline of an attack and identify its source.</p>
+<p>For example, tcpdump can be used to check network traffic for a specific IP address detected during analysis.</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">tcpdump -i ens33 dst host 1.1.1.1
+</code></pre></div><p><img class="md-image" src="../../assets/media/f0/f014ef1dd0fd8bc9.webp" alt="" width="1600" height="345" loading="lazy" decoding="async" data-full="../../assets/media/f0/f014ef1dd0fd8bc9.webp" data-caption=""></p>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">ngrep</h2>
+<p>The ngrep command is a tool for searching for specific patterns in network traffic. Similar to tcpdump, it is used to monitor and analyze network traffic, but is more user-friendly as it allows filtering based on specific text or patterns. This feature is particularly useful in forensic analysis when searching for specific malware signatures or suspicious keywords.</p>
+<p>When examining traffic similar to the previous example with ngrep, you can view the payload in a human-readable format.</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">ngrep -WByline -d ens33 dst host 1.1.1.1
+</code></pre></div><p><img class="md-image" src="../../assets/media/7d/7dfda77836066b26.webp" alt="" width="1063" height="690" loading="lazy" decoding="async" data-full="../../assets/media/7d/7dfda77836066b26.webp" data-caption=""></p>
+<hr>
+<h2 id="section-5-h2-4" class="anchored">strings</h2>
+<p>The strings command extracts printable character strings from files. This command can be used to extract textual information (e.g., passwords, configuration settings, suspicious URLs) from binary or other executable files. This information can provide clues about attacks or detect specific text strings associated with malicious software in forensics.</p>
+<p>In this module section, we have discussed Linux commands used for evidence collection in digital forensics. The next section, entitled <code>Linux Evidence Collection with Commands - 2</code>, will continue with this topic.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Linux Evidence Acquisition with Commands - 2<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-6-h2-1" class="anchored">stat</h2>
+<p>The “stat” command provides details about a file or file system object, such as modification, access, and change times, as well as permissions. In digital forensics, it can assist analysts in determining when and how files were modified, which is crucial for analyzing the file integrity and creating a timeline of events.</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">stat /usr/sbin/arp
+</code></pre></div><p><img class="md-image" src="../../assets/media/83/83ff9048b564388e.webp" alt="" width="1263" height="450" loading="lazy" decoding="async" data-full="../../assets/media/83/83ff9048b564388e.webp" data-caption=""></p>
+<p>Here’s an example where information about the file <code>/usr/sbin/arp</code> is provided. The descriptions of the fields in the output are as follows:</p>
+<ul>
+<li>
+<p><code>File:</code> Shows the name and path of the examined file ( <code>/usr/sbin/arp</code> ).</p>
+</li>
+<li>
+<p><code>Size:</code> Shows the file size in bytes (e.g., 63088 bytes).</p>
+</li>
+<li>
+<p><code>Blocks:</code> The number of blocks the file occupies on disk (e.g., 128 blocks). A file is stored on disk in one or more "blocks," and this value shows how much disk space the file occupies.</p>
+</li>
+<li>
+<p><code>IO Block:</code> Shows the block size used for I/O operations in the file system (e.g., 4096 bytes). This is the standard data block size used by the system during file read or write operations.</p>
+</li>
+<li>
+<p><code>Device:</code> Identifier of the device in which the file is located, shown as “803h/2051d,” where “h” represents the hexadecimal format and “d” represents the decimal format of the device number.</p>
+</li>
+<li>
+<p><code>Inode:</code> Unique identifier of the file in the file system (e.g., 531261). Each file and directory has an inode number that provides quick access to the contained information.</p>
+</li>
+<li>
+<p><code>Links:</code> The number of hard links to the file (e.g., 1). A file may have multiple names (through hard links), and this value shows the number of those names.</p>
+</li>
+<li>
+<p><code>Access:</code> Shows file permissions and access control list (e.g., 0755/-rwxr-xr-x). Here, “0755” is the octal representation of permissions, and “-rwxr-xr-x” is the symbolic representation: owner (root) has read, write, and execute permissions; group and others have read and execute permissions.</p>
+</li>
+<li>
+<p><code>Uid and Gid:</code> The user ID (UID) and group ID (GID) of the file's owner. Both are noted as “0” in this example, indicating that the file is owned by the 'root' user and group.</p>
+</li>
+<li>
+<p><code>Access:</code> The last access time. Here, the last access time of the file is noted as “2023-08-10 08:02:35.192830363 +0300.”</p>
+</li>
+<li>
+<p><code>Modify:</code> Represents the last modification time. Here, the last modification time of the file's content is noted as “2022-03-24 19:20:48 +0300.”</p>
+</li>
+<li>
+<p><code>Change:</code> The last status change time. Here, the time when the file’s attributes, such as permissions or owner, were last changed is noted as “2023-02-25 13:16:31.386600984 +0300.”</p>
+</li>
+<li>
+<p><code>Birth:</code> The creation time of the file (this information may not be available on all systems). In this example, the creation time of the file is noted as “2023-02-25 13:16:31.374600902 +0300.” This may not be supported by some file systems and may not always be accurate.</p>
+</li>
+</ul>
+<p>The output of the stat command is essential in forensic investigations of files and file systems because it provides critical timestamps and ownership information about file access, modifications, and permissions.</p>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">find</h2>
+<p>The “find” command can search for files based on their names, modification dates, sizes, and other attributes. In forensic investigations, it is used to locate files with specific attributes, investigate potentially deleted files, or detect suspicious file changes.</p>
+<p>In Linux forensics, detecting files with the SUID and SGID bits set is important, as these files can indicate potential security vulnerabilities in the system.</p>
+<ul>
+<li>
+<p><code>SUID (Set User ID upon execution)</code> files are programs that, when executed by a normal user, run with elevated (usually root) privileges.</p>
+</li>
+<li>
+<p><code>SGID (Set Group ID upon execution)</code> files similarly allow certain files or directories to be executed with group privileges.</p>
+</li>
+</ul>
+<p>To list all files with the SUID and SGID bits set on the system, you can use the following commands:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">find / -perm -4000 2&gt;/dev/null
+</code></pre></div><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">find / -perm -2000 2&gt;/dev/null
+</code></pre></div><p><img class="md-image" src="../../assets/media/f5/f5adef530c148847.webp" alt="" width="843" height="322" loading="lazy" decoding="async" data-full="../../assets/media/f5/f5adef530c148847.webp" data-caption=""></p>
+<p>After executing these commands, check the files listed, as unknown or unnecessary files can pose security risks. Evaluating the necessity and security of each file in the list is a must.</p>
+<hr>
+<h2 id="section-6-h2-3" class="anchored">grep</h2>
+<p>The “grep” command searches for specific patterns within files. It is commonly used to find certain information or patterns in large text files, such as log files. In forensics, grep can be used to filter and examine entries related to specific events, IP addresses, usernames, or other important details.</p>
+<h4>Investigating Access Records for a Specific IP Address</h4>
+<p>To detect suspicious or unauthorized access to a server, you can search the access logs for a specific IP address. For example, the following command can be used for the IP address “172.16.8.1”:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">grep "172.16.8.1" /var/log/auth.log
+</code></pre></div><p><img class="md-image" src="../../assets/media/06/0635cb242e2a0478.webp" alt="" width="1600" height="321" loading="lazy" decoding="async" data-full="../../assets/media/06/0635cb242e2a0478.webp" data-caption=""></p>
+<p>This command searches for the IP address “172.16.8.1” in the file <code>/var/log/auth.log</code>. It can help identify unauthorized access attempts or successful logins.</p>
+<h4>Examining User Login and Logout Records</h4>
+<p>To search for user login and logout records on a system, you can search for lines containing these activities in the relevant log files. For example, the following command can be used.</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">grep -E "session opened|session closed" /var/log/auth.log
+</code></pre></div><p><img class="md-image" src="../../assets/media/b3/b36f53f39f3c23fa.webp" alt="" width="1600" height="264" loading="lazy" decoding="async" data-full="../../assets/media/b3/b36f53f39f3c23fa.webp" data-caption=""></p>
+<p>This command searches for user login and logout events in <code>/var/log/auth.log</code> and can assist analysts in examining the times users accessed the system.</p>
+<h4>Investigating Files Deleted by a Specific User</h4>
+<p>To find activity related to files deleted by a user, you can search for the rm command in the user's command history or system logs. For example, the following command lists lines that contain the rm command:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">grep "rm " /home/letsdefend/.bash_history
+</code></pre></div><p><img class="md-image" src="../../assets/media/10/100a4d0af393990b.webp" alt="" width="1023" height="228" loading="lazy" decoding="async" data-full="../../assets/media/10/100a4d0af393990b.webp" data-caption=""></p>
+<p>This command searches for the rm command in the <code>.bash_history</code> file of the user “letsdefend,” and can help identify which files the user deleted.</p>
+<p>This section covered commands and tools used for evidence collection on Linux systems. It concludes the topic of Linux evidence collection using commands. The next section will cover <code>Linux Evidence Acquisition with Autopsy</code>.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Linux Evidence Acquisition with Autopsy<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Autopsy is an open-source software tool used for digital forensic analysis. It serves as an interface for The Sleuth Kit (TSK), offering a comprehensive suite of tools for examining data obtained from computers, smartphones, and media storage devices. Autopsy is employed in combating cybercrime, investigating security breaches, and data recovery, and is a preferred tool among both government agencies and the private sector. Its key features include support for a wide range of file systems, easy access through a user interface, and a modular structure that allows for customization.</p>
+<p><img class="md-image" src="../../assets/media/f2/f2cc3114a0c06ba7.webp" alt="" width="864" height="322" loading="lazy" decoding="async" data-full="../../assets/media/f2/f2cc3114a0c06ba7.webp" data-caption=""></p>
+<hr>
+<h2 id="section-7-h2-1" class="anchored">Technical Specifications</h2>
+<p><code>Multi-File System Support:</code> Supports a wide variety of file systems, including FAT, NTFS, HFS+, and EXT.</p>
+<p><code>Timeline Analysis:</code> Timeline analysis to visualize when events occurred.</p>
+<p><code>Keyword Search:</code> Offers robust search functions to locate files and text containing specific keywords.</p>
+<p><code>Web Browser History Analysis:</code> Allows examination of user's internet browsing history.</p>
+<p><code>Email Analysis:</code> Can recover and analyze emails from popular email formats.</p>
+<p><code>Exif Data Analysis:</code> Examines metadata of photos (e.g., capture date, location information).</p>
+<p><code>Modular Structure:</code> Supports various modules developed by the community, enabling the expansion of the tool's capabilities.</p>
+<hr>
+<h2 id="section-7-h2-2" class="anchored">Application</h2>
+<p><code>Cybercrime Investigations:</code> The collection and analysis of digital evidence related to hacking, identity theft, fraud, child exploitation content, and other illegal activities during legal investigations. It reveals the people behind criminal activity, the methods used, and the way the crime is committed.</p>
+<p><code>Security Breach Reviews:</code> The detailed examination of security breaches encountered by organizations, including identifying the source of the leak, affected data, and how the breach occurred. Autopsy helps assess the scope of the breach and develop strategies to prevent future incidents.</p>
+<p><code>Data Recovery:</code> The recovery of accidentally deleted, lost, or damaged files. Autopsy can be used to recover data from formatted drives.</p>
+<p><code>System Security Analysis:</code> Involves identifying security vulnerabilities in the computer systems of organizations and individuals. Autopsy can be utilized to analyze the presence and impact of malware (e.g., viruses, trojans, ransomware).</p>
+<p><code>Network Security and Monitoring:</code> Examining network traffic and user activities. Autopsy can be used to detect internal threats and unauthorized access attempts.</p>
+<p><code>Digital Evidence Examination:</code> The collection, preservation, and analysis of digital data for use in legal proceedings. Autopsy can be used to create event timelines, analyze file signatures, and metadata.</p>
+<hr>
+<h2 id="section-7-h2-3" class="anchored">Using Autopsy</h2>
+<h4>Autopsy Installation</h4>
+<p>On Linux, you need to install Autopsy on your system. In most cases, the Autopsy package can be installed via your Linux distribution's package manager. The installation commands may vary depending on the distribution.</p>
+<p>For installation on Ubuntu, you can use the following command:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">apt install autopsy
+</code></pre></div><p><img class="md-image" src="../../assets/media/e0/e051d71876a78185.webp" alt="" width="822" height="188" loading="lazy" decoding="async" data-full="../../assets/media/e0/e051d71876a78185.webp" data-caption=""></p>
+<p>After installation, you can start the Autopsy tool with the following command:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">autopsy
+</code></pre></div><p><img class="md-image" src="../../assets/media/f9/f9e745e38239e7db.webp" alt="" width="1351" height="822" loading="lazy" decoding="async" data-full="../../assets/media/f9/f9e745e38239e7db.webp" data-caption=""></p>
+<p>Navigate to “<a href="http://localhost:9999/autopsy" target="_blank" rel="noopener noreferrer">http://localhost:9999/autopsy</a>” in your browser's address bar.</p>
+<p><img class="md-image" src="../../assets/media/f8/f809e1f2414bd20b.webp" alt="" width="1600" height="858" loading="lazy" decoding="async" data-full="../../assets/media/f8/f809e1f2414bd20b.webp" data-caption=""></p>
+<h4>Create a Case</h4>
+<p>Upon starting Autopsy, you will be prompted to create a new "case." This case acts as a container for all your analyses and data.</p>
+<p>Click the 'New Case' option to create a new case.</p>
+<p><code>Fill in the required details:</code> Case name, forensic analyst's name, case number, and directory information where the case will be saved.</p>
+<p><img class="md-image" src="../../assets/media/62/624cc9e1f114b733.webp" alt="" width="1600" height="913" loading="lazy" decoding="async" data-full="../../assets/media/62/624cc9e1f114b733.webp" data-caption=""></p>
+<p>In the next step, enter the Host details:</p>
+<p><img class="md-image" src="../../assets/media/88/88b1651385ccd960.webp" alt="" width="1290" height="734" loading="lazy" decoding="async" data-full="../../assets/media/88/88b1651385ccd960.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/61/6100678b1ddc689f.webp" alt="" width="1600" height="1435" loading="lazy" decoding="async" data-full="../../assets/media/61/6100678b1ddc689f.webp" data-caption=""></p>
+<h4>Adding a Data Source</h4>
+<p>After creating the case, you need to add a data source to be examined. The data source could be a disk partition, disk image, or memory image.</p>
+<p>Recall how disk images were obtained. On Linux systems, you could use the dd command to create an image:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">dd if=/dev/sdb1 of=/root/image.iso status=progress bs=8k
+</code></pre></div><p><img class="md-image" src="../../assets/media/a1/a1cc6dd5e864bb8a.webp" alt="" width="1293" height="312" loading="lazy" decoding="async" data-full="../../assets/media/a1/a1cc6dd5e864bb8a.webp" data-caption=""></p>
+<p>Click 'Add Image' and select the disk image or device to be examined.</p>
+<p><img class="md-image" src="../../assets/media/52/5210d5609200bf35.webp" alt="" width="1190" height="564" loading="lazy" decoding="async" data-full="../../assets/media/52/5210d5609200bf35.webp" data-caption=""></p>
+<p>After selecting the disk image, Autopsy will begin its analysis.</p>
+<p><img class="md-image" src="../../assets/media/cb/cb2b54082d830214.webp" alt="" width="1600" height="659" loading="lazy" decoding="async" data-full="../../assets/media/cb/cb2b54082d830214.webp" data-caption=""></p>
+<p>Select the directory containing the image, specify the image type, and the import method.</p>
+<p><img class="md-image" src="../../assets/media/9b/9bc496940daa4403.webp" alt="" width="1600" height="1276" loading="lazy" decoding="async" data-full="../../assets/media/9b/9bc496940daa4403.webp" data-caption=""></p>
+<p>Choose the image type (disk or partition) and volume system type.</p>
+<p><img class="md-image" src="../../assets/media/33/33ac076944ee3166.webp" alt="" width="1600" height="609" loading="lazy" decoding="async" data-full="../../assets/media/33/33ac076944ee3166.webp" data-caption=""></p>
+<p>Add hash information for the image to check its integrity and confirm it is the correct image for analysis.</p>
+<p><img class="md-image" src="../../assets/media/43/4380a2c549df0171.webp" alt="" width="1600" height="1087" loading="lazy" decoding="async" data-full="../../assets/media/43/4380a2c549df0171.webp" data-caption=""></p>
+<p>After verifying the MD5 hash value, click the “OK” button to continue.</p>
+<p><img class="md-image" src="../../assets/media/f9/f9e3e30b1fb7da07.webp" alt="" width="1600" height="520" loading="lazy" decoding="async" data-full="../../assets/media/f9/f9e3e30b1fb7da07.webp" data-caption=""></p>
+<p>You will see that the image has been mounted and is ready for analysis. Now, you can begin the analysis by clicking the “ANALYZE” button.</p>
+<p><img class="md-image" src="../../assets/media/5a/5a0e9cf01faca839.webp" alt="" width="1600" height="830" loading="lazy" decoding="async" data-full="../../assets/media/5a/5a0e9cf01faca839.webp" data-caption=""></p>
+<h4>Examination &amp; Analysis</h4>
+<p>Once the data source (image) is added, Autopsy will display the file system hierarchy, allowing access to files, folders, and other data. Here, you can inspect files and folders, view text files, preview images, and more. You can also recover deleted files, perform keyword searches, and check file signatures.</p>
+<p>The following menus are available in the Analysis window:</p>
+<p><code>File Analysis Menu</code> provides a detailed examination of the selected file, including the file's content, metadata, and user activities associated with the file. The analysis is critical for understanding the file's origin, creation, modification times, and its role in the case.</p>
+<p><img class="md-image" src="../../assets/media/7a/7af14b8aa752b723.webp" alt="" width="1600" height="595" loading="lazy" decoding="async" data-full="../../assets/media/7a/7af14b8aa752b723.webp" data-caption=""></p>
+<p><code>Keyword Search</code> can be utilized to search for specified keywords or phrases across the entire dataset. This tool is highly useful for quickly locating sensitive information, suspicious terms, or specific patterns. Search results show the location, text, and context of each found item.</p>
+<p>For example, you can search for the term “mimikatz” within the image and list the resulting findings for further examination. Additionally, there are predefined queries available for strings such as “IP, CC, date, SSN Number.”</p>
+<p><img class="md-image" src="../../assets/media/9e/9e7fe79e71fada42.webp" alt="" width="1600" height="672" loading="lazy" decoding="async" data-full="../../assets/media/9e/9e7fe79e71fada42.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/ff/ff76153ecdddb420.webp" alt="" width="1080" height="502" loading="lazy" decoding="async" data-full="../../assets/media/ff/ff76153ecdddb420.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/9c/9cc742f4ce3dc153.webp" alt="" width="1600" height="1013" loading="lazy" decoding="async" data-full="../../assets/media/9c/9cc742f4ce3dc153.webp" data-caption=""></p>
+<p><code>File Type Menu</code> classifies files in the analyzed dataset by type, such as images, videos, documents, and applications. This feature streamlines the review of different file types and is useful for investigating specific file categories or conducting a general data type review.</p>
+<p>First, click on the “Sort Files by Type” to analyze the files in the image.</p>
+<p><img class="md-image" src="../../assets/media/8c/8c926bb7539fb336.webp" alt="" width="1600" height="388" loading="lazy" decoding="async" data-full="../../assets/media/8c/8c926bb7539fb336.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/3c/3c988e0f2a3bbd00.webp" alt="" width="1600" height="1223" loading="lazy" decoding="async" data-full="../../assets/media/3c/3c988e0f2a3bbd00.webp" data-caption=""></p>
+<p><code>Image Details Menu</code> provides details of image files, including sizes, formats, and creation and modification dates. It also allows access to EXIF metadata information.</p>
+<p><img class="md-image" src="../../assets/media/aa/aa6c647dea74b23e.webp" alt="" width="1600" height="1247" loading="lazy" decoding="async" data-full="../../assets/media/aa/aa6c647dea74b23e.webp" data-caption=""></p>
+<p><code>Meta Data Menu</code> examines metadata of files, including timestamps for creation, modification, and access, as well as file ownership and permissions. These details can provide valuable insights into the file's history and usage, showing allocated and free disk space within the image.</p>
+<p><img class="md-image" src="../../assets/media/96/964b3a85eb89bcee.webp" alt="" width="1600" height="1159" loading="lazy" decoding="async" data-full="../../assets/media/96/964b3a85eb89bcee.webp" data-caption=""></p>
+<p><code>Data Unit Menu</code> allows low-level data analysis and lets you examine raw data of the disk or file in hexadecimal or ASCII format. This section is particularly useful for investigating deleted files or hidden data on the disk.</p>
+<p><img class="md-image" src="../../assets/media/62/62712d525040ea84.webp" alt="" width="1600" height="864" loading="lazy" decoding="async" data-full="../../assets/media/62/62712d525040ea84.webp" data-caption=""></p>
+<h4>Reporting</h4>
+<p>After completing your analysis, you can export your findings as a report. The report will include important information related to the analyzed data and can be used in the forensic analysis process.</p>
+<h4>Closing the Case</h4>
+<p>Close the case and save all your findings when you are finished.</p>
+<p>Autopsy offers a wide range of tools and techniques for forensic investigation. It supports different file systems, recovering deleted files, and examining system logs. You may need to use many of these tools during your investigation. The official Autopsy documentation and community forums are additional resources to help learn more.</p>
+<hr>
+<h2 id="section-7-h2-4" class="anchored">Conclusion</h2>
+<p>Digital forensics on Linux systems is crucial for evidence collection, understanding system configurations, and analyzing user activities. Key commands used in the forensic analysis include “uname”, “tcpdump”, “ngrep”, “strings”, and “stat”. These commands can be used to gather system information, monitor network traffic, extract strings of text, and analyze the metadata of files. Specifically, “tcpdump” and “ngrep” are used to detect network security breaches, while “strings” and “stat” are used to examine file contents and access details. Tools like Autopsy support forensic processes with features like extensive file system support, timeline analysis, and keyword searching. These tools are fundamental in forensic operations such as acquiring disk images, recovering deleted files, and thoroughly examining digital evidence. Proper and effective digital forensic analysis is crucial in solving crimes and understanding security breaches.</p>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Advanced Linux Forensics<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/advanced-linux-forensics" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/advanced-linux-forensics" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">8 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Linux Log File Analysis</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">“/var/log/syslog” and “/var/log/messages”</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">“/var/log/auth.log” or “/var/log/secure”</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Linux Log Files Analysis - 2</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">/var/log/audit.log</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">/var/log/boot.log</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">/var/log/dmesg</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Linux Log Files Analysis - 3</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">/var/log/faillog</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">“/var/log/wtmp” and “/var/log/btmp”</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">Conclusion</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Linux Evidence Acquisition with Commands</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">uname</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">tcpdump</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">ngrep</a></li><li><a href="#section-5-h2-4" data-toc-link="section-5-h2-4">strings</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Linux Evidence Acquisition with Commands - 2</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">stat</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">find</a></li><li><a href="#section-6-h2-3" data-toc-link="section-6-h2-3">grep</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Linux Evidence Acquisition with Autopsy</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">Technical Specifications</a></li><li><a href="#section-7-h2-2" data-toc-link="section-7-h2-2">Application</a></li><li><a href="#section-7-h2-3" data-toc-link="section-7-h2-3">Using Autopsy</a></li><li><a href="#section-7-h2-4" data-toc-link="section-7-h2-4">Conclusion</a></li></ol></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Advanced Linux Forensics</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../advanced-event-log-analysis/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Advanced Event Log Analysis</strong></a>
+  <a class="module-nav-link next" href="../advanced-linux-unix-system-security/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Advanced Linux-Unix System Security</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

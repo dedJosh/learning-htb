@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>iOS Forensics · HTB Academy Library</title>
+<meta name="description" content="Digital forensics on Apple mobile devices such as iPhones and iPads is a complex process. On iPhones, digital forensic evidence is typically stored in devices equipped with NAND flash memory. Using physical copying…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">iOS Forensics</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>iOS Forensics</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>iOS Forensics</h1>
+    <p class="module-summary">Digital forensics on Apple mobile devices such as iPhones and iPads is a complex process. On iPhones, digital forensic evidence is typically stored in devices equipped with NAND flash memory. Using physical copying…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>8 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±27 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>23 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>6.038 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="ios-forensics" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/ios-forensics.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Digital forensics on Apple mobile devices such as iPhones and iPads is a complex process. On iPhones, digital forensic evidence is typically stored in devices equipped with NAND flash memory. Using physical copying methods, bit-by-bit copies of this NAND can be obtained.</p>
+<p>iOS devices can provide researchers with a wealth of useful data, including physical and logical data, iTunes/iCloud backup information, Wi-Fi/GPS location data, and Wi-Fi/GPS connection details. Therefore, it is crucial to follow specific procedures when examining iOS devices, and having multiple tools for data extraction and analysis will provide a comprehensive view of the data.</p>
+<p>The study of iOS forensics fundamentally begins with creating a backup of the device on which digital forensics will be performed. Although many paid and free utilities are available for creating this backup, the quickest and easiest method is to use the iTunes software that comes with MacOS. iTunes allows you to create backups of iPhone or iPad devices seamlessly and quickly on both Windows and MacOS systems. It copies everything to your computer and extracts files using a special protocol, making it a safer, less intrusive alternative to physical copying.</p>
+<p>Apple iPhones are powerful mobile devices that can store significant evidence/data to support forensic investigations. From images and videos to documents and emails, iPhones contain invaluable data that can help security forces identify suspects and build cases against them.</p>
+<p>Digital Forensics on an iPhone can be performed in three steps: logical data acquisition, physical data acquisition, and file system data acquisition. Logical acquisition exploits vulnerabilities in the iPhone boot process to create a special RAM disc and access the operating system. Physical data acquisition uses the volatile nature of NAND memory to transfer a complete copy of the operating system to physical memory cards. On the other hand, file system acquisition involves taking a backup of the device and working from that backup.</p>
+<p>This section briefly introduced iOS Forensics. The next section will cover the topic '<code>iOS File System</code>'.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>iOS File System<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>The iOS file system used by Apple devices is proven and reliable today. Unfortunately, this complex and robust design does not make digital forensics easier, but rather more complicated. It is essential that a digital forensics analyst fully understands the iOS file system to overcome the challenges they face during analysis.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">File System Hierarchy</h2>
+<p>The file system hierarchy represents the structure of the directories and files on a computer. The top-level directory, known as the root folder, contains files and subdirectories that are divided into domains based on usage (such as System, Library, Users, and Shared Folders). Accessing these domains using file paths that begin with a forward slash (/) makes it easy to navigate through the hierarchy, simplifying navigation through parent-child relationships in directory structures for applications and file systems.</p>
+<p>Each storage unit is divided into 512-byte logical blocks used by the file system to store and process metadata. Their sizes can be adjusted through partition table settings; furthermore, sparse files allow empty blocks to be used in certain circumstances, which can improve performance on certain systems.</p>
+<p>Files are organized in a tree-like structure, each level representing different granularities. This hierarchical organization allows the file system to provide various file attributes, including permissions and ownership information, to ensure that no information is lost while managing access to files. It also helps track changes made to files to prevent accidental deletions.</p>
+<p>Apple uses a hierarchical file system that combines OS X directories, visible through the Finder, with Unix directories behind the "/bin", "/usr" and "/var" hierarchy. This approach provides user-friendly names for these directories while maintaining the standard Unix file system structure for system software and tools.</p>
+<p>The "APFS B-tree" is a type of Btrfs B-tree. While Btrfs uses a set of manipulation codes for its B-tree, APFS supports multiple B-trees for different types of metadata and includes a <code>space map overflow</code> file that keeps track of which allocation blocks are assigned to which files.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">File System Structure</h2>
+<p>The iOS file system is a fundamental component of Apple’s mobile operating system, designed to manage data efficiently while ensuring security and enhancing the user experience. It has evolved significantly over time, moving from the Hierarchical File System Plus (HFS+) to the Apple File System (APFS), which was introduced in iOS 10.3. APFS offers a range of improvements in data integrity, speed, and storage efficiency, enabling faster and more reliable copying of files and better overall storage management.</p>
+<p>One of the standout features of the iOS file system is its strong emphasis on security and data isolation. Each iOS app operates within its own sandbox, which means it can only access its own files and limited system resources. This isolation not only protects user data but also minimizes the impact of potential malware, safeguarding privacy across the device.</p>
+<p>Data encryption is another key aspect of the iOS file system. iOS automatically encrypts all data stored on devices, working alongside technologies like Touch ID and Face ID to provide an additional layer of security. This encryption ensures that user information remains safe, even if a device is lost or stolen.</p>
+<p>Additionally, iOS supports seamless data backup through iCloud. This feature allows users to easily restore their data, synchronize information across devices, and ensure that important files—such as photos, documents, and app data—are securely stored. The automatic backup functionality enhances the overall user experience, making it simple to keep data safe.</p>
+<p>In summary, the iOS file system is a vital part of Apple’s mobile ecosystem, prioritizing security, data isolation, and user performance. By continually developing its file management technologies, Apple enables users to protect their information effectively and maximize the benefits of their iOS devices. To fully grasp the intricacies of the iOS file system, it’s also helpful to understand the macOS file directory structure, as there are many similarities between the two.</p>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Local macOS File System</h2>
+<p>The macOS file system is designed to provide both users and applications with seamless access to files and resources. Users typically interact with the file system through Finder, which offers a user-friendly interface that simplifies navigation by hiding or renaming certain files and directories. Applications, on the other hand, access the file system through system interfaces that represent the complete structure as it exists on disk.</p>
+<p>The macOS file system is organized into distinct domains, which separate files and resources based on their intended use. This organization helps users focus on specific subsets of files, while also allowing the system to enforce access permissions to protect against unauthorized modifications.</p>
+<p>The <code>User Domain</code> contains resources for logged-in users. This area only shows the current user's home directory. User home directories are in the computer's boot volume or on a network drive. Each user can access and control the files in their home directory.</p>
+<p>The <code>Local Domain</code> contains computer-specific apps and is shared among all users. The local area includes the boot and root directories. The system manages this area, but users with admin rights can add, remove, or modify items.</p>
+<p>The <code>Network Domain</code> contains shared resources like apps and documents. Items in this area are on network file servers and are managed by a network administrator.</p>
+<p>The <code>System Domain</code> includes Apple software. System resources are essential for the system to work. You can't add, remove, or modify items in this area.</p>
+<p>The diagram below shows how the local, system, and user areas relate to the local file system of a macOS installation. (The Network Domain is similar to the local area.) This diagram shows the visible directories. Other directories may be visible or hidden, depending on the user's system.</p>
+<p><img class="md-image" src="../../assets/media/a9/a98fcf9e30d8512c.webp" alt="" width="689" height="1253" loading="lazy" decoding="async" data-full="../../assets/media/a9/a98fcf9e30d8512c.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemOverview/FileSystemOverview.html" target="_blank" rel="noopener noreferrer">https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemOverview/FileSystemOverview.html</a> )</p>
+<p>As described above, this structure is divided into logical domains and looks like the table below on disk:</p>
+<p><img class="md-image" src="../../assets/media/07/07b99b6b6abb4cb6.webp" alt="" width="1042" height="807" loading="lazy" decoding="async" data-full="../../assets/media/07/07b99b6b6abb4cb6.webp" data-caption=""></p>
+<p>A directory is created under “/Users” for each user in the system. This directory also contains the following default folders:</p>
+<ul>
+<li>
+<p><code>Applications</code> : Contains user-specific applications.</p>
+</li>
+<li>
+<p><code>Desktop</code> : Contains items on the user’s desktop.</p>
+</li>
+<li>
+<p><code>Documents</code> : Contains the user’s documents and files.</p>
+</li>
+<li>
+<p><code>Downloads</code> : Contains downloaded files.</p>
+</li>
+<li>
+<p><code>Library</code> : Contains user-specific application files (hidden in macOS 10.7 and later).</p>
+</li>
+<li>
+<p><code>Movies</code> : Contains the user’s video files.</p>
+</li>
+<li>
+<p><code>Music</code> : Contains the user’s music files.</p>
+</li>
+<li>
+<p><code>Pictures</code> : Contains the user’s photos.</p>
+</li>
+<li>
+<p><code>Public</code> : Contains content the user wishes to share.</p>
+</li>
+<li>
+<p><code>Sites</code> : Contains web pages used by the user’s personal site. (Web Sharing must be enabled to view these pages.)</p>
+</li>
+</ul>
+<p>As may be observed in the descriptions above, a system directory for the library is provided, as are directories for each user. This structure serves as the foundation for Apple's sandbox application.</p>
+<hr>
+<h2 id="section-2-h2-4" class="anchored">App Sandbox</h2>
+<p>The App Sandbox is a security mechanism Apple uses in its iOS and macOS operating systems to ensure application security and protect user data. It gives applications limited and controlled access to system resources, other applications' data, and user data. The sandbox runs each application in its isolated environment, preventing potentially harmful activity from affecting others and maintaining the system's overall security.</p>
+<p>The App Sandbox allows each application to have its own file system space, network access, and permissions to use user data and other system resources. However, these permissions are restricted within predefined rules according to the application's needs. For example, an application that wants to access a user's photos must first obtain the user's permission. Furthermore, access is limited to the permitted data.</p>
+<p>The sandbox enforces the following security principles:</p>
+<ul>
+<li>
+<p><code>Principle of Least Privilege</code>: Applications have access rights only to the minimum system resources necessary to perform their functions, reducing the potential for applications to harm the system.</p>
+</li>
+<li>
+<p><code>Protection of User Data</code>: Access to users' personal data is granted only with the user’s explicit consent and when necessary. Inter-application data sharing is done through secure mechanisms controlled by the user or the system.</p>
+</li>
+<li>
+<p><code>Isolation</code>: Applications are isolated from one another and the system, preventing one application from accessing other applications' data or critical system components which helps limit the damage from security vulnerabilities that may occur in one application.</p>
+</li>
+<li>
+<p><code>Firewall</code>: The sandbox controls data exchange over the network, allowing only secure and permitted connections. This helps prevent malicious network activities.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/28/28ca04d26a26ba03.webp" alt="" width="1600" height="1249" loading="lazy" decoding="async" data-full="../../assets/media/28/28ca04d26a26ba03.webp" data-caption=""></p>
+<p>App Sandbox enables developers to design secure and user-friendly applications while protecting user privacy and data security. It is a cornerstone of the security architecture in Apple’s iOS and macOS ecosystems and plays an important role in building user trust. The sandbox mechanism is an effective method developed to meet the complex security needs of modern operating systems and serves as a bridge that builds trust between users and developers.</p>
+<p>On the other hand, the sandboxing mechanism also complicates the digital forensics analysis processes, making it challenging for analysts to access the data they need.</p>
+<hr>
+<h2 id="section-2-h2-5" class="anchored">Conclusion</h2>
+<p>Understanding and mastering this structure is important since all Apple devices use the same file system and file/directory structure. This section covered the hierarchy, structure, and App Sandbox feature of the iOS file system. The next section will discuss <code>Handling Locked Backups.</code></p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Handling Locked Backups<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Apple devices provide a highly secure working environment. Data security is one of Apple's most important commitments, so they employ advanced security algorithms. These methods and algorithms offer users high-level security, but they complicate matters for digital forensics analysts.</p>
+<p>In these cases, it is essential to obtain the required legal authorisation before beginning the analysis process. Otherwise, in the attempt to uncover a cyber incident, we risk becoming complicit in the incident ourselves. Privacy and data protection legislation must be complied with. The applicable laws may differ depending on location. It is therefore advisable to research these in advance and ensure that all conditions are met.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Passwords for Backups</h2>
+<p>To access an encrypted backup, one must first know or bypass the password. In such a case, the first approach is undoubtedly to ask the device owner for access approval and credentials. If the device you are examining is one that has been subjected to a cyber attack, obtaining this information may not be a problem. On the other hand, if the device you are examining has been used by an attacker for cyber attack purposes, it is likely that accessing these credentials will not be easy.</p>
+<p>For an iOS backup, you will probably need two different passwords. The first is the password of the device from which the backup was taken. This password is also used by the user to unlock the screen. In addition, Apple allows for a second password protection for encrypting the backup data when taking a backup which can be seen below:</p>
+<p><img class="md-image" src="../../assets/media/d4/d44d5c0b98eae472.webp" alt="" width="1560" height="898" loading="lazy" decoding="async" data-full="../../assets/media/d4/d44d5c0b98eae472.webp" data-caption=""></p>
+<p>Backups taken with this option cannot be opened without knowing the password. Therefore, the data inside cannot be examined. It is important to note that since iOS 13, if you take a backup without selecting the "Encrypt local backup" option, the following data will not be included in the backup:</p>
+<ul>
+<li>
+<p>Your saved passwords</p>
+</li>
+<li>
+<p>Wi-Fi settings</p>
+</li>
+<li>
+<p>Website history</p>
+</li>
+<li>
+<p>Health data</p>
+</li>
+<li>
+<p>Call history</p>
+</li>
+</ul>
+<p>Therefore, especially for digital forensics, it is crucial to check the "Encrypt local backup" option to obtain data such as "Call History" and "Website History."</p>
+<h4>BruteForce Attacks</h4>
+<p>In any situation where the password is unknown, the only method left is brute force attacks. At this stage of the process, it would be wise to consult professional companies that offer such services as a service model. Apple explains this situation in its documentation as follows:</p>
+<p><code>“</code> <code>Backup keybag is created when an encrypted backup is made by iTunes and stored on the computer to which the device is backed up. A new keybag is created with a new set of keys, and the backed-up data is re-encrypted to these new keys. As explained previously, non-migratory Keychain items remain iOS Security wrapped with the UID-derived key, allowing them to be restored to the device they were originally backed up from, but rendering them inaccessible on a different device.</code></p>
+<p><code>The keybag is protected with the password set in iTunes, run through 10 million iterations of PBKDF2. Despite this large iteration count, there’s no tie to a specific device, and therefore a brute-force attack parallelized across many computers could theoretically be attempted on the backup keybag. This threat can be mitigated with a sufficiently strong password.</code></p>
+<p><code>If a user chooses not to encrypt an iTunes backup, the backup files aren’t encrypted regardless of their Data Protection class, but the Keychain remains protected with a UID-derived key. This is why Keychain items migrate to a new device only if a backup password is set.“ (Source: apple.com)</code></p>
+<p>To summarize, the keys used when taking a backup are stored in a file called "Manifest.plist," and the password used when taking the backup only encrypts these keys. In other words, the data that needs to be decrypted is not a backup file that is gigabytes in size, but a few kilobytes of a key file.</p>
+<p>So, where can we find this file? In current MacOS versions, backup files are stored in the directory: “/users//Library/Application Support/MobileSync/Backup”.</p>
+<p><img class="md-image" src="../../assets/media/16/16117ccf60647f03.webp" alt="" width="1557" height="259" loading="lazy" decoding="async" data-full="../../assets/media/16/16117ccf60647f03.webp" data-caption=""></p>
+<p>In each folder of this directory, there is a different backup content, and as seen in the image below, one of these is the “Manifest.plist” file:</p>
+<p><img class="md-image" src="../../assets/media/2b/2b76513f9d66c688.webp" alt="" width="1363" height="762" loading="lazy" decoding="async" data-full="../../assets/media/2b/2b76513f9d66c688.webp" data-caption=""></p>
+<p>We must extract the required hash from this "Manifest.plist" file. Open your Kali machine and download the Perl script from “ <a href="https://github.com/philsmd/itunes_backup2hashcat" target="_blank" rel="noopener noreferrer">https://github.com/philsmd/itunes_backup2hashcat</a> ”. This script will generate the hash that will be used in the brute force attack on the "Manifest.plist" file. Copy the downloaded script file and the “Manifest.plist” file to the same directory. Then, execute the following command:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">./itunes_backup2hashcat.pl Manifest.plist | tee captured_hashes.txt
+</code></pre></div><p>The hash file will be saved as "captured_hashes.txt" if everything goes well.</p>
+<p><img class="md-image" src="../../assets/media/ac/ac866b43d6a25514.webp" alt="" width="1556" height="198" loading="lazy" decoding="async" data-full="../../assets/media/ac/ac866b43d6a25514.webp" data-caption=""></p>
+<p>A close examination of the initial segment of the hash file reveals a value beginning with "$itunes_backup$9." The '9' here indicates the iOS version to which the backup belongs. We must keep this information in mind and look at the Hashcat documentation we will use for password cracking.</p>
+<p>There is a list of which algorithm Hashcat should use for which mode at the following web address:</p>
+<p><code>Hashcat Documentation</code> : <a href="https://hashcat.net/wiki/doku.php?id=hashcat" target="_blank" rel="noopener noreferrer">https://hashcat.net/wiki/doku.php?id=hashcat</a></p>
+<p>The key part of this documentation is shown below:</p>
+<p><img class="md-image" src="../../assets/media/95/95c6f9ba57b129ac.webp" alt="" width="1207" height="79" loading="lazy" decoding="async" data-full="../../assets/media/95/95c6f9ba57b129ac.webp" data-caption=""></p>
+<p>We must use attack mode 14700, which corresponds to the hash we have for brute force attacks with HashCat. Use the command below to perform the brute force attack:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">hashcat -a 3 -m 14700&nbsp; --increment captured_hashes.txt
+</code></pre></div><p><img class="md-image" src="../../assets/media/68/688a334318682ae7.webp" alt="" width="1600" height="689" loading="lazy" decoding="async" data-full="../../assets/media/68/688a334318682ae7.webp" data-caption=""></p>
+<p>At this point, the hash cracking process will begin, and the time it takes can vary significantly based on the length and complexity of the password. Additionally, the performance of the hardware you’re using for cracking can also impact how long it takes—both positively and negatively. To speed things up, you can use hashcat's mask parameters or create your own wordlists to guide the cracking process. It's important to note that standard desktop systems are often inadequate for these kinds of operations. In professional environments, powerful setups with multiple GPUs running in parallel are typically used for such tasks.</p>
+<p>Next, let’s explore how we can work with the backup files we've successfully accessed using the methods we've discussed.</p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Conclusion</h2>
+<p>Apple devices have robust data protection, so accessing the data may require very advanced hardware or significant processing power in some cases. In such situations, you should definitely seek professional help. If you don't know what you're doing, you could make the data inaccessible.</p>
+<p>In this section, we discussed digital forensics work on locked iOS backup files. The next section will cover the topic of <code>Handling iCloud Data</code>.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Handling iCloud Data<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Apple utilizes iCloud, a cloud service designed to store and synchronize user information, including media files, app data, device backups, and health information. Given the sensitive nature of this data, Apple employs robust encryption methods and offers two-factor authentication (2FA) on its servers. However, it's important to note that not all iCloud data is protected by end-to-end encryption; Apple retains access to certain sections when necessary.</p>
+<p>With Advanced Data Protection enabled, encryption keys are stored on a trusted device instead of iCloud. This means that account access is contingent on having the physical device or the iCloud account credentials. While this enhances privacy, it can create challenges when applications do not fully support iCloud integration. For example, Apple's Notes app will not upload data if it exceeds the storage quota, which is a common issue given that many users have less than 5GB of free space available in their accounts.</p>
+<p>All these features can significantly hinder a DFIR analyst’s ability to conduct forensic work on iCloud, as they may prevent experts from downloading iOS backups and accessing critical information.</p>
+<p>Apple places several requirements on accessing iCloud services, such as signed certificates and approved developer status, leaving no open-source or free options available. You can apply to the “Apple Developer” program to obtain the necessary signatures and access rights for developing and distributing your applications, but this option won’t be available for those not registered in the Developer program.</p>
+<p>For these reasons, turning to commercial products is often a quicker and more cost-effective solution. Some of these products are detailed below:</p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">ElcomSoft Phone Breaker</h2>
+<p><img class="md-image" src="../../assets/media/83/8368ea81916de359.webp" alt="" width="1387" height="872" loading="lazy" decoding="async" data-full="../../assets/media/83/8368ea81916de359.webp" data-caption=""></p>
+<p>( Image Source: elcomsoft.com)</p>
+<p>By default, iCloud backups are enabled and automatically created each day when users charge their devices while connected to Wi-Fi. These backups store a significant amount of data, including information from third-party applications. Unlike local backups created by iTunes, iCloud backups cannot be encrypted with passwords. Apple does not provide a direct way to download iCloud backups other than by restoring them to a new device. However, users can retrieve backups from their Apple account using third-party tools such as Elcomsoft Phone Breaker.</p>
+<p>Downloading a large iCloud backup for the first time can take several hours, but subsequent updates are faster due to their incremental nature. For those who need faster access, Elcomsoft Phone Breaker allows users to selectively capture specific data, bypassing files that take longer to download, such as music and videos. Essential information such as messages, attachments, phone settings, call logs, contacts, notes, calendar, email settings, and camera roll data can be pre-selected and downloaded in minutes, providing investigators with near real-time access to critical information. (Source: elcomsoft.com)</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Magnet AXIOM</h2>
+<p>Performing forensic examinations on Apple devices is often challenging for digital forensics specialists due to the high level of security implemented on Apple devices. Consequently, the security measures and features protecting these devices limit analysts' ability to perform thorough analysis. Apple maintains a strict stance on unlocking its devices, even in legal cases. However, analysts need to continue their investigation, which creates a need for various tools that can bypass security barriers. One such tool is commercial software called Magnet AXIOM.</p>
+<p>Magnet AXIOM provides comprehensive support for multiple legal avenues to assist forensic examiners in acquiring and analyzing data from Apple devices. Since AXIOM 3.5, the software has supported Apple Warrant Returns, and with the release of AXIOM 5.9, examiners can now acquire <a href="https://www.magnetforensics.com/blog/forensic-analysis-of-icloud-backups-up-to-ios15/" target="_blank" rel="noopener noreferrer">iCloud backups</a> for devices up to and including iOS 15 using user credentials. By accessing these iCloud backups, investigators could find data related to the following:</p>
+<ul>
+<li>
+<p>App data</p>
+</li>
+<li>
+<p>Apple Watch backups</p>
+</li>
+<li>
+<p>Device settings</p>
+</li>
+<li>
+<p>Home screen and app organization</p>
+</li>
+<li>
+<p>iMessage, SMS, and MMS messages</p>
+</li>
+<li>
+<p>Photos and videos on your iPhone, iPad, and iPod touch2</p>
+</li>
+<li>
+<p>Purchase history from Apple services</p>
+</li>
+<li>
+<p>Ringtones</p>
+</li>
+<li>
+<p>Visual Voicemail password</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/2c/2cc2b20453864c51.webp" alt="" width="1224" height="638" loading="lazy" decoding="async" data-full="../../assets/media/2c/2cc2b20453864c51.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://www.magnetforensics.com" target="_blank" rel="noopener noreferrer">https://www.magnetforensics.com</a> )</p>
+<p>Now that the methodology for accessing backups on both physical devices and in the Apple Cloud environment has been established, the next step is to analyze the backup files obtained.</p>
+<p>In this section, we introduced the subject of digital forensic investigations involving iCloud data. In the upcoming section, we will explore the topic of <code>Files in Backup Data</code> in detail.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Files in Backup Data<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In this section, we will examine what is included in the backups obtained from physical devices or iCloud. There are various methods and many applications you can use for this analysis. After reviewing the files within the backup, we will use the “iOSbackup” library developed for Python3 in the next section.</p>
+<p>Let's begin by exploring the files contained in an iOS backup. In an iOS backup directory, you will find the following files in addition to the data areas:</p>
+<ul>
+<li>
+<p>Info.plist File</p>
+</li>
+<li>
+<p>Manifest.plist File</p>
+</li>
+<li>
+<p>Status.plist File</p>
+</li>
+<li>
+<p>Manifest.db File</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Info.plist File</h2>
+<p>It contains device details such as the device name, build version, IMEI, phone number, last backup date, product version, product type, serial number, synchronization settings, and the names of installed applications, all stored in cleartext. The image below shows the top section of the “Info.plist” file content:</p>
+<p><img class="md-image" src="../../assets/media/aa/aaa4b67deeda5ae4.webp" alt="" width="1396" height="1124" loading="lazy" decoding="async" data-full="../../assets/media/aa/aaa4b67deeda5ae4.webp" data-caption=""></p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Manifest.plist File</h2>
+<p>The "Manifest.plist" file contains information about the backup itself. This file is typically in binary format, so you can't examine it with a text editor. However, if you want to inspect it manually, you can convert it to XML format using the "plutil" command in macOS. Once converted to XML, you can examine it with a text editor. Run the following command in the directory where the file is located to perform the conversion:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">plutil -convert xml1 Manifest.plist
+</code></pre></div><p>To convert it back to binary format, execute this command:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">plutil -convert binary1 Manifest.plist
+</code></pre></div><p>Now, let's inspect the file content.</p>
+<p>Information about the applications on the device is organized under the “Applications” key:</p>
+<p><img class="md-image" src="../../assets/media/0a/0a7dda1d298c103e.webp" alt="" width="1088" height="1372" loading="lazy" decoding="async" data-full="../../assets/media/0a/0a7dda1d298c103e.webp" data-caption=""></p>
+<p>Further down in the file, you’ll find details related to the backup, such as whether the backup is password-protected and whether a PassCode is set on the device, stored within the “BackupKeyBag” structure.</p>
+<p><img class="md-image" src="../../assets/media/10/102b53a784ad0ebc.webp" alt="" width="614" height="1212" loading="lazy" decoding="async" data-full="../../assets/media/10/102b53a784ad0ebc.webp" data-caption=""></p>
+<p>The “Lockdown” key section contains data such as the device's name, model, software, and build versions. There are also entries related to installed applications.</p>
+<p><img class="md-image" src="../../assets/media/0e/0e62404190663210.webp" alt="" width="816" height="1214" loading="lazy" decoding="async" data-full="../../assets/media/0e/0e62404190663210.webp" data-caption=""></p>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">Status.plist File</h2>
+<p>The “Status.plist” file is also in binary format, and contains information about whether the backup is full or partial, the version number of the backup created, and the device UUID.</p>
+<p>It’s worth noting that iOS backups have different versions, each with its specifications. The version number here hints at how to interpret the rest of the backup. For example, in version “2.4,” all files are stored in the same directory, whereas in version “3.2,” files are organized into directories that start with the first two characters of the file name.</p>
+<hr>
+<h2 id="section-5-h2-4" class="anchored">Manifest.db File</h2>
+<p>The “Manifest.db” file is an SQLite database that contains two different tables:</p>
+<ul>
+<li>
+<p>Files</p>
+</li>
+<li>
+<p>Properties</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/ef/ef688f724f591c5d.webp" alt="" width="1282" height="608" loading="lazy" decoding="async" data-full="../../assets/media/ef/ef688f724f591c5d.webp" data-caption=""></p>
+<p>The <code>Files</code> table holds information about each file copied from the device during the backup process, including the source file, location within the backup, domain information of the file, and whether the item is a file or a directory.</p>
+<p><code>Note</code> : In the image below, those with “flags=1” indicate files, while “flags=2” indicates directories.</p>
+<p><img class="md-image" src="../../assets/media/6a/6a5caca2ecaeae1d.webp" alt="" width="1600" height="394" loading="lazy" decoding="async" data-full="../../assets/media/6a/6a5caca2ecaeae1d.webp" data-caption=""></p>
+<p>In this section, we have discussed the files included in an iOS backup. The next section in the module will be titled <code>Handling Backup Data".</code></p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Handling Backup Data<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-6-h2-1" class="anchored">iOSbackup Library</h2>
+<p>The iOSbackup library is designed to work with Python versions 3.7 and above. At the time of writing, it works seamlessly with backups from iOS 10 to iOS 15, making it a very useful tool.</p>
+<p>Before getting started with iOSbackup, you will need to install the library on your system. You can do this by running one of the following commands:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">pip3 install iOSbackup --user
+</code></pre></div><div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">pip3 install iOSbackup
+</code></pre></div><p><img class="md-image" src="../../assets/media/b5/b56eaa46588486f7.webp" alt="" width="1549" height="540" loading="lazy" decoding="async" data-full="../../assets/media/b5/b56eaa46588486f7.webp" data-caption=""></p>
+<p>Once installed, open the Python 3 interactive console and verify everything is set up correctly. You can launch the interactive console by typing <code>python3</code></p>
+<p>and press Enter. The console will then wait for user commands:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">Python <span class="hljs-number">3.11</span><span class="hljs-number">.7</span> (main, Dec <span class="hljs-number">15</span> <span class="hljs-number">2023</span>, <span class="hljs-number">12</span>:09:04) [Clang <span class="hljs-number">14.0</span><span class="hljs-number">.6</span> ] on darwin
+<span class="hljs-type">Type</span> <span class="hljs-string">"help"</span>, <span class="hljs-string">"copyright"</span>, <span class="hljs-string">"credits"</span> <span class="hljs-keyword">or</span> <span class="hljs-string">"license"</span> <span class="hljs-keyword">for</span> more information.
+&gt;&gt;&gt;
+</code></pre></div><p>The first step is to import the previously installed iOSbackup library into your project. Type the following command at the console prompt (indicated by &gt;&gt;&gt;) and press Enter:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-keyword">from</span> iOSbackup <span class="hljs-keyword">import</span> iOSbackup
+</code></pre></div><div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">Python <span class="hljs-number">3.11</span><span class="hljs-number">.7</span> (main, Dec <span class="hljs-number">15</span> <span class="hljs-number">2023</span>, <span class="hljs-number">12</span>:09:04) [Clang <span class="hljs-number">14.0</span><span class="hljs-number">.6</span> ] on darwin
+<span class="hljs-type">Type</span> <span class="hljs-string">"help"</span>, <span class="hljs-string">"copyright"</span>, <span class="hljs-string">"credits"</span> <span class="hljs-keyword">or</span> <span class="hljs-string">"license"</span> <span class="hljs-keyword">for</span> more information.
+<span class="hljs-meta">&gt;&gt;&gt; </span><span class="hljs-keyword">from</span> iOSbackup <span class="hljs-keyword">import</span> iOSbackup
+&gt;&gt;&gt;
+</code></pre></div><p>If the command executes correctly without error messages, the console will prompt you again for user input. The next step is to call the “getDeviceList()” function of the iOSbackup library to display the list of backups on the system.</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">iOSbackup.<span class="hljs-title function_ invoke__">getDeviceList</span>()
+</code></pre></div><p>After running the command, the output will display a list similar to the following:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">Python <span class="hljs-number">3.11</span><span class="hljs-number">.7</span> (main, Dec <span class="hljs-number">15</span> <span class="hljs-number">2023</span>, <span class="hljs-number">12</span>:09:04) [Clang <span class="hljs-number">14.0</span><span class="hljs-number">.6</span> ] on darwin
+<span class="hljs-type">Type</span> <span class="hljs-string">"help"</span>, <span class="hljs-string">"copyright"</span>, <span class="hljs-string">"credits"</span> <span class="hljs-keyword">or</span> <span class="hljs-string">"license"</span> <span class="hljs-keyword">for</span> more information.
+<span class="hljs-meta">&gt;&gt;&gt; </span><span class="hljs-keyword">from</span> iOSbackup <span class="hljs-keyword">import</span> iOSbackup
+<span class="hljs-meta">&gt;&gt;&gt; </span>iOSbackup.<span class="hljs-title function_ invoke__">getDeviceList</span>()
+[{<span class="hljs-string">'udid'</span>: <span class="hljs-string">'00000000-000000040FF300DD'</span>, <span class="hljs-string">'name'</span>: <span class="hljs-string">'iPad (3)'</span>, <span class="hljs-string">'ios'</span>: <span class="hljs-string">'17.0.3'</span>, <span class="hljs-string">'serial'</span>: <span class="hljs-string">'LETSDEFEND001'</span>, <span class="hljs-string">'type'</span>: <span class="hljs-string">'iPad8,3'</span>, <span class="hljs-string">'encrypted'</span>: <span class="hljs-literal">False</span>, <span class="hljs-string">'passcodeSet'</span>: <span class="hljs-literal">True</span>, <span class="hljs-string">'date'</span>: datetime.<span class="hljs-title function_ invoke__">datetime</span>(<span class="hljs-number">2024</span>, <span class="hljs-number">2</span>, <span class="hljs-number">15</span>, <span class="hljs-number">11</span>, <span class="hljs-number">53</span>, <span class="hljs-number">43</span>, <span class="hljs-number">299197</span>, tzinfo=datetime.<span class="hljs-property">timezone</span>.<span class="hljs-property">utc</span>)}, {<span class="hljs-string">'udid'</span>: <span class="hljs-string">'00000000-00000004DD50CDDE'</span>, <span class="hljs-string">'name'</span>: <span class="hljs-string">'iPhone-1'</span>, <span class="hljs-string">'ios'</span>: <span class="hljs-string">'17.1.1'</span>, <span class="hljs-string">'serial'</span>: <span class="hljs-string">'LETSDEFEND02'</span>, <span class="hljs-string">'type'</span>: <span class="hljs-string">'iPhone15,3'</span>, <span class="hljs-string">'encrypted'</span>: <span class="hljs-literal">False</span>, <span class="hljs-string">'passcodeSet'</span>: <span class="hljs-literal">True</span>, <span class="hljs-string">'date'</span>: datetime.<span class="hljs-title function_ invoke__">datetime</span>(<span class="hljs-number">2024</span>, <span class="hljs-number">1</span>, <span class="hljs-number">31</span>, <span class="hljs-number">11</span>, <span class="hljs-number">8</span>, <span class="hljs-number">58</span>, <span class="hljs-number">816014</span>, tzinfo=datetime.<span class="hljs-property">timezone</span>.<span class="hljs-property">utc</span>)}]
+&gt;&gt;&gt;
+</code></pre></div><p>A careful examination of the output reveals that there are two backups in the system: one associated with the device named "iPad (3)" with the serial number "LETSDEFEND001," and the other with the device called "iPhone-1" with the serial number "LETSDEFEND02."</p>
+<p>After viewing the device backup list, you can proceed to the information-gathering phase for the identified device. First, specify the device you are working with:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">bck=iOSbackup(udid=<span class="hljs-string">"00000000-00000004DD50CDDE"</span>)
+</code></pre></div><div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">Python <span class="hljs-number">3.11</span><span class="hljs-number">.7</span> (main, Dec <span class="hljs-number">15</span> <span class="hljs-number">2023</span>, <span class="hljs-number">12</span>:09:04) [Clang <span class="hljs-number">14.0</span><span class="hljs-number">.6</span> ] on darwin
+<span class="hljs-type">Type</span> <span class="hljs-string">"help"</span>, <span class="hljs-string">"copyright"</span>, <span class="hljs-string">"credits"</span> <span class="hljs-keyword">or</span> <span class="hljs-string">"license"</span> <span class="hljs-keyword">for</span> more information.
+<span class="hljs-meta">&gt;&gt;&gt; </span><span class="hljs-keyword">from</span> iOSbackup <span class="hljs-keyword">import</span> iOSbackup
+<span class="hljs-meta">&gt;&gt;&gt; </span>iOSbackup.<span class="hljs-title function_ invoke__">getDeviceList</span>()
+[{<span class="hljs-string">'udid'</span>: <span class="hljs-string">'00000000-000000040FF300DD'</span>, <span class="hljs-string">'name'</span>: <span class="hljs-string">'iPad (3)'</span>, <span class="hljs-string">'ios'</span>: <span class="hljs-string">'17.0.3'</span>, <span class="hljs-string">'serial'</span>: <span class="hljs-string">'LETSDEFEND001'</span>, <span class="hljs-string">'type'</span>: <span class="hljs-string">'iPad8,3'</span>, <span class="hljs-string">'encrypted'</span>: <span class="hljs-literal">False</span>, <span class="hljs-string">'passcodeSet'</span>: <span class="hljs-literal">True</span>, <span class="hljs-string">'date'</span>: datetime.<span class="hljs-title function_ invoke__">datetime</span>(<span class="hljs-number">2024</span>, <span class="hljs-number">2</span>, <span class="hljs-number">15</span>, <span class="hljs-number">11</span>, <span class="hljs-number">53</span>, <span class="hljs-number">43</span>, <span class="hljs-number">299197</span>, tzinfo=datetime.<span class="hljs-property">timezone</span>.<span class="hljs-property">utc</span>)}, {<span class="hljs-string">'udid'</span>: <span class="hljs-string">'00000000-00000004DD50CDDE'</span>, <span class="hljs-string">'name'</span>: <span class="hljs-string">'iPhone-1'</span>, <span class="hljs-string">'ios'</span>: <span class="hljs-string">'17.1.1'</span>, <span class="hljs-string">'serial'</span>: <span class="hljs-string">'LETSDEFEND02'</span>, <span class="hljs-string">'type'</span>: <span class="hljs-string">'iPhone15,3'</span>, <span class="hljs-string">'encrypted'</span>: <span class="hljs-literal">False</span>, <span class="hljs-string">'passcodeSet'</span>: <span class="hljs-literal">True</span>, <span class="hljs-string">'date'</span>: datetime.<span class="hljs-title function_ invoke__">datetime</span>(<span class="hljs-number">2024</span>, <span class="hljs-number">1</span>, <span class="hljs-number">31</span>, <span class="hljs-number">11</span>, <span class="hljs-number">8</span>, <span class="hljs-number">58</span>, <span class="hljs-number">816014</span>, tzinfo=datetime.<span class="hljs-property">timezone</span>.<span class="hljs-property">utc</span>)}]
+<span class="hljs-meta">&gt;&gt;&gt; </span>bck=iOSbackup(udid=<span class="hljs-string">"00000000-00000004DD50CDDE"</span>)
+&gt;&gt;&gt;
+</code></pre></div><p>After running this command, you can use the “bck” object to access the device associated with the UID "00000000-00000004DD50CDDE."</p>
+<p><code>Note</code> : If the backup file is not in the standard directory or you are working with a backup directory moved to another location, you will need to specify the directory using the “backuproot=” parameter.</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">bck=iOSbackup(
+                    udid=<span class="hljs-string">"00456030-000E4412342802E"</span>,
+                    cleartextpassword=<span class="hljs-string">"mypassword"</span>,
+                    backuproot=<span class="hljs-string">'/path/to/backup/directory'</span>
+)
+</code></pre></div><p>To retrieve information about the device, you first need to define a key file containing the names of the fields for the required information. Then, you can print the content of these keys to the screen:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">Python <span class="hljs-number">3.11</span><span class="hljs-number">.7</span> (main, Dec <span class="hljs-number">15</span> <span class="hljs-number">2023</span>, <span class="hljs-number">12</span>:09:04) [Clang <span class="hljs-number">14.0</span><span class="hljs-number">.6</span> ] on darwin
+<span class="hljs-type">Type</span> <span class="hljs-string">"help"</span>, <span class="hljs-string">"copyright"</span>, <span class="hljs-string">"credits"</span> <span class="hljs-keyword">or</span> <span class="hljs-string">"license"</span> <span class="hljs-keyword">for</span> more information.
+<span class="hljs-meta">&gt;&gt;&gt; </span><span class="hljs-keyword">from</span> iOSbackup <span class="hljs-keyword">import</span> iOSbackup
+<span class="hljs-meta">&gt;&gt;&gt; </span>iOSbackup.<span class="hljs-title function_ invoke__">getDeviceList</span>()
+[{<span class="hljs-string">'udid'</span>: <span class="hljs-string">'00000000-000000040FF300DD'</span>, <span class="hljs-string">'name'</span>: <span class="hljs-string">'iPad (3)'</span>, <span class="hljs-string">'ios'</span>: <span class="hljs-string">'17.0.3'</span>, <span class="hljs-string">'serial'</span>: <span class="hljs-string">'LETSDEFEND001'</span>, <span class="hljs-string">'type'</span>: <span class="hljs-string">'iPad8,3'</span>, <span class="hljs-string">'encrypted'</span>: <span class="hljs-literal">False</span>, <span class="hljs-string">'passcodeSet'</span>: <span class="hljs-literal">True</span>, <span class="hljs-string">'date'</span>: datetime.<span class="hljs-title function_ invoke__">datetime</span>(<span class="hljs-number">2024</span>, <span class="hljs-number">2</span>, <span class="hljs-number">15</span>, <span class="hljs-number">11</span>, <span class="hljs-number">53</span>, <span class="hljs-number">43</span>, <span class="hljs-number">299197</span>, tzinfo=datetime.<span class="hljs-property">timezone</span>.<span class="hljs-property">utc</span>)}, {<span class="hljs-string">'udid'</span>: <span class="hljs-string">'00000000-00000004DD50CDDE'</span>, <span class="hljs-string">'name'</span>: <span class="hljs-string">'iPhone-1'</span>, <span class="hljs-string">'ios'</span>: <span class="hljs-string">'17.1.1'</span>, <span class="hljs-string">'serial'</span>: <span class="hljs-string">'LETSDEFEND02'</span>, <span class="hljs-string">'type'</span>: <span class="hljs-string">'iPhone15,3'</span>, <span class="hljs-string">'encrypted'</span>: <span class="hljs-literal">False</span>, <span class="hljs-string">'passcodeSet'</span>: <span class="hljs-literal">True</span>, <span class="hljs-string">'date'</span>: datetime.<span class="hljs-title function_ invoke__">datetime</span>(<span class="hljs-number">2024</span>, <span class="hljs-number">1</span>, <span class="hljs-number">31</span>, <span class="hljs-number">11</span>, <span class="hljs-number">8</span>, <span class="hljs-number">58</span>, <span class="hljs-number">816014</span>, tzinfo=datetime.<span class="hljs-property">timezone</span>.<span class="hljs-property">utc</span>)}]
+<span class="hljs-meta">&gt;&gt;&gt; </span>bck=iOSbackup(udid=<span class="hljs-string">"00000000-00000004DD50CDDE"</span>)
+<span class="hljs-meta">&gt;&gt;&gt; </span>infoKeys=[
+<span class="hljs-meta">... </span>  <span class="hljs-string">'Build Version'</span>, <span class="hljs-string">'Device Name'</span>, <span class="hljs-string">'Display Name'</span>, <span class="hljs-string">'GUID'</span>, <span class="hljs-string">'ICCID'</span>,
+<span class="hljs-meta">... </span>  <span class="hljs-string">'IMEI'</span>, <span class="hljs-string">'IMEI 2'</span>, <span class="hljs-string">'Last Backup Date'</span>,  <span class="hljs-string">'Phone Number'</span>,
+<span class="hljs-meta">... </span>  <span class="hljs-string">'Product Name'</span>, <span class="hljs-string">'Product Type'</span>, <span class="hljs-string">'Product Version'</span>, <span class="hljs-string">'Serial Number'</span>,
+<span class="hljs-meta">... </span>  <span class="hljs-string">'Target Identifier'</span>, <span class="hljs-string">'Target Type'</span>, <span class="hljs-string">'Unique Identifier'</span>,
+<span class="hljs-meta">... </span>  <span class="hljs-string">'macOS Build Version'</span>, <span class="hljs-string">'macOS Version'</span>
+<span class="hljs-meta">... </span>]
+<span class="hljs-meta">&gt;&gt;&gt; </span><span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> infoKeys:
+<span class="hljs-meta">... </span>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f'<span class="hljs-subst">{i}</span>: <span class="hljs-subst">{bck.info[i]}</span>'</span>)
+...
+Build Version: 21B91
+Device Name: iPhone-<span class="hljs-number">1</span>
+Display Name: iPhone-<span class="hljs-number">1</span>
+GUID: LETSDEFEND_REDACTED
+ICCID: 89_LETSDEFEND_REDACTED_11
+IMEI: <span class="hljs-number">000000000000000</span>
+IMEI <span class="hljs-number">2</span>: <span class="hljs-number">000000000000000</span>
+Last Backup Date: <span class="hljs-number">2024</span>-01-<span class="hljs-number">31</span> <span class="hljs-number">11</span>:09:06
+Phone Number: +<span class="hljs-number">1</span> (<span class="hljs-number">555</span>) <span class="hljs-number">555</span> <span class="hljs-number">55</span> <span class="hljs-number">55</span>
+Product Name: iPhone <span class="hljs-number">14</span> Pro Max
+Product <span class="hljs-type">Type</span>: iPhone15,<span class="hljs-number">3</span>
+Product Version: <span class="hljs-number">17.1</span><span class="hljs-number">.1</span>
+Serial Number: <span class="hljs-number">1234567890</span>
+Target Identifier: 00008120-00C4C4C4C4C4C4C4
+Target <span class="hljs-type">Type</span>: Device
+Unique Identifier: 00008120-00C4C4C4C4C4C4C4
+macOS Build Version: 22F82
+macOS Version: <span class="hljs-number">13.4</span><span class="hljs-number">.1</span>
+&gt;&gt;&gt;
+</code></pre></div><p>As shown above, we have accessed a wealth of information about the device. You can also access these details individually using the LockDown keys in the “bck” object's Manifest list, as shown in the example below.</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-meta">&gt;&gt;&gt; </span>bck.<span class="hljs-property">manifes</span>t[<span class="hljs-string">'Lockdown'</span>][<span class="hljs-string">'ProductType'</span>]
+<span class="hljs-string">'iPhone15,3'</span>
+<span class="hljs-meta">&gt;&gt;&gt; </span>bck.<span class="hljs-property">manifes</span>t[<span class="hljs-string">'Lockdown'</span>][<span class="hljs-string">'ProductVersion'</span>]
+<span class="hljs-string">'17.1.1'</span>
+&gt;&gt;&gt;
+</code></pre></div><hr>
+<h2 id="section-6-h2-2" class="anchored">Listing Installed Applications</h2>
+<p>To display the list of applications installed on the device, execute the following command:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">bck.<span class="hljs-property">inf</span>o[<span class="hljs-string">'Applications'</span>].<span class="hljs-title function_ invoke__">keys</span>()
+</code></pre></div><div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-meta">&gt;&gt;&gt; </span>bck.<span class="hljs-property">inf</span>o[<span class="hljs-string">'Applications'</span>].<span class="hljs-title function_ invoke__">keys</span>()
+                    dict_keys([<span class="hljs-string">'com.apple.Keynote'</span>, <span class="hljs-string">'com.apple.Numbers'</span>, <span class="hljs-string">'com.apple.Pages'</span>, <span class="hljs-string">'com.apple.clips'</span>, <span class="hljs-string">'com.apple.iMovie'</span>, <span class="hljs-string">'com.apple.mobilegarageband'</span>, <span class="hljs-string">'com.apple.store.Jolly'</span>, <span class="hljs-string">'com.atebits.Tweetie2'</span>, <span class="hljs-string">'com.burbn.instagram'</span>, <span class="hljs-string">'com.checkpoint.CheckPoint-VPN.app'</span>, <span class="hljs-string">'com.digiturk.iq'</span>, <span class="hljs-string">'com.disney.disneyplus'</span>, <span class="hljs-string">'com.dsmart.D-Smart-BLU-iPhone'</span>, <span class="hljs-string">'com.gingerlabs.Notability'</span>, <span class="hljs-string">'com.google.Maps'</span>, <span class="hljs-string">'com.google.Translate'</span>, <span class="hljs-string">'com.google.ios.youtube'</span>, <span class="hljs-string">'com.google.podcasts'</span>, <span class="hljs-string">'com.karnaval.Spectrum'</span>, <span class="hljs-string">'com.microsoft.Office.Outlook'</span>, <span class="hljs-string">'com.microsoft.skype.teams'</span>, <span class="hljs-string">'com.netflix.Netflix'</span>, <span class="hljs-string">'com.trivago.iphone'</span>, <span class="hljs-string">'com.tureng.sozluk'</span>, <span class="hljs-string">'com.turkcell.upcall'</span>, <span class="hljs-string">'us.zoom.videomeetings'</span>])
+</code></pre></div><p>For a more detailed application list, you can print the data stored under the "Applications" key in the Manifest file:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">bck.<span class="hljs-property">manifes</span>t[<span class="hljs-string">'Applications'</span>]
+</code></pre></div><div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-meta">&gt;&gt;&gt; </span>bck.<span class="hljs-property">manifes</span>t[<span class="hljs-string">'Applications'</span>]
+{<span class="hljs-string">'com.apple.DiagnosticsService.Diagnostic-8374'</span>: {<span class="hljs-string">'CFBundleIdentifier'</span>: <span class="hljs-string">'com.apple.DiagnosticsService.Diagnostic-8374'</span>, <span class="hljs-string">'Path'</span>: <span class="hljs-string">'/Applications/DiagnosticsService.app/PlugIns/Diagnostic-8374.appex'</span>, <span class="hljs-string">'ContainerContentClass'</span>: <span class="hljs-string">'Data/PluginKitPlugin'</span>}, <span class="hljs-string">'com.apple.Home'</span>: {<span class="hljs-string">'CFBundleVersion'</span>: <span class="hljs-string">'825.2.8'</span>, <span class="hljs-string">'ContainerContentClass'</span>: <span class="hljs-string">'Data/Application'</span>, <span class="hljs-string">'CFBundleIdentifier'</span>: <span class="hljs-string">'com.apple.Home'</span>, <span class="hljs-string">'Path'</span>: <span class="hljs-string">'/var/containers/Bundle/Application/A098580E-E755-4531-8ADF-67C710174AFC/Home.app'</span>}, <span class="hljs-string">'com.apple.smsFilter.extension'</span>: {<span class="hljs-string">'CFBundleIdentifier'</span>: <span class="hljs-string">'com.apple.smsFilter.extension'</span>, <span class="hljs-string">'Path'</span>: <span class="hljs-string">'/Applications/SMS Filter.app/PlugIns/extensionFilter.appex'</span>, <span class="hljs-string">'ContainerContentClass'</span>: <span class="hljs-string">'Data/PluginKitPlugin'</span>}, <span class="hljs-string">'com.google.Maps'</span>: {<span class="hljs-string">'CFBundleVersion'</span>: <span class="hljs-string">'6.84.4'</span>, <span class="hljs-string">'ContainerContentClass'</span>: <span class="hljs-string">'Data/Application'</span>, <span class="hljs-string">'CFBundleIdentifier'</span>: <span class="hljs-string">'com.google.Maps'</span>, <span class="hljs-string">'Path'</span>: <span class="hljs-string">'/var/containers/Bundle/Application/74DC3DCB-9089-4BBC-8F6B-93FA35B1A8A1/maps.app'</span>}, <span class="hljs-string">'com.apple.ax.KonaTTSSupport.KonaSynthesizer'</span>:{...
+
+…
+&gt;&gt;&gt;
+</code></pre></div><p>This section discussed how to analyze an iOS backup file using the iOSbackup library and covered several analysis points. The next section, <code>Handling Backup Data - 2</code>, will provide further details on this topic.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Handling Backup Data - 2<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-7-h2-1" class="anchored">Analyzing Call History Records</h2>
+<p>One of the most important records in digital forensics is “call history”. The Handling Locked Backups module mentioned that from iOS 13, if the “Encrypt local backup” option is not used, Call History is not included in the backup. If this option is used when taking a backup, the steps to access call history are as follows:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-meta">&gt;&gt;&gt; </span>file=bck.<span class="hljs-title function_ invoke__">getFileDecryptedCopy</span>(relativePath=<span class="hljs-string">"Library/CallHistoryDB/CallHistory.storedata"</span>)
+<span class="hljs-meta">&gt;&gt;&gt; </span>file
+{<span class="hljs-string">'decryptedFilePath'</span>: <span class="hljs-string">'HomeDomain~Library--CallHistoryDB--CallHistory.storedata'</span>,
+                     <span class="hljs-string">'domain'</span>: <span class="hljs-string">'HomeDomain'</span>,
+                     <span class="hljs-string">'originalFilePath'</span>: <span class="hljs-string">'Library/CallHistoryDB/CallHistory.storedata'</span>,
+                     <span class="hljs-string">'backupFile'</span>: <span class="hljs-string">'5a4935c78a5255723f707230a451d79c540d2741'</span>,
+                     <span class="hljs-string">'size'</span>: <span class="hljs-number">1228800</span>}
+</code></pre></div><p>First, a decrypted copy of the "CallHistory.storedata" file, where the Call History is stored, is created and assigned to the "file" variable. Then, the value of the "file" variable is printed on the screen.</p>
+<p>After this operation, a decrypted copy of the Call History will be saved as "HomeDomain~Library--CallHistoryDB--CallHistory.storedata." Since this file is an SQLite file, its content can be easily viewed with any tool with a graphical interface capable of parsing such files. However, to do this within the iOS backup, the following steps must be implemented:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-meta">&gt;&gt;&gt; </span>calls = sqlite3.<span class="hljs-title function_ invoke__">connect</span>(file[<span class="hljs-string">''</span>HomeDomain~Library--CallHistoryDB--CallHistory.<span class="hljs-property">storedata</span><span class="hljs-string">'])
+&gt;&gt;&gt; calls.row_factory=sqlite3.Row
+&gt;&gt;&gt; calllog = calls.cursor().execute(f"SELECT * FROM ZCALLRECORD ORDER BY ZDATE DESC").fetchall()
+&gt;&gt;&gt; for row in calllog:
+...     print(f"Date: {row['</span>ZDATE<span class="hljs-string">']}, Status: {row['</span>ZANSWERED<span class="hljs-string">']}, Duration: {row['</span>ZDURATION<span class="hljs-string">']}")
+</span></code></pre></div><p>First, using the SQLite3 library, a connection is made to the decrypted database file obtained in the previous step, and then data is fetched from the 'ZCALLRECORD' table in that database. Instead of fetching all columns, the "SELECT" command with the following parameters can be used to list columns in a specific way as required:</p>
+<p><code>Z_ENT:</code> Type of call (1=Incoming Call, 2=Outgoing Call)</p>
+<p><code>ZDATE:</code> Date and time of the call.</p>
+<p><code>ZDURATION:</code> Duration of the call in seconds.</p>
+<p><code>ZADDRESS:</code> Contains information such as the phone number, email address, or FaceTime ID of the person being called or who called.</p>
+<p><code>ZNAME:</code> If associated with a contact from the contacts list, the person's name is stored in this field.</p>
+<p><code>ZISO_COUNTRY_CODE:</code> Country code associated with the number.</p>
+<p><code>ZSERVICE_PROVIDER:</code> Contains information related to the provider (e.g., Vodafone, T-Mobile, etc.).</p>
+<p><code>ZANSWERED:</code> Indicates whether the call was answered (1=Answered, 0=Not Answered).</p>
+<p><code>ZCALLTYPE:</code> Specifies the type of call (0=Third-Party App, 1=Standard Call, 8=Full AV Facetime Call, 6=Facetime Audio Only Call).</p>
+<p><code>ZDISCONNECTED_CAUSE:</code> A code indicating the reason for call disconnection (0=Ended, 6=Rejected).</p>
+<p><code>ZORIGINATED:</code> Indicates whether the call was initiated by the user (1=Outgoing, 0=Incoming).</p>
+<p><code>ZREAD:</code> Indicates whether the call was viewed by the user (1=Viewed, 0=Not Viewed).</p>
+<p><code>ZDEVICE_ID:</code> Device ID of the phone making or receiving the call.</p>
+<p><code>ZLOCATION:</code> Approximate geographic location information (filled only if location services are enabled).</p>
+<hr>
+<h2 id="section-7-h2-2" class="anchored">Analyzing the Pictures on the Device</h2>
+<p>To obtain a copy of the photos on the device, execute the following command:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-meta">&gt;&gt;&gt; </span>bck.<span class="hljs-title function_ invoke__">getFolderDecryptedCopy</span>(
+                    <span class="hljs-string">'Media'</span>,
+                    targetFolder=<span class="hljs-string">'restored-photos'</span>,
+                    includeDomains=<span class="hljs-string">'CameraRollDomain'</span>,
+                    excludeFiles=<span class="hljs-string">'%.MOV'</span>
+)
+&gt;&gt;&gt;
+</code></pre></div><p>Running this command copies all files found in the device's CameraRollDomain (note that .MOV files are excluded) to the “restored-photos” directory in the directory where the command line is executed. You can view these files via “restored-photos/CameraRollDomain/Media/DCIM/100APPLE” directory once the process is complete.</p>
+<p><img class="md-image" src="../../assets/media/0c/0cb66aff123bbff5.webp" alt="" width="994" height="474" loading="lazy" decoding="async" data-full="../../assets/media/0c/0cb66aff123bbff5.webp" data-caption=""></p>
+<hr>
+<h2 id="section-7-h2-3" class="anchored">Application-Specific Search</h2>
+<p>To search for all files related to a specific application and review the identified ones, execute the following command:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-meta">&gt;&gt;&gt; </span>[s <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> <span class="hljs-built_in">list</span>(bck.<span class="hljs-property">manifes</span>t[<span class="hljs-string">'Applications'</span>].<span class="hljs-title function_ invoke__">keys</span>()) <span class="hljs-keyword">if</span> <span class="hljs-string">"skype"</span> <span class="hljs-keyword">in</span> s]
+[<span class="hljs-string">'com.microsoft.skype.teams.TeamsSiriExtension'</span>, <span class="hljs-string">'com.microsoft.skype.teams'</span>, <span class="hljs-string">'com.microsoft.skype.teams.extScreenShare'</span>, <span class="hljs-string">'group.com.microsoft.skype.teams'</span>, <span class="hljs-string">'com.microsoft.skype.teams.extNotificationService'</span>, <span class="hljs-string">'com.microsoft.skype.teams.extshare'</span>]
+</code></pre></div><p>As seen above, all content containing "skype" in its name, including files, groups, plugins, etc., was searched, resulting in a list. Now you can decrypt and copy these files to a directory for examination:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-meta">&gt;&gt;&gt; </span><span class="hljs-keyword">for</span> <span class="hljs-built_in">id</span> <span class="hljs-keyword">in</span> [s <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> <span class="hljs-built_in">list</span>(bck.<span class="hljs-property">manifes</span>t[<span class="hljs-string">'Applications'</span>].<span class="hljs-title function_ invoke__">keys</span>()) <span class="hljs-keyword">if</span> <span class="hljs-string">"skype"</span> <span class="hljs-keyword">in</span> s]:
+<span class="hljs-meta">... </span>   <span class="hljs-keyword">for</span> prefix <span class="hljs-keyword">in</span> [<span class="hljs-string">"AppDomain"</span>, <span class="hljs-string">"AppDomainGroup"</span>, <span class="hljs-string">"AppDomainPlugin"</span>]:
+<span class="hljs-meta">... </span>       bck.<span class="hljs-title function_ invoke__">getFolderDecryptedCopy</span>(targetFolder=<span class="hljs-string">'skype_data-folder'</span>, includeDomains=prefix + <span class="hljs-string">'-'</span> + <span class="hljs-built_in">id</span>, )
+&gt;&gt;&gt;
+</code></pre></div><p>The above command has the following explanation:</p>
+<p>The first line is the same as the previous command. It searches for the keyword "skype" under the "Application" key in the "Manifest" file. In the next for loop, it decrypts the records that contain the keywords 'AppDomain', 'AppDomainGroup', and 'AppDomainPlugin' and copies them into the 'skype_data-folder'.</p>
+<p>When the process is complete, the resulting screenshots are shown below:</p>
+<p><img class="md-image" src="../../assets/media/57/5734296916833cd4.webp" alt="" width="1600" height="539" loading="lazy" decoding="async" data-full="../../assets/media/57/5734296916833cd4.webp" data-caption=""></p>
+<p>If you remember the section on iOS files and directory structures, the topic of sandboxing was covered. The screenshot above shows an example of this. The Skype directory within the “AppDomain” contains application-specific Library and Documents folders.</p>
+<hr>
+<h2 id="section-7-h2-4" class="anchored">SMS Analysis</h2>
+<p>iOS devices store SMS messages in a SQLite database file, and the path to this file is "Library/SMS/sms.db". As with the CallHistory data extraction, the first you need to get a decrypted copy of this file:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-meta">&gt;&gt;&gt; </span>file=bck.<span class="hljs-title function_ invoke__">getFileDecryptedCopy</span>(relativePath=<span class="hljs-string">"Library/SMS/sms.db"</span>)
+<span class="hljs-meta">&gt;&gt;&gt; </span>file
+{<span class="hljs-string">'size'</span>: <span class="hljs-number">417792</span>, <span class="hljs-string">'created'</span>: datetime.<span class="hljs-title function_ invoke__">datetime</span>(<span class="hljs-number">2023</span>, <span class="hljs-number">3</span>, <span class="hljs-number">20</span>, <span class="hljs-number">0</span>, <span class="hljs-number">4</span>, <span class="hljs-number">9</span>, tzinfo=datetime.<span class="hljs-property">timezone</span>.<span class="hljs-property">utc</span>), <span class="hljs-string">'lastModified'</span>: datetime.<span class="hljs-title function_ invoke__">datetime</span>(<span class="hljs-number">2024</span>, <span class="hljs-number">1</span>, <span class="hljs-number">31</span>, <span class="hljs-number">0</span>, <span class="hljs-number">3</span>, <span class="hljs-number">54</span>, tzinfo=datetime.<span class="hljs-property">timezone</span>.<span class="hljs-property">utc</span>), <span class="hljs-string">'lastStatusChange'</span>: datetime.<span class="hljs-title function_ invoke__">datetime</span>(<span class="hljs-number">2024</span>, <span class="hljs-number">1</span>, <span class="hljs-number">31</span>, <span class="hljs-number">0</span>, <span class="hljs-number">3</span>, <span class="hljs-number">54</span>, tzinfo=datetime.<span class="hljs-property">timezone</span>.<span class="hljs-property">utc</span>), <span class="hljs-string">'mode'</span>: <span class="hljs-number">33188</span>, <span class="hljs-string">'isFolder'</span>: <span class="hljs-literal">False</span>, <span class="hljs-string">'userID'</span>: <span class="hljs-number">501</span>, <span class="hljs-string">'inode'</span>: <span class="hljs-number">213165</span>, <span class="hljs-string">'completeManifest'</span>: {<span class="hljs-string">'LastModified'</span>: <span class="hljs-number">1706659434</span>, <span class="hljs-string">'Flags'</span>: <span class="hljs-number">0</span>, <span class="hljs-string">'GroupID'</span>: <span class="hljs-number">501</span>, <span class="hljs-string">'LastStatusChange'</span>: <span class="hljs-number">1706659434</span>, <span class="hljs-string">'RelativePath'</span>: <span class="hljs-string">'Library/SMS/sms.db'</span>, <span class="hljs-string">'Birth'</span>: <span class="hljs-number">1679270649</span>, <span class="hljs-string">'Size'</span>: <span class="hljs-number">417792</span>, <span class="hljs-string">'InodeNumber'</span>: <span class="hljs-number">213165</span>, <span class="hljs-string">'Mode'</span>: <span class="hljs-number">33188</span>, <span class="hljs-string">'UserID'</span>: <span class="hljs-number">501</span>, <span class="hljs-string">'Digest'</span>: <span class="hljs-string">b'T&amp;D\xcd\xa9X@\xd1\xcb\xea\xdf\xb4\x82\x84k\xe4\xa5\xdf\x88M'</span>, <span class="hljs-string">'ProtectionClass'</span>: <span class="hljs-number">3</span>}, <span class="hljs-string">'decryptedFilePath'</span>: <span class="hljs-string">'HomeDomain~Library--SMS--sms.db'</span>}
+&gt;&gt;&gt;
+</code></pre></div><p>The output indicates that the decrypted file has been saved as “HomeDomain~Library--SMS--sms.db,” as seen in the “decryptedFilePath” key value.</p>
+<p>The next step is to run the correct queries on the database to retrieve the data:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-meta">&gt;&gt;&gt; </span>smsdatas = sqlite3.<span class="hljs-title function_ invoke__">connect</span>(<span class="hljs-string">'HomeDomain~Library--SMS--sms.db'</span>)
+<span class="hljs-meta">&gt;&gt;&gt; </span>smsdatas.<span class="hljs-property">row_factory</span>=sqlite3.<span class="hljs-property">Row</span>
+<span class="hljs-meta">&gt;&gt;&gt; </span>smsdata = smsdatas.<span class="hljs-title function_ invoke__">cursor</span>().<span class="hljs-title function_ invoke__">execute</span>(<span class="hljs-string">f"SELECT * from message';"</span>).<span class="hljs-title function_ invoke__">fetchall</span>()
+<span class="hljs-meta">&gt;&gt;&gt; </span><span class="hljs-keyword">for</span> row <span class="hljs-keyword">in</span> smsdata:
+<span class="hljs-meta">... </span>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f"Date: <span class="hljs-subst">{row[<span class="hljs-string">'date'</span>]}</span>, Read_Date: <span class="hljs-subst">{row[<span class="hljs-string">'date_read'</span>]}</span>, Message: <span class="hljs-subst">{row[<span class="hljs-string">'text'</span>]}</span>"</span>)
+</code></pre></div><p>In the SQL query above, an attempt is made to print the content of all SMS messages, but as shown in the image below, no data is printed because there are no SMS messages available.</p>
+<p><img class="md-image" src="../../assets/media/8a/8ad771c8cdb283cd.webp" alt="" width="1600" height="740" loading="lazy" decoding="async" data-full="../../assets/media/8a/8ad771c8cdb283cd.webp" data-caption=""></p>
+<hr>
+<h2 id="section-7-h2-5" class="anchored">Analyzable iOS Backup Files</h2>
+<p>It's not possible in this module to analyze thousands of files within an iOS system one by one. However, the information provided so far explains how to access the data within a backup file. For a more detailed analysis, here are some paths and descriptions of files to examine:</p>
+<p><img class="md-image" src="../../assets/media/45/45dd4367883b335c.webp" alt="" width="1377" height="851" loading="lazy" decoding="async" data-full="../../assets/media/45/45dd4367883b335c.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/6a/6a500d7527b03e63.webp" alt="" width="1375" height="826" loading="lazy" decoding="async" data-full="../../assets/media/6a/6a500d7527b03e63.webp" data-caption=""></p>
+<hr>
+<h2 id="section-7-h2-6" class="anchored">Conclusion</h2>
+<p>Because of their focus on security, Apple devices can appear to be quite complex. However, with some understanding of the logic and some practical experience, you will find that they are simpler than they first appear. This section concludes the module content.</p>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>iOS Forensics<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/ios-forensics" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/ios-forensics" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">8 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>iOS File System</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">File System Hierarchy</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">File System Structure</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Local macOS File System</a></li><li><a href="#section-2-h2-4" data-toc-link="section-2-h2-4">App Sandbox</a></li><li><a href="#section-2-h2-5" data-toc-link="section-2-h2-5">Conclusion</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Handling Locked Backups</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Passwords for Backups</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Conclusion</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Handling iCloud Data</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">ElcomSoft Phone Breaker</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Magnet AXIOM</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Files in Backup Data</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Info.plist File</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Manifest.plist File</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Status.plist File</a></li><li><a href="#section-5-h2-4" data-toc-link="section-5-h2-4">Manifest.db File</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Handling Backup Data</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">iOSbackup Library</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Listing Installed Applications</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Handling Backup Data - 2</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">Analyzing Call History Records</a></li><li><a href="#section-7-h2-2" data-toc-link="section-7-h2-2">Analyzing the Pictures on the Device</a></li><li><a href="#section-7-h2-3" data-toc-link="section-7-h2-3">Application-Specific Search</a></li><li><a href="#section-7-h2-4" data-toc-link="section-7-h2-4">SMS Analysis</a></li><li><a href="#section-7-h2-5" data-toc-link="section-7-h2-5">Analyzable iOS Backup Files</a></li><li><a href="#section-7-h2-6" data-toc-link="section-7-h2-6">Conclusion</a></li></ol></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>iOS Forensics</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../introduction-to-threat-hunting-and-hunting-with-elastic/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Introduction to Threat Hunting &amp; Hunting With Elastic</strong></a>
+  <a class="module-nav-link next" href="../it-security-basis-for-corporates/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>IT Security Basis for Corporates</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

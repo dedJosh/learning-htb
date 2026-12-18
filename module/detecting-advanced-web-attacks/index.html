@@ -1,0 +1,1331 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Detecting Advanced Web Attacks · HTB Academy Library</title>
+<meta name="description" content="Welcome to the training session on web application security for SOC analysts. In today&#39;s digital age, web applications have become an integral part of our lives. We use them for everything from online banking to social…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Detecting Advanced Web Attacks</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Detecting Advanced Web Attacks</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>Detecting Advanced Web Attacks</h1>
+    <p class="module-summary">Welcome to the training session on web application security for SOC analysts. In today&#39;s digital age, web applications have become an integral part of our lives. We use them for everything from online banking to social…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>7 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±67 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>47 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>14.761 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="detecting-advanced-web-attacks" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/detecting-advanced-web-attacks.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction to Detecting Advanced Web Attacks<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Welcome to the training session on web application security for SOC analysts. In today's digital age, web applications have become an integral part of our lives. We use them for everything from online banking to social networking to online shopping. However, with the increasing use of web applications, the risk of cyber-attacks and data breaches has also increased.</p>
+<p>As a SOC analyst, it is essential to understand the security risks associated with web applications and the measures that can be taken to protect against them. In this training session, we will explore the various security vulnerabilities that exist in web applications, such as Server-side Request Forgery (SSRF), NoSQL Injection, and Server-side Template Injection (SSTI), and discuss best practices for securing web applications against these threats.</p>
+<p>By the end of this session, you will have a solid understanding of related web application security subjects and be equipped with the knowledge and skills necessary to identify and mitigate potential web application security threats in your organization.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Detecting SSTI Attacks<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-2-h2-1" class="anchored">What is Server-Side Template Injection?</h2>
+<p>For a better understanding of Server-Side Template Injection let’s quickly have a look at what is Template Engine.</p>
+<p>A template engine is a software component that enables web developers to generate dynamic content by combining static templates with data from a database or other source. Templates are pre-designed layouts or HTML code that can be reused across multiple pages of a website or web application, allowing developers to save time and maintain consistency in the appearance and structure of their site.</p>
+<p>Template engines provide a way to populate templates with data by using placeholders, called variables, that are replaced with actual values at runtime. For example, a template for a blog post might contain variables for the post title, author, and content. When a user requests the blog post, the template engine retrieves the data from the database and inserts it into the template to generate a fully-formed HTML page.</p>
+<p>Some popular template engines used in web development include Mustache, Handlebars, Twig, and Jinja2. These engines provide features such as conditional logic, looping constructs, and filters to enable developers to create complex templates that can be customized based on user input or other factors.</p>
+<p>Here's an example of how Jinja, a popular Python-based template engine, can be used to generate dynamic HTML pages:</p>
+<p><img class="md-image" src="../../assets/media/1b/1b963ff56dfabb07.webp" alt="" width="1412" height="1046" loading="lazy" decoding="async" data-full="../../assets/media/1b/1b963ff56dfabb07.webp" data-caption=""></p>
+<p>In this example, we have a basic HTML template that includes variables and control structures defined using Jinja syntax. Here's what each section of the template does:</p>
+<ul>
+<li>
+<p><code>{{ page_title }}</code>: This is a variable that will be replaced with the title of the page.</p>
+</li>
+<li>
+<p><code>{{ user_name }}</code>: This is a variable that will be replaced with the name of the user viewing the page.</p>
+</li>
+<li>
+<p><code>{% for post in recent_posts %}</code> and <code>{% endfor %}</code>: This is a control structure that will loop through a list of recent blog posts and generate an HTML list with links to each post.</p>
+</li>
+<li>
+<p><code>{{ post.url }} and {{ post.title }}</code>: These are variables that will be replaced with the URL and title of each recent blog post.</p>
+</li>
+<li>
+<p><code>{{ current_date.strftime('%B %d, %Y') }}</code>: This is a variable that will be replaced with today's date in a specific format.</p>
+</li>
+</ul>
+<p>To use this template in a Python web application, we would pass in values for the variables and control structures using a context object:</p>
+<p><img class="md-image" src="../../assets/media/de/de161bb1821774a2.webp" alt="" width="1142" height="934" loading="lazy" decoding="async" data-full="../../assets/media/de/de161bb1821774a2.webp" data-caption=""></p>
+<p>In this example, we create a Template object from the HTML file containing our Jinja template. We then create a context dictionary with values for each of the variables and control structures in the template. Finally, we render the template with the context using the render method and get back the fully-formed HTML page as a string.</p>
+<p>While template engines can be powerful tools for generating dynamic content, they can also introduce security vulnerabilities if not used properly. For example, Server-Side Template Injection (SSTI) is a type of vulnerability that occurs when an attacker is able to inject malicious code into a template engine, leading to potential compromise of the web application or server. Therefore, it is important for developers to carefully validate and sanitize all user input before passing it to the template engine to prevent such attacks.</p>
+<p>Server-Side Template Injection (SSTI) is a type of vulnerability that occurs when an attacker is able to inject malicious code into a web application's template, which is then executed on the server-side. Templates are commonly used in web applications to generate dynamic content and present data to users.</p>
+<p>In an SSTI attack, the attacker exploits a vulnerability in the web application's template engine, such as a lack of input validation or sanitization, to inject arbitrary code into the template. The injected code is then executed on the server-side, which can lead to a range of serious consequences, such as data theft, remote code execution, and complete compromise of the server.</p>
+<p>SSTI attacks are particularly dangerous because they can be difficult to detect and prevent. Unlike other types of attacks, such as SQL injection or cross-site scripting (XSS), which typically target user input, SSTI attacks target the template engine itself. This means that the attacker does not need to have direct access to the application's database or server-side code to carry out the attack.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Server-Side Template Injection Possible Vectors</h2>
+<p>Server-Side Template Injection (SSTI) vulnerabilities can occur in web applications that use template engines to generate dynamic content. These vulnerabilities allow attackers to inject and execute their own code on the server-side, potentially leading to complete compromise of the web application or server.</p>
+<p>There are several possible vectors of SSTI attacks that can be exploited by attackers. Some of the most common vectors include:</p>
+<p><code>User input:</code> SSTI vulnerabilities can occur when user-supplied data is not properly sanitized or validated before being passed to a template engine. This can allow an attacker to inject malicious code into the template and execute it on the server-side.</p>
+<p><code>Query string parameters:</code> Attackers can also inject malicious code into query string parameters used to construct a URL. This can cause the web application to execute the injected code on the server-side.</p>
+<p><code>Form data:</code> Attackers can also inject malicious code into form data submitted by users, which is then passed to the template engine to generate dynamic content.</p>
+<p><code>Cookies:</code> SSTI vulnerabilities can also occur when cookies are used to store user data that is then passed to the template engine. If an attacker is able to manipulate the data stored in the cookie, they can inject and execute their own code on the server-side.</p>
+<p><code>Other sources of data:</code> In addition to user input, SSTI vulnerabilities can also occur when data is sourced from other places such as APIs or databases, and not properly sanitized before being passed to the template engine.</p>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">How Server-Side Template Injection Works?</h2>
+<p>Server-Side Template Injection (SSTI) works by exploiting vulnerabilities in web applications that use server-side templating engines to generate dynamic content. In a typical web application, the server generates HTML pages dynamically by using a templating engine to fill in predefined placeholders in a template with values provided by the server.</p>
+<p>SSTI vulnerabilities occur when the server fails to properly sanitize user-supplied data or other sources of data before passing it to the templating engine. Attackers can exploit these vulnerabilities by injecting malicious code into the template that is executed on the server-side.</p>
+<p>Here's an example of how SSTI can work:</p>
+<p>The attacker sends a request to the web application that includes a specially crafted payload in a user input field.</p>
+<p>The web application receives the request and passes the user input to the templating engine without proper sanitization.</p>
+<p>The templating engine interprets the payload as valid code and executes it on the server-side.</p>
+<p>The attacker's code is executed on the server-side and can perform actions such as accessing sensitive data, modifying files, or executing arbitrary commands.</p>
+<p>For example, an attacker might inject the following payload into a user input field:</p>
+<ul>
+<li><code>{{ 7*'7' }}</code></li>
+</ul>
+<p>If this payload is passed to a templating engine that supports arithmetic operations, it will be interpreted as valid code and executed on the server-side. The result of this expression would be the string '7777777', which would then be included in the generated HTML page.</p>
+<p>However, an attacker could also inject more malicious code, such as executing operating system commands, reading files, or accessing sensitive data. This can allow an attacker to take control of the server or gain access to sensitive information.</p>
+<p>To prevent SSTI attacks, it is important to properly sanitize all user input and other sources of data before passing them to the templating engine. This can involve validating input against a strict whitelist of allowed characters or using specialized libraries or frameworks designed to prevent SSTI attacks.</p>
+<p>Here is an example of code that contains an SSTI vulnerability:</p>
+<p><img class="md-image" src="../../assets/media/a9/a97c67d84b3f0240.webp" alt="" width="1260" height="784" loading="lazy" decoding="async" data-full="../../assets/media/a9/a97c67d84b3f0240.webp" data-caption=""></p>
+<p>In this code, the Flask web application takes a user-supplied parameter 'name' from the URL query string, and passes it directly to the render_template_string function without proper sanitization or validation. This means that an attacker could potentially inject malicious code into the 'name' parameter and execute it on the server-side.</p>
+<p>For example, an attacker could inject the following payload into the 'name' parameter:</p>
+<ul>
+<li><code>{{ 7*'7' }}</code></li>
+</ul>
+<p>If the web application is vulnerable to SSTI, this payload would be interpreted as valid code by the render_template_string function, and the resulting HTML page would contain the string '7777777'.</p>
+<p>An attacker could also inject more malicious code, such as executing system commands, reading sensitive files, or accessing database information. This could allow the attacker to take control of the server or gain access to sensitive information.</p>
+<hr>
+<h2 id="section-2-h2-4" class="anchored">Impact of Server-Side Template Injection</h2>
+<p>Server-Side Template Injection (SSTI) vulnerabilities can have a significant impact on the security of a web application and the data it handles. Here are some of the potential impacts of an SSTI attack:</p>
+<p><code>Data Disclosure:</code> An attacker could use SSTI to access sensitive information such as user credentials, database contents, configuration files, and other data stored on the server.</p>
+<p><code>Code Execution:</code>An attacker could execute arbitrary code on the server-side, potentially leading to the takeover of the entire server. The attacker could use this access to launch further attacks or steal additional data.</p>
+<p><code>Malware Injection:</code>An attacker could inject malicious code or scripts into the web application, infecting users who visit the site with malware or other malicious software.</p>
+<p><code>Denial of Service (DoS):</code>An attacker could use SSTI to overwhelm the server with requests, causing it to crash or become unresponsive, leading to a denial of service for legitimate users.</p>
+<p><code>Reputation Damage:</code>An SSTI attack could damage the reputation of the web application and the organization that hosts it. Users may lose trust in the web application, leading to a loss of business and revenue.</p>
+<p>Overall, SSTI vulnerabilities are serious security risks that need to be addressed promptly to prevent data breaches, server takeovers, and other malicious activities. Regular security testing and patching of web applications can help to identify and mitigate SSTI vulnerabilities before they can be exploited by attackers.</p>
+<hr>
+<h2 id="section-2-h2-5" class="anchored">Prevention Methods for Server-Side Template Injection</h2>
+<p>Preventing SSTI vulnerabilities requires a multi-layered approach that involves several best practices and techniques. Here are some of the ways you can prevent SSTI vulnerabilities in your web applications:</p>
+<p><code>Use a secure template engine:</code> Choose a template engine that is known to be secure and has built-in protections against SSTI vulnerabilities. For example, Jinja2 and Twig are widely used template engines that have built-in protections against SSTI vulnerabilities.</p>
+<p><code>Use a Content Security Policy (CSP):</code> Implement a CSP that limits the sources of JavaScript and other executable code on the web page. This can help to prevent XSS attacks that could be used to inject SSTI payloads.</p>
+<p><code>Input validation:</code> Validate all user input and other sources of data before passing them to the template engine. This can involve using specialized libraries or frameworks designed to prevent SSTI attacks or writing custom code to validate input against a strict whitelist of allowed characters.</p>
+<p><code>Use Context-Specific Escaping:</code>Use context-specific escaping to protect against XSS and SSTI attacks. This involves encoding user input in a way that prevents it from being interpreted as executable code.</p>
+<p><code>Sanitize User Input:</code>Sanitize user input to remove potentially harmful characters or sequences. This can involve stripping out any code or characters that could be used to execute malicious code.</p>
+<p><code>Keep software up to date:</code> Keep the web application and its components up-to-date with the latest security patches and updates. This helps to reduce the risk of known vulnerabilities being exploited.</p>
+<p>By following these best practices, web developers can prevent SSTI vulnerabilities and protect their applications from potential security breaches. It's important to remember that no single solution can prevent all vulnerabilities, so a multi-layered approach to security is always recommended.</p>
+<p>Here is a fixed version of the vulnerable code provided earlier, with added input validation to prevent SSTI attacks:</p>
+<p><img class="md-image" src="../../assets/media/90/90ed2a68679bfdfe.webp" alt="" width="1260" height="896" loading="lazy" decoding="async" data-full="../../assets/media/90/90ed2a68679bfdfe.webp" data-caption=""></p>
+<p>In this fixed version of the code, we have added input validation to the 'name' parameter before passing it to the render_template_string function. The regular expression allows only alphanumeric characters and underscores in the 'name' parameter. If the 'name' parameter contains any other characters, the function returns an error message instead of rendering the template.</p>
+<p>By validating user input in this way, we can prevent SSTI attacks by ensuring that the 'name' parameter does not contain any malicious code or special characters that could be interpreted as code by the template engine.</p>
+<hr>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Detecting Server-Side Template Injection Attacks<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>In the first part, we gave a brief overview of Server-Side Template Injection and provided methods for preventing this vulnerability. In this section, we will explore various techniques for detecting SSTI vulnerabilities and provide tips to make the detection process easier. Before we proceed, let's take a quick look at some example payloads that can be used to exploit the Server-Side Template Injection vulnerability.</p>
+<ul>
+<li>
+<p><code>{{2*2}}[[3*3]]</code></p>
+</li>
+<li>
+<p><code>{{3*3}}</code></p>
+</li>
+<li>
+<p><code>{{3*'3'}}</code></p>
+</li>
+<li>
+<p><code>&lt;%= 3 * 3 %&gt;</code></p>
+</li>
+<li>
+<p><code>${6*6}</code></p>
+</li>
+<li>
+<p><code>${{3*3}}</code></p>
+</li>
+<li>
+<p><code>@(6+5)</code></p>
+</li>
+<li>
+<p><code>#{3*3}</code></p>
+</li>
+<li>
+<p><code>#{ 3 * 3 }</code></p>
+</li>
+<li>
+<p><code>{{dump(app)}}</code></p>
+</li>
+<li>
+<p><code>{{app.request.server.all|join(',')}}</code></p>
+</li>
+</ul>
+<p>Here is an example of an Nginx log entry that may indicate an SSTI attack:</p>
+<p><img class="md-image" src="../../assets/media/11/1124025c55e68174.webp" alt="" width="1600" height="352" loading="lazy" decoding="async" data-full="../../assets/media/11/1124025c55e68174.webp" data-caption=""></p>
+<p>In this example, an HTTP GET request was made to the '/greet' endpoint, with a query string parameter 'name' that contains an SSTI payload: {{%20config.items()%20}}.</p>
+<p>The %20 characters are URL-encoded spaces, which are used to separate the different parts of the payload. The config.items() method is a Python function that retrieves a dictionary of all the configuration variables in the application.</p>
+<p>If the application is vulnerable to SSTI, this payload could cause the template engine to execute the config.items() function and return a dictionary of configuration variables to the attacker.</p>
+<p>This log entry can help to detect SSTI attacks by indicating that an SSTI payload was sent to the application and potentially executed by the template engine. By monitoring the web server logs and looking for unusual or suspicious payloads, security analysts can identify potential SSTI attacks and take action to mitigate them.</p>
+<p><img class="md-image" src="../../assets/media/57/5734d63bf6457922.webp" alt="" width="1600" height="322" loading="lazy" decoding="async" data-full="../../assets/media/57/5734d63bf6457922.webp" data-caption=""></p>
+<p>In this example, an HTTP GET request was made to the '/greet' endpoint, with a query string parameter 'name' that contains an SSTI payload: {{7*7}}.</p>
+<p>This payload contains a simple mathematical expression, which in this case would evaluate to 49. If the application is vulnerable to SSTI, this payload could cause the template engine to execute the mathematical expression and return the result to the attacker.</p>
+<p>This log entry can help to detect SSTI attacks by indicating that an SSTI payload was sent to the application and potentially executed by the template engine. By monitoring the web server logs and looking for unusual or suspicious payloads, security analysts can identify potential SSTI attacks and take action to mitigate them.here's a regular expression that can be used to detect potential SSTI attacks in Nginx logs:</p>
+<p><code>\{\{.*?\}\}</code></p>
+<p>This regular expression matches any string that contains a pair of double curly braces with any character in between them (including newlines), which is the syntax used by many template engines to indicate variable substitution or expressions to be evaluated.</p>
+<p>To use this regular expression in practice, you can search the Nginx access log for any log entries that match this pattern, and investigate them further to determine if they represent a genuine SSTI attack. Note that some legitimate web applications may also use this syntax for their own purposes, so it's important to carefully review any matched log entries before assuming they represent an SSTI attack.</p>
+<p><img class="md-image" src="../../assets/media/74/748a42aad4823dea.webp" alt="" width="1600" height="497" loading="lazy" decoding="async" data-full="../../assets/media/74/748a42aad4823dea.webp" data-caption=""></p>
+<p>In the first log entry, an HTTP GET request was made to the '/greet' endpoint with a payload of '{{7*7}}', which represents an SSTI payload that will be evaluated by the server-side template engine. The response code was 200, indicating a successful request.</p>
+<p>In the second log entry, an HTTP POST request was made to the '/search' endpoint with no payload, but this does not necessarily mean that the request was not vulnerable to SSTI. It's possible that the payload was sent in a request parameter or in the request body, which may not be visible in the Nginx access log.</p>
+<p>In the third log entry, an HTTP GET request was made to the '/admin' endpoint with a payload of '{{1+2}}', which is another SSTI payload that will be evaluated by the template engine. However, in this case, the server returned a response code of 500, indicating that an error occurred during template evaluation. This could be a sign that the server has some protection mechanisms in place to detect and prevent SSTI attacks.</p>
+<p>So it can clearly be seen user sends to SSTI payload from source IP 203.0.113.3 on dates 15/Apr/2023:15:10:05 and 15/Apr/2023:15:12:35.</p>
+<p>In conclusion, Server-Side Template Injection is a dangerous vulnerability that can have serious consequences if left unchecked. It can be used by attackers to gain unauthorized access to sensitive data, execute arbitrary code, and take control of the server. However, by understanding the techniques used by attackers, detecting and preventing SSTI attacks can be easier.</p>
+<p>In this section, we covered the Server-Side Template Injection attack. We talked about how the vulnerability appears, and prevention&amp;detection methods. Next section we’ll cover ELI injection.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Detecting ELI Attacks<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-4-h2-1" class="anchored">What is Expression Language Injection?</h2>
+<p>An expression language is a computer language used to specify and manipulate values or expressions. It is commonly used in the context of web development, particularly for web application frameworks, to provide a means of specifying dynamic content and behavior in web pages.</p>
+<p>Expression languages are used to embed expressions within markup or configuration files. They can also be used in other contexts, such as in scripting languages or in programming languages that allow for embedded expressions.</p>
+<p>One of the most widely used expression languages is the JavaServer Pages (JSP) expression language, which is used to embed expressions within JSP pages. Other popular expression languages include the Unified Expression Language (UEL), used in JavaServer Faces (JSF) web applications, and the Expression Language (EL) used in the Spring Framework for Java web development.</p>
+<p>In summary, an expression language provides a way to dynamically specify values or expressions within a larger document or application.</p>
+<p>Expression Language (EL) injection is a type of security vulnerability that can occur in web applications that use expression languages, such as the JavaServer Pages (JSP) expression language. It occurs when an attacker is able to inject malicious code into an expression that is evaluated by the expression language interpreter, allowing them to execute arbitrary code or steal sensitive information.</p>
+<p>EL injection vulnerabilities typically occur when an application fails to properly validate user input before using it in an expression. Attackers can exploit this vulnerability by submitting specially crafted input that includes malicious code, such as scripts or commands, which are then evaluated by the expression language interpreter.</p>
+<p>The consequences of an EL injection attack can be severe, ranging from unauthorized data access to complete system compromise. To prevent this type of vulnerability, developers should validate all user input and sanitize it before using it in any expression language statements. In addition, it is important to restrict the use of expression languages to trusted sources and to disable them altogether in any user-controlled input or data. Web application security scanners can also be used to automatically detect and report EL injection vulnerabilities.</p>
+<p>In summary, EL injection is a serious security vulnerability that can occur in web applications that use expression languages, and developers must take precautions to prevent it.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Expression Language Injection Possible Vectors</h2>
+<p>Expression Language Injection (ELI) vulnerabilities can occur in web applications that use expression languages, such as JavaServer Pages (JSP), JavaServer Faces (JSF), and Spring Framework. ELI vulnerabilities typically occur when an attacker is able to inject malicious code into an expression that is evaluated by the expression language interpreter.</p>
+<p>ELI vulnerabilities can occur in various parts of the application, including:</p>
+<p>User input fields: If the application accepts user input and uses it in an expression language statement without proper validation and sanitization, an attacker may be able to inject malicious code.</p>
+<p>URLs: If the application uses user-controlled input to construct URLs that are then used in an expression language statement, an attacker may be able to inject malicious code into the URL.</p>
+<p>Hidden fields: If the application uses hidden fields to store user input, an attacker may be able to modify the value of the hidden field and inject malicious code.</p>
+<p>Cookies: If the application uses cookies to store user data, an attacker may be able to modify the value of the cookie and inject malicious code.</p>
+<p>HTTP headers: If the application uses user-controlled input to construct HTTP headers, an attacker may be able to inject malicious code into the header.</p>
+<p>In general, any part of the application that uses user input or user-controlled data in an expression language statement may be vulnerable to ELI. Therefore, it is important for developers to properly validate and sanitize all user input before using it in an expression language statement, and to limit the use of expression languages to trusted sources.</p>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">How Expression Language Injection Works?</h2>
+<p>Expression Language Injection (ELI) works by exploiting vulnerabilities in web applications that use expression languages, such as JavaServer Pages (JSP), JavaServer Faces (JSF), and Spring Framework. Expression languages are used to dynamically generate content in web pages by evaluating expressions that include variables, functions, and operators. ELI occurs when an attacker is able to inject malicious code into an expression that is evaluated by the expression language interpreter, which can lead to various types of attacks.</p>
+<p>Here is an example of how ELI works:</p>
+<p>Suppose a web application includes a JSP page that displays the balance of a user's account. The JSP page uses an expression language statement to retrieve the user's account balance from a database:</p>
+<ul>
+<li><code>${account.balance}</code></li>
+</ul>
+<p>The expression language interpreter will evaluate the expression and display the account balance on the page. However, if the application does not properly validate and sanitize user input, an attacker may be able to inject a malicious expression into the page:</p>
+<ul>
+<li><code>${1+1}</code></li>
+</ul>
+<p>In this case, the expression language interpreter will evaluate the expression and display the result (2) on the page instead of the user's account balance.</p>
+<p>An attacker may use ELI to perform various types of attacks, such as:</p>
+<p>Cross-site scripting (XSS) attacks: An attacker may be able to inject a script or HTML code into the page that can steal user data or hijack user sessions.</p>
+<p>Remote code execution (RCE) attacks: An attacker may be able to inject code that allows them to execute arbitrary commands on the server, allowing them to take control of the application or the underlying system.</p>
+<p>SQL injection attacks: An attacker may be able to inject SQL commands into the application's database, allowing them to access or modify sensitive data.</p>
+<p>In summary, ELI works by exploiting vulnerabilities in web applications that use expression languages, allowing attackers to inject malicious code into expressions that are evaluated by the interpreter and perform various types of attacks.Here's an example of vulnerable code that is susceptible to Expression Language Injection (ELI):</p>
+<p>// This example uses the Spring Framework to generate a dynamic web page</p>
+<p>// that displays a list of users and their account balances</p>
+<p><img class="md-image" src="../../assets/media/26/26d6e69b979ec56b.webp" alt="" width="1480" height="1156" loading="lazy" decoding="async" data-full="../../assets/media/26/26d6e69b979ec56b.webp" data-caption=""></p>
+<p>In this code, the <code>listUsers</code> method retrieves a list of all users from a database using the <code>userService</code>, adds the list to the Model object, and returns the name of the view <code>userList</code>. The view <code>userList</code> uses an expression language statement to iterate over the list and display the name and account balance of each user:</p>
+<p><img class="md-image" src="../../assets/media/da/dae33ff3b6a55093.webp" alt="" width="1346" height="1120" loading="lazy" decoding="async" data-full="../../assets/media/da/dae33ff3b6a55093.webp" data-caption=""></p>
+<p>However, this code is vulnerable to ELI because it uses user input (userId) to retrieve a user from the database in the userDetails method. An attacker can modify the value of the userId parameter to inject a malicious expression into the userDetails view.</p>
+<p><img class="md-image" src="../../assets/media/0c/0c64ab8853812bb0.webp" alt="" width="1346" height="672" loading="lazy" decoding="async" data-full="../../assets/media/0c/0c64ab8853812bb0.webp" data-caption=""></p>
+<p>In this example, an attacker can modify the userId parameter to inject a malicious expression, such as ${1+1} or ${user.password}, which will be evaluated by the expression language interpreter and displayed on the page. The userDetails view does not properly validate or sanitize user input, which makes it vulnerable to ELI attacks.</p>
+<hr>
+<h2 id="section-4-h2-4" class="anchored">Impact of Expression Language Injection</h2>
+<p>Expression Language Injection (ELI) can have significant impacts on the security and functionality of a web application. Some of the potential impacts of ELI attacks are:</p>
+<p>Data theft: Attackers can use ELI to steal sensitive data, such as user credentials, credit card numbers, or personal information, by injecting malicious expressions into the application and retrieving data from the server.</p>
+<p>Account takeover: Attackers can use ELI to hijack user sessions, bypass authentication controls, or modify user data by injecting malicious expressions into the application.</p>
+<p>Server compromise: Attackers can use ELI to execute arbitrary commands on the server, which can lead to complete system compromise, data destruction, or other types of attacks.</p>
+<p>Application disruption: ELI attacks can disrupt the normal operation of a web application by causing errors, crashes, or other unexpected behavior, which can lead to loss of data or system availability.</p>
+<p>Exploitation of other vulnerabilities: ELI attacks can be used in conjunction with other vulnerabilities, such as SQL injection (SQLi), remote code execution (RCE), or cross-site scripting (XSS), to escalate the impact of the attack and potentially gain full control over the application or server.</p>
+<p>In summary, ELI attacks can have significant impacts on the security and functionality of a web application, including data theft, account takeover, server compromise, application disruption, and exploitation of other vulnerabilities. It is important for web developers and security professionals to understand the risks and vulnerabilities associated with ELI and take appropriate measures to prevent, detect, and mitigate these attacks.</p>
+<hr>
+<h2 id="section-4-h2-5" class="anchored">Prevention Methods for Expression Language Injection</h2>
+<p>It is recommended that applications should minimize the use of user-controllable data in dynamically evaluated code, as it can lead to arbitrary code injection into the server's processing. Safer alternative methods are usually available to implement application functions. However, if it is necessary to incorporate user-supplied data in dynamically evaluated code, it should be strictly validated. It is best to use a whitelist of accepted values or restrict input to short alphanumeric strings to prevent the use of any other data, including code metacharacters, which could be exploited for injection attacks.</p>
+<hr>
+<h2 id="section-4-h2-6" class="anchored">Detecting Expression Language Injection Attacks</h2>
+<p>To detect Expression Language Injection (ELI) in a web application, it is important to first understand how the application uses expression language evaluation. One common approach is to look for input validation failures or unexpected behavior in response to user input. This could include unexpected output, errors or exceptions, or unexpected behavior in the application.</p>
+<p>Another approach is to analyze server logs, such as access logs and error logs, for suspicious requests that contain expression language syntax or payloads. Such payloads could include ELI payloads that attempt to execute arbitrary code on the server or access sensitive information.</p>
+<p>One could also perform automated testing with tools specifically designed to detect ELI vulnerabilities in web applications. These tools may perform a combination of static analysis of the application code, as well as dynamic analysis of the application behavior under different inputs.</p>
+<p>Ultimately, detecting ELI injection requires a combination of manual and automated testing, as well as a thorough understanding of the application's use of expression language evaluation. Regular security testing and code review can also help identify and prevent ELI vulnerabilities in web applications.</p>
+<p>Assuming that the web application is using the Spring framework with a vulnerable implementation of expression language evaluation, an example of a malicious payload that could trigger ELI could be:</p>
+<ul>
+<li><code>${T(java.lang.Runtime).getRuntime().exec('ls')}</code></li>
+</ul>
+<p>This payload attempts to execute the 'ls' command on the server by invoking the Runtime.getRuntime() method in Java, which allows running arbitrary commands in the underlying operating system. If this payload is not properly validated or encoded by the web application, it could be interpreted as a valid expression and executed by the server, resulting in arbitrary code execution.</p>
+<p>If such a payload is used in a request to a vulnerable web application, it could potentially be logged by the web server in its access logs or error logs. The exact format and content of these logs would depend on the configuration of the web server and the logging settings in use.</p>
+<p><img class="md-image" src="../../assets/media/fb/fb3105029aec22f6.webp" alt="" width="1600" height="380" loading="lazy" decoding="async" data-full="../../assets/media/fb/fb3105029aec22f6.webp" data-caption=""></p>
+<p>In this example, the user has made a GET request to the vulnerable endpoint of the web application, passing the ELI payload ${T(java.lang.Runtime).getRuntime().exec('ls')} as a parameter named param. The server has responded with a 200 status code and a response size of 496 bytes. The user agent string indicates that the request was made using the Chrome browser on a Windows 10 system.</p>
+<p>Note that the exact format and content of Nginx access logs can vary depending on the server configuration and logging settings. This is just one example of how an ELI payload could potentially be logged in an Nginx access log.</p>
+<p>There are a number of popular Expression Language Injection (ELI) payloads that attackers may use to exploit vulnerable web applications. Some examples of these payloads include:</p>
+<ul>
+<li>
+<p><code>${T(java.lang.Runtime).getRuntime().exec('command')}</code>: This payload attempts to execute an arbitrary command on the server using the Java Runtime class.</p>
+</li>
+<li>
+<p><code>${T(java.lang.Class).forName('java.lang.Runtime').getMethod('getRuntime',null).invoke(null,null).exec('command')}</code>: This is a longer version of the first payload that achieves the same result.</p>
+</li>
+<li>
+<p><code>${request.getSession().setAttribute('attr',value)}</code>: This payload attempts to store arbitrary data in the user's session.</p>
+</li>
+<li>
+<p><code>${request.setAttribute('attr',value)}</code>: This payload attempts to store arbitrary data in the current HTTP request.</p>
+</li>
+<li>
+<p><code>${sessionScope.attr}</code>: This payload attempts to retrieve data from the user's session.</p>
+</li>
+<li>
+<p><code>${pageContext.request.contextPath}</code>: This payload attempts to retrieve the web application's context path.</p>
+</li>
+<li>
+<p><code>${session.setAttribute('attr',value)}</code>: This payload attempts to store arbitrary data in the user's session.</p>
+</li>
+</ul>
+<p>These are just a few examples of common ELI payloads that attackers may use. It is important for developers and security professionals to be aware of these payloads and take steps to prevent and detect ELI vulnerabilities in web applications. To detect ELI attacks in Nginx logs, you can look for log entries that contain ELI payloads or suspicious patterns that are commonly used in such attacks. For example, you can search for log entries that contain the following strings:</p>
+<ul>
+<li>
+<p><code>${:</code> This is the opening syntax for an ELI payload, and may indicate that the request is attempting to inject code into the application.</p>
+</li>
+<li>
+<p><code>session., pageContext., application.:</code> These prefixes are commonly used in ELI attacks to access variables or objects in the application context.</p>
+</li>
+<li>
+<p><code>Runtime, ProcessBuilder, System:</code> These are classes or objects that may be used in ELI attacks to execute commands or access system resources.</p>
+</li>
+<li>
+<p><code>GET.*\$\%7b.*\%7d.*HTTP\/.*</code></p>
+</li>
+</ul>
+<p>This regular expression looks for HTTP GET requests that contain any expression language syntax enclosed in ${} brackets. This syntax is commonly used in ELI attacks to inject arbitrary code into a web application. You can modify the regular expression to look for other HTTP methods or different ELI payloads as needed. Also specific keywords can also used like;</p>
+<ul>
+<li><code>GET.*ProcessBuilder\'.* HTTP\/.*</code></li>
+</ul>
+<p>Keep in mind that regular expressions may not catch all ELI attacks, as attackers may use different syntax or payloads to evade detection. It is important to use regular expressions in combination with other security measures, such as input validation and application monitoring, to detect and prevent ELI vulnerabilities in web applications.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Detecting HTTP Header Injection Attacks<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-5-h2-1" class="anchored">What is HTTP Header Injection?</h2>
+<p>The rapid growth of web applications and the increasing reliance on the HTTP protocol have brought about new security challenges. One such challenge is the threat of HTTP header injection. Cyber attackers with malicious intent can exploit this vulnerability to manipulate or inject unauthorized content into HTTP headers, potentially leading to severe security breaches. As a website owner or developer, it is crucial to understand the risks associated with HTTP header injection and employ effective detection mechanisms to safeguard your application and its users.</p>
+<p>In this training, we will delve into the world of HTTP header injection, exploring its impact and consequences. We will discuss the basics of HTTP headers and their significance in web communication. Furthermore, we will shed light on the various attack vectors that adversaries can employ to inject rogue headers, compromising the integrity and security of your web application.</p>
+<p>But fear not! We will not leave you defenseless against these threats. Our focus will also be on proactive measures and practical techniques for detecting HTTP header injection attempts. By implementing proper detection mechanisms, you can fortify your web application's security posture and mitigate the risks posed by this vulnerability.</p>
+<p>So, whether you are a web developer concerned about securing your application or a security enthusiast interested in understanding the nuances of HTTP header injection, this training is your comprehensive guide. Let's dive in and equip ourselves with the knowledge and tools needed to detect and prevent HTTP header injection attacks effectively. But first, What is HTTP?</p>
+<p>HTTP stands for Hypertext Transfer Protocol. It is a protocol used for communication between a client and a server over the Internet. HTTP is the foundation of data communication for the World Wide Web.</p>
+<p>When a client, such as a web browser, makes a request to a server, it sends an HTTP request. The server responds with an HTTP response containing the requested data. The HTTP request and response are composed of different components, including HTTP headers.</p>
+<p>HTTP headers are additional pieces of information sent along with an HTTP request or response. They provide metadata about the request or response, allowing the client and server to communicate various details and instructions. Headers are represented as key-value pairs, where the key is the header name, and the value is the header's content.</p>
+<p>There are different types of HTTP headers:</p>
+<p><code>1. Request Headers:</code>These headers are included in an HTTP request and provide information about the client and the requested resource. Some common request headers include:</p>
+<ul>
+<li>
+<p>User-Agent: Identifies the client software, such as the web browser or user agent.</p>
+</li>
+<li>
+<p>Host: Specifies the domain name of the server.</p>
+</li>
+<li>
+<p>Accept: Indicates the MIME types the client can handle in the response.</p>
+</li>
+<li>
+<p>Cookie: Contains previously stored cookies from the server.</p>
+</li>
+</ul>
+<p><code>2. Response Headers:</code> These headers are included in an HTTP response and provide information about the server's response. Some common response headers include:</p>
+<ul>
+<li>
+<p>Content-Type: Specifies the MIME type of the response content.</p>
+</li>
+<li>
+<p>Content-Length: Indicates the length of the response content in bytes.</p>
+</li>
+<li>
+<p>Server: Identifies the software or server technology used.</p>
+</li>
+<li>
+<p>Set-Cookie: Instructs the client to store a cookie.</p>
+</li>
+</ul>
+<p><code>3. General Headers:</code>These headers are used in both requests and responses and provide general information about the message. Some common general headers include:</p>
+<ul>
+<li>
+<p>Cache-Control: Specifies caching directives for the client or server.</p>
+</li>
+<li>
+<p>Connection: Specifies whether the connection should be kept alive or closed.</p>
+</li>
+<li>
+<p>Date: Indicates the date and time when the message was generated.</p>
+</li>
+</ul>
+<p><code>4. Entity Headers:</code> These headers are included in both requests and responses when sending entity-related information. Some common entity headers include:</p>
+<ul>
+<li>
+<p>Content-Encoding: Specifies the encoding applied to the content.</p>
+</li>
+<li>
+<p>Content-Language: Indicates the language of the content.</p>
+</li>
+<li>
+<p>Content-Disposition: Provides instructions on how the content should be displayed or processed.</p>
+</li>
+</ul>
+<p>HTTP headers play a crucial role in controlling and managing the communication between clients and servers. They allow for customization, content negotiation, and various optimizations in the HTTP protocol.</p>
+<p>HTTP header injection refers to a security vulnerability that occurs when an attacker manipulates or injects unauthorized content into HTTP headers. HTTP headers are essential components of the HTTP protocol used for communication between a client (such as a web browser) and a server.</p>
+<p>The vulnerability arises when input from an untrusted source is not properly validated or sanitized before being included in an HTTP header. Attackers exploit this weakness by inserting malicious content into headers, which can have detrimental consequences for the affected web application and its users.</p>
+<p>The injected content can include arbitrary data such as additional headers, newlines, or even specially crafted commands. The primary goal of HTTP header injection attacks is typically to manipulate the behavior of the web application, deceive users, or gain unauthorized access to sensitive information.</p>
+<p>There are several techniques attackers employ to carry out HTTP header injection attacks, including:</p>
+<p><code>1. CRLF Injection:</code> Attackers insert Carriage Return (CR) and Line Feed (LF) characters into the header value, allowing them to inject additional headers or modify existing ones. This can lead to various security exploits, such as cross-site scripting (XSS) or session hijacking.</p>
+<p><code>2. Response Splitting:</code> By injecting CR and LF characters, attackers can cause the server to generate multiple responses, potentially leading to security breaches, cache poisoning, or information leakage.</p>
+<p><code>3. Content Spoofing:</code> Attackers manipulate headers to modify the content-type or content-disposition, tricking the user's browser into processing the response differently than intended. This can result in the execution of malicious scripts or the download of malicious files.</p>
+<p>The consequences of successful HTTP header injection attacks can be severe. They may include unauthorized data disclosure, session hijacking, cross-site scripting (XSS), server-side request forgery (SSRF), or remote code execution.</p>
+<p>To protect web applications against HTTP header injection, developers should adopt secure coding practices. This involves ensuring proper input validation and sanitization, adhering to strict whitelisting and blacklisting techniques, and employing suitable security measures such as output encoding and secure header configuration.</p>
+<p>Detecting HTTP header injection attacks often involves analyzing the application's behavior and scrutinizing the headers for any unexpected or suspicious content. By implementing robust detection mechanisms, web developers can identify and respond to potential attacks promptly, safeguarding the application and its users from malicious exploitation.</p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">How HTTP Header Injection Works?</h2>
+<p>HTTP header injection occurs when an attacker is able to manipulate the content of HTTP headers sent by a client or received by a server. This vulnerability can lead to various security risks and attacks.</p>
+<p>Here's an overview of how HTTP header injection works:</p>
+<p><code>1. HTTP Headers:</code> HTTP headers are part of the HTTP protocol and contain additional information about a request or response. Headers consist of a name-value pair, such as <code>Content-Type: application/json</code>.</p>
+<p><code>2. User Input:</code> The vulnerability arises when user-controllable input is not properly validated or sanitized before being included in an HTTP header. This input can come from various sources, including user-supplied data, cookies, or even data fetched from other parts of the application.</p>
+<p><code>3. Malicious Injection:</code> An attacker can manipulate the user input by injecting special characters or control characters that can modify or add new headers. For example, an attacker may insert line breaks (<code>%0D%0A</code> or <code>\r\n</code>) to break out of the existing header and create new headers.</p>
+<p><code>4. Impact:</code> HTTP header injection can have several consequences depending on the specific context and how the application handles the manipulated headers. Some common impacts include:</p>
+<ul>
+<li>
+<p>Cross-Site Scripting (XSS): Attackers can inject malicious scripts through headers, leading to XSS attacks.</p>
+</li>
+<li>
+<p>Cache Poisoning: Manipulating headers can result in incorrect caching behavior, leading to cache poisoning attacks.</p>
+</li>
+<li>
+<p>HTTP Response Splitting: By injecting headers, attackers can manipulate the server's response and potentially inject arbitrary content.</p>
+</li>
+<li>
+<p>Session Hijacking: Injected headers can be used to steal or manipulate session-related information, leading to session hijacking.</p>
+</li>
+</ul>
+<p><code>5. Exploitation:</code>Exploiting HTTP header injection vulnerabilities requires careful crafting of the injected data to achieve the desired effect. Attackers may leverage tools or scripts to automate the injection process and perform tests to identify potential vulnerabilities.</p>
+<p>Here's an example of vulnerable code that demonstrates an HTTP header injection vulnerability in a Java servlet:</p>
+<p><img class="md-image" src="../../assets/media/79/7997bfab8e79f948.webp" alt="" width="1076" height="450" loading="lazy" decoding="async" data-full="../../assets/media/79/7997bfab8e79f948.webp" data-caption=""></p>
+<p>In this example, the code retrieves user input from the request parameter "name" and directly includes it in the value of the "X-User" HTTP response header. However, this code does not perform any validation or sanitization on the user input before incorporating it into the header value.</p>
+<p>An attacker can exploit this vulnerability by submitting a manipulated value for the "name" parameter that includes line breaks (%0D%0A or \r\n). For instance, consider the following malicious input:</p>
+<p>John Doe%0D%0AInjected-Header: Malicious-Value</p>
+<p>When this input is passed to the vulnerable code, the resulting HTTP response will contain two headers instead of one:</p>
+<p>X-User: Welcome, John Doe</p>
+<p>Injected-Header: Malicious-Value</p>
+<p>This allows the attacker to inject an additional header, "Injected-Header," with a value of their choice. Depending on the context and the server's behavior, this injection could lead to various security implications, such as cache poisoning, cross-site scripting (XSS), or other attacks.</p>
+<p>Here are a few examples of payloads that attackers may use to exploit HTTP header injection vulnerabilities:</p>
+<h4>1. Injecting additional headers:</h4>
+<p>User-Agent: Mozilla/5.0\r\nInjected-Header: Malicious-Value\r\n\r\n</p>
+<h4>2. Modifying an existing header:</h4>
+<p>Referer: <a href="http://www.example.com/%0D%0AInjected-Header:" target="_blank" rel="noopener noreferrer">http://www.example.com/
+Injected-Header:</a> Malicious-Value</p>
+<h4>3. Performing a cache poisoning attack:</h4>
+<p>If-None-Match: "12345"\r\n\r\nHTTP/1.1 200 OK\r\nInjected-Header: Malicious-Value\r\n</p>
+<h4>4. Exploiting XSS:</h4>
+<p>User-Agent: </p>
+<h4>5. Manipulating cookies:</h4>
+<p>Cookie: sessionID=12345%0D%0AInjected-Header=Malicious-Value</p>
+<p>These payloads demonstrate different ways in which an attacker can manipulate HTTP headers to perform various types of attacks, such as injecting additional headers, modifying existing headers, exploiting XSS vulnerabilities, or manipulating cookies.</p>
+<p>It's important to note that these are just examples, and actual payloads may vary depending on the specific context and application being targeted. The payloads can be customized and combined creatively by attackers to achieve their desired goals.</p>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">Impact of HTTP Header Injection</h2>
+<p>HTTP header injection vulnerabilities can have significant impacts on the security and functionality of web applications. Here are some of the potential impacts:</p>
+<p><code>1. Cross-Site Scripting (XSS):</code> By injecting malicious content into HTTP headers, attackers can exploit XSS vulnerabilities. This allows them to execute arbitrary scripts in the context of the user's browser, potentially leading to unauthorized actions, data theft, or session hijacking.</p>
+<p><code>2. Cache Poisoning:</code> Manipulating headers can lead to incorrect caching behavior. Attackers can inject headers to serve malicious content to unsuspecting users or cause cache poisoning attacks where the server serves manipulated or malicious responses to multiple users.</p>
+<p><code>3. HTTP Response Splitting:</code> Injection of headers can allow attackers to manipulate the server's response and potentially inject arbitrary content. This can lead to various security risks, such as response tampering, information disclosure, or HTTP response splitting attacks.</p>
+<p><code>4. Session Hijacking:</code> HTTP header injection can be used to tamper with session-related headers, leading to session hijacking. By manipulating headers such as cookies or authentication tokens, attackers can impersonate other users, gain unauthorized access, or perform actions on behalf of legitimate users.</p>
+<p><code>5. Security Bypass:</code> In some cases, attackers can exploit header injection vulnerabilities to bypass security controls or filters. By injecting specially crafted headers, they may manipulate the application's behavior, evade security mechanisms, or gain unauthorized access to restricted areas.</p>
+<p><code>6. Information Disclosure:</code> Header injection attacks can also result in information disclosure. Attackers may inject headers to reveal sensitive information such as internal IP addresses, server names, or directory structures, which can be leveraged for further attacks or reconnaissance.</p>
+<p>It is crucial for developers and security professionals to understand the potential impacts of HTTP header injection vulnerabilities and implement appropriate security measures, such as input validation, output encoding, and secure coding practices, to prevent and mitigate such risks.</p>
+<hr>
+<h2 id="section-5-h2-4" class="anchored">Prevention Methods for HTTP Header Injection</h2>
+<p>To prevent HTTP header injection vulnerabilities, consider the following best practices:</p>
+<p><code>1. Input Validation and Sanitization:</code> Implement strict input validation and sanitization techniques to ensure that user-supplied input is free from any special characters or control characters that can be used for injection. Validate and sanitize all user input before incorporating it into HTTP headers.</p>
+<p><code>2. Output Encoding:</code> Encode or escape any user-controllable data that is included in HTTP headers to prevent unintended interpretation of special characters. Use proper encoding techniques such as URL encoding or HTML entity encoding based on the specific context.</p>
+<p><code>3. Whitelist Validation:</code> Implement a whitelist-based validation approach to allow only specific characters or patterns in user input. Validate that the user input matches the expected format and reject any input that contains unexpected or disallowed characters.</p>
+<p><code>4. Contextual Output Encoding:</code> Ensure that user-controlled data is properly encoded based on the context in which it is used. For example, if user input is placed within an HTTP header value, ensure that it is correctly encoded to prevent header injection.</p>
+<p><code>5. Separation of Concerns:</code> Separate user input from HTTP header values whenever possible. Avoid directly incorporating user input into headers and instead use a separate mechanism, such as variables or server-side templates, to construct headers.</p>
+<p><code>6. Security Libraries and Frameworks:</code> Utilize security libraries and frameworks that provide built-in protections against header injection vulnerabilities. These tools often include features for automatic encoding, output validation, and secure header handling.</p>
+<p><code>7. Keep Software Up to Date:</code> Regularly update and patch your web application framework, server software, and libraries to ensure they are not vulnerable to known header injection exploits. Stay informed about security advisories and apply patches promptly.</p>
+<p>By implementing these preventive measures, you can significantly reduce the risk of HTTP header injection vulnerabilities and enhance the security of your web applications.</p>
+<p>Here's an updated version of the vulnerable code example, incorporating input validation and proper encoding to prevent HTTP header injection:</p>
+<p><img class="md-image" src="../../assets/media/e6/e6b4f287e87c4091.webp" alt="" width="1176" height="486" loading="lazy" decoding="async" data-full="../../assets/media/e6/e6b4f287e87c4091.webp" data-caption=""></p>
+<p>In the updated code:</p>
+<ul>
+<li>
+<p>The user input is passed through a <code>sanitizeInput()</code> function, which performs input validation and sanitization to remove or encode any special characters that could be used for injection.</p>
+</li>
+<li>
+<p>The sanitized input is then used to construct the header value, ensuring that it does not contain any potentially malicious content.</p>
+</li>
+<li>
+<p>By separating user input from the header value construction and applying input validation, we mitigate the risk of HTTP header injection.</p>
+</li>
+</ul>
+<p>The <code>sanitizeInput()</code> function should implement appropriate validation and encoding techniques based on your specific requirements and input context. It may include steps such as removing line breaks, encoding special characters, or implementing a whitelist-based validation approach.</p>
+<p>Remember to adapt the validation and sanitization process to your application's needs and consider any additional security measures necessary based on the specific use case.</p>
+<hr>
+<h2 id="section-5-h2-5" class="anchored">Detecting HTTP Header Injection Attacks</h2>
+<p>As a Security Operations Center (SOC) analyst, you can detect potential HTTP header injection attacks by monitoring network traffic and analyzing relevant logs. Here are some approaches to consider:</p>
+<ul>
+<li>
+<p><code>Network Traffic Analysis:</code> Use network monitoring tools or intrusion detection systems (IDS) to capture and analyze network traffic. Look for abnormal or suspicious patterns in the HTTP headers, such as unexpected line breaks or unusual characters.</p>
+</li>
+<li>
+<p><code>Log Analysis:</code> Monitor and analyze relevant logs, such as web server access logs and application logs. Pay attention to the HTTP request and response headers. Look for anomalies, such as headers that contain unexpected or malicious content, or headers that are unusually long or contain special characters.</p>
+</li>
+<li>
+<p><code>Security Information and Event Management (SIEM) System:</code> Utilize a SIEM system to aggregate and correlate log data from various sources, including web servers and application servers. Develop specific rules or alerts to detect HTTP header injection patterns or known attack payloads.</p>
+</li>
+<li>
+<p><code>Regular Expression (Regex) Matching:</code> Use regular expressions to search for specific patterns or payloads that are indicative of HTTP header injection attacks. Craft regex patterns that match common injection payloads or known attack signatures, and apply them to the relevant log data.</p>
+</li>
+<li>
+<p><code>Signature-based Detection:</code> Leverage threat intelligence feeds or security vendors' databases to obtain signatures or indicators of known HTTP header injection attacks. Use these signatures to detect matching patterns in the log data or network traffic.</p>
+</li>
+<li>
+<p><code>Real-time Monitoring:</code> Implement real-time monitoring and alerting mechanisms to detect and respond to suspicious HTTP header behavior. Set up alerts for specific conditions, such as headers that exceed defined length limits or headers containing forbidden characters.</p>
+</li>
+</ul>
+<p>Here's an example of an Nginx access log file entry that includes a potential HTTP header injection attack:</p>
+<p><img class="md-image" src="../../assets/media/1f/1fad57fab1460b61.webp" alt="" width="1600" height="322" loading="lazy" decoding="async" data-full="../../assets/media/1f/1fad57fab1460b61.webp" data-caption=""></p>
+<p>In this example, the log entry shows a GET request to <code>/example-page</code> with a suspicious payload in the <code>User-Agent</code> header. The payload <code>&lt;?php system('ls -la'); ?&gt;</code> indicates a potential attempt to execute arbitrary code on the server using the <code>system</code> function.</p>
+<p><img class="md-image" src="../../assets/media/f8/f8022a6a851df311.webp" alt="" width="1600" height="352" loading="lazy" decoding="async" data-full="../../assets/media/f8/f8022a6a851df311.webp" data-caption=""></p>
+<p>In this example, the log entry shows a GET request to /example-page with a suspicious payload in the Referer header. The payload includes a line break (%0d%0a) and a custom header X-Payload containing the value malicious-script. This combination suggests a potential HTTP header injection attempt, where the attacker tries to manipulate the Referer header and introduce their own custom header.</p>
+<p><img class="md-image" src="../../assets/media/b9/b9432eac1a109438.webp" alt="" width="1600" height="700" loading="lazy" decoding="async" data-full="../../assets/media/b9/b9432eac1a109438.webp" data-caption=""></p>
+<p>In these examples:</p>
+<ol>
+<li>The first log entry demonstrates a potential header injection attack by manipulating the <code>Referer</code> header and introducing a custom header <code>X-Payload</code> containing an XSS payload.</li>
+<li>The second log entry shows a potential injection attempt by modifying the <code>User-Agent</code> header with a line break (<code>%0d%0a</code>) and an additional header <code>X-Inject</code> containing an HTML script tag.</li>
+<li>The third log entry showcases a potential injection attack in a POST request, where the <code>User-Agent</code> header is manipulated with a line break (<code>%0d%0a</code>). The <code>Content-Type</code> header is also tampered with, followed by an additional header <code>X-Payload</code> containing JSON data with an XSS payload.</li>
+</ol>
+<p>This regex pattern that can help detect potential HTTP header injection in Nginx log files:</p>
+<p>/(?i)\b(GET|POST|HEAD)\b.<code>HTTP\/\d\.\d".</code>((?:%[0-9a-fA-F]{2}){2,}|[\x00-\x1F\x7F&lt;&gt;]|(?:[a-zA-Z0-9]+-)*[a-zA-Z0-9]+[a-zA-Z0-9]+)/gm</p>
+<p>This regex pattern targets the request line in Nginx log entries and checks for two potential indicators of header injection:</p>
+<ol>
+<li>Special Characters: <code>[\x00-\x1F\x7F&lt;&gt;]</code></li>
+</ol>
+<ul>
+<li>Matches any control characters or characters with special significance in HTTP headers. These characters should not normally appear in header values.</li>
+</ul>
+<ol start="2">
+<li>Encoded Characters: <code>(?:%[0-9a-fA-F]{2}){2,}</code></li>
+</ol>
+<ul>
+<li>Matches consecutive occurrences of percent-encoded characters (e.g., <code>%20</code>, <code>%3C</code>). These can be used to obfuscate malicious content or inject special characters into headers.</li>
+</ul>
+<p>To use this regex pattern, you can apply it to the relevant fields in your Nginx log entries, typically the request line or specific header fields. Apply the pattern using a suitable regex matching tool or programming language.</p>
+<p>In this training, we learned the following key points about detecting HTTP header injection:</p>
+<ul>
+<li>
+<p>Understanding HTTP Protocol: We familiarized ourselves with the structure and format of HTTP requests and responses, gaining a comprehensive understanding of the various headers used.</p>
+</li>
+<li>
+<p>Attack Patterns: We studied common attack patterns used in header injection attacks, including injecting line breaks, special characters, and encoded payloads into headers.</p>
+</li>
+<li>
+<p>Log Analysis: We learned to monitor and analyze network traffic or log files generated by web servers, proxies, or WAFs. By looking for abnormal or unexpected patterns in headers, such as unusual line breaks or unexpected headers, we can identify potential header injection attacks.</p>
+</li>
+<li>
+<p>Regular Expressions (Regex): We explored the use of regex patterns specifically designed to detect HTTP header injection patterns. These patterns can help identify malicious or suspicious payloads within headers.</p>
+</li>
+</ul>
+<p>By applying these sections, we are equipped with the knowledge and skills to effectively detect and respond to HTTP header injection attacks, strengthening the security of web applications. Next section we’ll cover the SSRF.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Detecting Server-Side Request Forgery Attacks<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-6-h2-1" class="anchored">What is Server-Side Request Forgery?</h2>
+<p>Welcome to the training session on Server-Side Request Forgery (SSRF) vulnerability and detection techniques. In today's digital landscape, web application security is of utmost importance to protect sensitive data and ensure the integrity of online systems. SSRF is a critical web security vulnerability that can have severe consequences if left unaddressed. During this training, we will explore what SSRF is, how it can be exploited, its potential impacts, and effective mitigation techniques. By understanding SSRF and its implications, you'll be better equipped to identify, prevent, and address this vulnerability in your web applications.</p>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">Understanding SSRF</h2>
+<p>Server-Side Request Forgery (SSRF) is a web security vulnerability that allows an attacker to manipulate server-side requests initiated by a web application. It occurs when an attacker can control the URL or parameters of a request made by the server to other internal or external systems. Typically, web applications need to make requests to various resources such as databases, APIs, or other web services. SSRF occurs when an attacker is able to manipulate these requests to access unauthorized resources or gain sensitive information.</p>
+<hr>
+<h2 id="section-6-h2-3" class="anchored">Example: SSRF Exploitation Scenario</h2>
+<p>Consider a web application that allows users to provide a URL to fetch the content of a web page and display it on the site. The application retrieves the content by making a server-side request to the specified URL. Here's how an attacker could exploit SSRF in this scenario:</p>
+<ol>
+<li>The attacker discovers the URL input field in the web application and realizes that it is susceptible to SSRF.</li>
+<li>The attacker submits a malicious URL, such as "<a href="http://internal-server/api/get-sensitive-data," target="_blank" rel="noopener noreferrer">http://internal-server/api/get-sensitive-data,</a>" pointing to an internal API that is not intended to be publicly accessible.</li>
+<li>The web application blindly makes a server-side request to the provided URL without proper validation or restrictions.</li>
+<li>The server initiates the request, targeting the attacker's supplied URL and attempting to fetch the content.</li>
+<li>Since the attacker controlled the URL, the server unwittingly sends the request to the internal API, breaching the intended security boundaries.</li>
+<li>The internal API responds to the request and sends back the sensitive data, thinking it is a legitimate request from within the trusted network.</li>
+<li>The server-side application receives the response from the internal API and may process or display the sensitive data within the web application.</li>
+</ol>
+<p>As a result of this SSRF exploit, the attacker successfully accessed the internal API and retrieved sensitive data that was not meant to be exposed publicly. The attacker could further exploit this data or use it for malicious purposes.</p>
+<p>This example demonstrates how an attacker can leverage SSRF to bypass security measures and gain unauthorized access to internal resources. It highlights the importance of proper input validation, secure coding practices, and defense mechanisms to mitigate the risk of SSRF vulnerabilities in web applications.</p>
+<p>It's important to note that this example is just one scenario, and SSRF can be exploited in various ways depending on the specific vulnerabilities and configurations of the targeted application and infrastructure.</p>
+<p>Here's an example of code that showcases a vulnerable implementation susceptible to SSRF:</p>
+<p><img class="md-image" src="../../assets/media/65/6515e8ecabddb0bd.webp" alt="" width="1362" height="896" loading="lazy" decoding="async" data-full="../../assets/media/65/6515e8ecabddb0bd.webp" data-caption=""></p>
+<p>In this example, we have a simple Flask application that exposes an endpoint /fetch to retrieve the contents of a webpage specified by the url query parameter. However, this implementation is vulnerable to SSRF due to inadequate input validation.</p>
+<p>An attacker can exploit this vulnerability by providing a malicious URL that points to an internal or sensitive resource. For instance, the attacker can craft a request like <a href="http://internal-server/api/get-sensitive-data" target="_blank" rel="noopener noreferrer">http://internal-server/api/get-sensitive-data</a>, where internal-server is an internal network resource.</p>
+<p>When the vulnerable server receives this request, it will blindly make a server-side request to the supplied URL using the requests.get() function, without properly validating or restricting the input.</p>
+<p>As a result, the server-side application will initiate a request to the attacker's specified URL, potentially accessing internal resources or sensitive data. The response obtained from the malicious request can then be further processed or displayed within the application, exposing confidential information.</p>
+<hr>
+<h2 id="section-6-h2-4" class="anchored">Exploitation Techniques</h2>
+<p>Common exploitation techniques used in SSRF attacks:</p>
+<h4>1. URL Manipulation:</h4>
+<ul>
+<li>
+<p>Attackers manipulate the target URL provided to the vulnerable application.</p>
+</li>
+<li>
+<p>They may modify the scheme, domain, path, or query parameters of the URL to redirect the request to a different resource.</p>
+</li>
+<li>
+<p>For example, an attacker can change <code>https://example.com</code> to <code>https://attacker.com</code> to make the server-side request to their controlled domain.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/18/180112bd23d167d7.webp" alt="" width="874" height="450" loading="lazy" decoding="async" data-full="../../assets/media/18/180112bd23d167d7.webp" data-caption=""></p>
+<h4>2. IP Address Abuse:</h4>
+<ul>
+<li>
+<p>Attackers can use IP addresses instead of domain names in the URL to bypass DNS resolution.</p>
+</li>
+<li>
+<p>By providing the IP address of an internal server, the attacker can attempt to access internal resources that are not meant to be exposed publicly.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/0f/0fe5a2ddbd970955.webp" alt="" width="992" height="412" loading="lazy" decoding="async" data-full="../../assets/media/0f/0fe5a2ddbd970955.webp" data-caption=""></p>
+<h4>3. Protocol Abuse:</h4>
+<ul>
+<li>
+<p>SSRF is not limited to HTTP requests. Attackers can exploit other protocols such as FTP, SMB, SMTP, or file:// to interact with different services or systems.</p>
+</li>
+<li>
+<p>For example, an attacker can use <code>ftp://attacker.com/malicious-file</code> to retrieve a file from their FTP server.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/21/218088d2cacb019c.webp" alt="" width="958" height="412" loading="lazy" decoding="async" data-full="../../assets/media/21/218088d2cacb019c.webp" data-caption=""></p>
+<h4>4. Port Scanning and Service Enumeration:</h4>
+<ul>
+<li>
+<p>Attackers can abuse SSRF to scan ports and enumerate services running on internal networks.</p>
+</li>
+<li>
+<p>By making requests to various ports on internal IP addresses, attackers can determine which ports are open and potentially discover vulnerable services.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/50/506ba4db6960c6f6.webp" alt="" width="1294" height="598" loading="lazy" decoding="async" data-full="../../assets/media/50/506ba4db6960c6f6.webp" data-caption=""></p>
+<h4>5. SSRF to SSRF:</h4>
+<ul>
+<li>
+<p>In some cases, attackers can chain multiple SSRF vulnerabilities together to escalate their attack.</p>
+</li>
+<li>
+<p>They can exploit SSRF vulnerabilities in one system to target another system within the same infrastructure, thus bypassing network boundaries.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/f7/f7eb06205ac35d40.webp" alt="" width="1548" height="412" loading="lazy" decoding="async" data-full="../../assets/media/f7/f7eb06205ac35d40.webp" data-caption=""></p>
+<h4>6. Request Smuggling:</h4>
+<ul>
+<li>
+<p>Attackers can utilize SSRF in combination with request smuggling techniques to manipulate and control the flow of requests.</p>
+</li>
+<li>
+<p>By injecting specific headers or modifying the request structure, attackers can bypass security mechanisms and gain unauthorized access to internal systems.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/c2/c23fae2adc1bbf2b.webp" alt="" width="1600" height="352" loading="lazy" decoding="async" data-full="../../assets/media/c2/c23fae2adc1bbf2b.webp" data-caption=""></p>
+<p>These examples illustrate different exploitation techniques that attackers can employ to manipulate server-side requests and leverage SSRF vulnerabilities. It's important to understand these techniques to effectively identify and prevent SSRF vulnerabilities in web applications.</p>
+<p>For the example payloads please check <a href="https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Server%20Side%20Request%20Forgery/README.md" target="_blank" rel="noopener noreferrer">Server Side Request Forgery Payloads</a>.</p>
+<hr>
+<h2 id="section-6-h2-5" class="anchored">Impacts of SSRF</h2>
+<h4>1. Information Disclosure:</h4>
+<ul>
+<li>
+<p>SSRF can lead to the unauthorized disclosure of sensitive information.</p>
+</li>
+<li>
+<p>Attackers can target internal resources and retrieve data that should not be publicly accessible.</p>
+</li>
+<li>
+<p>This can include confidential user data, proprietary information, or internal documentation.</p>
+</li>
+</ul>
+<h4>2. Access to Internal Systems:</h4>
+<ul>
+<li>
+<p>SSRF allows attackers to bypass network boundaries and access internal systems or services.</p>
+</li>
+<li>
+<p>Attackers can target APIs, databases, or internal administration interfaces that are not intended to be accessed externally.</p>
+</li>
+<li>
+<p>This unauthorized access can result in data manipulation, unauthorized actions, or compromise of internal resources.</p>
+</li>
+</ul>
+<h4>3. Remote Code Execution (RCE):</h4>
+<ul>
+<li>
+<p>In certain scenarios, SSRF can be leveraged to execute arbitrary code on the targeted server.</p>
+</li>
+<li>
+<p>Attackers may exploit SSRF to send crafted requests that execute commands or upload malicious payloads.</p>
+</li>
+<li>
+<p>This can lead to a complete compromise of the server and enable further exploitation of the underlying system.</p>
+</li>
+</ul>
+<h4>4. Server-Side Request Smuggling (SSRS):</h4>
+<ul>
+<li>
+<p>SSRF can be combined with request smuggling techniques to manipulate the flow of requests and bypass security controls.</p>
+</li>
+<li>
+<p>Attackers can abuse SSRF to inject or manipulate headers, leading to request smuggling attacks.</p>
+</li>
+<li>
+<p>This can result in data leakage, privilege escalation, or bypassing of authentication and authorization mechanisms.</p>
+</li>
+</ul>
+<h4>5. Escalation of Other Vulnerabilities:</h4>
+<ul>
+<li>
+<p>SSRF can be used as a stepping stone to exploit other vulnerabilities within the target infrastructure.</p>
+</li>
+<li>
+<p>Attackers can leverage SSRF to pivot and gain deeper access to the network, compromising additional systems or launching further attacks.</p>
+</li>
+<li>
+<p>For example, SSRF can be used to initiate attacks such as SQL injection, XML external entity (XXE) attacks, or server-side template injection (SSTI).</p>
+</li>
+</ul>
+<p>The impacts of SSRF can vary depending on the specific vulnerability, the nature of the targeted application, and the underlying infrastructure. However, the potential consequences are significant, ranging from information exposure and unauthorized access to system compromise and further exploitation of vulnerabilities. Implementing proper mitigation measures and maintaining a robust security posture is essential to protect against these impacts.</p>
+<hr>
+<h2 id="section-6-h2-6" class="anchored">Best Practices for Prevention</h2>
+<h4>1. Input Validation and Whitelisting:</h4>
+<ul>
+<li>
+<p>Implement strong input validation on all user-supplied URLs or parameters.</p>
+</li>
+<li>
+<p>Validate and sanitize user input to ensure it conforms to expected formats and patterns.</p>
+</li>
+<li>
+<p>Employ whitelisting techniques to only allow specific URLs or domains that are deemed safe and necessary.</p>
+</li>
+</ul>
+<h4>2. Secure Configuration:</h4>
+<ul>
+<li>
+<p>Configure firewalls, routers, and server environments to restrict unnecessary outbound requests.</p>
+</li>
+<li>
+<p>Disable unnecessary protocols or services that could be exploited through SSRF.</p>
+</li>
+<li>
+<p>Limit or block access to internal IP addresses and sensitive resources from external networks.</p>
+</li>
+</ul>
+<h4>3. User Access Controls:</h4>
+<ul>
+<li>
+<p>Apply appropriate access controls to ensure that users have access only to the resources they require.</p>
+</li>
+<li>
+<p>Implement strong authentication and authorization mechanisms to prevent unauthorized access to sensitive APIs or services.</p>
+</li>
+</ul>
+<h4>4. URL Whitelisting/Blacklisting:</h4>
+<ul>
+<li>
+<p>Maintain a comprehensive list of trusted external domains that can be accessed by the application.</p>
+</li>
+<li>
+<p>Use URL whitelisting to explicitly allow only trusted URLs and domains to be accessed.</p>
+</li>
+<li>
+<p>Consider implementing URL blacklisting to block known malicious or risky URLs.</p>
+</li>
+</ul>
+<h4>5. Network-Level Protection:</h4>
+<ul>
+<li>
+<p>Implement network-level protections, such as web application firewalls (WAFs), to detect and block malicious SSRF attempts.</p>
+</li>
+<li>
+<p>Regularly monitor network traffic for suspicious patterns or requests indicative of SSRF attacks.</p>
+</li>
+</ul>
+<h4>6. Regular Updates and Patches:</h4>
+<ul>
+<li>
+<p>Keep all software, frameworks, libraries, and dependencies up to date with the latest security patches.</p>
+</li>
+<li>
+<p>Stay informed about security vulnerabilities and updates related to the technologies used in your application.</p>
+</li>
+</ul>
+<p>Here's an updated version of the code that includes fixes to address the SSRF vulnerability:</p>
+<p><img class="md-image" src="../../assets/media/d2/d25deaef98f76639.webp" alt="" width="1176" height="1268" loading="lazy" decoding="async" data-full="../../assets/media/d2/d25deaef98f76639.webp" data-caption=""></p>
+<p>In this updated version, the following fixes have been applied:</p>
+<h4>1. Whitelisting:</h4>
+<ul>
+<li>
+<p>A whitelist of trusted domains (<code>allowed_domains</code>) has been defined.</p>
+</li>
+<li>
+<p>The <code>urlparse</code> function is used to extract the domain from the provided URL.</p>
+</li>
+<li>
+<p>The extracted domain is checked against the whitelist to ensure it's an allowed domain.</p>
+</li>
+<li>
+<p>If the domain is not in the whitelist, the request is rejected with a 403 Forbidden response.</p>
+</li>
+</ul>
+<p>By implementing this whitelist-based approach, only URLs from trusted domains will be allowed, mitigating the risk of SSRF attacks. It's important to maintain and update the <code>allowed_domains</code> list with the domains that your application needs to access.</p>
+<p>Note that this code snippet focuses on the SSRF vulnerability fix, and it assumes that other security practices (e.g., input validation, secure coding practices) are already in place. Additionally, it's crucial to consider other security measures, such as rate limiting, network-level protections, and secure configuration, to further enhance the security of your application.</p>
+<hr>
+<h2 id="section-6-h2-7" class="anchored">Cloud SSRF</h2>
+<p>Cloud Server-Side Request Forgery (SSRF) refers to SSRF attacks that target resources and services within cloud environments, such as virtual machines, containers, or cloud-based APIs. Cloud SSRF attacks pose unique challenges due to the complex and dynamic nature of cloud infrastructures. One technique commonly used in AWS exploitation is the exploitation of Server-Side Request Forgery (SSRF) vulnerabilities to gain unauthorized access to the EC2 metadata service.</p>
+<p>EC2 instances typically have access to the metadata service at the IP address 169.254.169.254. This service provides valuable information about the instance, such as its IP address and security group name. If an IAM role is attached to the EC2 instance, the metadata service may also contain IAM credentials associated with that role. By exploiting an SSRF vulnerability, an attacker can potentially extract these credentials.</p>
+<p>Here are a few other examples related to SSRF vulnerabilities and AWS metadata service:</p>
+<h4>1. AWS Instance Metadata Version Detection:</h4>
+<ul>
+<li>
+<p>By making a request to <code>http://169.254.169.254/latest/meta-data/iam/security-credentials/</code>, an attacker can determine the version of the Instance Metadata Service (IMDS) in use.</p>
+</li>
+<li>
+<p>This information can be valuable for exploiting specific SSRF vulnerabilities or bypassing certain security controls that may exist in different IMDS versions.</p>
+</li>
+</ul>
+<h4>2. Accessing User Data:</h4>
+<ul>
+<li>
+<p>User Data is a feature in AWS that allows users to provide custom scripts or configurations to EC2 instances during launch.</p>
+</li>
+<li>
+<p>An attacker with SSRF capabilities can make a request to <code>http://169.254.169.254/latest/user-data/</code> to access any sensitive information that may have been included in the user data, such as credentials, keys, or configuration details.</p>
+</li>
+</ul>
+<h4>3. Exploiting Metadata Path Traversal:</h4>
+<ul>
+<li>
+<p>In some cases, SSRF vulnerabilities can allow an attacker to traverse the metadata path and access sensitive information beyond the typical metadata endpoints.</p>
+</li>
+<li>
+<p>For example, an attacker might try accessing <code>http://169.254.169.254/latest/meta-data/iam/security-credentials/../</code> to traverse up the directory and access information from a higher-level metadata path.</p>
+</li>
+</ul>
+<h4>4. Stealing Temporary Security Credentials:</h4>
+<ul>
+<li>
+<p>When an EC2 instance has an associated IAM role, the metadata service provides temporary security credentials.</p>
+</li>
+<li>
+<p>An attacker can retrieve these credentials by making a request to <code>http://169.254.169.254/latest/meta-data/iam/security-credentials/&lt;role-name&gt;/</code>.</p>
+</li>
+<li>
+<p>The stolen credentials can then be used to access AWS services and resources, potentially leading to further compromise or unauthorized actions.</p>
+</li>
+</ul>
+<h4>5. SSRF and AWS Metadata Service Endpoint Overrides:</h4>
+<ul>
+<li>
+<p>In certain configurations, AWS allows the override of the metadata service endpoint to a custom URL.</p>
+</li>
+<li>
+<p>An attacker with SSRF capabilities can abuse this feature to redirect requests to an attacker-controlled server and capture sensitive metadata information or perform further attacks.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-6-h2-8" class="anchored">Detecting Server-Side Request Forgery Attacks</h2>
+<p>As a Security Operations Center (SOC) analyst, here are some methods you can use to detect Server-Side Request Forgery (SSRF) attacks:</p>
+<h4>Log Analysis:</h4>
+<ul>
+<li>
+<p>Analyze web server logs, application logs, and proxy logs for suspicious activity.</p>
+</li>
+<li>
+<p>Look for abnormal or unauthorized outgoing requests that may indicate SSRF attempts.</p>
+</li>
+<li>
+<p>Pay attention to requests containing internal IP addresses, unusual ports, or uncommon protocols.</p>
+</li>
+</ul>
+<h4>Network Traffic Monitoring:</h4>
+<ul>
+<li>
+<p>Monitor network traffic using Intrusion Detection/Prevention Systems (IDS/IPS) or network traffic analysis tools.</p>
+</li>
+<li>
+<p>Look for unexpected connections to internal IP ranges or uncommon ports that should not be accessed from the application.</p>
+</li>
+<li>
+<p>Identify unusual traffic patterns, such as a high volume of requests to external resources or repetitive requests to the same URL.</p>
+</li>
+</ul>
+<h4>Endpoint Protection:</h4>
+<ul>
+<li>
+<p>Leverage endpoint protection solutions to monitor processes and applications on critical systems.</p>
+</li>
+<li>
+<p>Detect and analyze suspicious behavior, such as unusual network connections, processes accessing sensitive resources, or making unauthorized requests.</p>
+</li>
+</ul>
+<h4>SIEM and Security Event Correlation:</h4>
+<ul>
+<li>
+<p>Utilize Security Information and Event Management (SIEM) systems to aggregate and correlate security events.</p>
+</li>
+<li>
+<p>Develop custom correlation rules or use pre-built rules to identify patterns that indicate potential SSRF attacks.</p>
+</li>
+<li>
+<p>Correlate events such as access to internal IP addresses, requests to uncommon ports, or multiple failed requests to the same URL.</p>
+</li>
+</ul>
+<h4>Web Application Firewall (WAF) Logs:</h4>
+<ul>
+<li>
+<p>Review WAF logs to identify and analyze any alerts or anomalies related to SSRF attacks.</p>
+</li>
+<li>
+<p>Look for requests containing suspicious parameters or URLs that are indicative of SSRF attempts.</p>
+</li>
+</ul>
+<h4>Behavioral Analytics:</h4>
+<ul>
+<li>
+<p>Employ behavioral analytics techniques to establish a baseline of normal behavior for your application.</p>
+</li>
+<li>
+<p>Use anomaly detection algorithms or machine learning models to identify deviations from the baseline, such as sudden spikes in requests or access to unauthorized resources.</p>
+</li>
+</ul>
+<p>To analyze Nginx access logs for SSRF, you can employ various techniques including regular expressions (regex) and custom scripts. Here are some approaches to help you get started:</p>
+<hr>
+<h2 id="section-6-h2-9" class="anchored">Identify SSRF Patterns with Regex</h2>
+<ul>
+<li>
+<p>Use regex patterns to match URLs or request parameters that may indicate SSRF attempts.</p>
+</li>
+<li>
+<p>For example, you can use the following regex patterns to detect potential SSRF indicators:</p>
+</li>
+<li>
+<p><code>file:\/\/</code> - Matches URLs using the file protocol.</p>
+</li>
+<li>
+<p><code>\b(?:https?|ftp):\/\/\S+</code> - Matches URLs starting with <code>http://</code>, <code>https://</code>, or <code>ftp://</code>.</p>
+</li>
+<li>
+<p><code>\b(?:https?|ftp):\/\/(?:\d{1,3}\.){3}\d{1,3}\b</code> - Matches IP addresses in URLs.</p>
+</li>
+<li>
+<p><code>^(?![A-Za-z]+:\/\/)(?:[A-Za-z]+:\/\/)?[A-Za-z0-9.-]+</code> - Matches URLs without a protocol prefix.</p>
+</li>
+<li>
+<p>Customize these patterns based on your specific requirements and known SSRF indicators.</p>
+</li>
+</ul>
+<p>Here's an example of an Nginx access log entry that contains a potential SSRF attack:</p>
+<p><img class="md-image" src="../../assets/media/29/29585fc2463e0fb3.webp" alt="" width="1600" height="380" loading="lazy" decoding="async" data-full="../../assets/media/29/29585fc2463e0fb3.webp" data-caption=""></p>
+<p>Let's break down the components of this log entry:</p>
+<ul>
+<li>
+<p><code>192.168.1.100</code> - The IP address of the client making the request.</p>
+</li>
+<li>
+<p><code>- -</code> - The hyphen placeholder for the remote user and authenticated user (not available in this example).</p>
+</li>
+<li>
+<p><code>[25/May/2023:10:30:15 +0000]</code> - The timestamp of the request.</p>
+</li>
+<li>
+<p><code>GET /vulnerable?target=http://169.254.169.254/latest/meta-data/iam/security-credentials/ HTTP/1.1</code> - The HTTP request line, indicating a GET request to the <code>/vulnerable</code> endpoint with a query parameter <code>target</code> pointing to an AWS metadata URL.</p>
+</li>
+<li>
+<p><code>200</code> - The HTTP status code of the response (in this case, a successful response).</p>
+</li>
+<li>
+<p><code>532</code> - The size of the response in bytes.</p>
+</li>
+<li>
+<p><code>-</code> - The referrer field (not available in this example).</p>
+</li>
+<li>
+<p><code>Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36</code> - The user agent string indicating the client's browser.</p>
+</li>
+</ul>
+<p>In this example, the log entry shows a GET request made to the <code>/vulnerable</code> endpoint with a query parameter <code>target</code> pointing to an AWS metadata URL (<code>http://169.254.169.254/latest/meta-data/iam/security-credentials/</code>). This is a potential indicator of an SSRF attack, as the client is attempting to access the AWS metadata service endpoint.</p>
+<p>The following regular expression (regex) pattern can be used for detecting AWS metadata URLs:</p>
+<p>\b(https?://169.254.169.254/.+)\b</p>
+<p>This regex pattern matches URLs starting with http:// or https:// followed by the AWS metadata IP address 169.254.169.254 and any path or query parameters after it.</p>
+<p>Please note that this is a simplified example, and in real-world scenarios, SSRF attacks can take various forms and may be more complex. Analyzing the complete context, additional log entries, and patterns across multiple log entries can provide a more comprehensive understanding of potential SSRF attacks in Nginx access logs.</p>
+<p>Another example:</p>
+<p><img class="md-image" src="../../assets/media/9d/9d0dd26f0d65f3c5.webp" alt="" width="1600" height="875" loading="lazy" decoding="async" data-full="../../assets/media/9d/9d0dd26f0d65f3c5.webp" data-caption=""></p>
+<p>In this example, each log entry represents a different request made to the Nginx server. The lines contain various HTTP methods (GET, POST), query parameters, and URLs that potentially indicate SSRF activity.</p>
+<p>Detecting all possible SSRF payloads in Nginx access logs with a single regex pattern can be challenging due to the wide range of potential payloads. However, you can use a combination of regex patterns and filtering techniques to identify common SSRF indicators. Here's an example of an approach to detect SSRF payloads in Nginx access logs:</p>
+<p>^(?=.<code>?(GET|POST))(?=.</code>?(http://|https://))(?=.<code>?(169\.254\.169\.254|127\.0\.0\.1|attacker-site\.com|example\.com|admin-site\.com)).</code>$</p>
+<p>By using this regex pattern and applying it to your Nginx access logs, you can identify log entries that contain potential SSRF indicators. However, please note that this regex pattern is not an exhaustive solution and may require customization based on your specific use case and known SSRF indicators.</p>
+<p>In this section we covered SSRF vulnerability, in the next session, we’ll cover the NoSQL injections.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Detecting NoSQL Injection Attacks<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-7-h2-1" class="anchored">What is NoSQL Injection?</h2>
+<p>NoSQL (Not only SQL) is a term that refers to a category of databases that are designed to store and retrieve large volumes of unstructured, semi-structured, or structured data. Unlike traditional relational databases (SQL databases), NoSQL databases provide a flexible data model that allows for efficient and scalable storage and retrieval of diverse data types.</p>
+<p>NoSQL databases emerged as a response to the limitations of traditional SQL databases, which were primarily designed for structured data and rigid schemas. NoSQL databases offer advantages such as horizontal scalability, high availability, and flexible data models, making them suitable for modern applications that handle large amounts of data with varying structures and requirements.</p>
+<p>Key characteristics of NoSQL databases include:</p>
+<p><code>1. Schema-less or flexible schema:</code>NoSQL databases do not enforce a predefined schema, allowing data to be stored without a fixed structure. This flexibility enables developers to store and retrieve data with varying attributes and formats.</p>
+<p><code>2. Scalability:</code> NoSQL databases are designed to scale horizontally, which means they can handle increasing amounts of data and traffic by distributing the load across multiple servers. This allows for high-performance and efficient handling of large-scale data workloads.</p>
+<p><code>3. High availability:</code> NoSQL databases often prioritize high availability, ensuring that data remains accessible even in the event of hardware failures or network disruptions. Replication and distributed architectures are commonly used to achieve this.</p>
+<p><code>4. Data model diversity:</code> NoSQL databases offer different data models, such as key-value stores, document stores, column-family stores, and graph databases. Each data model is optimized for specific use cases and data access patterns.</p>
+<p>Types of NoSQL databases include:</p>
+<p><code>1. Key-Value Stores:</code> These databases store data in a simple key-value format, where data is accessed through unique keys. Examples include Redis and Riak.</p>
+<p><code>2. Document Stores:</code> These databases store data in flexible, self-describing documents, typically in formats like JSON or XML. Examples include MongoDB and CouchDB.</p>
+<p><code>3. Column-Family Stores:</code> These databases organize data into columns and column families, allowing efficient storage and retrieval of large amounts of data. Examples include Apache Cassandra and Apache HBase.</p>
+<p><code>4. Graph Databases:</code> These databases focus on relationships between entities, using graph structures to represent and query complex connections. Examples include Neo4j and Amazon Neptune.</p>
+<p>NoSQL databases have gained popularity in recent years, especially with the rise of big data, real-time analytics, and web-scale applications that require flexible data models and high scalability. However, it's important to note that the choice between NoSQL and SQL databases depends on the specific requirements of an application and the nature of the data being stored and accessed.</p>
+<p>Here are a few examples of how data could be represented in different NoSQL data models</p>
+<p>Key - Value</p>
+<p><img class="md-image" src="../../assets/media/75/75f0f6e261bbaa60.webp" alt="" width="930" height="636" loading="lazy" decoding="async" data-full="../../assets/media/75/75f0f6e261bbaa60.webp" data-caption=""></p>
+<p>Document Store</p>
+<p><img class="md-image" src="../../assets/media/0f/0f94ba2b49e18950.webp" alt="" width="1244" height="672" loading="lazy" decoding="async" data-full="../../assets/media/0f/0f94ba2b49e18950.webp" data-caption=""></p>
+<p>NoSQL injection is a type of security vulnerability that occurs in applications that use NoSQL (Not only SQL) databases. It is similar in concept to SQL injection, which targets SQL databases, but exploits weaknesses in the way NoSQL databases handle user input.</p>
+<p>NoSQL injection typically arises when an application fails to properly validate, sanitize, or escape user-supplied input before using it in a NoSQL query. Attackers can exploit this vulnerability by manipulating the input to include special characters, NoSQL-specific syntax, or additional query operators.</p>
+<p>When an application blindly incorporates user input into a NoSQL query without proper validation or sanitization, it can lead to unintended behavior and security issues. An attacker can craft malicious input to alter the intended structure or logic of the query, potentially allowing them to perform unauthorized actions or gain access to sensitive data.</p>
+<p>The consequences of a successful NoSQL injection attack can vary based on the specific vulnerability and the actions an attacker can perform. They may include unauthorized data disclosure, data manipulation, privilege escalation, denial of service, or even complete compromise of the system.</p>
+<hr>
+<h2 id="section-7-h2-2" class="anchored">NoSQL Injection vs SQL Injection</h2>
+<h4>1. Target</h4>
+<ul>
+<li>
+<p>SQL Injection: SQL injection targets applications that use SQL (Structured Query Language) databases, which have a structured data model and use SQL for querying and manipulating data.</p>
+</li>
+<li>
+<p>NoSQL Injection: NoSQL injection targets applications that use NoSQL (Not only SQL) databases, which have a flexible data model and use various query languages specific to the chosen NoSQL database.</p>
+</li>
+</ul>
+<h4>2. Data Model</h4>
+<ul>
+<li>
+<p>SQL Injection: SQL databases have a structured data model with fixed schemas, enforcing a predefined structure for data storage.</p>
+</li>
+<li>
+<p>NoSQL Injection: NoSQL databases have a flexible data model, allowing data to be stored without a fixed structure. The data model can vary based on the chosen NoSQL database, such as key-value, document, column-family, or graph.</p>
+</li>
+</ul>
+<h4>3. Query Language</h4>
+<ul>
+<li>
+<p>SQL Injection: SQL injection exploits vulnerabilities in the SQL syntax and query execution of the database. Attackers manipulate SQL statements to inject malicious code, altering the behavior of the query.</p>
+</li>
+<li>
+<p>NoSQL Injection: NoSQL injection exploits weaknesses in the handling of user input in the query language specific to the NoSQL database. Attackers manipulate the input to include special characters, NoSQL-specific syntax, or additional query operators.</p>
+</li>
+</ul>
+<h4>4. Exploitation Technique</h4>
+<ul>
+<li>
+<p>SQL Injection: In SQL injection, attackers typically use techniques such as appending malicious SQL statements, manipulating query parameters, or leveraging SQL comment characters to inject arbitrary SQL code.</p>
+</li>
+<li>
+<p>NoSQL Injection: In NoSQL injection, attackers may exploit the lack of input validation or improper sanitization to inject malicious input, which alters the intended structure or logic of the NoSQL query.</p>
+</li>
+</ul>
+<h4>5. Impact</h4>
+<ul>
+<li>
+<p>SQL Injection: Successful SQL injection attacks can allow attackers to execute arbitrary SQL code, potentially gaining unauthorized access to data, modifying or deleting data, or even performing administrative actions on the database.</p>
+</li>
+<li>
+<p>NoSQL Injection: Successful NoSQL injection attacks can lead to unauthorized data access, data manipulation, privilege escalation, denial of service, or even complete compromise of the system.</p>
+</li>
+</ul>
+<p>It's important to note that while SQL injection and NoSQL injection share similarities in terms of injection vulnerabilities, the specific exploitation techniques and mitigation strategies can vary due to the differences in data models and query languages used by SQL and NoSQL databases.</p>
+<hr>
+<h2 id="section-7-h2-3" class="anchored">Examples of SQL injection and NoSQL injection payloads</h2>
+<h4>SQL Injection Example</h4>
+<p>Assume we have a login form that uses a SQL database. The query used to validate user credentials might look like this:</p>
+<p><img class="md-image" src="../../assets/media/2e/2eb0a77f536de026.webp" alt="" width="1244" height="412" loading="lazy" decoding="async" data-full="../../assets/media/2e/2eb0a77f536de026.webp" data-caption=""></p>
+<h4>- SQL Injection Payload:</h4>
+<p>If the application does not properly sanitize user input and directly inserts it into the SQL query, an attacker can exploit it by entering a malicious username like:</p>
+<p><img class="md-image" src="../../assets/media/f1/f13078d272953e21.webp" alt="" width="1244" height="376" loading="lazy" decoding="async" data-full="../../assets/media/f1/f13078d272953e21.webp" data-caption=""></p>
+<p>The resulting query would become:</p>
+<p><img class="md-image" src="../../assets/media/9a/9a15ae80e9216cdf.webp" alt="" width="1304" height="412" loading="lazy" decoding="async" data-full="../../assets/media/9a/9a15ae80e9216cdf.webp" data-caption=""></p>
+<p>This payload manipulates the query to always evaluate the condition <code>'1'='1'</code>, effectively bypassing the password check and returning all user records.</p>
+<h4>NoSQL Injection Example</h4>
+<p>Assume we have an application using a NoSQL database that stores user data in a document structure. The query to authenticate users might look like this in a Node.js and MongoDB example:</p>
+<p><img class="md-image" src="../../assets/media/48/486287e5cf69657a.webp" alt="" width="1304" height="412" loading="lazy" decoding="async" data-full="../../assets/media/48/486287e5cf69657a.webp" data-caption=""></p>
+<h4>- NoSQL Injection Payload:</h4>
+<p>If the application does not properly validate and sanitize user input, an attacker can inject a NoSQL injection payload into the username field, such as:</p>
+<p><img class="md-image" src="../../assets/media/f8/f8387169f8b61508.webp" alt="" width="1304" height="376" loading="lazy" decoding="async" data-full="../../assets/media/f8/f8387169f8b61508.webp" data-caption=""></p>
+<p>The resulting query would become:</p>
+<p><img class="md-image" src="../../assets/media/b6/b6fea7501b22f499.webp" alt="" width="1304" height="412" loading="lazy" decoding="async" data-full="../../assets/media/b6/b6fea7501b22f499.webp" data-caption=""></p>
+<p>This payload takes advantage of MongoDB's query operators to evaluate the condition $gt: "" (greater than an empty string) and <code>$ne: null</code> (not equal to null), potentially bypassing the authentication check and allowing unauthorized access.</p>
+<p>These examples demonstrate how an attacker can manipulate user input to exploit vulnerabilities in SQL and NoSQL queries, highlighting the importance of proper input validation, sanitization, and query parameterization to prevent injection attacks.</p>
+<hr>
+<h2 id="section-7-h2-4" class="anchored">NoSQL Injection Possible Vectors</h2>
+<h4>Query Parameters</h4>
+<p>Assume the application uses query parameters to filter data from a NoSQL database. Here's an example vulnerable code snippet in Node.js and MongoDB:</p>
+<p><img class="md-image" src="../../assets/media/ad/ad3413c23a8bbd4d.webp" alt="" width="1304" height="598" loading="lazy" decoding="async" data-full="../../assets/media/ad/ad3413c23a8bbd4d.webp" data-caption=""></p>
+<h4>- NoSQL Injection Example:</h4>
+<p>If the application does not properly validate or sanitize the <code>username</code> parameter, an attacker can inject a payload like:</p>
+<p>username[$gt]=admin&amp;password[$ne]=null</p>
+<p>The resulting query would become:</p>
+<p><img class="md-image" src="../../assets/media/a4/a4b8552b2823042d.webp" alt="" width="1304" height="598" loading="lazy" decoding="async" data-full="../../assets/media/a4/a4b8552b2823042d.webp" data-caption=""></p>
+<p>This payload manipulates the query to retrieve user records where the <code>username</code> is greater than "admin" and the <code>password</code> is not null, potentially bypassing authentication.</p>
+<h4>URL Paths:</h4>
+<p>Assume the application constructs NoSQL queries based on URL paths. Here's an example vulnerable code snippet in Node.js and MongoDB:</p>
+<p><img class="md-image" src="../../assets/media/29/29ca97ebb2c85dee.webp" alt="" width="1304" height="598" loading="lazy" decoding="async" data-full="../../assets/media/29/29ca97ebb2c85dee.webp" data-caption=""></p>
+<h4>- NoSQL Injection Example:</h4>
+<p>If the application does not properly validate or sanitize the <code>userId</code> parameter, an attacker can inject a payload like:</p>
+<p>userId[$ne]=null</p>
+<p>The resulting query would become:</p>
+<p><img class="md-image" src="../../assets/media/34/34ee1495f3cb7833.webp" alt="" width="1304" height="562" loading="lazy" decoding="async" data-full="../../assets/media/34/34ee1495f3cb7833.webp" data-caption=""></p>
+<p>This payload manipulates the query to retrieve user records where the <code>_id</code> is not null, potentially exposing sensitive information.</p>
+<h4>Form Input Fields:</h4>
+<p>Assume the application has a search form that retrieves data from a NoSQL database. Here's an example vulnerable code snippet in Node.js and MongoDB:</p>
+<p><img class="md-image" src="../../assets/media/87/87d73a7486fd6851.webp" alt="" width="1304" height="636" loading="lazy" decoding="async" data-full="../../assets/media/87/87d73a7486fd6851.webp" data-caption=""></p>
+<h4>- NoSQL Injection Example:</h4>
+<p>If the application does not properly validate or sanitize the <code>searchTerm</code> field, an attacker can inject a payload like:</p>
+<p>searchTerm[$regex]=.*)&amp;password[$ne]=null</p>
+<p>The resulting query would become:</p>
+<p><img class="md-image" src="../../assets/media/14/145c915083cd98b1.webp" alt="" width="1304" height="598" loading="lazy" decoding="async" data-full="../../assets/media/14/145c915083cd98b1.webp" data-caption=""></p>
+<p>This payload manipulates the query to retrieve all products where the <code>name</code> matches any value, potentially exposing sensitive information.</p>
+<h4>HTTP Headers:</h4>
+<p>Assume the application stores user data in a NoSQL database and uses cookies for session management. Here's an example vulnerable code snippet in Node.js and MongoDB:</p>
+<p><img class="md-image" src="../../assets/media/16/16d798872f7d5c14.webp" alt="" width="1304" height="598" loading="lazy" decoding="async" data-full="../../assets/media/16/16d798872f7d5c14.webp" data-caption=""></p>
+<ul>
+<li>NoSQL Injection Example:</li>
+</ul>
+<p>If the application does not properly validate or sanitize the <code>sessionId</code> cookie value, an attacker can inject a payload like:</p>
+<p>sessionId[$ne]=null</p>
+<p>The resulting query would become:</p>
+<p><img class="md-image" src="../../assets/media/7c/7c296ae9abd372e7.webp" alt="" width="1304" height="636" loading="lazy" decoding="async" data-full="../../assets/media/7c/7c296ae9abd372e7.webp" data-caption=""></p>
+<p>This payload manipulates the query to retrieve user records where the <code>sessionId</code> is not null, potentially allowing unauthorized access.</p>
+<hr>
+<h2 id="section-7-h2-5" class="anchored">How does NoSQL Injection Work?</h2>
+<p>Let's walk through an example of how NoSQL injection works using a code snippet. Assume we have a Node.js application using MongoDB as the NoSQL database.</p>
+<p>Here's a vulnerable code snippet that demonstrates a simple login functionality:</p>
+<p><img class="md-image" src="../../assets/media/a4/a43eab2dad65f445.webp" alt="" width="1304" height="934" loading="lazy" decoding="async" data-full="../../assets/media/a4/a43eab2dad65f445.webp" data-caption=""></p>
+<p>In this example, the code retrieves the <code>username</code> and <code>password</code> values from the request body and performs a <code>findOne</code> query to check if there's a matching user in the <code>users</code> collection.</p>
+<p>Now, let's consider a scenario where an attacker tries to exploit a NoSQL injection vulnerability to bypass the authentication check.</p>
+<h4>- Normal Authentication Request:</h4>
+<p>If a legitimate user submits the following login request:</p>
+<p>username: alice</p>
+<p>password: 123456</p>
+<p>The code will execute the query as follows:</p>
+<p><img class="md-image" src="../../assets/media/3b/3bdf34c92cee6d93.webp" alt="" width="1304" height="524" loading="lazy" decoding="async" data-full="../../assets/media/3b/3bdf34c92cee6d93.webp" data-caption=""></p>
+<p>If a matching user with the provided username and password is found, the user will be authenticated.</p>
+<h4>- NoSQL Injection Payload:</h4>
+<p>However, an attacker can attempt a NoSQL injection by manipulating the input values. Let's say the attacker submits the following login request:</p>
+<p><img class="md-image" src="../../assets/media/0e/0e2c901870e2c430.webp" alt="" width="1304" height="450" loading="lazy" decoding="async" data-full="../../assets/media/0e/0e2c901870e2c430.webp" data-caption=""></p>
+<p>In this case, the code will execute the query as follows:</p>
+<p><img class="md-image" src="../../assets/media/f6/f66080b3dba5a762.webp" alt="" width="1304" height="524" loading="lazy" decoding="async" data-full="../../assets/media/f6/f66080b3dba5a762.webp" data-caption=""></p>
+<p>Here, the attacker has injected NoSQL query operators (<code>$ne: null</code>) as the values for both the <code>username</code> and <code>password</code> fields. This payload instructs the database to find a user where the <code>username</code> and <code>password</code> are not null.</p>
+<p>As a result, the query will match any user record in the database that has a non-null <code>username</code> and <code>password</code> field, bypassing the authentication check and potentially granting unauthorized access.</p>
+<hr>
+<h2 id="section-7-h2-6" class="anchored">Impact of NoSQL Injection</h2>
+<p>NoSQL injection can lead to a range of consequences for a web application and its underlying database, with the severity varying based on factors such as the vulnerability's nature, the attacker's intentions, and the privileges assigned to the database user. Here are some possible impacts of NoSQL injection:</p>
+<h4>1. Unauthorized Data Access:</h4>
+<ul>
+<li>NoSQL injection can allow an attacker to retrieve sensitive or confidential information from the database. By injecting malicious queries, an attacker may bypass authentication mechanisms, access unauthorized data, or retrieve data from other users' accounts.</li>
+</ul>
+<h4>2. Data Manipulation or Corruption:</h4>
+<ul>
+<li>NoSQL injection can enable an attacker to modify or corrupt data in the database. By injecting malicious queries or operators, an attacker can update, delete, or alter data in unintended ways, potentially leading to data loss, data corruption, or system instability.</li>
+</ul>
+<h4>3. Denial of Service (DoS):</h4>
+<ul>
+<li>In some cases, NoSQL injection attacks can cause a denial of service by overwhelming the database with malicious or resource-intensive queries. This can result in a degradation of performance or complete unavailability of the application or database.</li>
+</ul>
+<h4>4. Privacy Breach:</h4>
+<ul>
+<li>NoSQL injection attacks can compromise user privacy by exposing sensitive information. Attackers may target personally identifiable information (PII), financial data, or any other confidential data stored in the database, potentially leading to identity theft, fraud, or other privacy-related issues.</li>
+</ul>
+<h4>5. System Compromise:</h4>
+<ul>
+<li>In more severe cases, NoSQL injection can serve as an entry point for further exploitation. Attackers may leverage the injection vulnerability to execute arbitrary code, escalate their privileges, or gain control over the underlying operating system or network infrastructure.</li>
+</ul>
+<h4>6. Financial Loss:</h4>
+<ul>
+<li>NoSQL injection attacks can result in financial losses for individuals or organizations. For example, attackers may manipulate queries related to financial transactions, leading to fraudulent transactions, unauthorized fund transfers, or other financial manipulations.</li>
+</ul>
+<p>It's worth emphasizing that the impact of NoSQL injection vulnerabilities can vary depending on the specific context and the sensitivity of the data at risk. To minimize the impact of NoSQL injection, it is critical to implement effective measures such as thorough input validation, query parameterization, and secure coding practices. Additionally, regularly updating and patching the underlying database software helps to address any known vulnerabilities and enhance security. These precautions collectively contribute to mitigating the potential consequences of NoSQL injection attacks.</p>
+<hr>
+<h2 id="section-7-h2-7" class="anchored">Prevention Methods for Expression Language Injection</h2>
+<p>To prevent NoSQL injection vulnerabilities, consider implementing the following security measures:</p>
+<h4>Input Validation and Sanitization:</h4>
+<ul>
+<li>Implement strict input validation and sanitization routines to ensure that user-supplied data is properly validated, and any malicious input is detected and sanitized before being used in NoSQL queries.</li>
+</ul>
+<h4>Parameterized Queries:</h4>
+<ul>
+<li>Utilize parameterized queries or prepared statements provided by the NoSQL database framework or library you are using. Parameterization ensures that user input is treated as data and separate from the query structure, mitigating the risk of injection attacks.</li>
+</ul>
+<h4>Least Privilege Principle:</h4>
+<ul>
+<li>Follow the principle of least privilege for database user accounts. Assign the minimum necessary privileges to application database accounts to limit the potential impact of an injection attack.</li>
+</ul>
+<h4>Role-Based Access Control (RBAC):</h4>
+<ul>
+<li>Implement RBAC mechanisms to control access and permissions for different database users. Ensure that each user has appropriate access rights based on their roles and responsibilities, limiting the attack surface for potential injection attacks.</li>
+</ul>
+<h4>Input Validation on the Server and Client Side:</h4>
+<ul>
+<li>Perform input validation both on the server side (where the application processes the request) and on the client side (using JavaScript or other client-side validation mechanisms) to provide an additional layer of defense against injection attacks.</li>
+</ul>
+<p>By implementing these preventive measures, you can significantly reduce the risk of NoSQL injection vulnerabilities and enhance the overall security of your web application.</p>
+<hr>
+<h2 id="section-7-h2-8" class="anchored">Detecting Expression Language Injection Attacks</h2>
+<p>To detect NoSQL injection attacks in an access.log file, you should look for specific patterns or indicators that may suggest malicious injection attempts. Here are some crucial things to consider when analyzing the access.log file for NoSQL injection attacks:</p>
+<h4>Unusual Query Structures:</h4>
+<ul>
+<li>Look for query structures in the access.log file that deviate from the normal patterns seen in legitimate requests. NoSQL injection attempts may involve unusual operators, logical conditions, or unexpected query structures.</li>
+</ul>
+<h4>Suspicious Characters:</h4>
+<ul>
+<li>Identify suspicious characters or character sequences that can be indicative of injection attempts. Commonly used characters in NoSQL injection attacks include single quotes (<code>'</code>), double quotes (``), dollar signs (<code>$</code>), ampersands (<code>&amp;</code>), and logical operators (<code>$gt</code>, <code>$ne</code>, etc.).</li>
+</ul>
+<h4>Unexpected Data Flow:</h4>
+<ul>
+<li>Examine the data flow within the log entries. Unusual data flow, such as unexpected concatenation of user input into query strings, can indicate attempts to manipulate or inject malicious queries.</li>
+</ul>
+<h4>Abnormal Input Length:</h4>
+<ul>
+<li>Pay attention to excessively long or unusually short input values within the log entries. An abnormally long input value could be an attempt to exploit the system, while a short value might indicate an attempt to bypass input validation checks.</li>
+</ul>
+<h4>Error Responses:</h4>
+<ul>
+<li>Check for error responses in the access.log file. NoSQL injection attempts may generate error messages or status codes indicating a failed or malformed query execution.</li>
+</ul>
+<h4>Repeated or Unusual Requests:</h4>
+<ul>
+<li>Look for repeated or unusual requests involving query parameters or values that are not commonly seen in legitimate usage. Multiple requests with different query parameters or attempts to access restricted endpoints can be red flags for injection attempts.</li>
+</ul>
+<h4>Unexpected Query Results:</h4>
+<ul>
+<li>Analyze the results or responses generated by the queries in the log entries. Inconsistent or unexpected query results, such as missing data or unusual data retrieval, could indicate successful NoSQL injection attacks.</li>
+</ul>
+<h4>Outliers and Anomalies:</h4>
+<ul>
+<li>Identify outliers and anomalies in the access.log file. These may include a high volume of requests, excessive use of wildcard characters, unusual HTTP methods, or unusual user-agents. Such anomalies can be indications of injection attempts.</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/a2/a2f7dace86be77ff.webp" alt="" width="1304" height="896" loading="lazy" decoding="async" data-full="../../assets/media/a2/a2f7dace86be77ff.webp" data-caption=""></p>
+<p>In this example, the third log entry contains a potential NoSQL injection payload (category=electronics&amp;sort[$ne]=null). The [$ne] operator in MongoDB is used for the "not equal" comparison, and this payload attempts to bypass a query condition by checking if the sort parameter is not equal to null. Such a payload can potentially exploit a vulnerability in the application code if input validation and query sanitization are not implemented properly.</p>
+<p>To detect NoSQL injection attacks based on access logs, it's important to look for suspicious query parameters or values that involve NoSQL-specific operators or syntax. However, accurately identifying NoSQL injection attacks solely based on access logs can be challenging. Implementing robust security measures like input validation, parameterization, and secure coding practices is essential for preventing and mitigating NoSQL injection vulnerabilities in MongoDB and other NoSQL databases.</p>
+<p>Regex pattern that can help detect potential NoSQL injection attempts in an access.log file:</p>
+<p>(?:\b|["'<code>])(?i)(?:[^\s]</code>?(?:$where|$regex|$eq|$gt|$gte|$lt|$lte|$ne|$in|$nin)[^\s]<code>?\s</code>(?:[=:])|(?:(?:\s+or||||&amp;&amp;)\s<code>\{.</code>}\s`))+.*</p>
+<h4>Explanation of the regex pattern:</h4>
+<ul>
+<li>
+<p><code>(?:\b|["'</code>])<code>: Matches either a word boundary or a single quote (</code>'`), double quote (``), or backtick (```) to capture the start of a potential injection attempt.</p>
+</li>
+<li>
+<p><code>(?i)</code>: Enables case-insensitive matching.</p>
+</li>
+<li>
+<p><code>(?:[^\s]</code>?(?:$where|$regex|$eq|$gt|$gte|$lt|$lte|$ne|$in|$nin)[^\s]<code>?\s*(?:[=:])</code>: Matches NoSQL-specific keywords such as <code>$where</code>, <code>$regex</code>, <code>$eq</code>, <code>$gt</code>, <code>$gte</code>, <code>$lt</code>, <code>$lte</code>, <code>$ne</code>, <code>$in</code>, <code>$nin</code>, followed by optional characters and an assignment operator (<code>=</code> or <code>:</code>).</p>
+</li>
+<li>
+<p><code>(?:(?:\s+or|\|\||&amp;&amp;)\s</code>{.<code>\}\s*)</code>: Matches logical operators (<code>or</code>, <code>||</code>, <code>&amp;&amp;</code>) followed by a JSON-like object within curly braces (<code>{}</code>), indicating potential injection attempts.</p>
+</li>
+<li>
+<p><code>.+</code>: Matches the rest of the line (i.e., the entire log entry).</p>
+</li>
+</ul>
+<p>This regex pattern aims to detect common NoSQL injection techniques by looking for specific keywords and operators commonly used in NoSQL databases.</p>
+<p>Please note that while this regex pattern provides a more generic approach, it may also produce false positives in certain scenarios. It's essential to validate and verify any flagged entries manually or by using additional security measures to ensure accurate detection of NoSQL injection attempts.</p>
+<p>In conclusion, detecting NoSQL injection attacks is crucial for maintaining the security and integrity of web applications that utilize NoSQL databases. By understanding the techniques and indicators of NoSQL injection, you can enhance your ability to identify and mitigate such vulnerabilities.</p>
+<p>In this training, we explored the concept of NoSQL injection, which involves malicious exploitation of input validation flaws in NoSQL queries. We compared it to SQL injection and highlighted the differences in attack vectors and prevention techniques.</p>
+<p>To effectively detect NoSQL injection attacks, it's important to focus on several key aspects. These include analyzing query structures, identifying suspicious characters or sequences, monitoring data flow, detecting abnormal input lengths, observing error responses, and looking for repeated or unusual requests.</p>
+<p>While analyzing the access.log file can provide valuable insights, it may not directly reveal the specific NoSQL injection payload. However, by paying attention to abnormal patterns, unusual query structures, and unexpected results, you can identify potential NoSQL injection attempts.</p>
+<p>Implementing preventive measures, such as input validation, parameterization of queries, and secure coding practices, is essential to minimize the risk of NoSQL injection attacks. Additionally, regular security audits, vulnerability scanning, and penetration testing can help identify and address any vulnerabilities in your application's defense against NoSQL injection.</p>
+<p>By remaining vigilant, staying up to date with the latest security practices, and leveraging appropriate detection techniques, you can effectively safeguard your web applications against NoSQL injection attacks, protecting sensitive data and ensuring a secure user experience.</p>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">7 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction to Detecting Advanced Web Attacks</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Detecting SSTI Attacks</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">What is Server-Side Template Injection?</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Server-Side Template Injection Possible Vectors</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">How Server-Side Template Injection Works?</a></li><li><a href="#section-2-h2-4" data-toc-link="section-2-h2-4">Impact of Server-Side Template Injection</a></li><li><a href="#section-2-h2-5" data-toc-link="section-2-h2-5">Prevention Methods for Server-Side Template Injection</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Detecting Server-Side Template Injection Attacks</span></a></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Detecting ELI Attacks</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">What is Expression Language Injection?</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Expression Language Injection Possible Vectors</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">How Expression Language Injection Works?</a></li><li><a href="#section-4-h2-4" data-toc-link="section-4-h2-4">Impact of Expression Language Injection</a></li><li><a href="#section-4-h2-5" data-toc-link="section-4-h2-5">Prevention Methods for Expression Language Injection</a></li><li><a href="#section-4-h2-6" data-toc-link="section-4-h2-6">Detecting Expression Language Injection Attacks</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Detecting HTTP Header Injection Attacks</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">What is HTTP Header Injection?</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">How HTTP Header Injection Works?</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Impact of HTTP Header Injection</a></li><li><a href="#section-5-h2-4" data-toc-link="section-5-h2-4">Prevention Methods for HTTP Header Injection</a></li><li><a href="#section-5-h2-5" data-toc-link="section-5-h2-5">Detecting HTTP Header Injection Attacks</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Detecting Server-Side Request Forgery Attacks</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">What is Server-Side Request Forgery?</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Understanding SSRF</a></li><li><a href="#section-6-h2-3" data-toc-link="section-6-h2-3">Example: SSRF Exploitation Scenario</a></li><li><a href="#section-6-h2-4" data-toc-link="section-6-h2-4">Exploitation Techniques</a></li><li><a href="#section-6-h2-5" data-toc-link="section-6-h2-5">Impacts of SSRF</a></li><li><a href="#section-6-h2-6" data-toc-link="section-6-h2-6">Best Practices for Prevention</a></li><li><a href="#section-6-h2-7" data-toc-link="section-6-h2-7">Cloud SSRF</a></li><li><a href="#section-6-h2-8" data-toc-link="section-6-h2-8">Detecting Server-Side Request Forgery Attacks</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Detecting NoSQL Injection Attacks</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">What is NoSQL Injection?</a></li><li><a href="#section-7-h2-2" data-toc-link="section-7-h2-2">NoSQL Injection vs SQL Injection</a></li><li><a href="#section-7-h2-3" data-toc-link="section-7-h2-3">Examples of SQL injection and NoSQL injection payloads</a></li><li><a href="#section-7-h2-4" data-toc-link="section-7-h2-4">NoSQL Injection Possible Vectors</a></li><li><a href="#section-7-h2-5" data-toc-link="section-7-h2-5">How does NoSQL Injection Work?</a></li><li><a href="#section-7-h2-6" data-toc-link="section-7-h2-6">Impact of NoSQL Injection</a></li><li><a href="#section-7-h2-7" data-toc-link="section-7-h2-7">Prevention Methods for Expression Language Injection</a></li><li><a href="#section-7-h2-8" data-toc-link="section-7-h2-8">Detecting Expression Language Injection Attacks</a></li></ol></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../detecting-access-token-manipulation-attacks/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Detecting Access Token Manipulation Attacks</strong></a>
+  <a class="module-nav-link next" href="../detecting-brute-force-attacks/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Detecting Brute Force Attacks</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

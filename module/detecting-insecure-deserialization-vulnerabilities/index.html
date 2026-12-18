@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Detecting Insecure Deserialization Vulnerabilities · HTB Academy Library</title>
+<meta name="description" content="In the modern day digital age, internet applications are the backbone of our online reviews. From online shopping to social media and financial transactions, we depend on those packages for nearly the whole thing.…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Detecting Insecure Deserialization Vulnerabilities</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Detecting Insecure Deserialization Vulnerabilities</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>Detecting Insecure Deserialization Vulnerabilities</h1>
+    <p class="module-summary">In the modern day digital age, internet applications are the backbone of our online reviews. From online shopping to social media and financial transactions, we depend on those packages for nearly the whole thing.…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>5 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±21 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>1 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>4.655 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="detecting-insecure-deserialization-vulnerabilities" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/detecting-insecure-deserialization-vulnerabilities.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction to Insecure Deserialization<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In the modern-day digital age, internet applications are the backbone of our online reviews. From online shopping to social media and financial transactions, we depend on those packages for nearly the whole thing. However, with high-quality functionality comes super obligation, and the protection of these net applications is of paramount significance. Among the much less-talked-approximately however rather critical vulnerabilities is one called "insecure deserialization."</p>
+<p>At first look, "deserialization" won't ring any alarm bells or grasp headlines like famous safety threats along with SQL Injection or phishing. Yet, it's a covert approach that malicious actors are increasingly more exploiting to infiltrate net packages, regularly without being detected till it is too late.</p>
+<p>In this schooling session, we'll shine a mild on the arena of insecure deserialization, unraveling its complexities, and explaining why it merits your on the spot interest.</p>
+<p>But it is not all about gloom and doom. We'll additionally offer sensible recommendations on spotting and addressing insecure deserialization troubles, giving your Security Operations Center (SOC) crew the insights and equipment they need to shield your net packages correctly.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>What is Deserialization?<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Serialization and deserialization are processes used in computer science and software development to convert complex data structures or objects into a format that can be easily stored, transmitted, or reconstructed later. These processes are particularly important when data needs to be passed between different parts of a program or across a network. Here's an explanation of serialization and deserialization:</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Serialization</h2>
+<p>Serialization is the process of converting a data structure or object in memory into a linear format that can be easily stored in a file or transmitted over a network. This linear format is typically a sequence of bytes or a text-based representation like JSON or XML. Serialization allows you to save the state of an object so that it can be reconstructed later. The primary purposes of serialization include:</p>
+<ol>
+<li>Data Persistence: Saving an object's state to a file or a database so that it can be retrieved and used at a later time.</li>
+<li>Data Transmission: Sending an object across a network to another application or system.</li>
+<li>Cross-Language Communication: Facilitating communication between programs written in different programming languages.</li>
+</ol>
+<p>Common use cases for serialization include saving user preferences in an application, storing game progress, and transmitting data between a client and server in web applications.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Deserialization</h2>
+<p>Deserialization is the reverse process of serialization. It involves taking the serialized data (e.g., a byte stream or JSON string) and reconstructing the original data structure or object in memory. In essence, deserialization is about turning data back into a usable form. The main purposes of deserialization are:</p>
+<p><code>1. Data Retrieval:</code> Loading data that was previously serialized, allowing it to be used within an application.</p>
+<p><code>2. Data Processing:</code> Processing data received over a network or from external storage and converting it into an internal data structure that an application can work with.</p>
+<p><code>3. Cross-Language Communication:</code> Converting data received from other systems or languages into a format that can be used by the local application.</p>
+<h4>Example 1:</h4>
+<p>Consider a simple example in Python where you have a Python dictionary representing a person's information:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">person_data = {<span class="hljs-string">'name'</span>: <span class="hljs-string">'John'</span>, <span class="hljs-string">'age'</span>: <span class="hljs-number">30</span>, <span class="hljs-string">'city'</span>: <span class="hljs-string">'New York'</span>}
+</code></pre></div><p>If you want to save this data to a file or send it over a network, you can serialize it into a JSON string:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-keyword">import</span> json
+serialized_data = json.<span class="hljs-title function_ invoke__">dumps</span>(person_data)
+</code></pre></div><p>Now, “serialized_data” contains the JSON representation of the dictionary, which can be easily stored or transmitted.</p>
+<p>To use the data again, you can deserialize it:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">deserialized_data = json.<span class="hljs-title function_ invoke__">loads</span>(serialized_data)
+</code></pre></div><p>Now, “deserialized_data” is a Python dictionary that can be manipulated and used within your program.</p>
+<p>Here's another real-world example of using serialization and deserialization in a Python web application to manage user sessions using Flask and the pickle library.</p>
+<p><code>Note that while this example demonstrates serialization and deserialization, it's important to understand that using pickle for session management can be risky in a production environment due to its security implications. Insecure deserialization vulnerabilities can arise if not used carefully.</code></p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-comment"># Import necessary libraries</span>
+<span class="hljs-keyword">from</span> flask <span class="hljs-keyword">import</span> Flask, request, jsonify
+<span class="hljs-keyword">import</span> pickle
+
+<span class="hljs-comment"># Create a Flask web application</span>
+app = Flask(__name__)
+
+<span class="hljs-comment"># Define a dictionary to simulate user sessions (for demonstration purposes)</span>
+user_sessions = {}
+
+<span class="hljs-comment"># Endpoint for user login</span>
+<span class="hljs-meta">@app.route(<span class="hljs-params"><span class="hljs-string">'/login'</span>, methods=[<span class="hljs-string">'POST'</span>]</span>)</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">login</span>():
+    user_id = request.<span class="hljs-property">form</span>.<span class="hljs-title function_ invoke__">get</span>(<span class="hljs-string">'user_id'</span>)
+    username = request.<span class="hljs-property">form</span>.<span class="hljs-title function_ invoke__">get</span>(<span class="hljs-string">'username'</span>)
+
+    <span class="hljs-comment"># Create a user session object</span>
+    user_session = {
+        <span class="hljs-string">'user_id'</span>: user_id,
+        <span class="hljs-string">'username'</span>: username
+    }
+
+    <span class="hljs-comment"># Serialize the user session object using pickle</span>
+    serialized_session = pickle.<span class="hljs-title function_ invoke__">dumps</span>(user_session)
+
+    <span class="hljs-comment"># Store the serialized session in a dictionary (simulating session storage)</span>
+    user_sessions[user_id] = serialized_session
+
+    <span class="hljs-keyword">return</span> jsonify({<span class="hljs-string">'message'</span>: <span class="hljs-string">'Login successful'</span>})
+
+<span class="hljs-comment"># Endpoint to get user details (requires authentication)</span>
+<span class="hljs-meta">@app.route(<span class="hljs-params"><span class="hljs-string">'/user_details/'</span>, methods=[<span class="hljs-string">'GET'</span>]</span>)</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">user_details</span>(<span class="hljs-params">user_id</span>):
+    <span class="hljs-comment"># Check if the user is authenticated</span>
+    <span class="hljs-keyword">if</span> user_id <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> user_sessions:
+        <span class="hljs-keyword">return</span> jsonify({<span class="hljs-string">'error'</span>: <span class="hljs-string">'Authentication failed'</span>}), <span class="hljs-number">401</span>
+
+    <span class="hljs-comment"># Deserialize the user session object using pickle</span>
+    serialized_session = user_sessions[user_id]
+    user_session = pickle.<span class="hljs-title function_ invoke__">loads</span>(serialized_session)
+
+    <span class="hljs-keyword">return</span> jsonify({<span class="hljs-string">'user_id'</span>: user_session[<span class="hljs-string">'user_id'</span>], <span class="hljs-string">'username'</span>: user_session[<span class="hljs-string">'username'</span>]})
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">'__main__'</span>:
+    app.<span class="hljs-title function_ invoke__">run</span>(debug=<span class="hljs-literal">True</span>)
+</code></pre></div><p>In this example:</p>
+<p>We create a Flask web application.</p>
+<p>A dictionary (user_sessions) simulates user sessions for demonstration purposes.</p>
+<p>The /login endpoint simulates user authentication and creates a user session object.</p>
+<p>The user session object is serialized using the pickle library and stored in the user_sessions dictionary.</p>
+<p>The /user_details/&lt;user_id&gt; endpoint requires authentication, and if the user is authenticated, it deserializes the user session object using pickle to retrieve user details.</p>
+<p>Serialization and deserialization are fundamental processes in software development, enabling data to be efficiently shared and stored across different systems and languages. However, it's essential to implement these processes securely to prevent vulnerabilities like insecure deserialization.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>How Insecure Deserialization Works?<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Insecure deserialization is a security vulnerability that occurs when an application blindly trusts and processes serialized data from an untrusted source without proper validation or sanitization. This can lead to a range of security issues, including remote code execution, data tampering, and denial of service attacks. To understand how insecure deserialization works, let's break it down with an example using Python code.</p>
+<p>Suppose that you have a Python application that uses the <code>pickle</code> module for serializing and deserializing objects. The <code>pickle</code> module in Python allows you to serialize Python objects into a binary format and deserialize them back into objects.</p>
+<h4>Example</h4>
+<p>Let's create a simple example where an attacker can exploit insecure deserialization to execute arbitrary code:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-keyword">import</span> pickle
+
+<span class="hljs-comment"># Define a malicious class with a __reduce__ method to execute code</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Malicious</span>:
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__reduce__</span>(<span class="hljs-params">self</span>):
+        <span class="hljs-keyword">import</span> os
+        <span class="hljs-keyword">return</span> (os.<span class="hljs-property">system</span>, (<span class="hljs-string">"echo Insecure Deserialization Exploited!"</span>,))
+
+<span class="hljs-comment"># Create an instance of the malicious class</span>
+malicious_instance = Malicious()
+
+<span class="hljs-comment"># Serialize the malicious instance</span>
+malicious_payload = pickle.<span class="hljs-title function_ invoke__">dumps</span>(malicious_instance)
+
+<span class="hljs-comment"># Deserialize the malicious payload</span>
+data = pickle.<span class="hljs-title function_ invoke__">loads</span>(malicious_payload)
+
+<span class="hljs-comment"># This will execute arbitrary code</span>
+data
+</code></pre></div><p>In this example:</p>
+<p>We define a Malicious class with a <strong>reduce</strong> method that specifies the code to execute when deserialized. In this case, it runs the shell command echo Insecure Deserialization Exploited!.</p>
+<p>We create an instance of the Malicious class.</p>
+<p>We serialize the instance using pickle.dumps().</p>
+<p>We deserialize the payload using pickle.loads(), which executes the code specified in the <strong>reduce</strong> method.</p>
+<p>Insecure deserialization can also be a risk in web applications when they handle serialized data from user inputs or external sources. Here's an example of an insecure deserialization vulnerability in a Python web application using the Flask framework:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-keyword">from</span> flask <span class="hljs-keyword">import</span> Flask, request
+<span class="hljs-keyword">import</span> pickle
+
+app = Flask(__name__)
+
+<span class="hljs-comment"># Define a simple class that will be serialized and deserialized</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">UserData</span>:
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__reduce__</span>(<span class="hljs-params">self</span>):
+        <span class="hljs-keyword">import</span> os
+        <span class="hljs-keyword">return</span> (os.<span class="hljs-property">system</span>, (<span class="hljs-string">"echo Insecure Deserialization Exploited!"</span>,))
+
+<span class="hljs-meta">@app.route(<span class="hljs-params"><span class="hljs-string">'/load_data'</span>, methods=[<span class="hljs-string">'POST'</span>]</span>)</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load_data</span>():
+    serialized_data = request.<span class="hljs-property">for</span>m[<span class="hljs-string">'data'</span>]
+
+    <span class="hljs-keyword">try</span>:
+        data = pickle.<span class="hljs-title function_ invoke__">loads</span>(serialized_data.<span class="hljs-title function_ invoke__">encode</span>(<span class="hljs-string">'latin1'</span>))
+    <span class="hljs-keyword">except</span> Exception <span class="hljs-keyword">as</span> e:
+        <span class="hljs-keyword">return</span> <span class="hljs-string">f"Error: <span class="hljs-subst">{<span class="hljs-built_in">str</span>(e)}</span>"</span>
+
+    <span class="hljs-keyword">return</span> <span class="hljs-string">f"Deserialized data: <span class="hljs-subst">{data}</span>"</span>
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">'__main__'</span>:
+    app.<span class="hljs-title function_ invoke__">run</span>()
+</code></pre></div><p>In this example:</p>
+<ol>
+<li>We create a Flask web application with a single route, <code>/load_data</code>, which accepts a POST request containing serialized data.</li>
+<li>We define a simple <code>UserData</code> class with a <code>__reduce__</code> method. The <code>__reduce__</code> method is used by Python's <code>pickle</code> module to determine how to recreate an object during deserialization. In this case, we're using it to execute the <code>os.system</code> function to run a shell command (<code>echo Insecure Deserialization Exploited!</code>) when the object is deserialized.</li>
+<li>In the <code>/load_data</code> route, we deserialize the data received in the POST request using <code>pickle.loads()</code>. If the deserialization is successful, it will execute the arbitrary shell command, which is a security vulnerability.</li>
+</ol>
+<p>To exploit this vulnerability, an attacker would send a POST request to the <code>/load_data</code> route with a malicious serialized payload. For example:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">curl -X POST http://localhost:5000/load_data -d "data="
+</code></pre></div><h4>How to Prevent?</h4>
+<p>Preventing insecure deserialization vulnerabilities is crucial for maintaining the security of your application. Here are some best practices to help you prevent insecure deserialization:</p>
+<h4>Avoid Deserializing Untrusted Data</h4>
+<p>The most effective way to prevent insecure deserialization is to avoid deserializing data from untrusted sources altogether. If you don't have control over the data source, don't deserialize it. Instead, use safer serialization formats like JSON or XML for interchanging data.</p>
+<h4>Validate and Sanitize Inputs</h4>
+<p>If you must deserialize data from potentially untrusted sources, validate and sanitize the input data thoroughly before deserialization. Ensure that the data conforms to expected formats and doesn't contain unexpected or malicious content.</p>
+<h4>Use Safe Serialization Formats</h4>
+<p>Choose serialization formats that are less prone to security risks. JSON, XML, and similar formats are generally safer than more complex and powerful serialization formats like Python's <code>pickle</code> or Java's <code>Serializable</code>.</p>
+<h4>Implement Object Whitelisting</h4>
+<p>If your deserialization process allows you to specify a whitelist of allowed classes or types, use it. This restricts the deserialization process to only accept specified classes, reducing the risk of arbitrary code execution.</p>
+<h4>Implement Object Blacklisting (if necessary)</h4>
+<p>In addition to whitelisting, consider implementing object blacklisting to explicitly disallow certain classes or types from being deserialized. This provides an additional layer of security.</p>
+<h4>Use Secure Serialization Libraries</h4>
+<p>If possible, use serialization libraries that include security features. Some libraries provide options to enable or disable certain deserialization behaviors, which can help you control the process more effectively.</p>
+<h4>Enforce Proper Access Controls</h4>
+<p>Ensure that only authorized users or processes can perform deserialization operations. Implement proper access controls and authentication mechanisms to restrict access to sensitive parts of your application.</p>
+<h4>Regularly Update Libraries and Dependencies</h4>
+<p>Keep your serialization libraries and dependencies up to date to benefit from security patches and improvements. Vulnerabilities in these libraries can be exploited to bypass security measures.</p>
+<h4>Logging and Monitoring</h4>
+<p>Implement comprehensive logging and monitoring to detect any suspicious or unexpected deserialization activity. Monitor logs for unusual deserialization requests or exceptions.</p>
+<h4>Use Web Application Firewalls (WAFs)</h4>
+<p>Consider using Web Application Firewalls that can help detect and block malicious deserialization attempts at the network level.</p>
+<p>By following these best practices, you can significantly reduce the risk of insecure deserialization vulnerabilities in your applications and help ensure the security of your data and systems.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Am I Vulnerable?</h2>
+<p>To ascertain if your application is vulnerable, you should consider whether it deserializes manipulated or hostile objects provided by attackers. This can lead to two primary types of attacks:</p>
+<p>Attacks related to object and data structures: In these cases, attackers can alter the application's logic or achieve arbitrary remote code execution if the application uses classes that can change behavior during or after deserialization.</p>
+<p>Typical data tampering attacks: This includes access-control-related attacks where existing data structures are manipulated, even though the content is changed.</p>
+<p>Identifying insecure deserialization may require a combination of White-Box and Black-Box testing.</p>
+<p>For example, let's examine an access-control-related attack to better understand it:</p>
+<p>Suppose a PHP forum employs PHP object serialization to store a "super" cookie containing the user's user ID, role, password hash, and other states:</p>
+<h4>Regular User Cookie:</h4>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">a:4:{i:0;i:132;i:1;s:7:"Mallory";i:2;s:4:"user"; i:3;s:32:"b6a8b3bea87fe0e05022f8f3c88bc960";}
+</code></pre></div><p>An attacker modifies the serialized object to grant themselves admin privileges:</p>
+<h4>Admin's Super Cookie:</h4>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">a:4:{i:0;i:1;i:1;s:5:"Alice";i:2;s:5:"admin"; i:3;s:32:"b6a8b3bea87fe0e05022f8f3c88bc960";}
+</code></pre></div><p>If the application deserializes the modified object, the attacker could elevate to an "admin" role, bypassing access control due to the vulnerable PHP object serialization.</p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Identifying Insecure Deserialization in Common Programming Languages</h2>
+<p>PHP, Python, Java, .NET: WhiteBox &amp; BlackBox Testing:</p>
+<h4>For PHP:</h4>
+<ul>
+<li>Examine the use of the unserialize() function and how external parameters are accepted.</li>
+</ul>
+<h4>For Python:</h4>
+<ul>
+<li>
+<p>Look for uses of pickle/c_pickle/_pickle with load/loads.</p>
+</li>
+<li>
+<p>Be cautious of PyYAML with load.</p>
+</li>
+<li>
+<p>Be wary of jsonpickle with encode or store methods.</p>
+</li>
+</ul>
+<h4>For Java:</h4>
+<ul>
+<li>
+<p>Watch out for XMLDecoder with external user-defined parameters.</p>
+</li>
+<li>
+<p>Be cautious of XStream with fromXML method (especially XStream versions &lt;= v1.46).</p>
+</li>
+<li>
+<p>Check for ObjectInputStream with readObject.</p>
+</li>
+<li>
+<p>Examine uses of readObject, readObjectNoData, readResolve, or readExternal.</p>
+</li>
+<li>
+<p>Be cautious of ObjectInputStream.readUnshared.</p>
+</li>
+<li>
+<p>Be mindful of classes marked as Serializable.</p>
+</li>
+</ul>
+<h4>For .NET C#:</h4>
+<ul>
+<li>
+<p>Search for terms like TypeNameHandling and JavaScriptTypeResolver in your source code.</p>
+</li>
+<li>
+<p>Look for any serializers where the type is set by a user-controlled variable.</p>
+</li>
+</ul>
+<h4>For All Languages:</h4>
+<ul>
+<li>
+<p>If the transmitted data ends with a dot (.), it may indicate serialization.</p>
+</li>
+<li>
+<p>In Java, look for Hex patterns like AC ED 00 05 or Base64 content starting with "rO0" or an HTTP response's Content-type header set to "application/x-java-serialized-object."</p>
+</li>
+</ul>
+<p>In summary, identifying insecure deserialization vulnerabilities involves understanding your application's behavior, inspecting code for potentially risky functions and libraries, and analyzing data patterns during BlackBox testing to detect potential serialization.</p>
+<p>In summary, insecure deserialization occurs when an application blindly trusts and processes serialized data from untrusted sources, allowing attackers to execute arbitrary code or perform other malicious actions. It is essential to validate, sanitize, and limit deserialization operations to trusted data sources to mitigate this security risk.</p>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">What should I do as a SOC Engineer?</h2>
+<p>As a SOC (Security Operations Center) Analyst, you can follow the following steps to detect Insecure Deserialization:</p>
+<p><code>Log Monitoring:</code> Monitor logs from systems and applications to identify potential Insecure Deserialization events. Logs are often used to detect cybersecurity incidents.</p>
+<p><code>SIEM Tools:</code> Security Information and Event Management (SIEM) tools can be valuable for monitoring and analyzing Insecure Deserialization events. SIEM tools can automatically detect and report unusual or suspicious activities.</p>
+<p><code>Anomaly Detection:</code> Tracking anomalies is essential for detecting potential Insecure Deserialization events. Observing anomalies such as unexpected large data transfers or abnormal behavior in applications is crucial.</p>
+<p><code>Input Validation:</code> Carefully control and validate inputs in applications to handle them securely. Proper input validation can help prevent Insecure Deserialization attacks by reducing potential attack vectors.</p>
+<p><code>Authentication and Authorization Controls:</code> Allow only authorized users and processes to perform serialization and deserialization operations. This is a critical part of preventing Insecure Deserialization attacks.</p>
+<p><code>Security Testing:</code> Conduct regular security scans and penetration tests on your applications and systems to identify and mitigate Insecure Deserialization vulnerabilities. Use both manual and automated security testing techniques.</p>
+<p><code>Security Education:</code> Educate users and developers within the organization about the risks associated with Insecure Deserialization. Informed users are more likely to recognize and report such attacks.</p>
+<p><code>Malicious Deserialization Detection Rules:</code> Add custom rules or signatures to your SIEM or security monitoring systems to detect potential Insecure Deserialization events.</p>
+<p><code>Monitoring Data Flows:</code> Pay particular attention to external network traffic, especially when monitoring for potential Insecure Deserialization attacks. Monitoring external data flows can help you detect attacks more quickly.</p>
+<p>Detecting Insecure Deserialization can strengthen your organization's security measures and help mitigate potential security vulnerabilities. Therefore, it is important to follow these steps to detect and prevent this type of threat.</p>
+<p>Here's the example of how to add custom rules or signatures to SIEM or security monitoring systems to detect potential Insecure Deserialization using a Java application scenario:</p>
+<h4>Scenario:</h4>
+<p>Let's say an organization has a Java application that serializes and stores objects containing user's personal information. Attackers are attempting to access personal information by exploiting serialization processes in this application, which is a typical example of Insecure Deserialization.</p>
+<h4>Step 1: Identifying Insecure Deserialization</h4>
+<p>First, we need to identify Insecure Deserialization processes or suspicious patterns associated with it. In this scenario, let's identify a couple of patterns that attackers use:</p>
+<ul>
+<li>
+<p>Example 1: Attackers use the <code>evilData</code> expression at the beginning of serialized objects when sending them.</p>
+</li>
+<li>
+<p>Example 2: Attackers send serialized objects with a much larger length than usual.</p>
+</li>
+</ul>
+<h4>Step 2: Creating Insecure Deserialization Signatures</h4>
+<p>In this step, we create custom Insecure Deserialization signatures based on the patterns identified above. For example, here's a signature for Example 1:</p>
+<ul>
+<li>Signature 1: Detect serialized objects containing the <code>evilData</code> expression.</li>
+</ul>
+<h4>Step 3: Adding Rules or Signatures</h4>
+<p>In your SIEM or security monitoring system, add a rule based on this custom Insecure Deserialization signature. For instance, create a rule that monitors serialized objects coming from a Java application:</p>
+<ul>
+<li>Rule 1: Generate an alert when a serialized object containing the <code>evilData</code> expression is detected.</li>
+</ul>
+<h4>Step 4: Setting Threshold Values</h4>
+<p>To limit false positives, you can set threshold values for these rules. For example, configure the rule to trigger an alert only if the same alert is generated a certain number of times from the same source within a specific time frame.</p>
+<h4>Step 5: Testing and Monitoring the Rule</h4>
+<p>Test the rule you've created and start monitoring it in a live environment. Regularly check if the rule is functioning correctly and if there are any false-positive alerts.</p>
+<p>This example demonstrates how to add a custom rule or signature to detect potential Insecure Deserialization in a SIEM or security monitoring system using a Java application scenario. However, real-world rules and signatures are often more complex and tailored to the specific needs of your organization.</p>
+<h4>Example 2</h4>
+<p><code>Exception handling</code> can be a valuable tool to detect and respond to possible Insecure Deserialization attacks in a Java application. By carefully handling exceptions during deserialization processes, you can identify abnormal or suspicious behavior that may indicate an attack. Here are some exception-related techniques and examples of exceptions that could indicate Insecure Deserialization attacks:</p>
+<p><code>ClassNotFoundException</code>:</p>
+<ul>
+<li>
+<p>Exception Description: This exception occurs when a class specified in the serialized data cannot be found or loaded by the Java runtime.</p>
+</li>
+<li>
+<p>Possible Attack Scenario: Attackers might tamper with serialized data to include references to non-existent or malicious classes.</p>
+</li>
+<li>
+<p>Detection Strategy: Log instances of ClassNotFoundException during deserialization and investigate the source of the serialized data.</p>
+</li>
+</ul>
+<div class="code-block"><div class="code-head"><span>java</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-java"><span class="hljs-keyword">try</span> {
+    <span class="hljs-comment">// Deserialize the object</span>
+    <span class="hljs-type">ObjectInputStream</span> <span class="hljs-variable">in</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ObjectInputStream</span>(inputStream);
+    <span class="hljs-type">Object</span> <span class="hljs-variable">obj</span> <span class="hljs-operator">=</span> in.readObject();
+} <span class="hljs-keyword">catch</span> (ClassNotFoundException e) {
+    <span class="hljs-comment">// Handle the exception and log it</span>
+    <span class="hljs-comment">// This may indicate a potential Insecure Deserialization attack</span>
+    e.printStackTrace();
+}
+</code></pre></div><p><code>InvalidClassException</code>:</p>
+<ul>
+<li>
+<p>Exception Description: This exception occurs when the class of the serialized object does not match the expected class on the deserialization side.</p>
+</li>
+<li>
+<p>Possible Attack Scenario: Attackers may attempt to provide manipulated or malicious serialized data to exploit this inconsistency.</p>
+</li>
+<li>
+<p>Detection Strategy: Log instances of InvalidClassException during deserialization and investigate the source and content of the serialized data.</p>
+</li>
+</ul>
+<div class="code-block"><div class="code-head"><span>java</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-java"><span class="hljs-keyword">try</span> {
+    <span class="hljs-comment">// Deserialize the object</span>
+    <span class="hljs-type">ObjectInputStream</span> <span class="hljs-variable">in</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ObjectInputStream</span>(inputStream);
+    <span class="hljs-type">Object</span> <span class="hljs-variable">obj</span> <span class="hljs-operator">=</span> in.readObject();
+} <span class="hljs-keyword">catch</span> (InvalidClassException e) {
+    <span class="hljs-comment">// Handle the exception and log it</span>
+    <span class="hljs-comment">// This may indicate a potential Insecure Deserialization attack</span>
+    e.printStackTrace();
+}
+</code></pre></div><h4>ClassCastException:</h4>
+<ul>
+<li>
+<p>Exception Description: This exception occurs when an attempt is made to cast an object to a class of which it is not an instance.</p>
+</li>
+<li>
+<p>Possible Attack Scenario: Attackers may send serialized data with manipulated object types to trigger this exception.</p>
+</li>
+<li>
+<p>Detection Strategy: Log instances of ClassCastException during deserialization and investigate the source and content of the serialized data.</p>
+</li>
+</ul>
+<div class="code-block"><div class="code-head"><span>java</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-java"><span class="hljs-keyword">try</span> {
+    <span class="hljs-comment">// Deserialize the object</span>
+    <span class="hljs-type">ObjectInputStream</span> <span class="hljs-variable">in</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ObjectInputStream</span>(inputStream);
+    <span class="hljs-type">Object</span> <span class="hljs-variable">obj</span> <span class="hljs-operator">=</span> in.readObject();
+    <span class="hljs-comment">// Cast the object to the expected type</span>
+    <span class="hljs-type">MyCustomObject</span> <span class="hljs-variable">myObj</span> <span class="hljs-operator">=</span> (MyCustomObject) obj;
+} <span class="hljs-keyword">catch</span> (ClassCastException e) {
+    <span class="hljs-comment">// Handle the exception and log it</span>
+    <span class="hljs-comment">// This may indicate a potential Insecure Deserialization attack</span>
+    e.printStackTrace();
+}
+</code></pre></div><h4>Exception During Custom Deserialization Methods:</h4>
+<ul>
+<li>
+<p>Exception Description: Custom deserialization methods (<code>readObject</code> and <code>readResolve</code>) may throw exceptions if not properly implemented.</p>
+</li>
+<li>
+<p>Possible Attack Scenario: Attackers may craft malicious serialized data to trigger exceptions in custom deserialization methods.</p>
+</li>
+<li>
+<p>Detection Strategy: Implement robust error handling in custom deserialization methods, log exceptions, and investigate unexpected behavior.</p>
+</li>
+</ul>
+<div class="code-block"><div class="code-head"><span>java</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-java"><span class="hljs-keyword">private</span> <span class="hljs-type">void</span> <span class="hljs-title function_">readObject</span><span class="hljs-params">(ObjectInputStream in)</span> <span class="hljs-keyword">throws</span> IOException, ClassNotFoundException {
+    <span class="hljs-keyword">try</span> {
+        <span class="hljs-comment">// Custom deserialization logic</span>
+        <span class="hljs-comment">// ...</span>
+    } <span class="hljs-keyword">catch</span> (Exception e) {
+        <span class="hljs-comment">// Handle the exception and log it</span>
+        <span class="hljs-comment">// This may indicate a potential Insecure Deserialization attack</span>
+        e.printStackTrace();
+    }
+}
+</code></pre></div><p>Exception handling alone is not sufficient to prevent Insecure Deserialization attacks, but it can serve as an additional layer of defense to detect and respond to suspicious activity. Combining proper input validation, safe deserialization libraries, and security monitoring with exception handling can enhance the security of your application against such attacks.</p>
+<p>To detect and monitor exceptions related to Insecure Deserialization attacks in a Java application, you need to implement appropriate logging and monitoring practices. Here's how you can do it:</p>
+<h4>1. Logging Exception Information:</h4>
+<p>Configure your application to log exception information, especially during deserialization processes. Use a logging framework like Log4j or SLF4J to capture exception details.</p>
+<p>Example using Log4j:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-keyword">import</span> org.apache.log4j.Logger;
+
+   // ...
+
+   <span class="hljs-keyword">try</span> {
+       // Deserialize the <span class="hljs-built_in">object</span>
+       ObjectInputStream <span class="hljs-keyword">in</span> = new ObjectInputStream(inputStream);
+       Object obj = <span class="hljs-keyword">in</span>.<span class="hljs-title function_ invoke__">readObject</span>();
+   } catch (ClassNotFoundException | InvalidClassException | ClassCastException e) {
+       // Log the exception details
+       Logger logger = Logger.<span class="hljs-title function_ invoke__">getLogger</span>(MyClass.<span class="hljs-property">class</span>);
+       logger.<span class="hljs-title function_ invoke__">error</span>(<span class="hljs-string">"Insecure Deserialization detected:"</span>, e);
+       // Handle the exception <span class="hljs-keyword">as</span> needed
+   }
+</code></pre></div><p>In the example above, exceptions related to Insecure Deserialization are logged with error-level messages, making them easier to monitor.</p>
+<h4>2. Centralized Logging and Monitoring:</h4>
+<p>Use a centralized logging and monitoring system like the ELK Stack (Elasticsearch, Logstash, Kibana) or a SIEM (Security Information and Event Management) solution to aggregate and analyze logs. Configure your application to send logs to these systems.</p>
+<p>Example using Logstash and Elasticsearch:</p>
+<p><img class="md-image" src="../../assets/media/48/489802f2afe83fd1.webp" alt="" width="1430" height="632" loading="lazy" decoding="async" data-full="../../assets/media/48/489802f2afe83fd1.webp" data-caption=""></p>
+<p>This configuration sends error-level logs to Logstash, which can then forward them to Elasticsearch for indexing and analysis.</p>
+<h4>3. Alerting and Thresholds:</h4>
+<p>Set up alerting mechanisms within your logging and monitoring system to notify you when a certain threshold of Insecure Deserialization-related exceptions is reached. You can configure alerts to trigger when a specific number of exceptions occur within a defined time frame.</p>
+<h4>4. Correlation with Other Events:</h4>
+<p>Correlate Insecure Deserialization-related exceptions with other security events or patterns. For example, you can look for patterns where a series of deserialization exceptions occurs alongside unusual or suspicious HTTP requests.</p>
+<p>By implementing these practices, you can monitor and detect potential Insecure Deserialization attacks in your Java application through exception handling and centralized logging and monitoring. These measures help you respond promptly to security incidents and enhance the overall security of your application.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Understanding Common Insecure Deserialization Attacks<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-4-h2-1" class="anchored">PHP Object Injection</h2>
+<p>PHP object injection is a type of insecure deserialization attack specific to PHP applications. In this attack, attackers exploit vulnerabilities in the PHP application to inject malicious PHP objects into the application's serialized data. The impact of a successful PHP object injection can be severe, including remote code execution and data theft.</p>
+<h4>Example Scenario:</h4>
+<p>Suppose a web application uses user input to unserialize objects without proper validation. An attacker submits serialized data containing a malicious PHP object. When the application deserializes this data, it executes code that gives the attacker unauthorized access to sensitive data or system resources.</p>
+<h4>Recommendations for Securing PHP Applications:</h4>
+<ul>
+<li>
+<p>Validate and filter user input rigorously.</p>
+</li>
+<li>
+<p>Implement a whitelist approach to limit the classes that can be deserialized.</p>
+</li>
+<li>
+<p>Use PHP's built-in <code>unserialize</code> callback feature to define custom deserialization logic.</p>
+</li>
+<li>
+<p>Keep PHP and its libraries up to date to patch known vulnerabilities.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Java Deserialization Attacks</h2>
+<p>Java deserialization vulnerabilities are a significant concern for Java-based applications. Attackers can exploit these vulnerabilities to execute arbitrary code on the server, leading to data breaches and system compromise.</p>
+<h4>How Java Deserialization Attacks Work</h4>
+<p>Attackers manipulate serialized Java objects to execute code when they are deserialized. They can achieve remote code execution, privilege escalation, and unauthorized data access.</p>
+<h4>Real-world Example</h4>
+<p>A widely known example is the Apache Struts2 vulnerability (CVE-2017-5638) where attackers exploited a deserialization flaw to execute commands remotely and compromise servers.</p>
+<h4>Best Practices for Securing Java Applications</h4>
+<ul>
+<li>
+<p>Employ strong input validation and avoid deserializing untrusted data.</p>
+</li>
+<li>
+<p>Use safer serialization formats like JSON or XML instead of Java serialization.</p>
+</li>
+<li>
+<p>Implement whitelisting to control the types of classes that can be deserialized.</p>
+</li>
+<li>
+<p>Apply security patches and updates regularly.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">Python Pickle Deserialization Attacks</h2>
+<p>Python applications using the <code>pickle</code> module for serialization are susceptible to pickle deserialization attacks. Attackers can inject malicious payloads into serialized data to execute arbitrary code.</p>
+<h4>How Python Pickle Deserialization Attacks Work</h4>
+<p>Attackers craft pickle payloads with malicious code. When the application deserializes this data using <code>pickle.loads()</code>, the code is executed, potentially leading to RCE.</p>
+<h4>Simulated Example</h4>
+<p>An attacker submits a serialized Python object that contains code to delete files on the server. When the object is deserialized, it carries out the file deletion.</p>
+<h4>Strategies for Securing Python Applications</h4>
+<ul>
+<li>
+<p>Avoid using <code>pickle</code> for untrusted data. Use safer serialization formats like JSON.</p>
+</li>
+<li>
+<p>Implement input validation and avoid deserializing data from untrusted sources.</p>
+</li>
+<li>
+<p>Use libraries like <code>marshal</code> for more secure deserialization.</p>
+</li>
+<li>
+<p>Regularly update Python and its libraries to patch vulnerabilities.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-4" class="anchored">.NET BinaryFormatter Deserialization Attacks</h2>
+<p>.NET applications using BinaryFormatter for serialization can be vulnerable to insecure deserialization attacks. Attackers can manipulate serialized data to execute malicious code on the server.</p>
+<h4>Challenges in .NET</h4>
+<p>In .NET, attackers can exploit vulnerabilities in BinaryFormatter to execute arbitrary code, potentially leading to RCE and data breaches.</p>
+<p><code>Real-world Example</code> The "MS15-004" vulnerability in Microsoft .NET Framework was an example of an insecure deserialization issue that could allow remote attackers to execute code.</p>
+<h4>Guidance for Securing .NET Applications</h4>
+<ul>
+<li>
+<p>Avoid deserializing data from untrusted sources.</p>
+</li>
+<li>
+<p>Implement input validation and use safer serialization formats like JSON or XML.</p>
+</li>
+</ul>
+<p>-Consider using alternative serialization libraries or custom serialization mechanisms.</p>
+<ul>
+<li>Keep .NET Framework and libraries updated to address known vulnerabilities.</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-5" class="anchored">Ruby YAML Deserialization Attacks</h2>
+<p>Ruby applications using YAML (YAML Ain't Markup Language) for serialization and deserialization are susceptible to YAML deserialization attacks. Insecure deserialization in Ruby YAML can allow attackers to execute arbitrary code, leading to security breaches and system compromise.</p>
+<h4>How Ruby YAML Deserialization Attacks Work</h4>
+<ol>
+<li>YAML, a human-readable data serialization format, is often used to store and exchange data.</li>
+<li>Attackers manipulate serialized YAML data to include malicious code or objects.</li>
+<li>When the application deserializes this data using a YAML library like Psych or Syck, the malicious code is executed, leading to potential remote code execution (RCE).</li>
+</ol>
+<h4>Example Scenario</h4>
+<p>Suppose a Ruby application uses YAML for storing and loading configuration files. An attacker modifies the YAML configuration to include a Ruby object that, when deserialized, executes malicious code on the server. This could result in unauthorized access, data tampering, or system compromise.</p>
+<h4>Strategies for Securing Ruby Applications against YAML Deserialization Attacks</h4>
+<ol>
+<li>Input Validation:</li>
+</ol>
+<ul>
+<li>
+<p>Validate and sanitize all user or external input before deserialization.</p>
+</li>
+<li>
+<p>Use a whitelist approach to specify the allowed classes for deserialization.</p>
+</li>
+</ul>
+<ol start="2">
+<li>Safe YAML Parsing:</li>
+</ol>
+<ul>
+<li>
+<p>Use the built-in Ruby YAML libraries like Psych (for Ruby 1.9 and later) or Syck (for earlier versions) with caution.</p>
+</li>
+<li>
+<p>Consider using a safer serialization format like JSON for untrusted data.</p>
+</li>
+</ul>
+<ol start="3">
+<li>Alternative Serialization Libraries:</li>
+</ol>
+<ul>
+<li>
+<p>Explore alternative serialization and deserialization libraries that provide better security features.</p>
+</li>
+<li>
+<p>Some gems like "safe_yaml" can add additional security checks when deserializing YAML.</p>
+</li>
+</ul>
+<ol start="4">
+<li>Restrict Permissions:</li>
+</ol>
+<ul>
+<li>Ensure that the Ruby process running your application has minimal permissions on the system to mitigate the impact of potential attacks.</li>
+</ul>
+<ol start="5">
+<li>Keep Dependencies Updated:</li>
+</ol>
+<ul>
+<li>Regularly update Ruby and its libraries, including the YAML parser, to patch known vulnerabilities.</li>
+</ul>
+<p>Here is the specific examples with payloads for each insecure deserialization attack type.</p>
+<hr>
+<h2 id="section-4-h2-6" class="anchored">PHP Object Injection</h2>
+<p>Example Payload:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">O:4:"User":2:{s:8:"username";s:4:"evil";s:8:"isAdmin";b:1;}
+</code></pre></div><p>Description: An attacker submits this payload, which, when deserialized, creates a "User" object with a username of "evil" and admin privileges.</p>
+<hr>
+<h2 id="section-4-h2-7" class="anchored">Java Deserialization Attacks</h2>
+<p>Example Payload:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">rO0ABXNyACVqYXZhLnV0aWwuRGF0YUx1Y2Vub2dyYXBLAQATeXt4cHNyADZqYXZhLnV0aWwuSGFtc3Q7cHJpY2Vzc2Vzc2lvbi5iYXNlV2l0aE1lbnV9FhJqYXZhLmxhbmcuSW50ZWdlchLioKT3gAgYKwCAAB4cAAAAABdAAJmYWlsZWRMAAZpZGVudGlmaWVyAANvdXQABmFkbWluAANvcmcARWJzamM=
+</code></pre></div><p>Description: This payload, when deserialized in a Java application, can trigger remote code execution due to the inclusion of malicious code.</p>
+<hr>
+<h2 id="section-4-h2-8" class="anchored">Python Pickle Deserialization Attacks</h2>
+<p>Example Payload</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">ccollections\nOrderedDict\n(p0\n((lp1\n(S'evil_key'\np2\nS'evil_value'\np3\ntp4\n(dp5\nS'__reduce__'\np6\n(cpickle\nload\n(S'cos\nsystem\np7\n(S'echo Malicious Code'\np8\ntp9\nRp10\n.'
+</code></pre></div><p>Description: In Python, this payload, when unpickled, executes the <code>os.system("echo Malicious Code")</code> command.</p>
+<hr>
+<h2 id="section-4-h2-9" class="anchored">.NET BinaryFormatter Deserialization Attacks</h2>
+<p>Example Payload:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">AQEAAAD/////AQAAAAAAAAAMAgAAAHN0YXJ0AQcAAAAVc2NoZW1lLkVSRgAAAAMCAAAABgMAAAAZAgAAAAMDAAD/////AAAAAAAAAAD/////AAAAAAAAAAMCAAAACQMAAAAmAwAAAAMIAAAAGAwAAAAsCAAAAEwMAAAAEAgAAAEYDAAAAHwMAAA==
+</code></pre></div><p>Description: In a .NET application, this payload can trigger arbitrary code execution when deserialized due to the presence of malicious binary data.</p>
+<hr>
+<h2 id="section-4-h2-10" class="anchored">Ruby YAML Deserialization Attacks</h2>
+<p>Example Payload:</p>
+<div class="code-block"><div class="code-head"><span>yaml</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-yaml"><span class="hljs-string">---</span> <span class="hljs-type">!ruby/object:OpenStruct</span>
+     <span class="hljs-attr">table:</span>
+       <span class="hljs-string">:instance_variable</span> <span class="hljs-string">=&gt;</span> <span class="hljs-type">!ruby/object:ERB</span> {}
+       <span class="hljs-string">:context</span> <span class="hljs-string">=&gt;</span> <span class="hljs-type">!ruby/object:OpenStruct</span>
+         <span class="hljs-string">:ivar</span>  <span class="hljs-string">=&gt;</span> <span class="hljs-string">malicious_code_here</span>
+</code></pre></div><p>In conclusion, our journey through the intricacies of insecure deserialization has illuminated the critical importance of understanding and mitigating this often overlooked security threat. Throughout this training, we've delved into the underlying concepts, potential vulnerabilities, and best practices for safeguarding applications against this type of attack.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Hands-On Lab<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Connect to the system and answer the questions.</p>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">5 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction to Insecure Deserialization</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>What is Deserialization?</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Serialization</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Deserialization</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>How Insecure Deserialization Works?</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Am I Vulnerable?</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Identifying Insecure Deserialization in Common Programming Languages</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">What should I do as a SOC Engineer?</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Understanding Common Insecure Deserialization Attacks</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">PHP Object Injection</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Java Deserialization Attacks</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">Python Pickle Deserialization Attacks</a></li><li><a href="#section-4-h2-4" data-toc-link="section-4-h2-4">.NET BinaryFormatter Deserialization Attacks</a></li><li><a href="#section-4-h2-5" data-toc-link="section-4-h2-5">Ruby YAML Deserialization Attacks</a></li><li><a href="#section-4-h2-6" data-toc-link="section-4-h2-6">PHP Object Injection</a></li><li><a href="#section-4-h2-7" data-toc-link="section-4-h2-7">Java Deserialization Attacks</a></li><li><a href="#section-4-h2-8" data-toc-link="section-4-h2-8">Python Pickle Deserialization Attacks</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Hands-On Lab</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../detecting-confluence-cves/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Detecting Confluence CVEs</strong></a>
+  <a class="module-nav-link next" href="../detecting-log4shell-attack/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Detecting Log4Shell Attack</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

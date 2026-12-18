@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>DNS Enumeration Using Python · HTB Academy Library</title>
+<meta name="description" content="The development of tools has many advantages. Besides the fact that we practice and learn specific programming languages during the development process, we also understand how such programs are developed and how the…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">DNS Enumeration Using Python</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=general">General</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>DNS Enumeration Using Python</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-general" href="../../modules/?category=general">General</a></div>
+    <h1>DNS Enumeration Using Python</h1>
+    <p class="module-summary">The development of tools has many advantages. Besides the fact that we practice and learn specific programming languages during the development process, we also understand how such programs are developed and how the…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>11 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±32 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>5 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>6.953 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="dns-enumeration-using-python" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/dns-enumeration-using-python.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Tool Development<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>The development of tools has many advantages. Besides the fact that we practice and learn specific programming languages during the development process, we also understand how such programs are developed and how the communication between server and client works. This gives us a better understanding of the structures of programs and some repertoire, which will help us understand the processes faster and easier.</p>
+<p>It is necessary to have this understanding to think outside the box and try out potential weaknesses in the program that may be present. Finally, developers also have difficulties with development, which often leads to program vulnerabilities. This could be certain functions, libraries, or even the handling of specific values.</p>
+<p>In the next sections, we will get back to DNS and dive a little deeper. Most probably, we have already dealt with some DNS records and know what information they can provide. Working with some tools and resources is a standard approach, but it is always best to use a tool that we have written and know precisely what it does and how.</p>
+<p>Before we start to develop our tool, we need the information we want to work with. Therefore it is essential to understand every step of the interaction with the server to track and reproduce it. To get or query this information, we need to understand how the communication between the services, in this case, DNS, works, and how it is structured.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>DNS Structure<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Another significant source of information for us is the Domain Name System (DNS). DNS is also known as the "phone book of the Internet." Like searching a phone book for a name to get the phone number, DNS looks for a computer name (domain name) to get its IP address. The IP address is needed to connect to a server where only the computer name is known. The system makes it easier for the end-user to reach a web server or a host. DNS is generally used to resolve computer names into IP addresses and reversed them. The components of a DNS service consist of:</p>
+<ul>
+<li><code>Name servers</code></li>
+<li><code>Zones</code></li>
+<li><code>Domain names</code></li>
+<li><code>IP addresses</code></li>
+</ul>
+<p>The name servers contain so-called <code>zones</code> or <code>zone files</code>. In simple terms, zone files are lists of entries for the corresponding domain. We can think of it like a telephone book for a specific city. These zone files contain <code>IP addresses</code> to the specific <code>domains</code> and <code>hosts</code>. Such a zone file exists on every system, whether Linux or Windows and is called the "hosts" file. We can find them on the Pwnbox under "<code>/etc/hosts</code>." This file is our local zone file.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Domain Structure</h2>
+<p>Let us take the following fully qualified domain name (<code>FQDN</code>) as an example:</p>
+<ul>
+<li><code>www.domain-A.com</code></li>
+</ul>
+<p>A domain is used to give real names to computer's IP addresses and, at the same time, to divide them into a hierarchical structure. This hierarchical structure looks like a directory tree of an operating system.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">.
+├── com.
+│   ├── domain-A.
+│   │   ├── blog.
+│   │   ├── ns1.
+│   │   └── www.
+│   │ 
+│   ├── domain-B.
+│   │   └── ...
+│   └── domain-C.
+│       └── ...
+│
+└── net.
+│   ├── domain-D.
+│   │   └── ...
+│   ├── domain-E.
+│   │   └── ...
+│   └── domain-F.
+│       └── ...
+└── ...
+│   ├── ...
+│   └── ...
+</code></pre></div><p>To make it a bit clearer, let us look at a real example of how such a structure can look like the appropriate naming.</p>
+<p><img class="md-image" src="../../assets/media/4c/4cbdeb166e75eeda.webp" alt="Domain hierarchy diagram: Root, Top Level Domains (net, org, com, dev, io), Second Level Domain (inlanefreight.com), Sub-Domains (dev, www, mail), Host (WS01.dev)." width="1171" height="710" loading="lazy" decoding="async" data-full="../../assets/media/4c/4cbdeb166e75eeda.webp" data-caption="Domain hierarchy diagram: Root, Top Level Domains (net, org, com, dev, io), Second Level Domain (inlanefreight.com), Sub-Domains (dev, www, mail), Host (WS01.dev)."></p>
+<hr>
+<p>Each domain consists of at least two parts:</p>
+<ol>
+<li><code>Top-Level Domain</code> (<code>TLD</code>)</li>
+<li><code>Domain Name</code></li>
+</ol>
+<p>From the last example, the domain name would be "<code>inlanefreight</code>" and the TLD then "<code>com</code>". If we look at the "<code>inlanefreight</code>," we see that it contains some so-called <code>subdomains</code> (<code>dev</code>, <code>www</code>, <code>mail</code>). These subdomains can represent a single host or virtual hosts (<code>vHosts</code>). The DNS servers are divided into four different types:</p>
+<ul>
+<li><code>Recursive resolvers</code> (<code>DNS Recursor</code>)</li>
+<li><code>Root name server</code></li>
+<li><code>TLD name server</code></li>
+<li><code>Authoritative name servers</code></li>
+</ul>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Recursive DNS Resolver</h2>
+<p>The recursive resolver acts as an agent between the client and the name server. After the recursive resolver receives a DNS query from a web client, it responds to this query with cached data, or it sends a query to a root name server, followed by a query to a TLD name server and finally a final query to an authoritative name server. Once it has received a response from the authoritative name server with the requested IP address, the recursive resolver sends the client's response.</p>
+<p>During this process, the recursive resolver stores the received information from authoritative name servers in its cache. When a client requests the IP address of a domain name that was recently requested by another client, the resolver can skip communication with the name servers and retrieve the requested entry from its cache and send it to the client.</p>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Root Name Server</h2>
+<p>Thirteen root name servers can be reached under IPv4 and IPv6 addresses. An international non-profit organization maintains these root name servers called the Internet Corporation for Assigned Names and Numbers (<code>ICANN</code>). The zone files of these contain all domain names and IP addresses of the TLDs. Every recursive resolver knows these 13 root name servers. These are the first stations in the search for DNS entries for each recursive resolver. Each of these root name servers accepts a recursive resolver query that contains a domain name. The domains' extension answers the query and forwards the recursive resolver to the corresponding TLD name server. We find the 13 root name servers on the domain <code>root-servers.net</code> with the corresponding letter as a subdomain.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">dig ns root-servers.net | grep NS | sort -u                                                                          
+
+; EDNS: version: 0, flags:; udp: 4096
+;; ANSWER SECTION:
+;; flags: qr rd ra; QUERY: 1, ANSWER: 13, AUTHORITY: 0, ADDITIONAL: 1
+;root-servers.net.		IN	NS
+root-servers.net.	6882	IN	NS	a.root-servers.net.
+root-servers.net.	6882	IN	NS	b.root-servers.net.
+root-servers.net.	6882	IN	NS	c.root-servers.net.
+root-servers.net.	6882	IN	NS	d.root-servers.net.
+root-servers.net.	6882	IN	NS	e.root-servers.net.
+root-servers.net.	6882	IN	NS	f.root-servers.net.
+root-servers.net.	6882	IN	NS	g.root-servers.net.
+root-servers.net.	6882	IN	NS	h.root-servers.net.
+root-servers.net.	6882	IN	NS	i.root-servers.net.
+root-servers.net.	6882	IN	NS	j.root-servers.net.
+root-servers.net.	6882	IN	NS	k.root-servers.net.
+root-servers.net.	6882	IN	NS	l.root-servers.net.
+root-servers.net.	6882	IN	NS	m.root-servers.net.
+</code></pre></div><p>These 13 root name servers represent the 13 different types of root name servers. It does not mean that it only spread over 13 hosts, but over 600 copies of these root name servers worldwide.</p>
+<hr>
+<h2 id="section-2-h2-4" class="anchored">TLD Name Server</h2>
+<p>A TLD name server manages the information on all domain names that have the same TLD. These TLD name servers are the responsibility of the Internet Assigned Numbers Authority (<code>IANA</code>) and are managed by it. This means that all domains under the TLD "<code>.com</code>" are managed by the corresponding TLD name server. When we look for a domain registered under this TLD, the recursive resolver, after receiving a response from a root name server, sends a query to a TLD name server responsible for that TLD.</p>
+<hr>
+<h2 id="section-2-h2-5" class="anchored">Authoritative Name Server</h2>
+<p>Authoritative name servers store DNS record information for domains. These servers are responsible for providing answers to requests from name servers with the IP address and other DNS entries for a web page so the web page can be addressed and accessed by the client. When a recursive resolver receives a TLD name server response, the response refers it to an authoritative name server. The authoritative name server is the last step to get an IP address.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>DNS Zones<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-3-h2-1" class="anchored">Primary DNS Server</h2>
+<p>The primary DNS server is the server of the zone file, which contains all authoritative information for a domain and is responsible for administering this zone. The DNS records of a zone can only be edited on the primary DNS server, which then updates the secondary DNS servers.</p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Secondary DNS Server</h2>
+<p>Secondary DNS servers contain read-only copies of the zone file from the primary DNS server. These servers compare their data with the primary DNS server at regular intervals and thus serve as a backup server. It is useful because a primary name server's failure means that connections without name resolution are no longer possible. To establish connections anyway, the user would have to know the IP addresses of the contacted servers. Nevertheless, this is not the rule.</p>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">Zone Files</h2>
+<p>We already know that the zone files contain the corresponding records and information for the specific domain. Here we distinguish between:</p>
+<ul>
+<li><code>Primary zone</code> (<code>master zone</code>)</li>
+<li><code>Secondary zone</code> (<code>slave zone</code>)</li>
+</ul>
+<p>The <code>secondary zone</code> on the secondary DNS server serves as a substitute for the <code>primary zone</code> on the primary DNS server if the primary DNS server should become unreachable. The creation and transfer of the <code>primary zone</code> copy from the primary DNS server to the secondary DNS server is called a "<code>zone transfer</code>."</p>
+<p>The update of the zone files can only be done on the primary DNS server, which then updates the secondary DNS server. Each zone file can have only one primary DNS server and an unlimited number of secondary DNS servers.</p>
+<p>We can also consider the TLD "<code>.com</code>," such as a company manager for a specific department, who only knows and manages his team leaders (<code>Zone 1</code>). Each team leader also knows only his manager and his team members (<code>Zone 2</code> and <code>Zone 3</code>).</p>
+<h4>Zone 1</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">.
+└── com.
+    ├── domain-A.
+    ├── domain-B.
+    └── domain-C.
+</code></pre></div><h4>Zone 2</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">com.
+└── domain-A.
+    ├── blog.
+    ├── ns1.
+    └── www.
+</code></pre></div><h4>Zone 3</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">com.
+└── domain-B.
+    └── www2.
+</code></pre></div><hr>
+<h2 id="section-3-h2-4" class="anchored">Zone Transfer</h2>
+<p>There are two different types of zone transfers.</p>
+<ul>
+<li><code>AXFR</code> - Asynchronous Full Transfer Zone</li>
+<li><code>IXFR</code> - Incremental Zone Transfer</li>
+</ul>
+<p>An <code>AXFR</code> is a complete transfer of all entries of the zone file. In contrast to full asynchronous transfer, only the changed and new DNS records of the zone file are transferred for an <code>IXFR</code> to the secondary DNS servers.</p>
+<p>The problem with DNS servers and zone transfers is that it does not require authentication and can be requested by any client. If the administrator has not set "Trusted Hosts/IP addresses" for the DNS servers, which have permission to receive these zones, we can also query the entire zone file with its contents. This will give us all IP addresses with the respective hosts and significantly increase our attack vector if the agreement does not limit our scope. Even today, it is quite common that the DNS servers are misconfigured and allow this.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>DNS Records and Queries<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>DNS works with many different records. DNS records are instructions that are located on authoritative DNS servers and contain information about a domain.  These entries are written in the DNS syntax that gives the DNS servers the appropriate instructions. Here are the most common DNS records that we will come across during our Penetration Tests:</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Record</strong></th>
+<th><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>A</code></td>
+<td>IP Version 4 Address records</td>
+</tr>
+<tr>
+<td><code>AAAA</code></td>
+<td>IP Version 6 Address records</td>
+</tr>
+<tr>
+<td><code>CNAME</code></td>
+<td>Canonical Name records</td>
+</tr>
+<tr>
+<td><code>HINFO</code></td>
+<td>Host Information records</td>
+</tr>
+<tr>
+<td><code>ISDN</code></td>
+<td>Integrated Services Digital Network records</td>
+</tr>
+<tr>
+<td><code>MX</code></td>
+<td>Mail exchanger record</td>
+</tr>
+<tr>
+<td><code>NS</code></td>
+<td>Name Server records</td>
+</tr>
+<tr>
+<td><code>PTR</code></td>
+<td>Reverse-lookup Pointer records</td>
+</tr>
+<tr>
+<td><code>SOA</code></td>
+<td>Start of Authority records</td>
+</tr>
+<tr>
+<td><code>TXT</code></td>
+<td>Text records</td>
+</tr>
+</tbody>
+</table></div><p>There are many tools and resources we can work with to send queries to the DNS servers. For example, we can use tools like:</p>
+<ul>
+<li><code>dig</code></li>
+<li><code>nslookup</code></li>
+</ul>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">NS Servers</h2>
+<p>We want to automate the enumeration process for potential zone transfers on misconfigured DNS servers to check for this vulnerability quickly with the tool we are creating. Let us start by enumerating some NS servers and checking if a DNS zone transfer is possible and, if so, get the information about the subdomains from the zone transfer.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">NS Records</h2>
+<p><code>NS</code> records stand for <code>name server</code>. These records specify which DNS server is the authoritative server for the corresponding domain that contains the actual DNS records. Often a domain has several NS records that can specify primary and secondary name servers for that domain. Now that we know our target domain, we still need DNS servers we will interact with. For this, we have to find out which DNS servers are responsible for the domain, and for this, we can use the tool called <code>dig</code>. In this example, we use the domain called: <code>inlanefreight.com</code></p>
+<h4>DIG - NS Queries</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">dig NS inlanefreight.com
+
+&lt;SNIP&gt;
+;; ANSWER SECTION:
+inlanefreight.com.	60	IN	NS	ns2.inlanefreight.com.
+inlanefreight.com.	60	IN	NS	ns1.inlanefreight.com.
+
+&lt;SNIP&gt;
+</code></pre></div><h4>DIG - SOA Queries</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">dig SOA inlanefreight.com
+
+&lt;SNIP&gt;
+;; ANSWER SECTION:
+inlanefreight.com.	879	IN	SOA	ns-161.awsdns-20.com. awsdns-hostmaster.amazon.com. 1 7200 900 1209600 86400
+
+&lt;SNIP&gt;
+</code></pre></div><h4>NSLOOKUP - SPF</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">nslookup -type=SPF inlanefreight.com
+
+Non-authoritative answer:
+inlanefreight.com	rdata_99 = "v=spf1 include:_spf.google.com include:mail1.inlanefreight.com include:google.com ~all"
+</code></pre></div><h4>NSLOOKUP - DMARC</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">nslookup -type=txt _dmarc.inlanefreight.com
+
+Non-authoritative answer:
+_dmarc.inlanefreight.com	text = "v=DMARC1; p=reject; rua=mailto:master@inlanefreight.com; ruf=mailto:master@inlanefreight.com; fo=1;"
+</code></pre></div></div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>DNS Security<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Many companies have already recognized DNS's vulnerability and try to close this gap with dedicated DNS servers, regular scans, and vulnerability assessment software. However, beyond that fact, more and more companies recognize the value of the DNS as an active <code>line of defense</code>, embedded in an in-depth and comprehensive security concept.</p>
+<p>This makes sense because the DNS is part of every network connection. The DNS is uniquely positioned in the network to act as a central control point to decide whether a benign or malicious request is received.</p>
+<p><code>DNS Threat Intelligence</code> can be integrated with other open-source and other threat intelligence feeds. Analytics systems such as <code>EDR</code> (<code>Endpoint Detection and Response</code>) and <code>SIEM</code> (<code>Security Information and Event Management</code>) can provide a holistic and situation-based picture of the security situation. DNS Security Services support the coordination of incident response by sharing <code>IOC</code>s (<code>Indicators of Compromise</code>) and <code>IOA</code>s (<code>Indicators of Attacks</code>) with other security technologies such as firewalls, network proxies, endpoint security, Network Access Control (NACs), and vulnerability scanners, providing them with information.</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">DNSSEC</h2>
+<p>Another feed used for the security of DNS servers is <code>Domain Name System Security Extensions</code> (<code>DNSSEC</code>), designed to ensure the authenticity and integrity of data transmitted through the Domain Name System by securing resource records with digital certificates. <code>DNSSEC</code> ensures that the DNS data has not been manipulated and does not originate from any other source. <code>Private keys</code> are used to sign the <code>Resource Records</code> digitally. <code>Resource Records</code> can be signed several times with different private keys, for example, to replace keys that expire in time.</p>
+<hr>
+<h4>Private Key</h4>
+<p>The DNS server that manages a zone to be secured signs its sent resource records using its only known <code>private key</code>. Each zone has its zone keys, each consisting of a <code>private</code> and a <code>public key</code>. <code>DNSSEC</code> specifies a new resource record type with the <code>RRSIG</code>. It contains the signature of the respective DNS record, and these used keys have a specific validity period and are provided with a <code>start</code> and <code>end date</code>.</p>
+<hr>
+<h4>Public Key</h4>
+<p>The public key can be used to verify the signature of the recipients of the data. For the <code>DNSSEC</code> security mechanisms, it must be supported by the provider of the DNS information and the requesting client system. The requesting clients verify the signatures using the generally known public key of the DNS zone. If a check is successful, manipulating the response is impossible, and the information comes from the requested source.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>DNS Enumeration<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>As with any service we work with and want to find out information, it is essential to understand how DNS works to create a clear structure with the appropriate information. Since DNS can provide much information about the company's infrastructure, we can divide this information into the following categories:</p>
+<ul>
+<li><code>DNS Records</code></li>
+<li><code>Subdomains</code>/<code>Hosts</code></li>
+<li><code>DNS Security</code></li>
+</ul>
+<p>There is a variety of techniques that can be used for this. These include:</p>
+<ul>
+<li>OSINT</li>
+<li>Certificate Transparency</li>
+<li>Zone transfer</li>
+</ul>
+<hr>
+<h2 id="section-6-h2-1" class="anchored">OSINT</h2>
+<p>The OSINT is an information procurement from publicly available and open sources. In the simplest case, we can also use search engines like <code>Bing</code>, <code>Yahoo</code>, and <code>Google</code> with the corresponding <a href="https://securitytrails.com/blog/google-hacking-techniques" target="_blank" rel="noopener noreferrer">Google Dorks</a> of Google to filter out our results.</p>
+<p><img class="md-image" src="../../assets/media/8c/8c32b7636b64424b.webp" alt="Google search results for site query excluding 'www', 'docs', and 'devblogs', showing three domain results." width="1369" height="538" loading="lazy" decoding="async" data-full="../../assets/media/8c/8c32b7636b64424b.webp" data-caption="Google search results for site query excluding 'www', 'docs', and 'devblogs', showing three domain results."></p>
+<p>Also, we can use public services such as <a href="https://www.virustotal.com" target="_blank" rel="noopener noreferrer">VirusTotal</a>, <a href="https://dnsdumpster.com/" target="_blank" rel="noopener noreferrer">DNSdumpster</a>, <a href="https://searchdns.netcraft.com" target="_blank" rel="noopener noreferrer">Netcraft</a>, and others to read known entries for the corresponding domain. We can use "Right-Click on the image -&gt; View Image" to make it bigger.</p>
+<h4>VirusTotal</h4>
+<p><img class="md-image" src="../../assets/media/80/802508392cbc9256.webp" alt="VirusTotal details for hackthebox.eu: categories include marketing and computer security; popularity ranks from Cisco Umbrella, Majestic, Alexa, Statvoo; DNS records with IP addresses." width="1600" height="542" loading="lazy" decoding="async" data-full="../../assets/media/80/802508392cbc9256.webp" data-caption="VirusTotal details for hackthebox.eu: categories include marketing and computer security; popularity ranks from Cisco Umbrella, Majestic, Alexa, Statvoo; DNS records with IP addresses."></p>
+<h4>DNSdumpster</h4>
+<p><img class="md-image" src="../../assets/media/f8/f8b4a8f1470fe079.webp" alt="Network information for hackthebox.eu: IP 104.20.66.68 via Cloudflare in the US; edge servers in the UK with IPs 185.77.152.168, 5.44.235.22, 185.77.152.147, 185.77.152.67." width="1600" height="312" loading="lazy" decoding="async" data-full="../../assets/media/f8/f8b4a8f1470fe079.webp" data-caption="Network information for hackthebox.eu: IP 104.20.66.68 via Cloudflare in the US; edge servers in the UK with IPs 185.77.152.168, 5.44.235.22, 185.77.152.147, 185.77.152.67."></p>
+<h4>Netcraft</h4>
+<p><img class="md-image" src="../../assets/media/99/994b2a274dd32546.webp" alt="Netcraft results for hostnames matching hackthebox.eu, showing 9 results including www, forum, and app subdomains, hosted on Cloudflare and Amazon, running Linux." width="1600" height="520" loading="lazy" decoding="async" data-full="../../assets/media/99/994b2a274dd32546.webp" data-caption="Netcraft results for hostnames matching hackthebox.eu, showing 9 results including www, forum, and app subdomains, hosted on Cloudflare and Amazon, running Linux."></p>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">Certificate Transparency</h2>
+<p><code>Certificate Transparency</code> (<code>CT</code>) logs contain all certificates issued by a participating <code>Certificate Authority</code> (<code>CA</code>) for a specific domain. Therefore, <code>SSL/TLS certificates</code> from web servers include <code>domain names</code>, <code>subdomain names</code>, and <code>email addresses</code>. Since these logs are public and accessible to everyone, it is a valuable source for understanding the target company's infrastructure better. We can use a tool that outputs all the <code>CT logs</code> for our target domain from different sources and filtered is <a href="https://github.com/UnaPibaGeek/ctfr" target="_blank" rel="noopener noreferrer">ctfr.py</a>.</p>
+<h4>CTFR.py</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 ctfr.py -d inlanefreight.com
+
+          ____ _____ _____ ____  
+         / ___|_   _|  ___|  _ \ 
+        | |     | | | |_  | |_) |
+        | |___  | | |  _| |  _ &lt; 
+         \____| |_| |_|   |_| \_\
+	
+    Made by Sheila A. Berta (UnaPibaGeek)
+	
+inlanefreight.com
+vc.inlanefreight.com
+wlan.inlanefreight.com
+afdc0102.inlanefreight.com
+autodiscover.inlanefreight.com
+kfdcex07.inlanefreight.com
+kfdcex08.inlanefreight.com
+videoconf.inlanefreight.com
+&lt;SNIP&gt;
+</code></pre></div><hr>
+<h2 id="section-6-h2-3" class="anchored">Zone Transfer</h2>
+<p><code>Zone transfer</code> in DNS refers to the transfer of zones to other DNS servers. This procedure is called the <code>Asynchronous Full Transfer Zone</code> (<code>AXFR</code>), as we have already learned. Since a DNS failure usually has severe consequences for a company, the <code>zone files</code> are almost without exception kept identical on several name servers. In the event of changes, it must be ensured that all servers have the same data stock. <code>Zone transfer</code> involves the mere transfer of files or records and the detection of discrepancies in the databases of the servers involved. DNS servers' configuration requires a great deal of attention because many administrators cannot always fully understand the operating principle from the technical configuration and troubleshooting. This leads to error rate and vulnerability, leading to misconfigurations and endanger the system or even the entire infrastructure by allowing the entire content of the zones to be viewed.</p>
+<h4>Performing DNS Zone Transfer</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">dig axfr inlanefreight.com @10.129.2.67
+
+; &lt;&lt;&gt;&gt; DiG 9.16.1-Ubuntu &lt;&lt;&gt;&gt; axfr inlanefreight.com @10.129.2.67
+;; global options: +cmd
+inlanefreight.com.	    3600	IN	SOA	ns1.inlanefreight.com. adm.inlanefreight.com. 8 3600 300 86400 600
+inlanefreight.com.	    3600	IN	A	178.128.39.165
+inlanefreight.com.   	3600	IN	A	206.189.119.186
+inlanefreight.com.	    3600	IN	NS	ns1.inlanefreight.com.
+inlanefreight.com.	    3600	IN	NS	ns2.inlanefreight.com.
+adm.inlanefreight.com.	3600	IN	A	134.209.24.248
+blog.inlanefreight.com.	3600	IN	A	134.209.24.248
+&lt;SNIP&gt;
+</code></pre></div></div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Python Code<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>We have all come across a piece of program code that has confused us more than it has made our work easier. When we open the editor and look at this code, we see a mess of lines of code without any structure:</p>
+<ul>
+<li>The variables have strange names,</li>
+<li>Methods have a few hundred lines with innumerable nested control structures and</li>
+<li>a high number of passing parameters.</li>
+</ul>
+<p>For programmers, bad programming code leads to <code>many lost hours</code>, and entire development departments are caught in a downward spiral, especially when new software is created in a <code>hurry</code>. The work takes place under <code>high pressure</code>, leaving no time for the necessary <code>code revision</code>.</p>
+<p>The management has no programming knowledge and does not understand the risks of writing bad code. The more additional functionality the programmers add, the bigger the <code>chaos</code> becomes. Every change to the code leads to further modifications in other components and <code>new errors</code>. Corrections become an overwhelming problem because the programmers have to understand all of the components.</p>
+<p>The programming code becomes a complete <code>mess of branches</code> that cannot be cleaned up over time. In the end, the entire development is paralyzed, and productivity drops many times over. The management then usually appoints additional <code>human resources</code> to increase productivity, thereby making the <code>more serious</code> problem. The new people do not understand the existing program, so more and more chaos follows. This leads to inattention on the programmers' part, which is a further factor in the <code>resulting vulnerabilities</code>. Such a bad code can indicate how structured and efficient this software has been developed.</p>
+<hr>
+<h2 id="section-7-h2-1" class="anchored">Programming Guidelines</h2>
+<p>The following guidelines for clean programming will enable us to distinguish clear code from bad code and convert bad code into good code. This becomes especially important when we work with different code or when we need to adapt or modify it. The following five guidelines alone will help us keep our code simple, structured, and efficient.</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Guideline</strong></th>
+<th><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Unique names</code></td>
+<td>Name variables, functions, and classes with consistent, meaningful, pronounceable, and distinguishable names. These types should be different and clearly identifiable from each other. You can use upper and lower case letters for this.</td>
+</tr>
+<tr>
+<td><code>Avoid error-prone constructs</code></td>
+<td>Design control statements in the easiest way. Avoid heavily nested control statements as they are difficult to test and understand.</td>
+</tr>
+<tr>
+<td><code>One task per function</code></td>
+<td>Each function should only ever perform one single task. This will later help to understand where the errors occur and to be able to fix them quickly.</td>
+</tr>
+<tr>
+<td><code>Duplicating lines of code are prohibited</code></td>
+<td>We must avoid duplicating written code in any case. Otherwise, it will become too big and confusing too fast. Besides, we may also reproduce bugs that will make our code almost impossible to execute until we fix all of them.</td>
+</tr>
+<tr>
+<td><code>Small number of method arguments</code></td>
+<td>The fewer arguments have to be used for a function, the easier the function is to understand. Furthermore, the error rate is much lower, and fixing the error is also much more straightforward and, above all, much more time-saving.</td>
+</tr>
+</tbody>
+</table></div><hr>
+<h2 id="section-7-h2-2" class="anchored">PEP8</h2>
+<p>There are guidelines developed especially for Python, known as the <code>Python Enhancement Proposal</code> (<code>PEP8</code>). <a href="https://www.python.org/dev/peps/pep-0008/" target="_blank" rel="noopener noreferrer">PEP8</a> is a document that contains <code>guidelines</code> and <code>best practices</code> for writing Python code and was written in 2001 by Guido van Rossum, Barry Warsaw, and Nick Coghlan. <code>PEP8</code> 's primary focus is to improve the <code>readability</code> and <code>consistency</code> of Python code. When we have more experience in writing Python code, we may start working with others. Writing readable code is crucial because other people who are not familiar with our <code>coding style</code> need to read and understand our code. If we have guidelines that we follow and recognize, others will also find our code easier to read.</p>
+<h4>PEP8 Guidelines</h4>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Rule</strong></th>
+<th><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Indentation</code></td>
+<td>4 spaces, no tabs!</td>
+</tr>
+<tr>
+<td><code>Max. Line Length for Code</code></td>
+<td>79 characters / line</td>
+</tr>
+<tr>
+<td><code>Max. Line Length for Comments/DocStrings</code></td>
+<td>72 characters / line</td>
+</tr>
+<tr>
+<td><code>Encoding</code></td>
+<td>UTF-8 for Python 3</td>
+</tr>
+<tr>
+<td><code>Quotes</code></td>
+<td>The use of single and double quotes is possible, but we should decide on one of them.</td>
+</tr>
+<tr>
+<td><code>...</code></td>
+<td>...</td>
+</tr>
+</tbody>
+</table></div></div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Python Modules<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Before we start coding our tool, we have to determine which modules we need and which are best suited for it. A quick search on Google will bring us to the module called "<a href="https://dnspython.readthedocs.io/en/latest/" target="_blank" rel="noopener noreferrer">dnspython</a>". Our goal is to perform a zone transfer, and accordingly, we need to find the appropriate classes and functions to communicate with the DNS servers. Another extension that we can use to develop such tools with Python 3 is <a href="https://ipython.org/install.html" target="_blank" rel="noopener noreferrer">IPython</a>. It supports auto-completion and shows the different options in the corresponding classes and modules in an interactive Python shell.</p>
+<p>After we have installed the module, we can import it. This module offers us the classes <code>Query</code>, <code>Resolver</code>, and <code>Zone</code>. The <code>dns.zone</code> module contains a "<code>from_xfr</code>" class. We can find this out by using the <code>help()</code> function in Python.</p>
+<h4>Python Help()</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ipython
+
+In [1]: import dns.zone as dz
+
+In [2]: help(dz.  #[1x Tab]
+
+                 BadZone       dns           from_text()   generators    NoSOA         PY3           string_types  text_type     Zone
+                 BytesIO       from_file()   from_xfr()    NoNS          os            re            sys           UnknownOrigin
+</code></pre></div><h4>Dns.Zone.From_XFR()</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">In [2]: help(dz.from_xfr) 
+</code></pre></div><h4>From_XFR() - Documentation</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">from_xfr(xfr, zone_factory=&lt;class 'dns.zone.Zone'&gt;, relativize=True, check_origin=True)
+    Convert the output of a zone transfer generator into a zone object.
+
+    @param xfr: The xfr generator
+    @type xfr: generator of dns.message.Message objects
+    @param relativize: should names be relativized?  The default is True.
+    It is essential that the relativize setting matches the one specified
+    to dns.query.xfr().
+    @type relativize: bool
+    @param check_origin: should sanity checks of the origin node be done?
+    The default is True.
+    @type check_origin: bool
+    @raises dns.zone.NoSOA: No SOA RR was found at the zone origin
+    @raises dns.zone.NoNS: No NS RRset was found at the zone origin
+    @rtype: dns.zone.Zone object
+</code></pre></div><p>We can also find the documentation for this on the <a href="https://dnspython.readthedocs.io/en/latest/zone-make.html" target="_blank" rel="noopener noreferrer">documentation page</a> that describes the required parameters for the <code>from_xfr()</code> function. From the parameter "<code>xfr</code>," we will also need the <code>dns.query</code> class. So we should also note this class for later use.</p>
+<h4>Notes</h4>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-comment"># Notes</span>
+<span class="hljs-keyword">import</span> dns.zone <span class="hljs-keyword">as</span> dz
+<span class="hljs-keyword">import</span> dns.query <span class="hljs-keyword">as</span> dq
+
+<span class="hljs-comment"># axfr = dz.from_xfr(dq.xfr())</span>
+</code></pre></div><p>We need to take a closer look at the <code>dns.query.xfr()</code> function to determine which parameters are required.</p>
+<h4>Dns.Query.XFR()</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">In [3]: help(dq.xfr) 
+</code></pre></div><h4>XFR() - Documentation</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">Help on function xfr in module dns.query:
+
+xfr(where, zone, rdtype=252, rdclass=1, timeout=None, port=53, keyring=None, keyname=None, relativize=True, af=None, lifetime=None, source=None, source_port=0, serial=0, use_udp=False, keyalgorithm=&lt;DNS name HMAC-MD5.SIG-ALG.REG.INT.&gt;)
+    Return a generator for the responses to a zone transfer.
+
+    *where*.  If the inference attempt fails, AF_INET is used.  This
+    parameter is historical; you need never set it.
+&lt;SNIP&gt;
+</code></pre></div><p>Here we can see that only two variables have no value and therefore need specific parameters to perform this function.</p>
+<ul>
+<li><code>where</code></li>
+<li><code>zone</code></li>
+</ul>
+<p>We can also find out the required parameters by executing the function. Because if we do not output any parameters, an error will occur with the description that says which parameters are needed.</p>
+<h4>Required Parameters</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">In [4]: dq.xfr()
+
+---------------------------------------------------------------------------
+TypeError                                 Traceback (most recent call last)
+&lt;ipython-input-14-672b143b8cfc&gt; in &lt;module&gt;
+<span class="hljs-meta prompt_">----&gt; </span><span class="language-bash">1 dq.xfr()</span>
+
+TypeError: xfr() missing 2 required positional arguments: 'where' and 'zone'
+</code></pre></div><p>In this case, the variable "<code>where</code>" stands for the DNS server and the variable "<code>zone</code>" for the domain. We note this as well.</p>
+<h4>Notes</h4>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-comment"># Notes</span>
+<span class="hljs-keyword">import</span> dns.zone <span class="hljs-keyword">as</span> dz
+<span class="hljs-keyword">import</span> dns.query <span class="hljs-keyword">as</span> dq
+
+<span class="hljs-comment"># axfr = dz.from_xfr(dq.xfr(nameserver, domain))</span>
+</code></pre></div><hr>
+<h2 id="section-8-h2-1" class="anchored">DNS Requests</h2>
+<p>We have to find out how to resolve our requests by using specific DNS servers. The easiest way with the necessary class would be "<code>dns.resolver</code>". In the <a href="https://dnspython.readthedocs.io/en/latest/resolver-class.html" target="_blank" rel="noopener noreferrer">documentation</a>, we can find the class "<code>Resolver</code>" which allows us to specify the DNS servers we want to send our requests to. Of course, we can also automatically find these DNS servers, so we do not have to change them manually. Nevertheless, we have to be careful because companies often use DNS servers from third party providers for which we usually do not have the permissions to test them. Therefore, we recommend that we specify them manually and preferably in the command line rather than in our code. To make this possible, we import another module called "<code>argparse</code>". Accordingly, we also add this information to our notes.</p>
+<h4>Notes</h4>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-comment"># Notes</span>
+<span class="hljs-keyword">import</span> dns.zone <span class="hljs-keyword">as</span> dz
+<span class="hljs-keyword">import</span> dns.query <span class="hljs-keyword">as</span> dq
+<span class="hljs-keyword">import</span> dns.resolver <span class="hljs-keyword">as</span> dr
+<span class="hljs-keyword">import</span> argparse
+
+<span class="hljs-comment"># axfr = dz.from_xfr(dq.xfr(nameserver, domain))</span>
+
+<span class="hljs-comment"># NS = dr.Resolver()</span>
+<span class="hljs-comment"># NS.nameservers = ['ns1', 'ns2']</span>
+</code></pre></div><hr>
+<p>We now have to find the "NS" records for this domain, and instead of using the <code>dig</code> tool, we do it with our Python modules. In this example, we still use the domain called:</p>
+<ul>
+<li><code>inlanefreight.com</code></li>
+</ul>
+<p>The corresponding NS servers we found by using the following code:</p>
+<h4>NS Records - DNS.Resolver</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3
+<span class="hljs-meta prompt_">
+&gt;</span><span class="language-bash">&gt;&gt; import dns.resolver</span>
+<span class="hljs-meta prompt_">&gt;</span><span class="language-bash">&gt;&gt;</span> 
+<span class="hljs-meta prompt_">&gt;</span><span class="language-bash">&gt;&gt; nameservers = dns.resolver.query(<span class="hljs-string">'inlanefreight.com'</span>, <span class="hljs-string">'NS'</span>)</span>
+<span class="hljs-meta prompt_">&gt;</span><span class="language-bash">&gt;&gt; <span class="hljs-keyword">for</span> ns <span class="hljs-keyword">in</span> nameservers:</span>
+...    	print('NS:', ns)
+...
+NS: ns1.inlanefreight.com.
+NS: ns2.inlanefreight.com.
+</code></pre></div><p>In summary, we have the following information now:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">Domain = <span class="hljs-string">'inlanefreight.com'</span>
+DNS Servers = [<span class="hljs-string">'ns1.inlanefreight.com'</span>, <span class="hljs-string">'ns2.inlanefreight.com'</span>]
+</code></pre></div><p>Now we can summarize all our information and write the first lines of our code.</p>
+<h4>DNS-AXFR.py</h4>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-comment">#!/usr/bin/env python3</span>
+
+<span class="hljs-comment"># Dependencies:</span>
+<span class="hljs-comment"># python3-dnspython</span>
+
+<span class="hljs-comment"># Used Modules:</span>
+<span class="hljs-keyword">import</span> dns.zone <span class="hljs-keyword">as</span> dz
+<span class="hljs-keyword">import</span> dns.query <span class="hljs-keyword">as</span> dq
+<span class="hljs-keyword">import</span> dns.resolver <span class="hljs-keyword">as</span> dr
+<span class="hljs-keyword">import</span> argparse
+
+<span class="hljs-comment"># Initialize Resolver-Class from dns.resolver as "NS"</span>
+NS = dr.<span class="hljs-title function_ invoke__">Resolver</span>()
+
+<span class="hljs-comment"># Target domain</span>
+Domain = <span class="hljs-string">'inlanefreight.com'</span>
+
+<span class="hljs-comment"># Set the nameservers that will be used</span>
+NS.<span class="hljs-property">nameservers</span> = [<span class="hljs-string">'ns1.inlanefreight.com'</span>, <span class="hljs-string">'ns2.inlanefreight.com'</span>]
+
+<span class="hljs-comment"># List of found subdomains</span>
+Subdomains = []
+</code></pre></div></div></section>
+<section class="lesson" id="section-9" data-section="9"><div class="lesson-kicker">Bagian 09</div><h1>AXFR Function<a class="anchor" href="#section-9" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>It is always an advantage if we separate individual processes from each other and build a single function out of it. This makes it easier to debug later when errors occur, and it makes the main function more independent. It may seem irrelevant at first with such a small tool, but if we start to extend the code, and eventually, our tool grows to a size of more than 1000 lines of code, we will see this advantage. We can divide the process into the following sections:</p>
+<ol>
+<li>
+<p>We now want to create a function that tries to perform a zone transfer using the given domain and DNS servers.</p>
+</li>
+<li>
+<p>If the zone transfer was successful, we want the found subdomains to be displayed directly and stored in our list.</p>
+</li>
+<li>
+<p>In case an error occurs, we want to be informed about the error.</p>
+</li>
+</ol>
+<hr>
+<h2 id="section-9-h2-1" class="anchored">Functions</h2>
+<p>For the <code>functions</code>, we should try to use as few passing arguments as possible. Therefore there should not be more than three arguments, because otherwise there can be a high error-proneness. So in the next example, we use the two arguments <code>domain</code> and <code>nameserver</code>, which we need for the <code>zone transfer</code>.</p>
+<p>Again, we should determine how we define the <code>functions</code> and keep this standard. In this case, we define the functions by capitalizing all letters of them. Many people use this capitalization also for classes. Then we should add comments to the function to divide each step in the function into parts.</p>
+<h4>DNS-AXFR.py - Functions</h4>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">&lt;SNIP&gt;
+<span class="hljs-comment"># List of found subdomains</span>
+Subdomains = []
+
+<span class="hljs-comment"># Define the AXFR Function</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">AXFR</span>(<span class="hljs-params">domain, nameserver</span>):
+
+        <span class="hljs-comment"># Try zone transfer for given domain and namerserver</span>
+		<span class="hljs-comment"># Perform the zone transfer</span>
+        <span class="hljs-comment"># If zone transfer was successful</span>
+        <span class="hljs-comment"># Add found subdomains to global 'Subdomain' list</span>
+        <span class="hljs-comment"># If zone transfer fails</span>
+
+<span class="hljs-comment"># Main</span>
+<span class="hljs-keyword">if</span> __name__==<span class="hljs-string">"__main__"</span>:
+
+        <span class="hljs-comment"># For each nameserver</span>
+        <span class="hljs-comment"># Try AXFR</span>
+        <span class="hljs-comment"># Print the results</span>
+        <span class="hljs-comment"># Print each subdomain</span>
+</code></pre></div><hr>
+<h2 id="section-9-h2-2" class="anchored">Try-Except</h2>
+<p>If a statement or an expression is written correctly in terms of its syntax, errors may occur during execution. Errors that occur during execution are called <code>exceptions</code> and are not necessarily serious. A <code>try</code> statement can contain more than one <code>except</code> block to define different actions for different exceptions. At most, one <code>except</code> block is executed. A block can only handle the exceptions that occurred in the corresponding <code>try</code> block, but not those that occur in another except the block of the same <code>try</code> statement.</p>
+<h4>DNS-AXFR.py - Try-Except</h4>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">&lt;SNIP&gt;
+<span class="hljs-comment"># List of found subdomains</span>
+Subdomains = []
+
+<span class="hljs-comment"># Define the AXFR Function</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">AXFR</span>(<span class="hljs-params">domain, nameserver</span>):
+
+        <span class="hljs-comment"># Try zone transfer for given domain and namerserver</span>
+        <span class="hljs-keyword">try</span>:
+				<span class="hljs-comment"># Perform the zone transfer</span>
+                axfr = dz.<span class="hljs-title function_ invoke__">from_xfr</span>(dq.<span class="hljs-title function_ invoke__">xfr</span>(nameserver, domain))
+				
+                <span class="hljs-comment"># If zone transfer was successful</span>
+                <span class="hljs-comment"># Add found subdomains to global 'Subdomain' list</span>
+				
+        <span class="hljs-comment"># If zone transfer fails</span>
+        <span class="hljs-keyword">except</span> Exception <span class="hljs-keyword">as</span> error:
+                <span class="hljs-built_in">print</span>(error)
+                <span class="hljs-keyword">pass</span>
+</code></pre></div><hr>
+<h2 id="section-9-h2-3" class="anchored">If-Else</h2>
+<p>With <code>if-else</code> statements, it depends on how many arguments or values we want to check simultaneously. In the best case, there should be only one value or argument to check at a time. However, if we need to check more than one argument and the line can be very long, it is recommended to write every argument in the brackets in a new line.</p>
+<h4>If-Else - Few Arguments</h4>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-comment"># Few arguments</span>
+<span class="hljs-keyword">if</span> (arg1 <span class="hljs-keyword">and</span> arg2):
+	<span class="hljs-comment"># Perform specified actions</span>
+<span class="hljs-keyword">else</span>:
+	<span class="hljs-keyword">pass</span>
+</code></pre></div><h4>If-Else - Many Arguments</h4>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-comment"># Many arguments</span>
+<span class="hljs-keyword">if</span> (arg1 
+	<span class="hljs-keyword">and</span> arg2
+	<span class="hljs-keyword">and</span> arg3
+	<span class="hljs-keyword">and</span> arg4):
+	
+	<span class="hljs-comment"># Perform specified actions</span>
+<span class="hljs-keyword">else</span>:
+	<span class="hljs-keyword">pass</span>
+</code></pre></div><p>In our <code>DNS.py</code> script, we use only one tested value, and therefore we don't need multiple lines.</p>
+<h4>DNS-AXFR.py - If-Else</h4>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">&lt;SNIP&gt;
+<span class="hljs-comment"># List of found subdomains</span>
+Subdomains = []
+
+<span class="hljs-comment"># Define the AXFR Function</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">AXFR</span>(<span class="hljs-params">domain, nameserver</span>):
+
+        <span class="hljs-comment"># Try zone transfer for given domain and namerserver</span>
+        <span class="hljs-keyword">try</span>:
+				<span class="hljs-comment"># Perform the zone transfer</span>
+                axfr = dz.<span class="hljs-title function_ invoke__">from_xfr</span>(dq.<span class="hljs-title function_ invoke__">xfr</span>(nameserver, domain))
+
+                <span class="hljs-comment"># If zone transfer was successful</span>
+                <span class="hljs-keyword">if</span> axfr:
+                        <span class="hljs-built_in">print</span>(<span class="hljs-string">'[*] Successful Zone Transfer from {}'</span>.<span class="hljs-title function_ invoke__">format</span>(nameserver))
+
+                        <span class="hljs-comment"># Add found subdomains to global 'Subdomain' list</span>
+
+        <span class="hljs-comment"># If zone transfer fails</span>
+        <span class="hljs-keyword">except</span> Exception <span class="hljs-keyword">as</span> error:
+                <span class="hljs-built_in">print</span>(error)
+                <span class="hljs-keyword">pass</span>
+</code></pre></div><hr>
+<h2 id="section-9-h2-4" class="anchored">For-Loop</h2>
+<p>The <code>For</code> loops should always be kept as simple as possible, as they can cause errors with the number of passes, which we then have to debug manually for each entry to understand what went wrong in the loop. Therefore, we will now append each "<code>record</code>" to our predefined "<code>Subdomains</code>" list to store the subdomains we found.</p>
+<h4>DNS-AXFR.py</h4>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">&lt;SNIP&gt;
+<span class="hljs-comment"># List of found subdomains</span>
+Subdomains = []
+
+<span class="hljs-comment"># Define the AXFR Function</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">AXFR</span>(<span class="hljs-params">domain, nameserver</span>):
+
+        <span class="hljs-comment"># Try zone transfer for given domain and namerserver</span>
+        <span class="hljs-keyword">try</span>:
+				<span class="hljs-comment"># Perform the zone transfer</span>
+                axfr = dz.<span class="hljs-title function_ invoke__">from_xfr</span>(dq.<span class="hljs-title function_ invoke__">xfr</span>(nameserver, domain))
+
+                <span class="hljs-comment"># If zone transfer was successful</span>
+                <span class="hljs-keyword">if</span> axfr:
+                        <span class="hljs-built_in">print</span>(<span class="hljs-string">'[*] Successful Zone Transfer from {}'</span>.<span class="hljs-title function_ invoke__">format</span>(nameserver))
+
+                        <span class="hljs-comment"># Add found subdomains to global 'Subdomain' list</span>
+                        <span class="hljs-keyword">for</span> record <span class="hljs-keyword">in</span> axfr:
+                                Subdomains.<span class="hljs-title function_ invoke__">append</span>(<span class="hljs-string">'{}.{}'</span>.<span class="hljs-title function_ invoke__">format</span>(record.<span class="hljs-title function_ invoke__">to_text</span>(), domain))
+
+        <span class="hljs-comment"># If zone transfer fails</span>
+        <span class="hljs-keyword">except</span> Exception <span class="hljs-keyword">as</span> error:
+                <span class="hljs-built_in">print</span>(error)
+                <span class="hljs-keyword">pass</span>
+</code></pre></div><p>Now we have our function, which only needs the domain and the respective name server as arguments. Next, we need the <code>Main function</code>, which passes the arguments to the <code>AXFR function</code>, executes it, and shows us the results.</p>
+</div></section>
+<section class="lesson" id="section-10" data-section="10"><div class="lesson-kicker">Bagian 10</div><h1>Main Function<a class="anchor" href="#section-10" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>The main function is the part of the code where the main program is running. It is essential to keep it as clear as possible, as we will most likely add more functions to our tool later. In this case, we want our tool to try a zone transfer on every DNS server we have specified. We know that the subdomains found will be added to the global subdomain list in the <code>AXFR()</code> function. So if this list is not empty, we want to see all subdomains.</p>
+<hr>
+<h2 id="section-10-h2-1" class="anchored">Main</h2>
+<p>If we start a Python program by calling a py file, and there we call <code>"__name__"</code>, the system assigns it to the system variable the identifier "<code>__main__</code>." However, if we import this file into another module, it gets an identifier corresponding to the file name. This construction uses a Python file as a stand-alone program, makes single elements of this file importable, and implements complex module tests. As we did with the <code>AXFR</code> function, we proceed accordingly and define the rough steps that need to be taken as comments.</p>
+<h4>DNS-AXFR.py</h4>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">&lt;SNIP&gt;
+<span class="hljs-comment"># Main</span>
+<span class="hljs-keyword">if</span> __name__==<span class="hljs-string">"__main__"</span>:
+
+        <span class="hljs-comment"># For each nameserver</span>
+        <span class="hljs-comment"># Try AXFR</span>
+        <span class="hljs-comment"># Print the results</span>
+        <span class="hljs-comment"># Print each subdomain</span>
+</code></pre></div><hr>
+<h2 id="section-10-h2-2" class="anchored">For-Loop - Try AXFR</h2>
+<p>Since our <code>AXFR</code> function requires the two parameters, "domain" and "nameserver," we create a <code>For-loop</code> that executes the <code>AXFR</code> function for each nameserver specified.
+We use another <code>For-loop</code> combined with the <code>If-Else</code> statement in the area that will output the found subdomains. If the subdomain list, in which the <code>AXFR</code> function stores the found subdomains, is not empty, then every subdomain entry from the subdomain list should be printed.</p>
+<h4>DNS-AXFR.py</h4>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">&lt;SNIP&gt;
+<span class="hljs-comment"># Main</span>
+<span class="hljs-keyword">if</span> __name__==<span class="hljs-string">"__main__"</span>:
+
+        <span class="hljs-comment"># For each nameserver</span>
+        <span class="hljs-keyword">for</span> nameserver <span class="hljs-keyword">in</span> NS.<span class="hljs-property">nameservers</span>:
+
+                <span class="hljs-comment">#Try AXFR</span>
+                AXFR(Domain, nameserver)
+
+        <span class="hljs-comment"># Print the results</span>
+        <span class="hljs-keyword">if</span> Subdomains <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span>:
+                <span class="hljs-built_in">print</span>(<span class="hljs-string">'-------- Found Subdomains:'</span>)
+
+                <span class="hljs-comment"># Print each subdomain</span>
+                <span class="hljs-keyword">for</span> subdomain <span class="hljs-keyword">in</span> Subdomains:
+                        <span class="hljs-built_in">print</span>(<span class="hljs-string">'{}'</span>.<span class="hljs-title function_ invoke__">format</span>(subdomain))
+
+        <span class="hljs-keyword">else</span>:
+                <span class="hljs-built_in">print</span>(<span class="hljs-string">'No subdomains found.'</span>)
+                exit()
+</code></pre></div><hr>
+<h2 id="section-10-h2-3" class="anchored">DNS-AXFR.py - Complete Code</h2>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-comment">#!/usr/bin/env python3</span>
+
+<span class="hljs-comment"># Dependencies:</span>
+<span class="hljs-comment"># python3-dnspython</span>
+
+<span class="hljs-comment"># Used Modules:</span>
+<span class="hljs-keyword">import</span> dns.zone <span class="hljs-keyword">as</span> dz
+<span class="hljs-keyword">import</span> dns.query <span class="hljs-keyword">as</span> dq
+<span class="hljs-keyword">import</span> dns.resolver <span class="hljs-keyword">as</span> dr
+<span class="hljs-keyword">import</span> argparse
+
+<span class="hljs-comment"># Initialize Resolver-Class from dns.resolver as "NS"</span>
+NS = dr.<span class="hljs-title function_ invoke__">Resolver</span>()
+
+<span class="hljs-comment"># Target domain</span>
+Domain = <span class="hljs-string">'inlanefreight.com'</span>
+
+<span class="hljs-comment"># Set the nameservers that will be used</span>
+NS.<span class="hljs-property">nameservers</span> = [<span class="hljs-string">'ns1.inlanefreight.com'</span>, <span class="hljs-string">'ns2.inlanefreight.com'</span>]
+
+<span class="hljs-comment"># List of found subdomains</span>
+Subdomains = []
+
+<span class="hljs-comment"># Define the AXFR Function</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">AXFR</span>(<span class="hljs-params">domain, nameserver</span>):
+
+        <span class="hljs-comment"># Try zone transfer for given domain and namerserver</span>
+        <span class="hljs-keyword">try</span>:
+				<span class="hljs-comment"># Perform the zone transfer</span>
+                axfr = dz.<span class="hljs-title function_ invoke__">from_xfr</span>(dq.<span class="hljs-title function_ invoke__">xfr</span>(nameserver, domain))
+
+                <span class="hljs-comment"># If zone transfer was successful</span>
+                <span class="hljs-keyword">if</span> axfr:
+                        <span class="hljs-built_in">print</span>(<span class="hljs-string">'[*] Successful Zone Transfer from {}'</span>.<span class="hljs-title function_ invoke__">format</span>(nameserver))
+
+                        <span class="hljs-comment"># Add found subdomains to global 'Subdomain' list</span>
+                        <span class="hljs-keyword">for</span> record <span class="hljs-keyword">in</span> axfr:
+                                Subdomains.<span class="hljs-title function_ invoke__">append</span>(<span class="hljs-string">'{}.{}'</span>.<span class="hljs-title function_ invoke__">format</span>(record.<span class="hljs-title function_ invoke__">to_text</span>(), domain))
+
+        <span class="hljs-comment"># If zone transfer fails</span>
+        <span class="hljs-keyword">except</span> Exception <span class="hljs-keyword">as</span> error:
+                <span class="hljs-built_in">print</span>(error)
+                <span class="hljs-keyword">pass</span>
+
+<span class="hljs-comment"># Main</span>
+<span class="hljs-keyword">if</span> __name__==<span class="hljs-string">"__main__"</span>:
+
+        <span class="hljs-comment"># For each nameserver</span>
+        <span class="hljs-keyword">for</span> nameserver <span class="hljs-keyword">in</span> NS.<span class="hljs-property">nameservers</span>:
+
+                <span class="hljs-comment">#Try AXFR</span>
+                AXFR(Domain, nameserver)
+
+        <span class="hljs-comment"># Print the results</span>
+        <span class="hljs-keyword">if</span> Subdomains <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span>:
+                <span class="hljs-built_in">print</span>(<span class="hljs-string">'-------- Found Subdomains:'</span>)
+
+                <span class="hljs-comment"># Print each subdomain</span>
+                <span class="hljs-keyword">for</span> subdomain <span class="hljs-keyword">in</span> Subdomains:
+                        <span class="hljs-built_in">print</span>(<span class="hljs-string">'{}'</span>.<span class="hljs-title function_ invoke__">format</span>(subdomain))
+
+        <span class="hljs-keyword">else</span>:
+                <span class="hljs-built_in">print</span>(<span class="hljs-string">'No subdomains found.'</span>)
+                exit()                
+</code></pre></div><hr>
+<h2 id="section-10-h2-4" class="anchored">Results</h2>
+<h4>Make the Script Executable &amp; Execute</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">chmod +x dns-axfr.py
+./dns-axfr.py
+
+[*] Successful Zone Transfer from ns1.inlanefreight.com
+-------- Found Subdomains:
+@.inlanefreight.com
+admin.inlanefreight.com
+app.inlanefreight.com
+blog.inlanefreight.com
+&lt;SNIP&gt;
+</code></pre></div></div></section>
+<section class="lesson" id="section-11" data-section="11"><div class="lesson-kicker">Bagian 11</div><h1>Argparse<a class="anchor" href="#section-11" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>After determining that our script works properly, we can extend our code step by step and add more features. With the tool "dig," we have already seen that we can already define specific arguments in the terminal and pass them to the program.
+To avoid changing the code frequently, we can add the same function to our script and use it again when we need to. To include this function, we can use and import the standard module <code>argparse</code>.</p>
+<p>Next, we define the arguments with the desired names in the Main function that our script should take from the terminal. It is highly recommended to test our script immediately if we have added anything new. Because if we add dozens of code lines with different dependencies and functions that affect others, it can significantly increase debugging time.</p>
+<h4>DNS-AXFR.py</h4>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">&lt;SNIP&gt;
+<span class="hljs-comment"># Main</span>
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">"__main__"</span>:
+
+    <span class="hljs-comment"># ArgParser - Define usage</span>
+    parser = argparse.<span class="hljs-title function_ invoke__">ArgumentParser</span>(prog=<span class="hljs-string">"dns-axfr.py"</span>, epilog=<span class="hljs-string">"DNS Zonetransfer Script"</span>, usage=<span class="hljs-string">"dns-axfr.py [options] -d &lt;DOMAIN&gt;"</span>, prefix_chars=<span class="hljs-string">'-'</span>, add_help=<span class="hljs-literal">True</span>)
+
+&lt;SNIP&gt;
+</code></pre></div><p>The passed arguments to the class <code>argparse</code> for the function "<code>ArgumentParser</code>" are "<code>prog</code>", "<code>usage</code>", "<code>prefix_chars</code>" and "<code>add_help</code>". The argument "<code>prog</code>" stands for the name of the script, which is then displayed in the help function ("<code>add_help</code>") with the usage example ("<code>usage</code>") if an argument is missing. The arguments are prefixed with the "<code>prefix_chars</code>" and are included in the script.</p>
+<p>After initializing the parser, we can define the corresponding parameters, which we will define with our script's respective options. For this, we use the <code>add_argument()</code> method of the <code>ArgumentParser</code>. This method provides us with some parameters that we can use to define the option.</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Parameter</strong></th>
+<th><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://docs.python.org/3/library/argparse.html#name-or-flags" target="_blank" rel="noopener noreferrer">name or flag</a></td>
+<td>Either a name or a list of option strings.</td>
+</tr>
+<tr>
+<td><a href="https://docs.python.org/3/library/argparse.html#action" target="_blank" rel="noopener noreferrer">action</a></td>
+<td>The basic type of action to be taken when this argument is encountered at the command line.</td>
+</tr>
+<tr>
+<td><a href="https://docs.python.org/3/library/argparse.html#nargs" target="_blank" rel="noopener noreferrer">nargs</a></td>
+<td>The number of command-line arguments that should be consumed.</td>
+</tr>
+<tr>
+<td><a href="https://docs.python.org/3/library/argparse.html#const" target="_blank" rel="noopener noreferrer">const</a></td>
+<td>A constant value required by some <code>action</code> and <code>nargs</code> selections.</td>
+</tr>
+<tr>
+<td><a href="https://docs.python.org/3/library/argparse.html#default" target="_blank" rel="noopener noreferrer">default</a></td>
+<td>The value produced if the argument is absent from the command line.</td>
+</tr>
+<tr>
+<td><a href="https://docs.python.org/3/library/argparse.html#type" target="_blank" rel="noopener noreferrer">type</a></td>
+<td>The type to which the command-line argument should be converted.</td>
+</tr>
+<tr>
+<td><a href="https://docs.python.org/3/library/argparse.html#choices" target="_blank" rel="noopener noreferrer">choices</a></td>
+<td>A container of the allowable values for the argument.</td>
+</tr>
+<tr>
+<td><a href="https://docs.python.org/3/library/argparse.html#required" target="_blank" rel="noopener noreferrer">required</a></td>
+<td>Whether or not the command-line option may be omitted (optionals only).</td>
+</tr>
+<tr>
+<td><a href="https://docs.python.org/3/library/argparse.html#help" target="_blank" rel="noopener noreferrer">help</a></td>
+<td>A brief description of what the argument does.</td>
+</tr>
+<tr>
+<td><a href="https://docs.python.org/3/library/argparse.html#metavar" target="_blank" rel="noopener noreferrer">metavar</a></td>
+<td>A name for the argument in usage messages.</td>
+</tr>
+<tr>
+<td><a href="https://docs.python.org/3/library/argparse.html#dest" target="_blank" rel="noopener noreferrer">dest</a></td>
+<td>The name of the attribute to be added to the object returned by <code>parse_args()</code>.</td>
+</tr>
+</tbody>
+</table></div><p>Source : <a href="https://docs.python.org/3/library/argparse.html#the-add-argument-method" target="_blank" rel="noopener noreferrer">https://docs.python.org/3/library/argparse.html#the-add-argument-method</a></p>
+<p>Next, we define the target <code>domain</code> parameters and the <code>nameservers</code> on which we want to test the zone transfer. Since we can create another function later, which finds out the <code>nameservers</code> for the corresponding domain by itself, we define only the <code>domain</code> specification as <code>required</code>. Additionally, we add the script <code>version</code> to track later which version of the script we are using or editing. Finally, we assign the given arguments in the variable <code>args</code>.</p>
+<h4>DNS-AXFR.py</h4>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">&lt;SNIP&gt;
+<span class="hljs-comment"># Main</span>
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">"__main__"</span>:
+
+    <span class="hljs-comment"># ArgParser - Define usage</span>
+    parser = argparse.<span class="hljs-title function_ invoke__">ArgumentParser</span>(prog=<span class="hljs-string">"dns-axfr.py"</span>, epilog=<span class="hljs-string">"DNS Zonetransfer Script"</span>, usage=<span class="hljs-string">"dns-axfr.py [options] -d &lt;DOMAIN&gt;"</span>, prefix_chars=<span class="hljs-string">'-'</span>, add_help=<span class="hljs-literal">True</span>)
+	
+	<span class="hljs-comment"># Positional Arguments</span>
+    parser.<span class="hljs-title function_ invoke__">add_argument</span>(<span class="hljs-string">'-d'</span>, action=<span class="hljs-string">'store'</span>, metavar=<span class="hljs-string">'Domain'</span>, <span class="hljs-built_in">type</span>=<span class="hljs-built_in">str</span>, <span class="hljs-built_in">help</span>=<span class="hljs-string">'Target Domain.\tExample: inlanefreight.htb'</span>, required=<span class="hljs-literal">True</span>)
+    parser.<span class="hljs-title function_ invoke__">add_argument</span>(<span class="hljs-string">'-n'</span>, action=<span class="hljs-string">'store'</span>, metavar=<span class="hljs-string">'Nameserver'</span>, <span class="hljs-built_in">type</span>=<span class="hljs-built_in">str</span>, <span class="hljs-built_in">help</span>=<span class="hljs-string">'Nameservers separated by a comma.\tExample: ns1.inlanefreight.htb,ns2.inlanefreight.htb'</span>)
+    parser.<span class="hljs-title function_ invoke__">add_argument</span>(<span class="hljs-string">'-v'</span>, action=<span class="hljs-string">'version'</span>, version=<span class="hljs-string">'DNS-AXFR - v1.0'</span>, <span class="hljs-built_in">help</span>=<span class="hljs-string">'Prints the version of DNS-AXFR.py'</span>)
+
+    <span class="hljs-comment"># Assign given arguments</span>
+    args = parser.<span class="hljs-title function_ invoke__">parse_args</span>()
+
+&lt;SNIP&gt;
+</code></pre></div><p>Since we have replaced and extended the static definition of variables using <code>argparse</code>, we can remove the variable <code>domain</code> and <code>NS.nameservers</code> from the beginning of the script and adjust them in the <code>main</code>. To do this, we take the parameter <code>d</code> from the stored arguments in <code>args</code> ( = <code>args.d</code>), which stands for the variable <code>Domain</code>, and assign the passed argument to it.</p>
+<p>The <code>NS.nameservers</code> variable can have several arguments, which we will separate with a comma (<code>,</code>). Therefore we create a <code>list</code>, which contains the arguments from <code>args.n</code> (nameservers) and separate them using the comma (<code>,</code>), if available.</p>
+<h4>DNS-AXFR.py</h4>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">&lt;SNIP&gt;
+<span class="hljs-comment"># Main</span>
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">"__main__"</span>:
+
+    <span class="hljs-comment"># ArgParser - Define usage</span>
+    parser = argparse.<span class="hljs-title function_ invoke__">ArgumentParser</span>(prog=<span class="hljs-string">"dns-axfr.py"</span>, epilog=<span class="hljs-string">"DNS Zonetransfer Script"</span>, usage=<span class="hljs-string">"dns-axfr.py [options] -d &lt;DOMAIN&gt;"</span>, prefix_chars=<span class="hljs-string">'-'</span>, add_help=<span class="hljs-literal">True</span>)
+	
+	<span class="hljs-comment"># Positional Arguments</span>
+    parser.<span class="hljs-title function_ invoke__">add_argument</span>(<span class="hljs-string">'-d'</span>, action=<span class="hljs-string">'store'</span>, metavar=<span class="hljs-string">'Domain'</span>, <span class="hljs-built_in">type</span>=<span class="hljs-built_in">str</span>, <span class="hljs-built_in">help</span>=<span class="hljs-string">'Target Domain.\tExample: inlanefreight.htb'</span>, required=<span class="hljs-literal">True</span>)
+    parser.<span class="hljs-title function_ invoke__">add_argument</span>(<span class="hljs-string">'-n'</span>, action=<span class="hljs-string">'store'</span>, metavar=<span class="hljs-string">'Nameserver'</span>, <span class="hljs-built_in">type</span>=<span class="hljs-built_in">str</span>, <span class="hljs-built_in">help</span>=<span class="hljs-string">'Nameservers separated by a comma.\tExample: ns1.inlanefreight.htb,ns2.inlanefreight.htb'</span>)
+    parser.<span class="hljs-title function_ invoke__">add_argument</span>(<span class="hljs-string">'-v'</span>, action=<span class="hljs-string">'version'</span>, version=<span class="hljs-string">'DNS-AXFR - v1.0'</span>, <span class="hljs-built_in">help</span>=<span class="hljs-string">'Prints the version of DNS-AXFR.py'</span>)
+
+    <span class="hljs-comment"># Assign given arguments</span>
+    args = parser.<span class="hljs-title function_ invoke__">parse_args</span>()
+
+    <span class="hljs-comment"># Check if URL is given</span>
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> args.<span class="hljs-property">d</span>:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">'[!] You must specify target Domain.\n'</span>)
+        <span class="hljs-built_in">print</span>(parser.<span class="hljs-title function_ invoke__">print_help</span>())
+        exit()
+
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> args.<span class="hljs-property">n</span>:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">'[!] You must specify target nameservers.\n'</span>)
+        <span class="hljs-built_in">print</span>(parser.<span class="hljs-title function_ invoke__">print_help</span>())
+        exit()
+				
+    <span class="hljs-comment"># Variables</span>
+    Domain = args.<span class="hljs-property">d</span>
+    NS.<span class="hljs-property">nameservers</span> = <span class="hljs-built_in">list</span>(args.<span class="hljs-property">n</span>.<span class="hljs-title function_ invoke__">split</span>(<span class="hljs-string">","</span>))
+
+&lt;SNIP&gt;
+</code></pre></div><p>The complete code would look like this.</p>
+<h4>DNS-AXFR.py - Complete Code</h4>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-comment">#!/usr/bin/env python3</span>
+
+<span class="hljs-comment"># Dependencies:</span>
+<span class="hljs-comment"># python3-dnspython</span>
+
+<span class="hljs-comment"># Used Modules:</span>
+<span class="hljs-keyword">import</span> dns.zone <span class="hljs-keyword">as</span> dz
+<span class="hljs-keyword">import</span> dns.query <span class="hljs-keyword">as</span> dq
+<span class="hljs-keyword">import</span> dns.resolver <span class="hljs-keyword">as</span> dr
+<span class="hljs-keyword">import</span> argparse
+
+<span class="hljs-comment"># Initialize Resolver-Class from dns.resolver as "NS"</span>
+NS = dr.<span class="hljs-title function_ invoke__">Resolver</span>()
+
+<span class="hljs-comment"># List of found subdomains</span>
+Subdomains = []
+
+<span class="hljs-comment"># Define the AXFR Function</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">AXFR</span>(<span class="hljs-params">domain, nameserver</span>):
+
+    <span class="hljs-comment"># Try zone transfer for given domain and namerserver</span>
+    <span class="hljs-keyword">try</span>:
+        <span class="hljs-comment"># Perform the zone transfer</span>
+        axfr = dz.<span class="hljs-title function_ invoke__">from_xfr</span>(dq.<span class="hljs-title function_ invoke__">xfr</span>(nameserver, domain))
+
+        <span class="hljs-comment"># If zone transfer was successful</span>
+        <span class="hljs-keyword">if</span> axfr:
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">'[*] Successful Zone Transfer from {}'</span>.<span class="hljs-title function_ invoke__">format</span>(nameserver))
+
+            <span class="hljs-comment"># Add found subdomains to global 'Subdomain' list</span>
+            <span class="hljs-keyword">for</span> record <span class="hljs-keyword">in</span> axfr:
+                Subdomains.<span class="hljs-title function_ invoke__">append</span>(<span class="hljs-string">'{}.{}'</span>.<span class="hljs-title function_ invoke__">format</span>(record.<span class="hljs-title function_ invoke__">to_text</span>(), domain))
+
+    <span class="hljs-comment"># If zone transfer fails</span>
+    <span class="hljs-keyword">except</span> Exception <span class="hljs-keyword">as</span> error:
+        <span class="hljs-built_in">print</span>(error)
+        <span class="hljs-keyword">pass</span>
+
+<span class="hljs-comment"># Main</span>
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">"__main__"</span>:
+
+    <span class="hljs-comment"># ArgParser - Define usage</span>
+    parser = argparse.<span class="hljs-title function_ invoke__">ArgumentParser</span>(prog=<span class="hljs-string">"dns-axfr.py"</span>, epilog=<span class="hljs-string">"DNS Zonetransfer Script"</span>, usage=<span class="hljs-string">"dns-axfr.py [options] -d &lt;DOMAIN&gt;"</span>, prefix_chars=<span class="hljs-string">'-'</span>, add_help=<span class="hljs-literal">True</span>)
+
+    <span class="hljs-comment"># Positional Arguments</span>
+    parser.<span class="hljs-title function_ invoke__">add_argument</span>(<span class="hljs-string">'-d'</span>, action=<span class="hljs-string">'store'</span>, metavar=<span class="hljs-string">'Domain'</span>, <span class="hljs-built_in">type</span>=<span class="hljs-built_in">str</span>, <span class="hljs-built_in">help</span>=<span class="hljs-string">'Target Domain.\tExample: inlanefreight.htb'</span>, required=<span class="hljs-literal">True</span>)
+    parser.<span class="hljs-title function_ invoke__">add_argument</span>(<span class="hljs-string">'-n'</span>, action=<span class="hljs-string">'store'</span>, metavar=<span class="hljs-string">'Nameserver'</span>, <span class="hljs-built_in">type</span>=<span class="hljs-built_in">str</span>, <span class="hljs-built_in">help</span>=<span class="hljs-string">'Nameservers separated by a comma.\tExample: ns1.inlanefreight.htb,ns2.inlanefreight.htb'</span>)
+    parser.<span class="hljs-title function_ invoke__">add_argument</span>(<span class="hljs-string">'-v'</span>, action=<span class="hljs-string">'version'</span>, version=<span class="hljs-string">'DNS-AXFR - v1.0'</span>, <span class="hljs-built_in">help</span>=<span class="hljs-string">'Prints the version of DNS-AXFR.py'</span>)
+
+    <span class="hljs-comment"># Assign given arguments</span>
+    args = parser.<span class="hljs-title function_ invoke__">parse_args</span>()    
+
+    <span class="hljs-comment"># Check if URL is given</span>
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> args.<span class="hljs-property">d</span>:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">'[!] You must specify target Domain.\n'</span>)
+        <span class="hljs-built_in">print</span>(parser.<span class="hljs-title function_ invoke__">print_help</span>())
+        exit()
+
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> args.<span class="hljs-property">n</span>:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">'[!] You must specify target nameservers.\n'</span>)
+        <span class="hljs-built_in">print</span>(parser.<span class="hljs-title function_ invoke__">print_help</span>())
+        exit()
+		
+	<span class="hljs-comment"># Variables</span>
+    Domain = args.<span class="hljs-property">d</span>
+    NS.<span class="hljs-property">nameservers</span> = <span class="hljs-built_in">list</span>(args.<span class="hljs-property">n</span>.<span class="hljs-title function_ invoke__">split</span>(<span class="hljs-string">","</span>))
+
+    <span class="hljs-comment"># For each nameserver</span>
+    <span class="hljs-keyword">for</span> nameserver <span class="hljs-keyword">in</span> NS.<span class="hljs-property">nameservers</span>:
+
+        <span class="hljs-comment"># Try AXFR</span>
+        AXFR(Domain, nameserver)
+
+    <span class="hljs-comment"># Print the results</span>
+    <span class="hljs-keyword">if</span> Subdomains <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span>:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">'-------- Found Subdomains:'</span>)
+
+        <span class="hljs-comment"># Print each subdomain</span>
+        <span class="hljs-keyword">for</span> subdomain <span class="hljs-keyword">in</span> Subdomains:
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">'{}'</span>.<span class="hljs-title function_ invoke__">format</span>(subdomain))
+
+    <span class="hljs-keyword">else</span>:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">'No subdomains found.'</span>)
+        exit()
+</code></pre></div><p>First of all, we can give this script the appropriate privileges necessary to run it independently. If we now execute this script without passing the needed arguments, we get an error, which tells us which arguments are necessary.</p>
+<h4>DNS-AXFR.py - Execution without arguments</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">chmod +x dns-axfr.py
+./dns-axfr.py
+
+usage: dns-axfr.py [options] -d &lt;DOMAIN&gt;
+dns-axfr.py: error: the following arguments are required: -d
+</code></pre></div><p>So when we test if we have set everything and do not give the script any arguments, we should get the error message as we expected. Next, we can check the <code>help</code> function by using "<code>-h</code>" as an argument.</p>
+<h4>DNS-AXFR.py - Help Message</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">./dns-axfr.py -h
+
+usage: dns-axfr.py [options] -d &lt;DOMAIN&gt;
+
+optional arguments:
+  -h, --help     show this help message and exit
+  -d Domain      Target Domain. Example: inlanefreight.htb
+  -n Nameserver  Nameservers separated by a comma. Example:
+                 ns1.inlanefreight.htb,ns2.inlanefreight.htb
+  -v             Prints the version of DNS-AXFR.py
+
+DNS Zonetransfer Script
+</code></pre></div><p>Now we can also check if the <code>version</code> for this script is displayed as desired.</p>
+<h4>DNS-AXFR.py - Version</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">./dns-axfr.py -v
+
+DNS-AXFR - v1.0
+</code></pre></div><p>After we have verified that our script works, we can deploy it and test it on our target domain. In this example, our target domain is "inlanefreight.com."</p>
+<h4>DNS-AXFR.py - Example</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">./dns-axfr.py -d inlanefreight.com -n ns1.inlanefreight.com,ns2.inlanefreight.com
+
+[*] Successful Zone Transfer from ns1.inlanefreight.com
+[*] Successful Zone Transfer from ns2.inlanefreight.com
+-------- Found Subdomains:
+adm.inlanefreight.com
+blog.inlanefreight.com
+wlan.inlanefreight.com
+afdc0102.inlanefreight.com
+autodiscover.inlanefreight.com
+kfdcex07.inlanefreight.com
+&lt;SNIP&gt;
+</code></pre></div></div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">11 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Tool Development</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>DNS Structure</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Domain Structure</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Recursive DNS Resolver</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Root Name Server</a></li><li><a href="#section-2-h2-4" data-toc-link="section-2-h2-4">TLD Name Server</a></li><li><a href="#section-2-h2-5" data-toc-link="section-2-h2-5">Authoritative Name Server</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>DNS Zones</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Primary DNS Server</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Secondary DNS Server</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">Zone Files</a></li><li><a href="#section-3-h2-4" data-toc-link="section-3-h2-4">Zone Transfer</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>DNS Records and Queries</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">NS Servers</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">NS Records</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>DNS Security</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">DNSSEC</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>DNS Enumeration</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">OSINT</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Certificate Transparency</a></li><li><a href="#section-6-h2-3" data-toc-link="section-6-h2-3">Zone Transfer</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Python Code</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">Programming Guidelines</a></li><li><a href="#section-7-h2-2" data-toc-link="section-7-h2-2">PEP8</a></li></ol></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Python Modules</span></a><ol class="toc-sub"><li><a href="#section-8-h2-1" data-toc-link="section-8-h2-1">DNS Requests</a></li></ol></li><li><a href="#section-9" data-toc-link="section-9"><span class="toc-num">09</span><span>AXFR Function</span></a><ol class="toc-sub"><li><a href="#section-9-h2-1" data-toc-link="section-9-h2-1">Functions</a></li><li><a href="#section-9-h2-2" data-toc-link="section-9-h2-2">Try-Except</a></li><li><a href="#section-9-h2-3" data-toc-link="section-9-h2-3">If-Else</a></li><li><a href="#section-9-h2-4" data-toc-link="section-9-h2-4">For-Loop</a></li></ol></li><li><a href="#section-10" data-toc-link="section-10"><span class="toc-num">10</span><span>Main Function</span></a><ol class="toc-sub"><li><a href="#section-10-h2-1" data-toc-link="section-10-h2-1">Main</a></li><li><a href="#section-10-h2-2" data-toc-link="section-10-h2-2">For-Loop - Try AXFR</a></li><li><a href="#section-10-h2-3" data-toc-link="section-10-h2-3">DNS-AXFR.py - Complete Code</a></li><li><a href="#section-10-h2-4" data-toc-link="section-10-h2-4">Results</a></li></ol></li><li><a href="#section-11" data-toc-link="section-11"><span class="toc-num">11</span><span>Argparse</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../computer-crime-and-legal-issues/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Computer Crime and Legal Issues</strong></a>
+  <a class="module-nav-link next" href="../documentation-and-reporting/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Documentation &amp; Reporting</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

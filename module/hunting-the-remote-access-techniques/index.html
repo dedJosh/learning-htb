@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Hunting the Remote Access Techniques · HTB Academy Library</title>
+<meta name="description" content="In this section, we are going to discuss different techniques attackers leverage to remotely access compromised systems. In recent years remotely accessing digital systems has become a necessity due to its flexible and…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Hunting the Remote Access Techniques</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Hunting the Remote Access Techniques</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>Hunting the Remote Access Techniques</h1>
+    <p class="module-summary">In this section, we are going to discuss different techniques attackers leverage to remotely access compromised systems. In recent years remotely accessing digital systems has become a necessity due to its flexible and…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>7 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±16 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>50 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>3.607 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="hunting-the-remote-access-techniques" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/hunting-the-remote-access-techniques.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction to Remote Access Techniques<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In this section, we are going to discuss different techniques attackers leverage to remotely access compromised systems. In recent years remotely accessing digital systems has become a necessity due to its flexible and ease of use nature. Organizations worldwide have remote working employees, who need to access systems from ease of their home. This has made remote access a legitimate use case, which attackers love. Due to its adoption on such a wide scale, attackers use this as this help them blend with legitimate uses.</p>
+<p>These techniques can be used for initial access, persistence or a form of lateral movement, that’s why its critical to understand and detect such techniques to secure your environment.</p>
+<p>We will discuss few protocols used for remote access, like RDP and SSH, some remote management tools like anydesk and TeamViewer, C2 payloads and stagers, and psexec being used in internal network. We will talk about how adversaries utilize these techniques and we will also discuss with hands-on practical labs how to detect and analyze artifacts left behind these techniques.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Hunting for SSH Remote Access<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>SSH is an encrypted network protocol that facilitates remote management of systems that are usually Unix-like. It’s best known for its association with the OpenSSH project and the ssh command that administrators use for text-based administration similar to Telnet. The OpenSSH project also contains scp (Secure Copy) to replace an older unencrypted copy utility and sftp to replace older unencrypted uses of ftp.</p>
+<p>SSH is versatile as a network protocol and can encapsulate other protocols to help secure them with encryption. It’s a de facto standard of modern administration of Unix-like systems.</p>
+<p>When using SSH, administrators usually start out using the SSH command with a username and password combination. The usernames and passwords are the same ones used for logging on to a system at the keyboard, and it quickly becomes problematic when the SSH daemon’s port (22) is exposed on a network. Especially on the internet, attackers attempt to brute force access to systems via SSH. If administrators have chosen a non-complex password for well-known user accounts, brute-force attacks will likely succeed. Unfortunately to this day, lazy sysadmins sometimes forget critical ssh servers open to the internet, and oftentimes attackers get access by brute force attempts.</p>
+<p>In this section, we will go through a scenario where attackers bruteforce ssh service, get access to the server, and successfully login. We will then discuss how to detect these bruteforce attempts, how to detect when and from what IP attacker logged on the server.</p>
+<p>Let's start a bruteforce attack on an SSH server</p>
+<p><img class="md-image" src="../../assets/media/62/6258a74dab1a8a4b.webp" alt="" width="774" height="257" loading="lazy" decoding="async" data-full="../../assets/media/62/6258a74dab1a8a4b.webp" data-caption=""></p>
+<p>We used a tool called Hydra to bruteforce the server. As we can see that since there was a correct password in the password list, the attacker was successful.</p>
+<p>Now this bruteforce attempt also had some wrong tries, so we will find evidence of this in our logs on syslog. In real life, brute force attempts maybe even more loud like thousands of requests per minute , OR can be stealthy like 1 try every minute.</p>
+<p>Now let's first analyze these bruteforce attempts. We are interested in auth logs. These are located in</p>
+<ul>
+<li>/var/log/auth.log</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/94/94d7f19d03442b59.webp" alt="" width="770" height="205" loading="lazy" decoding="async" data-full="../../assets/media/94/94d7f19d03442b59.webp" data-caption=""></p>
+<p>Here we can see that there are multiple attempts from the ip “3.110.136.25 '' and most of these have failed.</p>
+<p>We also obtain crucial information from a forensics standpoint like</p>
+<ul>
+<li>
+<p>Timestamps</p>
+</li>
+<li>
+<p>Username</p>
+</li>
+<li>
+<p>Origin IP</p>
+</li>
+</ul>
+<p>Since the auth log would be noisy in a production environment since it is actively used, we can use the following command to only get failed attempts to uncover any brute force evidence.</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">cat /var/log/auth.log | grep "Failed password"
+</code></pre></div><p><img class="md-image" src="../../assets/media/74/74ac89843bc81163.webp" alt="" width="761" height="178" loading="lazy" decoding="async" data-full="../../assets/media/74/74ac89843bc81163.webp" data-caption=""></p>
+<p>Another crucial thing we must observe is the connection closed logs. These occur usually due to usage of automated tools like we used hydra. These tools go through the authentication process quickly.</p>
+<p>As we can see there's a connection closed entry for each failed password entry</p>
+<p><img class="md-image" src="../../assets/media/01/014d688e9c3b159f.webp" alt="" width="846" height="438" loading="lazy" decoding="async" data-full="../../assets/media/01/014d688e9c3b159f.webp" data-caption=""></p>
+<p>Now let's discuss how to know whether an attacker got access to the system or not.</p>
+<p><img class="md-image" src="../../assets/media/2e/2e963835f473f15d.webp" alt="" width="843" height="87" loading="lazy" decoding="async" data-full="../../assets/media/2e/2e963835f473f15d.webp" data-caption=""></p>
+<p>In the same auth log, we find these entries immediately after the failed attempts entries. This indicates that the attacker indeed got successful in their bruteforce attempts.</p>
+<p>To get entries with only successful SSH remote access, we can use the following command.</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">cat /var/log/auth.log | grep "Accepted password"
+</code></pre></div><p>Now let's discuss another important log file which is often overlooked by investigators and SOC analysts. We are talking about wtmp log files. It is a file containing a history of all logins and logouts. Its located at</p>
+<ul>
+<li>/var/log/wtmp</li>
+</ul>
+<p>This can be an important source as this log can give us a timeline in chronological order of when a user logged in remotely and the session initiated.</p>
+<p>This file cannot be read directly by the “Cat” command. There’s a built-in utility in Linux called utmpdump which can be used to read this log file.</p>
+<p><img class="md-image" src="../../assets/media/8b/8b6c03224b0259f2.webp" alt="" width="985" height="125" loading="lazy" decoding="async" data-full="../../assets/media/8b/8b6c03224b0259f2.webp" data-caption=""></p>
+<p>As we can see , it shows what kind of event happened like reboot,shutdown or login. We also get timestamps . This can come really handy in knowing what the attacker was doing and when and from where. Keep in mind that this log keeps tracks of login sessions when those sessions are closed and reboots. It doesn't keep records of bruteforce attempts. This artifact is excellent for situational awareness and creating incident timelines.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Hunting C2 Beacons<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In this section, we will be discussing how to hunt C2 beacons. Command-and-control (C&amp;C or C2) beaconing is a type of malicious communication between a C2 server and malware on an infected host. The malicious file or program conducting this communication is referred to as C2 beacon.</p>
+<p>Let's think of a scenario. A user clicks on a phishing email which contains a malicious doc file. Upon opening of that document file, the malicious document downloads an exe file from the attacker-controlled server, and executes it. That exe file will then give remote access to the infected machine to the attacker. This exe file would be referred to as C2 beacon. C2 beacons are reverse shells but with more capabilities. There are many available C2 frameworks used by red teamers and attackers like Metasploit, Empire, Cobalt Strike, etc. Beacon is just like a reverse shell but a simple reverse shell gives the attacker only a command execution shell. C2 beacons have functions like modules for different stages of the cyber kill chain.</p>
+<p>Lets get into practical stuff. Lets create a C2 beacon using msfvenom.</p>
+<p><img class="md-image" src="../../assets/media/cb/cbeee285d9825a62.webp" alt="" width="861" height="100" loading="lazy" decoding="async" data-full="../../assets/media/cb/cbeee285d9825a62.webp" data-caption=""></p>
+<p>This will create an exe file called notepad.exe which when executed on any victim computer, will give remote access on this kali machine.</p>
+<p>Now the attacker have their C2 beacon listener ready for connections</p>
+<p><img class="md-image" src="../../assets/media/a2/a264d8bf771f8bbd.webp" alt="" width="845" height="591" loading="lazy" decoding="async" data-full="../../assets/media/a2/a264d8bf771f8bbd.webp" data-caption=""></p>
+<p>Lets run this exe on victim's computer</p>
+<p><img class="md-image" src="../../assets/media/33/33ce8252f1fbe176.webp" alt="" width="536" height="476" loading="lazy" decoding="async" data-full="../../assets/media/33/33ce8252f1fbe176.webp" data-caption=""></p>
+<p>Attacker catches C2 beacon connection</p>
+<p><img class="md-image" src="../../assets/media/73/73651754b77f0cd6.webp" alt="" width="923" height="166" loading="lazy" decoding="async" data-full="../../assets/media/73/73651754b77f0cd6.webp" data-caption=""></p>
+<p>Now attackers can execute remote commands, load malicious tools like mimikatz, run keyloggers, perform lateral movement all from this c2 connection</p>
+<p><img class="md-image" src="../../assets/media/3c/3c4c14d0fafa00aa.webp" alt="" width="434" height="84" loading="lazy" decoding="async" data-full="../../assets/media/3c/3c4c14d0fafa00aa.webp" data-caption=""></p>
+<p>Now let's talk about Detection opportunities. There are multiple sources like network firewall logs, IDS/IPS logs, endpoint artifacts like MFT, Prefetch, etc. Due to the nature of C2 beacons, its difficult to know which connection is malicious and which is not because in real life environments, there are thousands of network requests and connections going on at a time. Advanced C2 beacons are getting better and better at evading defense mechanisms.</p>
+<p>There are tools like Rita, Zeek, AC Hunter which all are excellent for detecting malicious C2 Beacons. These tools deserve a whole other module dedicated to them as methods are extensive and cannot be covered in a single section.</p>
+<p>So in our section, we will focus on the log side of things and will learn how to detect C2 beacons from Sysmon logs.</p>
+<p>We will assume a scenario before going on our analysis process. We received an alert about a known malicious IP being communicated from our network. This IP is “172.17.79.133”. We will analyze the Sysmon logs from the computer which is making connections to the malicious IP.</p>
+<p>Filter the Sysmon log with Event ID 3, which is event id for network connection details.</p>
+<p><img class="md-image" src="../../assets/media/57/57b34d08c199b05e.webp" alt="" width="230" height="53" loading="lazy" decoding="async" data-full="../../assets/media/57/57b34d08c199b05e.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/d4/d45f6ca13f1881d6.webp" alt="" width="462" height="108" loading="lazy" decoding="async" data-full="../../assets/media/d4/d45f6ca13f1881d6.webp" data-caption=""></p>
+<p>Now we see few events</p>
+<p><img class="md-image" src="../../assets/media/6e/6e203acf50f89b41.webp" alt="" width="1600" height="290" loading="lazy" decoding="async" data-full="../../assets/media/6e/6e203acf50f89b41.webp" data-caption=""></p>
+<p>The first event catches our eye because it lists the destination IP as the malicious one.</p>
+<p><img class="md-image" src="../../assets/media/0e/0ee751ac75dab3f5.webp" alt="" width="512" height="316" loading="lazy" decoding="async" data-full="../../assets/media/0e/0ee751ac75dab3f5.webp" data-caption=""></p>
+<p>In real life, it can be an IP or even a Domain name. It all depends upon whether the IP or domain is known as a malicious one or entirely new. If it's not in threat intelligence feeds, then they would usually bypass defenses as we would not know whether this was malicious or legit. But there are techniques and ways to detect those too, but are out of scope for this section.</p>
+<p>Now we know that the malicious IP is indeed communication to this system. We can see the binary name and path which makes this connection.</p>
+<p><img class="md-image" src="../../assets/media/8f/8f0224d48e107bd1.webp" alt="" width="330" height="37" loading="lazy" decoding="async" data-full="../../assets/media/8f/8f0224d48e107bd1.webp" data-caption=""></p>
+<p>Now think of it, what is notepad.exe doing on the desktop? The default path of notepad legit binary is in systemroot. Now as an analyst I have a suspicious file which I suspect to be a c2 beacon. Let's take a hash of this file and validate whether its original notepad or not</p>
+<p><img class="md-image" src="../../assets/media/12/12298522eeaa8a96.webp" alt="" width="844" height="200" loading="lazy" decoding="async" data-full="../../assets/media/12/12298522eeaa8a96.webp" data-caption=""></p>
+<p>We can see that the hashes do not match. Now we can say that this machine was infected and started the proper DFIR process.</p>
+<p>Now we know the beacon name, we are interested in when this was created and how it landed on the system.</p>
+<p>Lets analyze event id 11 of Sysmon to see created file history.</p>
+<p><img class="md-image" src="../../assets/media/12/12f6ca161fe1c5e0.webp" alt="" width="1600" height="487" loading="lazy" decoding="async" data-full="../../assets/media/12/12f6ca161fe1c5e0.webp" data-caption=""></p>
+<p>As we can see there are quite a lot of events. Thankfully we know the beacon name from previous analysis, lets search on keyword basis.</p>
+<p>We find the relevant event. From this its apparent that the file was downloaded at 11:22:13 UTC using Microsoft edge.</p>
+<p><img class="md-image" src="../../assets/media/a6/a6b795dc48403ee2.webp" alt="" width="528" height="216" loading="lazy" decoding="async" data-full="../../assets/media/a6/a6b795dc48403ee2.webp" data-caption=""></p>
+<p>Next we are interested in when this was executed on the system. We can filter for event ID 1 and look for the exe</p>
+<p><img class="md-image" src="../../assets/media/96/96481c7683f09461.webp" alt="" width="1396" height="394" loading="lazy" decoding="async" data-full="../../assets/media/96/96481c7683f09461.webp" data-caption=""></p>
+<p>We can get the process id, hash of the file, the time when it was executed, and so on. This all helps give investigators more context around an incident or security event.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Hunting for AnyDesk<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>AnyDesk is a legitimate software tool that allows people to remotely view and control computers and mobile devices. For example, if an employee at a large company has a technical issue, someone on the IT team can use AnyDesk to “take over” the device and diagnose the problem</p>
+<p>That being said, attackers love using legitimate tools because it allows them to :</p>
+<ul>
+<li>
+<p>Blend in the environment</p>
+</li>
+<li>
+<p>Evade defense mechanisms</p>
+</li>
+<li>
+<p>Ease of use</p>
+</li>
+</ul>
+<p>So when there's an easy-to-use tool like AnyDesk, teamviewer etc. and they have a chance to use them in their campaign, why will they skip it!!! This is why we will discuss how to analyze anydesk logs on an endpoint.</p>
+<p>Let’s start by making a connection to an endpoint using AnyDesk. Assume that the attacker had shell access on the system, then they installed AnyDesk on the computer and added a user and password so then they can access the computer via AnyDesk anytime from anywhere. Now AnyDesk will provide them with GUI access which makes things easier for attackers.</p>
+<p>On the victim side, attackers can install AnyDesk directly from the prompt. Here for the demo i setup AnyDesk via GUI for ease of visualization.</p>
+<p><img class="md-image" src="../../assets/media/4e/4e20a9ece0aa247a.webp" alt="" width="717" height="192" loading="lazy" decoding="async" data-full="../../assets/media/4e/4e20a9ece0aa247a.webp" data-caption=""></p>
+<p>Here we can see this is the address of this AnyDesk instance. Now attackers can connect to this instance from their controlled server.</p>
+<p>On the attacker side, we see that attacker put in the victim's AnyDesk address</p>
+<p><img class="md-image" src="../../assets/media/7a/7aa3dc890892bc50.webp" alt="" width="661" height="162" loading="lazy" decoding="async" data-full="../../assets/media/7a/7aa3dc890892bc50.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/c2/c2065463139c8984.webp" alt="" width="1600" height="898" loading="lazy" decoding="async" data-full="../../assets/media/c2/c2065463139c8984.webp" data-caption=""></p>
+<p>Now the attacker has GUI access to the victim server. Attackers can send chats, transfer files to and from the server. This capability is really powerful especially if the use of AnyDesk tool is a legitimate use case in that environment.</p>
+<p>For example, there is a browse file functionality in AnyDesk</p>
+<p><img class="md-image" src="../../assets/media/08/08dc85f3fd70043f.webp" alt="" width="1600" height="703" loading="lazy" decoding="async" data-full="../../assets/media/08/08dc85f3fd70043f.webp" data-caption=""></p>
+<p>This allows to view all files in explorer like GUI and we can easily drag and drop files to upload or download files between the attacker (Local device) and the victim (remote device)</p>
+<p>Lets say attackers want to exfiltrate a file from the victim machine.</p>
+<p><img class="md-image" src="../../assets/media/a8/a80b90c4f1ec658d.webp" alt="" width="835" height="379" loading="lazy" decoding="async" data-full="../../assets/media/a8/a80b90c4f1ec658d.webp" data-caption=""></p>
+<p>They can click the download button and the selected file gets downloaded. Similarly files can be uploaded on the victim machine too. Threat actors can use this to upload their tools to carry out their operations.</p>
+<p>Now let's start discussing how to detect these activities. AnyDesk logs location depends upon whether it is installed or not. AnyDesk can be used either by installing it or can be also used as a standalone binary. If attackers want to use AnyDesk for persistence, they install it so it automatically reboots when pc gets on, if they have a one time use then binary is used.</p>
+<p>When installed : C:\ProgramData\AnyDesk</p>
+<p>Standalone mode : C:\Users\Username\Appdata\Roaming\AnyDesk</p>
+<p>We will be discussing the standalone mode. Following are few log files of AnyDesk</p>
+<p><img class="md-image" src="../../assets/media/eb/eb9e9b5d4d367af6.webp" alt="" width="737" height="278" loading="lazy" decoding="async" data-full="../../assets/media/eb/eb9e9b5d4d367af6.webp" data-caption=""></p>
+<p>The most juicy stuff is in ad.trace file. Let's mention few things to lookout for in this file</p>
+<ul>
+<li>
+<p>Look for the keyword “Logged in from”. This entry contains the IP Address of the source computer from which the connection is originating from.</p>
+</li>
+<li>
+<p>We can see the timestamp for each entry. This contains the date and time in UTC</p>
+</li>
+<li>
+<p>Look for keyword “app.prepare_task” which indicates that a file is about to be downloaded from the victim remote system</p>
+</li>
+<li>
+<p>The keyword “app.local_file_transfer” indicates whether the transfer was successful or not</p>
+</li>
+<li>
+<p>Look for the keyword “Clipboard” which may indicate usage of clipboard. Analysts can then analyze the clipboard artifacts on endpoint to uncover what stuff was being copied by the threat actor</p>
+</li>
+</ul>
+<p>Now lets see logs in action</p>
+<p><img class="md-image" src="../../assets/media/19/1951d68795b02a1f.webp" alt="" width="1483" height="210" loading="lazy" decoding="async" data-full="../../assets/media/19/1951d68795b02a1f.webp" data-caption=""></p>
+<p>This is the IP address of the attacker machine, and the time when this connection was made. This is really helpful as now as an analyst we have an IOC to hunt for and also a timestamp which makes things easier and helps us create a timeline.</p>
+<p>We can also see the evidence of file transfers. AnyDesk does not log the file names of transferred files but records the directory from where the transfer began.</p>
+<p><img class="md-image" src="../../assets/media/72/72cff862effbcbb6.webp" alt="" width="1255" height="115" loading="lazy" decoding="async" data-full="../../assets/media/72/72cff862effbcbb6.webp" data-caption=""></p>
+<p>Here we can see the full path but without the file name, and below that entry we see the status of that transfer whether it was successful or not. Since there’s no file name logged, what we can do is analyze other Windows artifacts related evidence of access/modification like MFT, USNJournal etc around the time logged in the entry in AnyDesk log. This would help us determine which file was transferred.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Hunting for TeamViewer<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>TeamViewer is a remote access and remote control computer software, allowing maintenance of computers and other devices. Its use cases are just like that of AnyDesk. You can say they both are market competitors offering a similar kind of service. Threat actors love to use this too like anydesk. So instead of discussing the use cases again let's directly jump into the usage of the tool.</p>
+<p>Similar to AnyDesk, TeamViewer clients have a unique session number.</p>
+<p><img class="md-image" src="../../assets/media/e5/e55d3256bfb6b6a9.webp" alt="" width="800" height="672" loading="lazy" decoding="async" data-full="../../assets/media/e5/e55d3256bfb6b6a9.webp" data-caption=""></p>
+<p>Let's assume that from the attacker machine we want to connect to the victim machine.</p>
+<p><img class="md-image" src="../../assets/media/49/4993ea9e4461bfd3.webp" alt="" width="968" height="481" loading="lazy" decoding="async" data-full="../../assets/media/49/4993ea9e4461bfd3.webp" data-caption=""></p>
+<p>Now we can access the victim machine from the attacker machine.</p>
+<p><img class="md-image" src="../../assets/media/ef/efda807d4b203ac5.webp" alt="" width="1582" height="719" loading="lazy" decoding="async" data-full="../../assets/media/ef/efda807d4b203ac5.webp" data-caption=""></p>
+<p>TeamViewer also offers features like file transfers. Let's explore that.</p>
+<p><img class="md-image" src="../../assets/media/0a/0a027fc47f2d959f.webp" alt="" width="997" height="530" loading="lazy" decoding="async" data-full="../../assets/media/0a/0a027fc47f2d959f.webp" data-caption=""></p>
+<p>It's something similar to anydesk GUI. Now I simply drag and drop the file from the victim to my attacker server</p>
+<p><img class="md-image" src="../../assets/media/c8/c82051c73263c61f.webp" alt="" width="858" height="128" loading="lazy" decoding="async" data-full="../../assets/media/c8/c82051c73263c61f.webp" data-caption=""></p>
+<p>This can be verified now because the exfiltrated file shows up in our local computer</p>
+<p><img class="md-image" src="../../assets/media/f0/f0374d946d91f2a0.webp" alt="" width="476" height="392" loading="lazy" decoding="async" data-full="../../assets/media/f0/f0374d946d91f2a0.webp" data-caption=""></p>
+<p>Now let's discuss detection opportunities.</p>
+<p>Teamviewer log locations are as follows</p>
+<ul>
+<li>
+<p>C:\Program Files\TeamViewer\TeamViewer15_Logfile.log</p>
+</li>
+<li>
+<p>C:\Users\Username%appdata%\Roaming\TeamViewer\Connections.txt</p>
+</li>
+<li>
+<p>C:\Program Files\TeamViewer\Connections_Incoming.txt</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/52/5282d27e4e7a41a6.webp" alt="" width="1106" height="637" loading="lazy" decoding="async" data-full="../../assets/media/52/5282d27e4e7a41a6.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/34/34cc40f55f981a0d.webp" alt="" width="857" height="276" loading="lazy" decoding="async" data-full="../../assets/media/34/34cc40f55f981a0d.webp" data-caption=""></p>
+<p>TeamViewer15_Logfile contains a wealth of verbose information like IP Addresses of remote machines and full paths of transferred files. Look for the following keywords:</p>
+<ul>
+<li>
+<p>Punch received: This entry contains the IP address</p>
+</li>
+<li>
+<p>Upload from: This contains the file path of the downloaded file</p>
+</li>
+<li>
+<p>Download from: This contains the file path of the uploaded file</p>
+</li>
+</ul>
+<p>Let's explore this.</p>
+<p><img class="md-image" src="../../assets/media/de/de47c54db22207b7.webp" alt="" width="980" height="584" loading="lazy" decoding="async" data-full="../../assets/media/de/de47c54db22207b7.webp" data-caption=""></p>
+<p>We can see that we get the IP Address being used by the threat actor. We also get a timestamp here but it's important to note that this one is not in UTC but rather logged same as the local configured timezone</p>
+<p><img class="md-image" src="../../assets/media/38/387cd2572491ee60.webp" alt="" width="801" height="72" loading="lazy" decoding="async" data-full="../../assets/media/38/387cd2572491ee60.webp" data-caption=""></p>
+<p>Now let's see evidence of data exfiltration.</p>
+<p><img class="md-image" src="../../assets/media/9e/9edc34b3a887cdef.webp" alt="" width="1529" height="98" loading="lazy" decoding="async" data-full="../../assets/media/9e/9edc34b3a887cdef.webp" data-caption=""></p>
+<p>Connection_incoming.txt and connection.txt stores a record entry of the incoming or outgoing session requests. TIt can be used to know when a connection was made to the victim machine. It stores the time in UTC format. It also stores when a session started and when it ended. These both need to be analyzed as it depends whether the threat actor created the session from their attacker server and joined from the victim, OR created the session at victim and joined from the attacker server. They both are the same things just vice versa.</p>
+<p>Now let's start discussing these logs.</p>
+<p><img class="md-image" src="../../assets/media/97/9765ae1b805340ad.webp" alt="" width="1235" height="438" loading="lazy" decoding="async" data-full="../../assets/media/97/9765ae1b805340ad.webp" data-caption=""></p>
+<p>As we can see they almost have identical information, except the timestamps. This is because these respectively contain to and from victim machine connections. If i create a session from the victim and join from the attacker then connection_incoming log from the victim machine would get populated. Similarly, the same info would be logged in the attacker server but in connection.txt log at the attacker side.</p>
+<p>Since we are analyzing victim logs, we will focus on connections.txt log.</p>
+<p><img class="md-image" src="../../assets/media/66/666e0018c4f2ce48.webp" alt="" width="634" height="68" loading="lazy" decoding="async" data-full="../../assets/media/66/666e0018c4f2ce48.webp" data-caption=""></p>
+<p>We can see when the session started and when it ended. These are in UTC. Remember in previous discussed log where we found ip of the attacker, that timestamp when converted to utc matches with this one.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Hunting for RDP Access<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Remote Desktop Protocol is a proprietary protocol developed by Microsoft Corporation which provides a user with a graphical interface to connect to another computer over a network connection. The user employs RDP client software for this purpose, while the other computer must run RDP server software.</p>
+<p>RDP is widely used in corporate environments as well as individuals. It's widely used because it’s a Windows feature by default and don't require any extra license. The use of RDP significantly increased after the COVID-19 pandemic due to work from home business model.</p>
+<p>RDP is the favorite of threat actors, as it's a legitimate used utility, attackers literally don't need to do anything malicious. They can simply login to rdp using the credentials. It’s very common for attackers to get credentials from dark web leaks, and use it as initial access. This action leads to further malicious actions which cause organizations millions of dollars every year.</p>
+<p>We will discuss what logs and evidence is left behind after a RDP session. We will also discuss a few methodologies and indications when usage of RDP can be considered as malicious instead of legitimate.</p>
+<p>We will start by discussing the RDP event logs. Let’s first discuss Successful RDP logon.</p>
+<p>Successful RDP logons are stored in Security logs with event ID “4624” but with logon type 10. But Windows also stores RDP logs under “Applications and Services Logs'' in an Application Log named “TerminalServices-RemoteConnectionManager”. This makes it easy to analyze RDP logs because there's a lot of unnecessary noise in Security Logs.We will be discussing these logs in the section.</p>
+<p><img class="md-image" src="../../assets/media/86/86627261e4259ded.webp" alt="" width="272" height="167" loading="lazy" decoding="async" data-full="../../assets/media/86/86627261e4259ded.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/90/90745d2e8a33c127.webp" alt="" width="345" height="85" loading="lazy" decoding="async" data-full="../../assets/media/90/90745d2e8a33c127.webp" data-caption=""></p>
+<p>Event ID 1149 can be used to find successful RDP connections in these event log. Lets filter this log with this event ID.</p>
+<p><img class="md-image" src="../../assets/media/61/616967ef1f18906c.webp" alt="" width="913" height="628" loading="lazy" decoding="async" data-full="../../assets/media/61/616967ef1f18906c.webp" data-caption=""></p>
+<p>If we see the latest event, we can see the attacker IP and the username which was used to log in</p>
+<p><img class="md-image" src="../../assets/media/8a/8abab8a4b8adaab5.webp" alt="" width="406" height="197" loading="lazy" decoding="async" data-full="../../assets/media/8a/8abab8a4b8adaab5.webp" data-caption=""></p>
+<p>This is an indication of successful login using RDP.</p>
+<p>We can also analyze the firewall or some other network logs we have at hand and correlate with the above event id. This would be enough evidence about remote access using RDP.</p>
+<p>Lets analyze Windows firewall log. Its located at</p>
+<ul>
+<li>C:\Windows\System32\LogFiles\Firewall\pfirewall.log</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/f5/f5b4d6042e4ba4c3.webp" alt="" width="885" height="496" loading="lazy" decoding="async" data-full="../../assets/media/f5/f5b4d6042e4ba4c3.webp" data-caption=""></p>
+<p>We can look for the RDP port number to see any interactions with this port. If we have a suspect IP Address we can look for that too.</p>
+<p><img class="md-image" src="../../assets/media/ac/ac2d4ec8b30e1911.webp" alt="" width="792" height="64" loading="lazy" decoding="async" data-full="../../assets/media/ac/ac2d4ec8b30e1911.webp" data-caption=""></p>
+<p>Here we have timestamp in UTC, action of firewall which is allowed in this case, and the source and destination port.</p>
+<p>Now let's talk about unsuccessful attempts. We will talk about a bruteforce attempt on the RDP port which will generate unsuccessful logs.</p>
+<p>In “TerminalServices-RemoteConnectionManager” events there isn’t an Event ID for failed authentication. An Event ID 261 tells us that RDP port received a TCP connection. We can still deduce a failed authentication attempt by observing whether there are any successful RDP authentication events after the 261 Event ID events in a short period of time. When someone tries to connect to RDP, the computer receives a 261 Event ID event and if successfully authenticated then we see event ID 1149 which have already been discussed. However, if there's no successful authentication event, we can assume that the authentication failed. This methodology is not always 100% accurate as receiving a TCP connection does not always mean that the user is trying to authenticate. For example, if someone is performing a port scan on an RDP port, An event with event ID 261 will be recorded but there was no authentication attempt.</p>
+<p>Assume the attacker is brute forcing the RDP machine.</p>
+<p><img class="md-image" src="../../assets/media/3c/3c05b041edb3a408.webp" alt="" width="943" height="74" loading="lazy" decoding="async" data-full="../../assets/media/3c/3c05b041edb3a408.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/32/32969d6008be0964.webp" alt="" width="956" height="185" loading="lazy" decoding="async" data-full="../../assets/media/32/32969d6008be0964.webp" data-caption=""></p>
+<p>Upon viewing event ID 261 we can see a lot of these events in a very short span of time. This is usually an indication of brute force attempts. If we see an event ID 1149 immediately after lots of 261 events, there’s a strong chance that maybe it was a brute force attempt. See the emphasis on MAYBE, because event ID 261 doesn't necessarily mean a failed attempt</p>
+<p><img class="md-image" src="../../assets/media/c0/c0df392153522906.webp" alt="" width="1348" height="219" loading="lazy" decoding="async" data-full="../../assets/media/c0/c0df392153522906.webp" data-caption=""></p>
+<p>Here we can see a lot of event id 261 requests and then immediately after we spot an 1149 event. We also note there's 1 second difference between each event.</p>
+<p>An event ID 261 does not contain much information, it just tells that a TCP connection was requested on this port</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Hunting the Remote Access Techniques<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/hunting-the-remote-access-techniques" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/hunting-the-remote-access-techniques" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">7 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction to Remote Access Techniques</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Hunting for SSH Remote Access</span></a></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Hunting C2 Beacons</span></a></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Hunting for AnyDesk</span></a></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Hunting for TeamViewer</span></a></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Hunting for RDP Access</span></a></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Hunting the Remote Access Techniques</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../hunting-ad-attacks/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Hunting AD Attacks</strong></a>
+  <a class="module-nav-link next" href="../identifying-threats-and-malicious-software/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Identifying Threats and Malicious Software</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

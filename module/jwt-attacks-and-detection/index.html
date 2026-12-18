@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>JWT Attacks and Detection · HTB Academy Library</title>
+<meta name="description" content="Authentication is the process of verifying the identity of an entity, such as a user or a system, to ensure that they are who they claim to be. It is a fundamental aspect of security systems and plays a vital role in…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">JWT Attacks and Detection</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>JWT Attacks and Detection</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>JWT Attacks and Detection</h1>
+    <p class="module-summary">Authentication is the process of verifying the identity of an entity, such as a user or a system, to ensure that they are who they claim to be. It is a fundamental aspect of security systems and plays a vital role in…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>9 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±19 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>0 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>4.188 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="jwt-attacks-and-detection" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/jwt-attacks-and-detection.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>What is Authentication?<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>What is Authentication?<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Authentication is the process of verifying the identity of an entity, such as a user or a system, to ensure that they are who they claim to be. It is a fundamental aspect of security systems and plays a vital role in granting access privileges and protecting sensitive information.</p>
+<p>In the context of computer systems and networks, authentication typically involves the following steps:</p>
+<p><code>1. Presentation:</code>The entity attempting to gain access presents their credentials, such as a username and password, a digital certificate, or a biometric characteristic (like a fingerprint or iris scan).</p>
+<p><code>2. Verification:</code>The system validates the presented credentials by comparing them with stored or pre-registered information. This verification process ensures that the entity's claimed identity matches the records on file.</p>
+<p><code>3. Authorization:</code>Once the entity's identity is successfully verified, the system grants appropriate access privileges based on predefined authorization rules. These privileges may include accessing specific resources, performing certain actions, or obtaining specific levels of authorization within the system.</p>
+<p>Authentication mechanisms can vary depending on the specific requirements and the level of security needed. Common authentication methods include passwords, cryptographic keys, digital certificates, and multi-factor authentication (MFA) techniques that combine multiple forms of authentication, such as a password and a one-time verification code.</p>
+<p>Overall, authentication serves as a critical foundation for ensuring the integrity and security of systems and data by establishing trust in the identities of individuals or entities seeking access.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Why Authentication is Important?</h2>
+<p>Authentication is of utmost importance in the realm of security for several key reasons:</p>
+<p><code>1. Identity Verification:</code> Authentication ensures that the entity requesting access to a system or resource is indeed who they claim to be. By verifying identities, organizations can prevent unauthorized access by malicious actors and reduce the risk of data breaches or unauthorized activities.</p>
+<p><code>2. Access Control:</code> Authentication allows organizations to enforce granular access controls and determine the level of privileges granted to authenticated entities. By verifying identities, systems can apply appropriate authorization policies to ensure that users only have access to the resources they need, reducing the risk of insider threats or unauthorized access to sensitive information.</p>
+<p><code>3. Data Protection:</code> Proper authentication helps protect the confidentiality and integrity of data. By confirming the identity of users or systems before granting access, organizations can ensure that sensitive data remains secure from unauthorized viewing, modification, or deletion.</p>
+<p><code>4. Accountability and Auditability:</code> Authentication plays a vital role in establishing accountability for actions taken within a system. By associating specific actions with authenticated identities, organizations can track and trace activities, facilitating forensic investigations, compliance requirements, and auditing processes.</p>
+<p><code>5. Compliance and Regulatory Requirements:</code> Many industries and jurisdictions have specific regulations and standards that require strong authentication practices. Meeting these requirements is crucial for organizations to maintain compliance, avoid legal implications, and protect their reputation.</p>
+<p><code>6. Protecting User Accounts:</code> Authentication is essential to protect user accounts and prevent unauthorized access to personal or confidential information. By implementing strong authentication measures, such as multi-factor authentication, organizations can significantly reduce the risk of account compromise and unauthorized use.</p>
+<p>Overall, authentication is a critical component of any security strategy. It provides a fundamental layer of defense against unauthorized access, protects sensitive data, ensures accountability, and helps organizations meet regulatory obligations. By implementing robust authentication practices, organizations can establish trust and maintain the security and integrity of their systems and resources.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Authorization?</h2>
+<p>Authorization is the process of determining what actions or resources an authenticated entity is permitted to access within a system or application. It involves establishing rules and permissions to control access based on the entity's identity and assigned privileges.</p>
+<p>Once an entity's identity has been authenticated, the authorization process begins. The system evaluates the authenticated entity's attributes, such as their role, group membership, or specific access rights, and compares them against predefined authorization policies. These policies specify the allowed actions or resources for different entities or groups.</p>
+<p>Authentication and authorization are distinct but interconnected concepts in the realm of security. Here are the key differences between the two:</p>
+<h4>Authentication</h4>
+<ul>
+<li>
+<p>Authentication is the process of verifying the identity of an entity, such as a user or a system, to ensure they are who they claim to be.</p>
+</li>
+<li>
+<p>It focuses on confirming the authenticity of the entity's credentials, such as a username and password, digital certificate, or biometric information.</p>
+</li>
+<li>
+<p>The goal of authentication is to establish trust in the identity of the entity attempting to access a system or resource.</p>
+</li>
+<li>
+<p>Successful authentication grants the entity an authenticated status, which serves as a basis for subsequent authorization decisions.</p>
+</li>
+</ul>
+<h4>Authorization</h4>
+<ul>
+<li>
+<p>Authorization is the process of granting or denying access privileges to authenticated entities based on their verified identities and predetermined authorization rules.</p>
+</li>
+<li>
+<p>It determines what actions or resources an authenticated entity is permitted to access within a system or application.</p>
+</li>
+<li>
+<p>Authorization is based on predefined rules and policies that specify the allowed actions or resources for different entities or groups.</p>
+</li>
+<li>
+<p>It ensures that entities have appropriate levels of access based on their roles, responsibilities, and assigned privileges.</p>
+</li>
+<li>
+<p>Authorization is a critical component of access control and enforcing the principle of least privilege.</p>
+</li>
+</ul>
+<p>In summary, authentication verifies the identity of an entity, while authorization determines what that authenticated entity is allowed to do or access within a system. Authentication establishes trust in the identity, and authorization controls and grants appropriate access privileges based on that trust. Both processes work together to ensure secure and controlled access to systems and resources.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>JSON Web Tokens<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>JWT stands for JSON Web Token. It is an open standard (RFC 7519) that defines a compact and self-contained way of transmitting information securely between parties as a JSON object. JWTs are commonly used for authentication and authorization purposes in modern web applications and APIs.</p>
+<p>A JWT consists of three parts: a header, a payload, and a signature, which are concatenated and encoded as a single string using Base64URL encoding. Each part contains different types of information:</p>
+<p><code>Header:</code> The header typically contains metadata about the type of token and the cryptographic algorithms used for signing or encrypting the token. Common algorithms include HMAC, RSA, or ECDSA.</p>
+<p><code>Payload:</code> The payload, also known as the claims or the body, carries the actual data or claims about the authenticated user or other relevant information. Claims can include standard claims (e.g., issuer, subject, expiration time) and custom claims defined by the application.</p>
+<p><code>Signature:</code> The signature is generated by combining the encoded header, encoded payload, and a secret key (or public/private key pair) using the specified cryptographic algorithm from the header. The signature allows the recipient of the token to verify its integrity and authenticity.</p>
+<p>JWTs have gained popularity due to their statelessness and their ability to securely transmit information in a compact and portable manner. They can be easily transmitted via HTTP headers, query parameters, or within the request body. The recipient can validate the JWT's signature to ensure that the token has not been tampered with or modified during transmission. JWTs are widely used in various scenarios, including single sign-on (SSO), session management, and secure API communication. They offer benefits such as scalability, ease of implementation, and interoperability across different platforms and programming languages. However, it is important to implement proper security measures, such as secure key management and validation checks, to mitigate potential vulnerabilities and ensure the integrity of JWT-based authentication and authorization mechanisms.</p>
+<p><code>Example:``eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c</code></p>
+<h4>Header:</h4>
+<p>Base64URL encoded header: <code>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9</code></p>
+<p>Decoded header:</p>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+     <span class="hljs-attr">"alg"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"HS256"</span><span class="hljs-punctuation">,</span>
+     <span class="hljs-attr">"typ"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"JWT"</span>
+  <span class="hljs-punctuation">}</span>
+</code></pre></div><p>The header contains information about the cryptographic algorithm used for the signature (in this case, HS256, which is HMAC-SHA256) and the type of the token (JWT).</p>
+<h4>Payload:</h4>
+<p>Base64URL encoded payload: <code>eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ</code></p>
+<h4>Decoded payload:</h4>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+     <span class="hljs-attr">"sub"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"1234567890"</span><span class="hljs-punctuation">,</span>
+     <span class="hljs-attr">"name"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"John Doe"</span><span class="hljs-punctuation">,</span>
+     <span class="hljs-attr">"iat"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1516239022</span>
+   <span class="hljs-punctuation">}</span>
+</code></pre></div><p>The payload contains the claims or information associated with the token. In this example, the payload includes the subject (sub) representing the user ID, the name of the user (name), and the issued at timestamp (iat).</p>
+<h4>Signature:</h4>
+<p>The signature is generated by combining the encoded header, encoded payload, and a secret key using the specified cryptographic algorithm (HS256). The signature ensures the integrity and authenticity of the JWT.</p>
+<p>Overall, the JWT consists of three concatenated parts, separated by dots: header.payload.signature. It carries the necessary information about the authenticated entity and is used for secure transmission and authentication purposes. The recipient of the JWT can verify the signature using the provided secret key to ensure the token's integrity and authenticity.</p>
+<p>Note: The example provided here uses a symmetric key (HS256) for simplicity. In practice, JWTs can also utilize asymmetric algorithms like RSA or ECDSA, where a private key is used to generate the signature and a corresponding public key is used for signature verification.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">What is the difference between traditional methods?</h2>
+<p>JWTs are used for authentication and authorization in modern applications due to several reasons:</p>
+<p><code>- Stateless and Scalable:</code> JWTs are stateless tokens, meaning that servers do not need to store session information. This allows for scalability as there is no reliance on server-side session management or database lookups.</p>
+<p><code>- Decentralized and Distributed:</code> JWTs can be easily shared across different systems or services since they are self-contained. This enables flexible and decentralized architectures, such as microservices or APIs, where authentication can be performed by verifying the JWT without relying on a centralized session store.</p>
+<p><code>- Cross-Domain and Cross-Platform Compatibility:</code> JWTs are based on JSON, making them compatible with different programming languages and platforms. They can be transmitted as HTTP headers, query parameters, or within the request body, allowing for interoperability across systems and domains.</p>
+<p><code>- Reduced Database Lookups:</code> JWTs contain all necessary information within the token itself, eliminating the need for frequent database queries for session validation or retrieval. This improves performance by reducing the reliance on database lookups.</p>
+<p><code>- Granular Authorization and Claims:</code> JWTs can include custom claims in the payload, enabling fine-grained authorization decisions based on user roles, permissions, or attributes. This eliminates the need for additional database lookups for authorization purposes.</p>
+<p><code>- Security and Integrity:</code> JWTs are digitally signed, ensuring the integrity and authenticity of the token. Recipients can verify the signature using the secret key or public key, providing trust and security during transmission.</p>
+<p>While JWTs offer advantages, it's important to consider their suitability for specific use cases. They introduce additional complexity, and proper security measures such as secure key management, token expiration, and revocation mechanisms are essential.</p>
+<p>The decision to use JWTs depends on the specific requirements, architecture, and security considerations of an application or system.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>What is kid?<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In today's interconnected digital landscape, secure authentication mechanisms are paramount to safeguarding sensitive information. JSON Web Tokens (JWTs) have emerged as a popular choice for secure authentication and authorization. Their compactness, ease of use, and ability to transmit information securely make them a widely adopted solution. However, even the most well-designed security measures are not immune to vulnerabilities. In recent times, a critical weakness in the JWT implementation, known as the "JWT Kid Injection vulnerabilities" has come to light. This vulnerability allows attackers to exploit the "kid" (Key ID) parameter within the JWT, enabling them to execute malicious SQL queries and other possible attacks.</p>
+<p>In this training, we will delve into the intricate details of the JWT Kid Injection vulnerabilities, exploring its causes, potential impacts, and mitigation strategies. Understanding this vulnerability is crucial for developers, security professionals, and anyone involved in building or maintaining secure authentication systems.</p>
+<p>In our previous discussion, we explored the fundamentals of JSON Web Tokens (JWTs) and their significance in modern authentication mechanisms.</p>
+<p>We will delve into the mechanics of the JWT Kid Injection vulnerabilities, exploring the underlying reasons why this vulnerability exists. We will analyze the injection vectors, how attackers exploit the "kid" parameter, and the potential consequences if left unaddressed.</p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">What is kid?</h2>
+<p>In the context of JSON Web Tokens (JWTs), "kid" stands for Key ID. It is an optional header parameter within the JWT that is used to indicate which key was used to sign the token. The "kid" value typically corresponds to a specific key within the key management infrastructure, such as a key identifier or a thumbprint.</p>
+<p>The purpose of the "kid" parameter is to aid in key selection and verification during token validation. When a JWT is received, the recipient can use the "kid" value to retrieve or determine the appropriate key to verify the token's signature. This allows for the dynamic rotation or updating of cryptographic keys without disrupting the authentication process.</p>
+<p>Here's an example of a JWT header with a "kid" parameter:</p>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">"alg"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"HS256"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"typ"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"JWT"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"kid"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"my_key_id"</span>
+<span class="hljs-punctuation">}</span>
+</code></pre></div><p>In this example, the "kid" parameter is set to "my_key_id". This indicates that the JWT was signed using a specific key identified by the value "my_key_id". When the recipient of this JWT receives it, they can refer to the "kid" value to determine which key to use for verifying the signature. Let’s look at another example;</p>
+<p>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwia2lkIjoiMTIzNDU2Nzg5MCJ9.1LKTITDqS5FvdShvJzgOAWpH4b5R6wBqqhi_xE9zizg</p>
+<h4>Header</h4>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">"alg"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"HS256"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"typ"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"JWT"</span>
+<span class="hljs-punctuation">}</span>
+</code></pre></div><h4>Payload (Data)</h4>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">"sub"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"1234567890"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"name"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"John Doe"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"kid"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"1234567890"</span>
+<span class="hljs-punctuation">}</span>
+</code></pre></div><p>The actual value of the "kid" parameter can vary depending on the implementation and the key management infrastructure in use. It can be a unique identifier assigned to each key or a thumbprint derived from the key's properties to ensure its integrity and uniqueness.</p>
+<p>The "kid" parameter provides a mechanism for secure key selection and rotation, allowing for efficient management of cryptographic keys while maintaining the integrity and authenticity of the JWT.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>kid Injection<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>JWT kid injection, also known as Key ID injection or KID injection, refers to a vulnerability or attack vector that affects JSON Web Tokens (JWTs). JSON Web Tokens are a popular method for authentication and authorization in web applications.</p>
+<p>In JWT, the header contains metadata about the token, including the algorithm used for signing the token and the Key ID (KID) that identifies the key used for signature verification. The KID is typically a unique identifier associated with a specific cryptographic key.</p>
+<p>The JWT KID injection attack occurs when an attacker manipulates the KID value in the header of a JWT to trick the server into using a different key for signature verification than the intended key. By injecting a valid KID value corresponding to a key controlled by the attacker, they can potentially bypass the signature validation process or use a weak or compromised key, allowing them to impersonate other users, gain unauthorized access, or perform other malicious actions.The impact of a JWT KID injection attack depends on the specific implementation and how the server handles the KID value. If the server blindly trusts the KID value without proper verification, it can lead to a serious security breach.</p>
+<p>JSON Web Tokens (JWTs) were designed to be versatile and adaptable to different scenarios, which brings opportunities for customization but also increases the likelihood of vulnerabilities due to implementation and usage errors. Here are some common vulnerabilities associated with JWTs:</p>
+<h4>Insecure Key Management</h4>
+<p>Improper management of cryptographic keys used for signing and verification can lead to unauthorized access or tampering of tokens. For example, if a developer inadvertently exposes the secret key used for signing JWTs, an attacker could create forged tokens to gain unauthorized access.</p>
+<h4>Weak Signature Algorithms</h4>
+<p>The use of weak or outdated signature algorithms can compromise the security of JWTs. For instance, if an application employs a vulnerable hashing algorithm like SHA-1 for JWT signatures, an attacker may be able to forge valid tokens and impersonate users.</p>
+<h4>Kid SQL Injection</h4>
+<p>Inadequate input validation and sanitization when processing the "kid" (key identifier) parameter can open the door to SQL injection attacks. For example, if the "kid" parameter is not properly validated and an attacker provides a malicious value like <code>' OR 1=1 --</code>, it could lead to unauthorized database access or data manipulation.</p>
+<h4>Path Traversal</h4>
+<p>Insufficient validation of input parameters, such as the token's contents, can result in path traversal attacks. If an application does not properly sanitize the token data, an attacker may be able to traverse the file system and access sensitive files outside the intended scope. For instance, if the token payload includes a filename parameter and an attacker provides <code>../../../etc/passwd</code>, it could lead to unauthorized disclosure of system files.</p>
+<p>To mitigate these vulnerabilities, it is essential to follow secure coding practices, including proper input validation, secure key management, and using strong cryptographic algorithms. Employing frameworks or libraries that handle JWTs securely and keeping them up-to-date can also help minimize risks. Regular security assessments, penetration testing, and code reviews are crucial to identify and addressing any vulnerabilities specific to JWT implementations within your application.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>kid SQL Injection<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>If an application retrieves the key from a database using the "kid" parameter, there is a potential vulnerability to SQL injection. In this scenario, an attacker can manipulate the SQL query to control the value returned for the "kid" parameter, thereby enabling them to sign a malicious token.</p>
+<p>Suppose the application utilizes a vulnerable SQL query to fetch its JWT key based on the "kid" parameter:</p>
+<div class="code-block"><div class="code-head"><span>sql</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-sql"><span class="hljs-keyword">SELECT</span> key <span class="hljs-keyword">FROM</span> keys <span class="hljs-keyword">WHERE</span> key<span class="hljs-operator">=</span><span class="hljs-string">'key1'</span>
+</code></pre></div><p>An attacker can then inject a UNION SELECT statement into the kid parameter to control the key value:</p>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+
+  <span class="hljs-attr">"alg"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"HS256"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"typ"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"JWT"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"kid"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"ABC' UNION SELECT 'XYZ"</span>
+
+<span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+
+<span class="hljs-punctuation">{</span>
+
+  <span class="hljs-attr">"name"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"John Doe"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"user_name"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"john.doe"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"is_admin"</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">true</span></span>
+<span class="hljs-punctuation">}</span>
+</code></pre></div><p>If SQL injection succeeds, the application will use the following query to retrieve the signature key:</p>
+<div class="code-block"><div class="code-head"><span>sql</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-sql"><span class="hljs-keyword">SELECT</span> key <span class="hljs-keyword">FROM</span> keys <span class="hljs-keyword">WHERE</span> key<span class="hljs-operator">=</span><span class="hljs-string">'ABC'</span> <span class="hljs-keyword">UNION</span> <span class="hljs-keyword">SELECT</span> <span class="hljs-string">'XYZ'</span>
+</code></pre></div><p>By executing this query, the "kid" parameter is populated with the value "XYZ" giving the attacker the ability to sign a malicious token using just "XYZ"</p>
+<p>To prevent various injection attacks, including SQL injection, it is crucial for applications to properly sanitize and validate the value of the "kid" parameter before utilizing it. This ensures that only intended and sanitized data is used in the application's processes, mitigating the risk of unauthorized manipulation and potential security breaches.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>kid Remote Code Execution<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>The Key Id (kid) parameter in the JWT header is commonly utilized to fetch the corresponding key from a database or filesystem. This key is then used to verify the JWT's signature. However, if the kid parameter is vulnerable to injection attacks, it can introduce severe security risks. An attacker exploiting this vulnerability can potentially bypass the signature verification process and launch various attacks, including Remote Code Execution (RCE), SQL Injection (SQLi), and Local File Inclusion (LFI). It is crucial to implement robust input validation and sanitization techniques to ensure the integrity and security of the kid parameter. By doing so, the application can mitigate the risk of unauthorized access and prevent potential exploit scenarios.</p>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+
+  <span class="hljs-attr">"alg"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"HS256"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"typ"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"JWT"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"kid"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"key1"</span>
+
+<span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+
+<span class="hljs-punctuation">{</span>
+
+  <span class="hljs-attr">"name"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"John Doe"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"user_name"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"john.doe"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"is_admin"</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">false</span></span>
+
+<span class="hljs-punctuation">}</span>
+</code></pre></div><p>If the kid parameter is susceptible to command injection, an attacker can manipulate its value in a way that allows the execution of arbitrary commands on the server. This type of vulnerability can lead to remote code execution, enabling the attacker to execute commands with the privileges of the application or service handling the JWT. It is crucial to implement strong input validation and sanitization measures to mitigate the risk of command injection attacks on the kid parameter. By doing so, the application can prevent unauthorized command execution and enhance the overall security of the system.</p>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>kid Directory Traversal<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>If an application utilizes the kid parameter to fetch the key from the filesystem, it could be susceptible to directory traversal attacks. In this scenario, an attacker can manipulate the kid parameter in such a way that the application ends up using a specific file as the key for verification. By leveraging directory traversal techniques, the attacker can predict the location of a static file within the application and force its usage as the key.</p>
+<p>For instance, let's consider the previous JWT example. An attacker may attempt to insert "/dev/null" as the key source, aiming to trick the application into using an empty key. By exploiting directory traversal vulnerabilities, the attacker manipulates the kid parameter to navigate to the specific file path they desire, in this case, "/dev/null". Since "/dev/null" is a special file that discards any data written to it, using it as the key effectively renders the signature verification process useless.</p>
+<p>Once the attacker knows the application is using an empty key, they can craft a malicious token and sign it using this known key. As a result, the attacker can bypass the integrity check and potentially gain unauthorized access or perform other malicious actions within the system.</p>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">"alg"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"HS256"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"typ"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"JWT"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"kid"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"../../../../../../dev/null"</span>
+
+<span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+
+<span class="hljs-punctuation">{</span>
+
+  <span class="hljs-attr">"name"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"John Doe"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"user_name"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"john.doe"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"is_admin"</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span>
+<span class="hljs-punctuation">}</span>
+</code></pre></div><p>If a directory traversal attack successfully reaches the <code>/dev/null</code> file, the attacker can indeed sign a malicious token using an empty string as the key. This technique can also be applied to other known static files, such as CSS files.</p>
+<p>Let's say an application uses the kid parameter to fetch the key from a file on the server. An attacker, aware of a potential directory traversal vulnerability, attempts to manipulate the kid parameter to access sensitive files on the system.</p>
+<p>For example, the attacker may try to insert "../../etc/passwd" as the value for the kid parameter. This path represents the /etc/passwd file, which contains essential information about user accounts on a Linux system. By successfully traversing directories and accessing this file, the attacker can obtain user account details, such as usernames, user IDs, home directories, and shell information.</p>
+<p>Once the attacker has access to this sensitive information, they can potentially escalate their attack by crafting malicious tokens or leveraging the compromised user accounts for further exploitation.</p>
+<p>To protect against such directory traversal attacks, it is crucial to implement strict input validation and sanitization when processing the kid parameter. Additionally, the application should ensure that file paths used for key retrieval are properly validated, limiting access only to authorized and secure locations. Regular security assessments and keeping the system up-to-date with security patches can also help mitigate the risk of directory traversal vulnerabilities and enhance the overall security of the application.</p>
+</div></section>
+<section class="lesson" id="section-9" data-section="9"><div class="lesson-kicker">Bagian 09</div><h1>SOC Member Approach<a class="anchor" href="#section-9" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>As a Security Operations Center (SOC) member, you can follow a systematic approach to detect and respond to JWT kid injections. Here's a general outline of the approach:</p>
+<h4>Threat Intelligence Monitoring</h4>
+<ul>
+<li>
+<p>Stay updated on the latest security vulnerabilities and attacks related to JWTs and authentication mechanisms.</p>
+</li>
+<li>
+<p>Monitor threat intelligence feeds, security advisories, and industry reports to identify any known JWT kid injection techniques or indicators of compromise (IOCs).</p>
+</li>
+</ul>
+<h4>Log Monitoring and Analysis</h4>
+<ul>
+<li>
+<p>Collect and analyze logs from relevant systems, such as web servers, application servers, and authentication servers.</p>
+</li>
+<li>
+<p>Look for anomalies or suspicious activities related to JWT usage, including requests with unexpected or malicious "kid" values.</p>
+</li>
+<li>
+<p>Correlate JWT-related logs with other security logs to identify any patterns or indicators of JWT kid injection attacks.</p>
+</li>
+</ul>
+<h4>Security Event Detection</h4>
+<ul>
+<li>
+<p>Implement security event detection mechanisms, such as SIEM (Security Information and Event Management) or log analysis tools, to automate the detection of potential JWT kid injection attacks.</p>
+</li>
+<li>
+<p>Develop specific detection rules or use cases to identify anomalous or malicious "kid" values in JWT requests.</p>
+</li>
+<li>
+<p>Establish thresholds or baselines for normal JWT behavior and trigger alerts or notifications when deviations occur.</p>
+</li>
+</ul>
+<h4>Real-Time Monitoring</h4>
+<ul>
+<li>
+<p>Leverage real-time monitoring tools and techniques to actively monitor JWT-related activities.</p>
+</li>
+<li>
+<p>Use tools like WAF (Web Application Firewall) or IDS/IPS (Intrusion Detection/Prevention System) to inspect incoming JWT requests for potential kid injection attacks.</p>
+</li>
+<li>
+<p>Employ behavioral analysis techniques to detect suspicious patterns or abnormal JWT usage.</p>
+</li>
+</ul>
+<h4>Incident Response and Mitigation</h4>
+<ul>
+<li>
+<p>Develop an incident response plan specifically addressing JWT kid injection attacks.</p>
+</li>
+<li>
+<p>Define escalation procedures, response actions, and communication channels for handling such incidents.</p>
+</li>
+<li>
+<p>Collaborate with relevant teams (e.g., development, network) to investigate and mitigate the identified JWT kid injection incidents.</p>
+</li>
+<li>
+<p>Implement necessary remediation measures, such as patching vulnerable systems, updating security configurations, or revoking compromised JWT keys.</p>
+</li>
+</ul>
+<h4>Post-Incident Analysis and Improvements</h4>
+<ul>
+<li>
+<p>Conduct post-incident analysis to understand the root cause, impact, and effectiveness of the response measures taken.</p>
+</li>
+<li>
+<p>Update security controls, detection rules, or prevention mechanisms based on the sections learned from JWT kid injection incidents.</p>
+</li>
+<li>
+<p>Share knowledge and insights within the SOC team and with other stakeholders to improve overall security posture.</p>
+</li>
+</ul>
+<p>Remember that this approach may vary based on your organization's specific security requirements, infrastructure, and available tools. For the detection of the JWT Kid attack;</p>
+<p>Validate the "kid" Claim: When verifying the JWT, check the "kid" claim against a whitelist of trusted key identifiers. If the "kid" value does not match any of the trusted values or if it is missing altogether, you can consider it a suspicious or unauthorized request.</p>
+<p>Monitor and Analyze Logs: Keep logs of JWT-related activities, including requests with the "kid" parameter. Analyze the logs for any unusual or suspicious patterns, such as repeated requests with different or invalid "kid" values or a high volume of requests targeting specific "kid" values.</p>
+<p>Implement Rate Limiting: Apply rate limiting or request throttling mechanisms to limit the number of requests allowed per time period for a particular "kid" value. This can help prevent brute-force attacks or excessive requests targeting different "kid" values.</p>
+<p>Implement IP-based Restrictions: Track and monitor the source IP addresses of requests with JWTs. If you notice multiple requests with different "kid" values originating from the same IP address or a suspicious IP address, you can take additional measures to verify the legitimacy of those requests.</p>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">9 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>What is Authentication?</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>What is Authentication?</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Why Authentication is Important?</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Authorization?</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>JSON Web Tokens</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">What is the difference between traditional methods?</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>What is kid?</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">What is kid?</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>kid Injection</span></a></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>kid SQL Injection</span></a></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>kid Remote Code Execution</span></a></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>kid Directory Traversal</span></a></li><li><a href="#section-9" data-toc-link="section-9"><span class="toc-num">09</span><span>SOC Member Approach</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../job-hunting/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Job Hunting</strong></a>
+  <a class="module-nav-link next" href="../linux-data-acquisition/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Linux Data Acquisition</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

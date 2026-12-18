@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Hunting AD Attacks · HTB Academy Library</title>
+<meta name="description" content="Active Directory (AD) is a directory service developed by Microsoft for Windows domain networks. It is a centralized database that stores information about resources on a network, such as users, computers, and…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Hunting AD Attacks</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Hunting AD Attacks</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>Hunting AD Attacks</h1>
+    <p class="module-summary">Active Directory (AD) is a directory service developed by Microsoft for Windows domain networks. It is a centralized database that stores information about resources on a network, such as users, computers, and…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>8 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±32 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>43 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>7.135 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="hunting-ad-attacks" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/hunting-ad-attacks.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction to Active Directory<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Active Directory (AD) is a directory service developed by Microsoft for Windows domain networks. It is a centralized database that stores information about resources on a network, such as users, computers, and applications, and provides a hierarchical structure to organize and manage these resources.</p>
+<p>AD is used to manage and control access to network resources, such as files, printers, and other shared resources. It provides a centralized authentication and authorization mechanism, allowing users to access resources on the network using a single set of credentials. AD also provides a single point of management for network administrators, allowing them to easily manage and control access to network resources.</p>
+<p>AD is an important component of many enterprise networks and is widely used in organizations of all sizes. It integrates with other Microsoft technologies, such as Exchange and SharePoint, to provide a comprehensive solution for managing user authentication, authorization, and access to resources on the network. Additionally, it supports the use of Group Policy Objects (GPOs) to enforce security and compliance policies, as well as provide an infrastructure for software distribution and patch management.</p>
+<p>The main core of Active Directory is Kerberos. It is a protocol used for authentication, authorization process for large scale environments. We will cover basic terms in Active Directory as well as how Kerberos authentication works.</p>
+<hr>
+<h2 id="section-1-h2-1" class="anchored">What is Kerberos?</h2>
+<p>Kerberos is the default authentication service for Microsoft Windows domains. It is intended to be more "secure" than NTLM by using third party ticket authorization as well as stronger encryption. Even though NTLM has a lot more attack vectors to choose from it still has a handful of underlying vulnerabilities just like Kerberos which still makes it a target for threat actors. It runs on UDP port 88.</p>
+<h4>Common Terminologies:</h4>
+<p>Key Distribution Center (KDC): The Key Distribution Center is a service for issuing TGTs and service tickets that consist of the Authentication Service and the Ticket Granting Service.</p>
+<ul>
+<li>
+<p>Ticket Granting Ticket (TGT): A ticket-granting ticket is an authentication ticket used to request service tickets from the TGS for specific resources from the domain.</p>
+</li>
+<li>
+<p>Authentication Service (AS): The Authentication Service issues TGTs to be used by the TGS in the domain to request access to other machines and service tickets.</p>
+</li>
+<li>
+<p>Ticket Granting Service (TGS): Ticket Granting Service in Active Directory is responsible for granting Service Tickets (STs) to clients that have already obtained a Ticket Granting Ticket (TGT) from the Authentication Server (AS).</p>
+</li>
+<li>
+<p>Service Principal Name (SPN): A Service Principal Name is an identifier given to a service instance to associate a service instance with a domain service account. Windows requires that services have a domain service account which is why a service needs an SPN set.</p>
+</li>
+</ul>
+<p>Lets imagine an active directory user needs to access a file share. The user simply opens the share and enter his/her credentials if they have permissions to access the share. In backend, here's how The whole authentication flow works:</p>
+<p>1- The client requests authentication from KDC. This authentication request would be in plain text.</p>
+<p>2- KDC sends a TGT and a session key if the client exists in the database. If the client is not in the database, the authentication fails.</p>
+<p>3- The client asks for the service ticket of the fileshare along with the TGT sent earlier by the KDC.</p>
+<p>4- KDC sends the ticket encrypted with the session key. The client can use the session key sent earlier by KDC to decrypt the service ticket.</p>
+<p>5- The client requests the Fileshare server for access using the service ticket.</p>
+<p>6- The Fileshare server authenticates the client. It sends a ticket that will grant access to the file share.</p>
+<p>The service ticket has a specific expiration time. You can use the same session ticket to access services until it expires. The default lifetime of a Kerberos ticket is 600 minutes.</p>
+<p>This was just a basic overview to make you familiar with the basics of how Active Directory authentication works. If you are a beginner and want to learn more about how kerberos work, checkout this awesome blog: <a href="https://blog.netwrix.com/2022/08/18/what_is_kerberos/" target="_blank" rel="noopener noreferrer">https://blog.netwrix.com/2022/08/18/what_is_kerberos/</a></p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Hunting AS-REP Roasting Attack<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>AS-REP Roasting dumps the Kerberos hashes of user accounts that have Kerberos pre-authentication disabled. The only requirement for AS-REP to roast a user is that the user must have the pre-authentication disabled. Pre-authentication is the first step in Kerberos authentication, and is designed to prevent brute-force password guessing attacks. During the pre-authentication, the user's hash will be used to encrypt a timestamp that the domain controller will attempt to decrypt to validate that the right hash is being used and is not replaying a previous request. After validating the timestamp the KDC will then issue a TGT for the user. If pre-authentication is disabled you can request any authentication data for any user and the KDC will return an encrypted TGT that can be cracked offline because the KDC skips the step of validating that the user is really who they say they are.</p>
+<p>This is exactly how attackers misuse the pre-authentication feature as this is the way how Active Directory works and is designed. This also makes it difficult to detect this attack as it blends in with legitimate events and activities occurring in active directory environments. However, thankfully, there are some properties which differentiates a legitimate event to that of a malicious one. We will discuss this in the detection part of the section. First, let’s cover how an attacker would perform AS-REP roasting.</p>
+<p>So, to summarize this is how this attack occurs:</p>
+<p>1- Attacker enumerates against Active Directory user accounts that do not require pre-authentication.</p>
+<p>2- Attacker requests the Kerberos Ticket-Granting Ticket (TGT).</p>
+<p>3- The AD Domain Controller responds back with the TGT without requiring the account password as a pre-authentication.</p>
+<p>4- The attacker uses a tool to extract the hashes from a captured packet.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Attack</h2>
+<p>From an attacker perspective, the attacker would only need a valid domain username and should know the IP Address of the domain controller. Attackers can craft a list of usernames and use an impacket suite of python scripts. Impacket is a collection of Python classes for working with network protocols. It was made for legitimate purposes and is widely used by system administrators, penetration testers and adversaries alike. We will use “GetNPUsers.py'' script to perform this attack.</p>
+<p>Let's assume the attacker don't know any valid account names in the domain. Attackers can use a tool like “kerbrute” which enumerates valid usernames.</p>
+<p>Command:</p>
+<p>./kerbrute_linux_amd64 userenum -d CYBERCONSULTING.org --dc 192.168.230.140 users.txt</p>
+<p><img class="md-image" src="../../assets/media/95/95b577f65d927693.webp" alt="" width="900" height="312" loading="lazy" decoding="async" data-full="../../assets/media/95/95b577f65d927693.webp" data-caption=""></p>
+<p>So far what we have discussed is not part of ASREP roasting attack, that was shown just to let you know how valid account names can be enumerated by attackers.</p>
+<p>Let's proceed by taking the previous example, we know 2 valid usernames so far. Let’s update our username list for valid users.</p>
+<p><img class="md-image" src="../../assets/media/01/0122fa9183cc9ec5.webp" alt="" width="292" height="84" loading="lazy" decoding="async" data-full="../../assets/media/01/0122fa9183cc9ec5.webp" data-caption=""></p>
+<p>So far we don't know if any of these users have pre-authentication disabled or not. When we use "GetNPUsers.py" script from impacket and provide it a list of valid users, it will retrieve the hash of user if they have pre-authentication disabled.</p>
+<p>Command:</p>
+<p>python3 /usr/share/doc/python3-impacket/examples/GetNPUsers.py CYBERCONSULTING.org/ -dc-ip 192.168.230.140 -user users.txt -no-pass</p>
+<p><img class="md-image" src="../../assets/media/e4/e4c89e97a575987e.webp" alt="" width="1219" height="83" loading="lazy" decoding="async" data-full="../../assets/media/e4/e4c89e97a575987e.webp" data-caption=""></p>
+<p>We provide the path of the python script, then the domain name which is “CYBERCONSULTING.org'', then the domain controller IP address which is “192.168.230.140”, then list of valid usernames then a "-no-pass" switch which indicates we don't have any valid credentials so far. Lets say if an attacker already has a valid set of credentials of a domain user and wants to perform lateral movement, they can use those credentials and also perform AS-REP roasting to get the user's hash and then crack it.</p>
+<p>Lets run the command and see the output.</p>
+<p>Command:</p>
+<p>python3 /usr/share/doc/python3-impacket/examples/GetNPUsers.py CYBERCONSULTING.org/ -dc-ip 192.168.230.140 -user users.txt -no-pass -format john</p>
+<p><img class="md-image" src="../../assets/media/08/084c9eb50f4a78c0.webp" alt="" width="1437" height="183" loading="lazy" decoding="async" data-full="../../assets/media/08/084c9eb50f4a78c0.webp" data-caption=""></p>
+<p>We can see that we got the user “abdullah” hash meaning preauthentication was disabled for this user. But it was enabled for user “cyberjunkie” that’s why we did not get any hash for that user. At the end, we specified a format flag to “john” who makes this hash crackable by “John the Ripper” tool which is a password cracking tool.</p>
+<p>Command:</p>
+<p>john --wordlist=pass.txt hash.txt</p>
+<p><img class="md-image" src="../../assets/media/e8/e843327897686982.webp" alt="" width="1173" height="214" loading="lazy" decoding="async" data-full="../../assets/media/e8/e843327897686982.webp" data-caption=""></p>
+<p>Here we see the password of user “abdullah” is "Password1".</p>
+<p>This attack can also be carried out by other tools like “Rubeus” and can be directly run from a compromised machine. The attack we carried out was from a Kali Linux machine, which shows that attackers only need access to the internal network, they don’t even need to carry out the attack from a compromised machine or necessarily require a set of credentials.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Detection</h2>
+<p>Whenever a user logs on a domain or performs any type of authentication like accessing a service etc. an event is logged in Windows Security Event logs with event ID 4768. This event is recorded whenever a Kerberos authentication ticket or in other words a Ticket Granting Ticket (TGT) is requested from the KDC which is the Domain Controller.</p>
+<p>For example a valid user logged on to his/her workstation, an event ID of 4768 is logged along with some other events too. This makes it very difficult to detect and hunt for AS-REP roasting attacks because these tickets are requested for daily operations and is the essence of Kerberos authentication mechanism. However when a legitimate operation occurs (like a user logon to his/her workstation) the ticket has an encryption type of “0x12” which indicates that it's encrypted using AES-256. Lets see a legitimate event.</p>
+<p><code>Note:</code> All the Kerberos events are logged in the domain controller for all the users, computers in the active directory environment.</p>
+<p><img class="md-image" src="../../assets/media/2d/2d05b43eff6b976d.webp" alt="" width="661" height="596" loading="lazy" decoding="async" data-full="../../assets/media/2d/2d05b43eff6b976d.webp" data-caption=""></p>
+<p>The above screenshot shows that the ticket encryption type is “0x12” and pre-authentication type is 2. Anything other than 0 pre-authentication type means that the user has pre-authentication enabled. Now let’s review the event from our attack.</p>
+<p><img class="md-image" src="../../assets/media/19/19941633a76fbf2f.webp" alt="" width="622" height="507" loading="lazy" decoding="async" data-full="../../assets/media/19/19941633a76fbf2f.webp" data-caption=""></p>
+<p>Here, we see that encryption type is “0x17”. This means that ticket is encrypted using RC4 encryption algorithm. This is one of the major indicators that this attack occured, however it still leaves room for doubt as some older services in Active Directory still requires RC4 encrypted tickets. But the pre-authentication type is 0 which means it's disabled for the user and it fulfills the requirements of AS-REP roasting attack. This can greatly reduce our events and should be definitely looked into.</p>
+<p>A SOC analyst would be looking through thousands of logs. So, to greatly reduce the noise and only look for indications of AS-REP roasting attack, analysts should use queries only to look for Event ID 4768 with the ticket encryption type of “0x17” and pre-authentication type “0”. These events should be definitely further looked into and investigated.</p>
+<p>So to hunt for indications of AS-REP roasting accounts, analyst should look for:</p>
+<p>1- Event ID 4768 on Domain Controller</p>
+<p>2- Ticket Encryption Type of “0x17”</p>
+<p>3- Pre-Authentication Type of "0"</p>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Mitigation Steps</h2>
+<p>1- Find any accounts in the environment which have disabled pre-authentication. This can be done by running following command from the domain controller.</p>
+<p><code>Command:</code> ‘ get-aduser -f * -pr DoesNotRequirePreAuth | where {$_.DoesNotRequirePreAuth -eq $TRUE} ’</p>
+<p>2- Enforce complex and lengthy passwords policy in the domain. This would make it difficult or impossible for attacker to crack the password of a valid user.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Hunting for Kerberoasting Attacks<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Kerberoasting allows an attacker to request a service ticket for any service with a registered SPN then use that ticket to crack the service password. If the service has a registered SPN then, it may be Kerberoastable if its password is not strong, if it is trackable as well as the privileges of the cracked service account. What makes this a common attack is that to perform this attack, attacker don't need to be admin. This can be done with privileges of just a domain user.</p>
+<p>Oftentimes in real active directory environments, service accounts are given privileges and permissions that they don't even require. System administrators grant service accounts domain admin privileges most of the time and this happens more than you think so. This is why attackers perform these attacks in hope to escalate their privileges or even to have domain admin privileges. If an attacker gets domain admins privileges, they can do anything they want to in all of the active directory environment, not only on a single machine.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Attack</h2>
+<p>Let's assume that the attacker just got a foothold in the internal network. Attackers don't know what kind of service accounts are present in the environment. There is a Framework called <code>PowerSploit</code>which contains different type of powershell scripts for internal enumeration and exploitation. One of the script is called<code>Powerview.ps1</code> which is a great script for internal enumeration in active directory environment.</p>
+<p>Lets see how an attacker would first find Service accounts:</p>
+<p><img class="md-image" src="../../assets/media/97/97b8506320a267c4.webp" alt="" width="693" height="238" loading="lazy" decoding="async" data-full="../../assets/media/97/97b8506320a267c4.webp" data-caption=""></p>
+<p>Attacker first imported the modules from Powerview. This is seen from the command:</p>
+<p><code>Command:</code>. .\Desktop\PowerView.ps1”</p>
+<p><img class="md-image" src="../../assets/media/77/77ea75ddcf6a707f.webp" alt="" width="767" height="666" loading="lazy" decoding="async" data-full="../../assets/media/77/77ea75ddcf6a707f.webp" data-caption=""></p>
+<p>Then the attacker used a cmdlet module from the script and the name of the cmdlet is “Get-NetUser”. Attacker provided a switch of SPN which will enumerate all accounts which have a service principal name. 99% of time SPNs are only set for service accounts. Here we see a service account named krbtgt and this is the default service account in Active Directory. Another one we can see is the SQLService account. We can see the password in the description. This is a very common occurrence in Active Directory environments as system administrators make this mistake most of the time by making a note of their passwords in the description area thinking that they are the only one who can see the password. For this section let's ignore the description part as that was only an example for depicting real world habits.</p>
+<p>Now the attacker knows a ServiceAccount name. For this attack we can use Impacket scripts again to perform the attack and that requires a set of valid credentials. Let's assume that the attacker doesn't know any valid credentials and just got access through a phishing mail.</p>
+<p>We will use rubeus tool which is very easy to use and will dump hashes of service accounts which are kerberoastable.</p>
+<p>Command:</p>
+<p>.\Rubeus.exe kerberoast</p>
+<p><img class="md-image" src="../../assets/media/1a/1a7c9271eb27fbb0.webp" alt="" width="813" height="683" loading="lazy" decoding="async" data-full="../../assets/media/1a/1a7c9271eb27fbb0.webp" data-caption=""></p>
+<p>Then the attacker can copy this hash and crack it on their machine.</p>
+<p><img class="md-image" src="../../assets/media/3a/3ad5dc5c32c69793.webp" alt="" width="682" height="205" loading="lazy" decoding="async" data-full="../../assets/media/3a/3ad5dc5c32c69793.webp" data-caption=""></p>
+<p>For this module exercise, this service account has the same password as the user which we discussed in the previous section.</p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Detect</h2>
+<p>Now let's discuss how we can detect kerberoasting activity. Once again detecting this is difficult as services are accessed and used in daily usages. For example, if a user accessed a file share, a service ticket would be requested by that user from the domain controller to access the service. Since there are thousands and thousands of events occurring at a time, detecting this attack gets harder and more difficult.</p>
+<p>Let's take a look at the event which was recorded because of the attack above.</p>
+<p><img class="md-image" src="../../assets/media/42/429c1fae4cbd6405.webp" alt="" width="622" height="436" loading="lazy" decoding="async" data-full="../../assets/media/42/429c1fae4cbd6405.webp" data-caption=""></p>
+<p>We can see a TGT being requested with an encryption type of “0x17” just like we saw in previous section of AS-REP roasting. The main event occurs immediately after this event with event ID “4769”. Again, there are thousands of events recorded with this event ID on a daily basis but we will look for a field that would indicate kerberoasting.</p>
+<p><img class="md-image" src="../../assets/media/a7/a73d17b30805c150.webp" alt="" width="623" height="474" loading="lazy" decoding="async" data-full="../../assets/media/a7/a73d17b30805c150.webp" data-caption=""></p>
+<p>In legitimate use cases of this event ID, encryption type would be 0x12 or 0x11. But, if we see an encryption type “0x17” that would be a call to further investigation. To further reduce chances of false positives, we can filter out requests from other service accounts. Service accounts work requesting service tickets from the domain controllers on a regular basis. To further reduce the events to look into we can filter out requests from account names starting with “$” as these are computer accounts or other service accounts which Windows uses as part of its operations. SOC Analysts can query the logs in SIEM creating a filter for all the things mentioned in this paragraph. Moreover attackers sometimes use scripts or tools to perform kerberoasting on more than one service account at a time. If we see many events with EventID 4769 and encryption type “0x17 '' in a small time period this would be a confirmed red flag.</p>
+<p>So, to summarize, here's how you can detect kerberoasting activities from event logs:</p>
+<p>1- Event ID 4768 with encryption type “0x17”.</p>
+<p>2- Above event is immediately followed by Event ID 4769 also with encryption type “0x17”.</p>
+<p>3- The account name requesting the service ticket is a domain user account and not a service account or computer account (starting with $).</p>
+<p>4- Filter for Audit success keywords in event 4769 (Meaning the attacker got the hash).</p>
+<p>5- In some cases, many requests for service tickets in a short period of time.</p>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">Mitigation Steps</h2>
+<p>1- Service accounts must have complex and lengthy passwords.</p>
+<p>2- Appropriate permissions on service accounts (so if the attacker does get access to it, they can't do too much damage with it).</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Hunting for LDAP Enumerations (Bloodhound_Sharphound)<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>LDAP (Lightweight Directory Access Protocol) is a protocol for accessing and maintaining distributed directory information services over an Internet Protocol (IP) network. LDAP is an important part of Active Directory as it provides the underlying protocol for accessing and maintaining the information stored in the directory. With LDAP, Active Directory can be queried and updated in a standardized way, allowing various applications and services to interact with the directory. LDAP is used by Active Directory to authenticate users, enforce security policies, and manage access to resources. For example, when a user logs into a Windows domain, Active Directory uses LDAP to verify the user's credentials and determine whether they have the necessary permissions to access the requested resources.</p>
+<p>The use of LDAP in Active Directory also makes it possible to integrate with other systems and applications that support the LDAP protocol. This allows organizations to leverage their investment in Active Directory and provides a single, centralized location for managing user and resource information.</p>
+<p>So why are the attackers interested in this? Because this allows the attacker to enumerate and gather lots of information about the domain and get the lay of the land. They can get domain users account names, computer names, and lots of more information. In fact this is one of the first thing that the attackers perform to create a plan on how to further penetrate the network.</p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">Attack</h2>
+<p>There's a tool called <code>bloodhound</code>which enumerates LDAP in active directory and then creates a whole visual graph, displaying the logical structure of the entire domain which makes it easier for the attacker to further plan their attack to compromise Domain Controller/Domain Admins as quickly as possible. Bloodhound has a collector named<code>sharphound</code> which when run in a computer in an active directory, it will query LDAP and collect lots of information and then create a zip file of it. Then that zip file is ingested in the Neo4j database which then creates a whole graph. In this section, we will just demonstrate usage of sharphound as it will be the one querying LDAP and generating all the logs. However just for curiosity here's how the bloodhound graphs look like:</p>
+<p><img class="md-image" src="../../assets/media/65/65b61d0926832703.webp" alt="" width="700" height="402" loading="lazy" decoding="async" data-full="../../assets/media/65/65b61d0926832703.webp" data-caption=""></p>
+<p>Let’s run sharphound in the user “cyberjunkie” machine.</p>
+<p><img class="md-image" src="../../assets/media/1d/1df000cce942b031.webp" alt="" width="828" height="398" loading="lazy" decoding="async" data-full="../../assets/media/1d/1df000cce942b031.webp" data-caption=""></p>
+<p>Here, we see that the enumeration got completed.</p>
+<p><img class="md-image" src="../../assets/media/70/70b66447a8d8aa3a.webp" alt="" width="791" height="275" loading="lazy" decoding="async" data-full="../../assets/media/70/70b66447a8d8aa3a.webp" data-caption=""></p>
+<p>Now, the attacker would move the zip file to their computer and use bloodhound to create a logical map of the entire domain. Bloodhound also hints shortest paths to higher privileges depending upon the configurations and privileges in the domain.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Detection</h2>
+<p>LDAP is a functional requirement of active directory hence there are thousands of interactions with this in Active Directory. Attackers take the advantage of this as they can do enumeration in plain sight as there's no straight way to tell whether the LDAP request belongs to a malicious actor or if it is a legitimate request. This is why auditing on object access is disabled by default in Active Directory. If every object (every account, every service, every computer and many more) starts getting logged whenever queried via LDAP, this would cause a significant performance problems in the domain and operations would be disrupted. That’s why it’s not ideal to log every object whenever LDAP is queried about them. If a user logs in a computer, 5 to 6 audit logs would be logged just for that event. And as the corporate environment has thousands of users this is not ideal and not recommended.</p>
+<p>Enter CANARY objects. A viable solution to the problem above is to create user accounts, computer names, groups etc. in the Active Directory that are not used by anybody and instead just play the role of dummy accounts/computer/groups. Make them look like they are legitimate accounts, computers, etc. and nicely blend in the environment. No one would be able to tell the difference between a dummy account and a legit one. Then enable auditing on these dummy objects and whenever an attacker uses automated tools like bloodhound, these dummy objects would also be queried from LDAP, causing the event to be logged without any performance issues. There should be hundreds of CANARY objects in order to have a better detection chance in large environments.</p>
+<p>A system administrator can query LDAP about anything related to domain like computer names, permissions, user accounts, etc. from command line. Similarly, an attacker can do this from the command line too, using the same command. So, there's no way of telling the difference between a legitimate request and a malicious intent one unless, attacker uses automated tools like bloodhound (which they do!). If attackers started querying LDAP about all the information they are interested in via command line, that would take many hours and the process would not be as efficient. They could not even make sense of all those LDAP responses when combined. Bloodhound does all this and gives us a map in under 5 minutes.</p>
+<p>The event ID associated with LDAP enumeration is 4662. If we spot many events in a very short period of time from the same user account then that is an indication of LDAP enumeration. Let's view the first event generated when we ran sharphound.</p>
+<p><img class="md-image" src="../../assets/media/5a/5a40a56c08fd0ae3.webp" alt="" width="1050" height="540" loading="lazy" decoding="async" data-full="../../assets/media/5a/5a40a56c08fd0ae3.webp" data-caption=""></p>
+<p>Here, we can see that the LDAP query was done from “cyberjunkie” account and it queried a username (notice the object type field) named “dr strange”. which was placed as a canary object for this exercise.</p>
+<p>We see 2 other events on the same object (dr strange user) which indicates what kind of operation was performed.</p>
+<p>Moving on to the next one.</p>
+<p><img class="md-image" src="../../assets/media/b8/b846a013eccbbba8.webp" alt="" width="961" height="597" loading="lazy" decoding="async" data-full="../../assets/media/b8/b846a013eccbbba8.webp" data-caption=""></p>
+<p>Here, we see the same case where the user “cyberjunkie" enumerated a computer named "Test" which was placed as a canary object for this exercise. If you take a close attention to the timestamps between the 2 events you will notice that there is literally no time difference which indicates that it was automated. A normal service operation or normal usage would not do this in a short amount of time and that is our clue that LDAP enumeration took place. If there were hundreds of canary objects, we would see all of them in these events in a very short period of time and that would make it more easier to deduce that this is a malicious activity. However, this was only done for a demonstration on how to detect and hunt for indications that automated LDAP enumerations occured in the environment.</p>
+<p>So, to summarize:</p>
+<p>1- Filter for event ID 4662.</p>
+<p>2- If too many events occur in a very short time of period then, it may be a strong indication for an LDAP enumeration has taken place.</p>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">Mitigation Steps</h2>
+<p>1-Prevent unprivileged session enumeration.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Hunting for NTDS Database Dumping<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Ntds.dit (NT Directory Services DataBase) is the database file in Active Directory (AD) that contains all the information about the AD database, including the configuration of the AD domains, users, groups, security policies, password hashes and other objects. It is stored on each domain controller (DC) in the AD forest and is used to authenticate users and manage access to resources. The Ntds.dit file is used by the Active Directory Domain Services (AD DS) to store and manage the directory data, and it is critical to the proper functioning of the AD. The database is a critical component of the AD and should be backed up regularly to ensure that it can be recovered in the event of a disaster or failure.</p>
+<p>By default the Ntds.dit file will be located in “%SystemRoot%\NTDS\Ntds.dit” of a domain controller.</p>
+<p>If attacker gets hold of this database, they can recover cleartext passwords (doing this would require SYSTEM registry hive too) and in theory, they would have hold on entire domain. They can then get remote access of any machine in the domain including domain controllers and with full privileges. There are many tools that can be used to dump this database, including a built in Windows utility named "ntdsutil". This utility is used by Windows to backup the Ntds.dit database file regularly and can also be used via command line. Attackers use this utility to blend in the environment as this utility is used normally on the domain controller itself for backup purposes.</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Attack</h2>
+<p>Let’s dump the Ntds.dit database on our domain controller “DC-01”.</p>
+<p>Command:</p>
+<p>ntdsutil "ac i ntds" "ifm" "create full C:\Users\Administrator\Desktop\NTDS_BACKUP" q q</p>
+<p><img class="md-image" src="../../assets/media/d3/d3b242af5b96ce3c.webp" alt="" width="929" height="451" loading="lazy" decoding="async" data-full="../../assets/media/d3/d3b242af5b96ce3c.webp" data-caption=""></p>
+<p>Here we see that ntds database is dumped in a specified location. Let's break down the command line arguments:</p>
+<ul>
+<li>
+<p><code>ac i ntds:</code> This is the option to activate the instance of the NTDS service that is running on the local machine.</p>
+</li>
+<li>
+<p><code>ifm</code>: This is the option to start the NTDS Instance Management submenu, which provides access to commands for backup and restore operations.</p>
+</li>
+<li>
+<p><code>create full C:\Users\Administrator\Desktop\NTDS_BACKUP:</code> This is the command to create a full backup of the Ntds.dit database. The backup will be saved to the specified location C:\Users\Administrator\Desktop\NTDS_BACKUP.</p>
+</li>
+</ul>
+<p>1st - <code>q</code>: This is the option to quit the ntdsutil utility.</p>
+<p>2nd - <code>q</code>: This is the option to quit the NTDS Instance Management submenu.</p>
+<p><img class="md-image" src="../../assets/media/40/406c3eba6ba73824.webp" alt="" width="652" height="179" loading="lazy" decoding="async" data-full="../../assets/media/40/406c3eba6ba73824.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/a2/a218a80c0a8ce969.webp" alt="" width="743" height="239" loading="lazy" decoding="async" data-full="../../assets/media/a2/a218a80c0a8ce969.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/fb/fbc7c53ff6554e79.webp" alt="" width="754" height="227" loading="lazy" decoding="async" data-full="../../assets/media/fb/fbc7c53ff6554e79.webp" data-caption=""></p>
+<p>Here, we can see that Ntds.dit is dumped alongside the “SYSTEM” and “SECURITY” registry hives. Attackers can now exfiltrate this dump to their machine/server and decrypt the database to get the crown jewels (sensitive data) of the environment.</p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Detect</h2>
+<p>Now let’s focus on the detection part and the types of events that are generated due to the above activity. We would need to view application event logs. Go to application logs and then in Filter current log.</p>
+<p><img class="md-image" src="../../assets/media/2a/2aa894df165399a2.webp" alt="" width="396" height="324" loading="lazy" decoding="async" data-full="../../assets/media/2a/2aa894df165399a2.webp" data-caption=""></p>
+<p>Then go to the event sources option.</p>
+<p><img class="md-image" src="../../assets/media/94/9449026350417f74.webp" alt="" width="594" height="550" loading="lazy" decoding="async" data-full="../../assets/media/94/9449026350417f74.webp" data-caption=""></p>
+<p>And select the source “ESENT”.</p>
+<p><img class="md-image" src="../../assets/media/11/11a441e32e8d71e7.webp" alt="" width="526" height="124" loading="lazy" decoding="async" data-full="../../assets/media/11/11a441e32e8d71e7.webp" data-caption=""></p>
+<p>As previously mentioned, ntdsutil is used as a common routine in active directory environments, so we should look at few Event IDs and focus on the PATH of the database. Attackers try to trick and evade by naming the path of the files as backup, critical backup, etc.</p>
+<p>The first event ID we should look for is Event ID 325.</p>
+<p><img class="md-image" src="../../assets/media/8c/8cf8eb01e3e4db83.webp" alt="" width="893" height="540" loading="lazy" decoding="async" data-full="../../assets/media/8c/8cf8eb01e3e4db83.webp" data-caption=""></p>
+<p>This Event ID is generated when a new database is created, which in our case was the dumped one. In most cases, this event ID alone can help us determine Ntds.dit dumping activity, but just to avoid any possible false positives, we can also look for another event that is associated with it.</p>
+<p>Let’s see the Event ID 327 which is generated when a database engine detached a database, in our case the dumped copy of ntds is detached.</p>
+<p><img class="md-image" src="../../assets/media/96/96067a6944ce2d4b.webp" alt="" width="921" height="475" loading="lazy" decoding="async" data-full="../../assets/media/96/96067a6944ce2d4b.webp" data-caption=""></p>
+<p>Another crucial Event ID, which can really add more context to our analysis is Event ID 216. This Event ID does not contain the location path of our dumped database but its generated whenever the ntds is written to disk instead of its default location.</p>
+<p>“%Systemroot\NTDS\ntds.dit”. If this event is generated around the time of above events we discussed, then that can clear our doubts and can be a confirmed case of Ntds.dit dumping.</p>
+<p><img class="md-image" src="../../assets/media/bc/bc41e574d82ee9c6.webp" alt="" width="1039" height="281" loading="lazy" decoding="async" data-full="../../assets/media/bc/bc41e574d82ee9c6.webp" data-caption=""></p>
+<p>Notice that the time when this event occurred is just 2 milliseconds before Event ID 325 and 327.</p>
+<p>So to summarize:</p>
+<p>1- Select Event ID 325, 327, and 216 in Application Event logs and select event source as “ESENT”.</p>
+<p>2- Look for abnormal paths (Anything other than C:\Windows\NTDS) in Event ID 325 and 327.</p>
+<p>3- The event time of Event ID 216 would be just around the events 325 and 327.</p>
+<p>4- If there are a lot of events even after filtering using the Event IDs, you can use the “Find” option in EventViewer and search for the keyword “ntds”. This would really help and reduce the amount of events to analyze.</p>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">Mitigation Steps</h2>
+<p>There are no direct mitigations against this as the process of this attack is a normal Windows server operation. However, some things can be done to reduce the risk:</p>
+<p>1- Restrict administrative privileges across the environment.</p>
+<p>2- Routinely audit administrative access and logins to domain controllers as this attack can only be performed on domain controllers.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Hunting for Golden Ticket Attacks<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Golden Ticket attack is an attack type that involves an attacker compromising a Kerberos Ticket Granting Ticket (TGT) for a Privileged user account like domain admins or krbtgt service. This TGT can be used to request a Service Ticket (ST) for any service on the network, effectively allowing the attacker to impersonate any user on the network, including privileged users such as administrators. The attack is called a "Golden Ticket" because it gives the attacker a golden ticket to access any resource on the network, without the need for a password.</p>
+<p>Attackers should gain domain administrator privilege in Active Directory to create a golden ticket. This ticket leaves attackers to access any computers, files, folders, and most importantly Domain Controllers (DC). Successful creation of this ticket will give the attacker complete access to your entire domain with an access time of 10 hours or can be expanded up to several years to stay in your domain controller and move laterally to discover more machines and infect them.</p>
+<p>Golden Ticket attacks can be difficult to detect, as they often involve valid credentials and appear to be normal, legitimate authentication events. To prevent Golden Ticket attacks, it is important to implement strong password policies, monitor for suspicious activity in the event logs, and ensure that all systems are up to date with the latest security patches.</p>
+<hr>
+<h2 id="section-6-h2-1" class="anchored">Attack</h2>
+<p>To perform Golden ticket attack, attackers would require NTLM hash of the kerberos service account. Tools like mimikatz can help us in dumping NTLM hashes from lsass.exe.</p>
+<p>Command:</p>
+<p>lsadump::lsa /inject /name:krbtgt</p>
+<p><img class="md-image" src="../../assets/media/23/23c79c099f00383c.webp" alt="" width="849" height="609" loading="lazy" decoding="async" data-full="../../assets/media/23/23c79c099f00383c.webp" data-caption=""></p>
+<p>The things marked in image are:</p>
+<ul>
+<li>
+<p>SID</p>
+</li>
+<li>
+<p>RID(user ID)</p>
+</li>
+<li>
+<p>NTLM hash</p>
+</li>
+</ul>
+<p>We would require all these things when crafting a golden ticket.</p>
+<p><img class="md-image" src="../../assets/media/8d/8d9a0c67ffcef3ce.webp" alt="" width="1444" height="295" loading="lazy" decoding="async" data-full="../../assets/media/8d/8d9a0c67ffcef3ce.webp" data-caption=""></p>
+<p><code>Command:</code>kerberos::golden /User:Administrator /domain:CYBERCONSULTING.org /sid:S-1-5-21-2612289411-4282575245-2512524665 /id:502 /krbtgt:2e3d7350dd8210ebe7f03ce2147d8786 /ptt</p>
+<p>Here, in the krbtgt field the NTLM hash is provided and in domain field domain name is provided. The ‘/ptt’ switch injects the ticket into our memory and now, the attacker has privileges of the krbtgt service, which has all the permissions in the active directory and is just like a domain admin account. Attackers can also save the ticket to the file for future use.</p>
+<p>Now, attackers can interact with any computer in the environment, even domain controllers and can get a shell with system privileges.</p>
+<p><img class="md-image" src="../../assets/media/e0/e05406b26b63d987.webp" alt="" width="642" height="276" loading="lazy" decoding="async" data-full="../../assets/media/e0/e05406b26b63d987.webp" data-caption=""></p>
+<p>Here, the attacker used a command called klist which will list all the active tickets in memory. Now, the cyberjunkie user which was just a normal domain user has domain admin privileges.</p>
+<p><img class="md-image" src="../../assets/media/37/37a2a6bd8b91b93b.webp" alt="" width="560" height="145" loading="lazy" decoding="async" data-full="../../assets/media/37/37a2a6bd8b91b93b.webp" data-caption=""></p>
+<p>Here, the attacker confirmed his/her privileges by connecting to the “C$” share on domain controller and can be seen that command was successful.</p>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">Detection</h2>
+<p>Detecting golden ticket attacks is quite hard because of its nature and the way it blends in the daily usage operations in the environment. Detecting this attack requires correlation between events.</p>
+<p>Let’s visit the events associated with this attack.</p>
+<p><img class="md-image" src="../../assets/media/bd/bddfd860daa6fcc5.webp" alt="" width="643" height="466" loading="lazy" decoding="async" data-full="../../assets/media/bd/bddfd860daa6fcc5.webp" data-caption=""></p>
+<p>We first see that the administrator user requested a service ticket for the service named “krbtgt”. Now, this is a very common occurrence as admin users' operations typically require interacting with different services including kerberos service (krbtgt). What makes this request a little bit benign is that the client address from where this request originated is not a domain controller but rather a normal workstation. Now, this event can also typically happen if a domain admin logins to a user workstation and performs some operations. This still pose a risk even though it is not common in real environments. This is why detecting this attack gets complex as it's prone to false positives but it still is worth a look.</p>
+<p>Now, another event that may be an indication for the golden ticket attack is Event ID 4624 which is when a user session successfully starts or in Windows Words (an account was successfully logged on). Now, this event is also recorded in thousands as it is also a part of how Windows and Active Directory works. We need to check these events carefully and correlate with Event ID 4769 which we just discussed.</p>
+<p><img class="md-image" src="../../assets/media/2b/2b64f2b860b29780.webp" alt="" width="669" height="478" loading="lazy" decoding="async" data-full="../../assets/media/2b/2b64f2b860b29780.webp" data-caption=""></p>
+<p>Here the key indicators that a golden ticket attack possibly occured are the blank value in Subject Account Domain. Again this is also very common in Windows logon/logoff events so we cannot just rely on this one indicator, we need to correlate the other factors too. Also logon type must be noted as mostly golden ticket attacks are done over network so logon type will be 3 which can greatly reduce the amount of events/logs when analysts use SIEM to query events.</p>
+<p>Next up, we should see the impersonation level, security ID, username of the account (which we used in mimikatz while crafting the golden ticket) and the account domain. Impersonation level would be delegation whereas in legit cases it would be impersonation. Here, we see that SID is of krbtgt account, not that of a user but the Account Name is Administrator. If in the account name there was name of Domain controller (Computer Account for e.g DC-01$) then it could have made sense but there is a mismatch here. Then, if you look at the Account Domain, it's a FQDN (Fully qualified Domain name which is CYBERCONSULTING.org) but it should be CYBERCONSULTING (just domain). The last thing we see is the source network address which is IP of the workstation. Correlating all these factors we can say that this was a golden ticket attack.</p>
+<p>Here's what a normal request should look like:</p>
+<p><img class="md-image" src="../../assets/media/af/af62c7c217ad10e4.webp" alt="" width="778" height="371" loading="lazy" decoding="async" data-full="../../assets/media/af/af62c7c217ad10e4.webp" data-caption=""></p>
+<p>Here, we see the user is administrator and security ID is also of administrator and not mismatched like above. Also the domain name is not FQDN but just a domain.</p>
+<p>Another great way to monitor and detect possible golden ticket attacks is by inspecting the tickets lifespan. By default a ticket in active directory is valid for only 10 hours, but as we did see earlier, mimikatz creates a ticket with a lifespan of 10 years. This can be done via running the command klist on the endpoint under suspicions or investigation.</p>
+<p><img class="md-image" src="../../assets/media/a4/a43ca24695cc6067.webp" alt="" width="737" height="262" loading="lazy" decoding="async" data-full="../../assets/media/a4/a43ca24695cc6067.webp" data-caption=""></p>
+<p>Detecting a golden ticket attack still remains a challenge because of the nature of the attack, and activities going on in the environment. Detecting this via log analysis still remains a challenge for SOC Analysts as there are too many factors involved so that's why security products like Microsoft advanced threat analytics uses AI and machine learning to detect such attacks and are recommended in production environments. However we can still greatly reduce our chances of detecting and hunting these attacks by providing more visibility and granularity by using Sysmon. Analysts can then corelate Sysmon logs with the event logs discussed to remove any chances of false positives or going down a rabbit hole. Tools like mimikatz, rubeus, etc. are commonly used and analysts can search Sysmon logs for malicious keywords like “golden”, "lsadump", "lsa", etc. and track the process creations, there are arguments to hunt for the usage of these malicious tools. We just discussed native event logs to get you an idea of how this attack works and to this date remains a challenge to confidently detect them.</p>
+<p>So to summarize:</p>
+<p>1- A krbtgt ticket is requested (Event ID 4769) from a machine that is not domain controller.</p>
+<p>2- In event ID 4624, security ID and account name must be related to each other, meaning the user administrator should have security ID of administrator. If not, then it might be indication of golden ticket attack.</p>
+<p>3- Logon type would be “3” which is network logon and this would be in most of the cases in the attack.</p>
+<p>4- The account domain name would be a fully qualified domain name and this might be indication of attack.</p>
+<p>5- A network address of a machine that's not a domain controller. This machine should then be investigated to confirm the attack suspicions.</p>
+<p>These all points must be correlated with each other in order to detect the attack.</p>
+<p><code>Note:</code>As there are many logon events going on a computer, you should look for Event ID 4769 and then Event ID 4624 followed by it.</p>
+<hr>
+<h2 id="section-6-h2-3" class="anchored">Mitigation Steps</h2>
+<p>1- This attack requires a krbtgt hash which is only accessible by privileged accounts. So the best mitigation is to restrict administrative rights in the environment as much as possible.</p>
+<p>2- The administrative account passwords must be changed routinely.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Hunting for NTLM Relay Attacks<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>NTLM relay is a type of attack that takes advantage of a weakness in the NTLM authentication protocol. It works by relaying authentication requests from one machine to another, essentially bypassing authentication requirements. The attacker acts as a relay between the client and the target system, relaying the authentication request and capturing the response.</p>
+<p>Once the attacker has captured the response, they can use it to impersonate the original client and gain access to the target system or resource. The attack is made possible because the NTLM protocol does not validate the authenticity of the relay machine, making it possible for an attacker to intercept and forward the request to a machine under their control.</p>
+<p>For this attack to be successful, SMB signing is needed to be disabled which is done by default on Windows. Attackers can discover the endpoints with SMB signing disabled by using tools like Nmap, Nessus, etc. Lets see this attack in action.</p>
+<hr>
+<h2 id="section-7-h2-1" class="anchored">Attack</h2>
+<p>Let's start by discovering endpoints with SMB signing disabled with Nmap.</p>
+<p>Command:</p>
+<p>nmap --script=smb2-security-mode.nse -p445 192.168.230.0/24</p>
+<p><img class="md-image" src="../../assets/media/5c/5cd81ba4fcff8dd1.webp" alt="" width="713" height="115" loading="lazy" decoding="async" data-full="../../assets/media/5c/5cd81ba4fcff8dd1.webp" data-caption=""></p>
+<p>Here a Nmap built in script is used which checks for smb signing and the whole network (running active directory) is scanned.</p>
+<p><img class="md-image" src="../../assets/media/ee/ee10464fb54a9517.webp" alt="" width="744" height="668" loading="lazy" decoding="async" data-full="../../assets/media/ee/ee10464fb54a9517.webp" data-caption=""></p>
+<p>Here, we can see that SMB signing is enabled for user workstations but it's not required meaning that our attack can still work because of it not being a REQUIREMENT. For the domain controller signing is enabled and required. It's important to note that these are default settings for both workstation and the Windows server.</p>
+<h4>The attack will go as follows:</h4>
+<p>1- A user (jon snow) at Workstation-02 (192.168.230.133) will issue a network connection (For e.g SMB file share) that is not the correct path. For example a file share path is “\192.168.230.100\Share” but the user types in an incorrect path, lets say “\192.168.230.100\Sare”. The user mistakenly forgot to add "h" in share which caused the whole file share to be wrong (non-existent). This happens very commonly in active directory environments as end users can cause a spelling mistake or incorrect IP address or workstation name etc. If such an event occurs active directory uses LLMNR protocol when DNS fails. There's a tool called “Responder” which acts as a LLMNR server acting as man in the middle and this the network requests go through the attackers server.</p>
+<p>2- The attacker knows that SMB signing is disabled on Workstation-01 (192.168.230.134) and will run another tool called “ntlmrelayx” which is part of “impacket framework”. What this will do is that when the above scenario occurs, the user (jonsnow) sends his hash for authentication to the attacker-controlled server (192.168.230.129) thinking that it's an LLMNR server. This hash is then used to authenticate to the destination endpoint (Workstation-01) which the attacker wants to target. Then hashes are dumped for the target endpoint.</p>
+<p>Now. let's start the actual part of our attack. There's a tool called “Responder” which acts as a man in the middle and can be used for the majority of network related attacks in active directory environments. Let’s run the Responder.</p>
+<p><img class="md-image" src="../../assets/media/4a/4aafa1f95f1d9f83.webp" alt="" width="608" height="521" loading="lazy" decoding="async" data-full="../../assets/media/4a/4aafa1f95f1d9f83.webp" data-caption=""></p>
+<p>Now, an attacker would have an active listener in the internal network. Now let’s run <code>ntlmrelayx</code>.</p>
+<p>Command:</p>
+<p>python3 ntlmrelayx.py -tf target.txt -smb2support</p>
+<p><img class="md-image" src="../../assets/media/31/3166ead12af723f1.webp" alt="" width="584" height="463" loading="lazy" decoding="async" data-full="../../assets/media/31/3166ead12af723f1.webp" data-caption=""></p>
+<p>Here the target.txt file contains the IP address of the endpoint which attacker wants to target. In our case it's WORKSTATION-01 which is used by user “cyberjunkie”.</p>
+<p>Now, let's assume that user jonsnow typed a wrong file share path to access from his WORKSTATION-02.</p>
+<p><img class="md-image" src="../../assets/media/02/02b0dae0e8f6b702.webp" alt="" width="663" height="208" loading="lazy" decoding="async" data-full="../../assets/media/02/02b0dae0e8f6b702.webp" data-caption=""></p>
+<p>Now, when this path is tried to be accessed, as it does not exist the whole ntlm relay attack occurs as explained above.</p>
+<p><img class="md-image" src="../../assets/media/c3/c315e189ce4c027c.webp" alt="" width="740" height="172" loading="lazy" decoding="async" data-full="../../assets/media/c3/c315e189ce4c027c.webp" data-caption=""></p>
+<p>And in ntlmrelayx output the Hashes from WORKSTATION-01 are dumped. The attacker only had access to WORKSTATION-02 (192.168.230.133), but by NTLM relay attack the attacker now has access to an entirely different workstation which is WORKSTATION-01(192.168.230.134). Now, attackers can perform lateral movement or try to escalate privileges.</p>
+<hr>
+<h2 id="section-7-h2-2" class="anchored">Detection</h2>
+<p>To detect NTLM relay attacks, we need to analyze security event logs from the target machine, not the domain controller logs we have been doing so far.</p>
+<p>The Event ID we are interested in is the one we have previously discussed too, Event ID 4624 which is for successful logon. Let’s visit event logs of WORKSTATION-01 which was targeted in this attack.</p>
+<p><img class="md-image" src="../../assets/media/ae/aee1736761963a4b.webp" alt="" width="816" height="517" loading="lazy" decoding="async" data-full="../../assets/media/ae/aee1736761963a4b.webp" data-caption=""></p>
+<p>The detection logic is simple but not efficient for manual analysis. In the relevant event, the IP Address is of our attacker machine but workstation name is correct, which is WORKSTATION-02. This is because logon was performed by attacker machine which was acting as a MITM, relayed the actual request on behalf of user “jonsnow” from WORKSTATION-02. The logon was not directly from WORKSTATION-02 but rather from attacker's machine running ntlmrelayx tool server.</p>
+<p>If a validation can be performed on workstation names and the IP addresses, to compare whether the IP address is that of the workstation in an event, NTLM relay attacks can be detected and hunted. This validation can be done in numerous ways and requires a list of IP-Hostnames pairs to cross reference. Some of recommendations to do this are:</p>
+<ul>
+<li>
+<p>When EDR agents transmit telemetry about endpoints network information, the hostname and IP address can be validated for comparison. Microsoft Defender for Endpoint periodically sends this information.</p>
+</li>
+<li>
+<p>Computers that are part of a domain are frequently authenticated. The hostname and IP address of the computer can be obtained from these events and matched with the NTLM logon events using automation scripts/techniques.</p>
+</li>
+</ul>
+<p>This method is also prone to false positives. If the environment uses load balancers or proxies, any authentication requests passing through devices would also be detected as IP-Hostname mismatch. These IPs/hostnames must be used in a whitelist to reduce risk of false positives.</p>
+<hr>
+<h2 id="section-7-h2-3" class="anchored">Mitigations</h2>
+<p>1- Enabling and making SMB signing a requirement on endpoints.</p>
+<p>2- Disable NTLM authentication in domain environments. Prefer Kerberos authentication over NTLM.</p>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Hunting AD Attacks Quiz<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/hunting-ad-attacks-quiz" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/hunting-ad-attacks-quiz" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">8 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction to Active Directory</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">What is Kerberos?</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Hunting AS-REP Roasting Attack</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Attack</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Detection</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Mitigation Steps</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Hunting for Kerberoasting Attacks</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Attack</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Detect</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">Mitigation Steps</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Hunting for LDAP Enumerations (Bloodhound_Sharphound)</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Attack</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Detection</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">Mitigation Steps</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Hunting for NTDS Database Dumping</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Attack</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Detect</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Mitigation Steps</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Hunting for Golden Ticket Attacks</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Attack</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Detection</a></li><li><a href="#section-6-h2-3" data-toc-link="section-6-h2-3">Mitigation Steps</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Hunting for NTLM Relay Attacks</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">Attack</a></li><li><a href="#section-7-h2-2" data-toc-link="section-7-h2-2">Detection</a></li><li><a href="#section-7-h2-3" data-toc-link="section-7-h2-3">Mitigations</a></li></ol></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Hunting AD Attacks Quiz</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../how-to-prepare-a-cyber-crisis-management-plan/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>How to Prepare a Cyber Crisis Management Plan</strong></a>
+  <a class="module-nav-link next" href="../hunting-the-remote-access-techniques/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Hunting the Remote Access Techniques</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

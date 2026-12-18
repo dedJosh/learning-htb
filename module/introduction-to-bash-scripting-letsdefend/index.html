@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Introduction to Bash Scripting (LetsDefend) · HTB Academy Library</title>
+<meta name="description" content="The Unix shell serves as an interface that allows users to interact with operating systems. This shell receives the user&#39;s commands and passes those commands to the operating system. Shell is both a scripting language…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Introduction to Bash Scripting (LetsDefend)</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=general">General</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Introduction to Bash Scripting (LetsDefend)</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-general" href="../../modules/?category=general">General</a><a class="badge cat-path" href="../../modules/?path=google-cybersecurity-certificate-preparation">Google Cybersecurity Certificate Preparation</a><a class="badge cat-path" href="../../modules/?path=programming-for-cybersecurity">Programming for Cybersecurity</a></div>
+    <h1>Introduction to Bash Scripting (LetsDefend)</h1>
+    <p class="module-summary">The Unix shell serves as an interface that allows users to interact with operating systems. This shell receives the user&#39;s commands and passes those commands to the operating system. Shell is both a scripting language…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>7 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±23 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>30 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>4.963 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="introduction-to-bash-scripting-letsdefend" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/introduction-to-bash-scripting-letsdefend.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction to Bash<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-1-h2-1" class="anchored">History Of Bash</h2>
+<p>The Unix shell serves as an interface that allows users to interact with operating systems. This shell receives the user's commands and passes those commands to the operating system. Shell is both a scripting language and a program capable of interpreting commands.</p>
+<p>The first Unix shell was developed by Stephen R. Bourne, one of the original creators of Unix, in 1979, and was therefore named Bourne Shell. The Bourne shell (<code>sh</code>) became the most widely used shell on Unix and Unix-like systems.</p>
+<p>In the mid-1980s, Brian Fox developed Bash (Bourne Again Shell) for the GNU project with the aim of replacing Bourne Shell. Bash is a shell that encompasses the features of Bourne Shell but also provides more advanced features and a user-friendly interface. Bash is used as the standard shell for many Unix-like systems, including Linux and macOS.</p>
+<p>The development of Bash continued with the fixing of various bugs as well as adding new features such as command line editing, shell job control, shell functions, and many more.</p>
+<p>We can say that Bash is the tool of choice by many system administrators and developers, as it proves the importance and flexibility of the shell and also makes it easy to write scripts. This has made Bash frequently used, especially in system administration and automated tasks.</p>
+<hr>
+<h2 id="section-1-h2-2" class="anchored">Cons and Pros</h2>
+<p>Because Bash was created in the UNIX systems, it has the inherent robustness and problem-solving abilities of that environment. Let's take a look at the strengths that characterize Bash:</p>
+<h4>Works Anywhere</h4>
+<p>You can find Bash almost anywhere. It works on Linux, Mac, and even Windows (thanks to the Windows Subsystem for Linux). In fact, there is a BASH in your car and on your TV at home, even if you don't see it. This means that the scripts you write will work on almost any platform.</p>
+<h4>Automation Capabilities</h4>
+<p>Bash is the number one method to automate tasks. It is a powerful tool which you can get repetitive tasks done. Using Bash's capabilities is a great way to save time and reduce errors.</p>
+<h4>Productivity</h4>
+<p>Thanks to Bash, you have the ability to combine complex commands and perform many tasks at once. This helps you to be more productive.</p>
+<h4>Integration Capability with Many Different Tools</h4>
+<p>Bash integrates with many Unix commands and tools perfectly. This allows you to perform more complex operations and use many different tools in the same script.</p>
+<p>We've seen Bash's strengths above. Unfortunately, it also has some weaknesses. Before listing them, let's point out that Bash is actually excellent as a system management tool, its disadvantages appear when compared to other modern scripting languages:</p>
+<h4>Complexity</h4>
+<p>Bash can be a bit complex, especially for beginners. Its syntax can be a bit odd and difficult to remember from time to time.</p>
+<p><code>Debugging:</code> Debugging Bash can be a bit of a hassle. Bash usually does not display the line number with error, and so this makes it difficult to find errors.</p>
+<h4>Performance</h4>
+<p>Bash is a bit slower in terms of performance compared to other languages. While this is not usually a problem, it may be from time to time when working with very large datasets or when you need to perform tasks very quickly.</p>
+<h4>Advanced Features</h4>
+<p>Bash does not have some advanced features that languages like Python or JavaScript offer. For instance, Bash lacks features like first-class functions, data structures, etc.</p>
+<p>To summarize, Bash is a great option in many cases, especially for tasks related to system administration and automation. However, other languages may be more suitable for certain situations and requirements.</p>
+<hr>
+<h2 id="section-1-h2-3" class="anchored">Terminology</h2>
+<p>In this section, let's explain some very basic concepts for those unfamiliar with the Unix world. These will make the later stages of the module more understandable.</p>
+<h4>Shell</h4>
+<p>Shell allows users to communicate with the operating system. Shell is a type of user interface and is usually text-based. Shells also feature a scripting language and allow users to save commands as a written script and run this script automatically later. Bash is one of the most popular Unix shells and often comes as the default shell on Linux and macOS.</p>
+<h4>Command Line (CLI)</h4>
+<p>The command line is an interface where users enter commands into the shell. It is usually accessed via a terminal or console application. Users tell the operating system what to do by typing text-based commands and pressing “Enter”.</p>
+<h4>Command</h4>
+<p>A command is an instruction given to the operating system to perform a certain action. For example, <code>ls</code> is a Unix command that lists files and directories in the current directory to the user. <code>cd</code> is another command and it changes the current working directory.</p>
+<h4>Script</h4>
+<p>A script is an automated set of commands. These commands are stored in a file and then interpreted and executed by the shell. Bash scripts are usually stored in files ending with the <code>.sh</code> extension and can contain a number of command and control structures (if-else constructs, loops, etc.).</p>
+<h4>Pipelining</h4>
+<p>Pipelining is the ability to use the output of one command as the input of another command. This is done with the <code>|</code> symbol. For example, the <code>ls | grep .txt</code> command passes the output of the <code>ls</code> command to the <code>grep</code> command and lists only files with the <code>.txt</code> extension.</p>
+<h4>Environment Variables</h4>
+<p>Environment variables allow the shell and the programs it runs to store and access certain values. For example, the <code>PATH</code> environment variable specifies which directories the shell will check for commands. These environment variables can be set system-wide or for a specific user.</p>
+<h4>STDIN, STDOUT ve STDERR</h4>
+<p>These terms refer to standard channels for the input and output of the shell and programs. STDIN usually represents input from the keyboard, STDOUT represents correct output and STDERR represents erroneous output.</p>
+<h4>Execution Permissions</h4>
+<p>On Unix-based systems, it determines whether a file or script is executable. These permissions can be changed with the <code>chmod</code> command.</p>
+<p>These terms are some of the basic concepts you will encounter in the Bash and general Unix world. Understanding them is an essential part of working effectively on a Unix-based system and writing Bash scripts.</p>
+<hr>
+<h2 id="section-1-h2-4" class="anchored">Hello World</h2>
+<p>Let's write a little bash script together:</p>
+<p>First, open a text editor. On Linux it can usually be <code>nano</code>, <code>vi</code> or <code>emacs</code>. On Windows you can use Notepad or another text editor. Basically, what we're going to do is create a text file with .sh extension</p>
+<p>Type the following two lines in the text editor:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"Hello World"</span>
+</code></pre></div><p>The <code>#!/bin/bash</code> line indicates that this script should be run in Bash.</p>
+<p>The <code>echo</code> command, on the other hand, prints text to the screen.</p>
+<p>Save this file as <code>hello_word.sh</code> .</p>
+<p>Now we have to make sure the script is executable. We can do this by running the following command in terminal:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">chmod +x hello_word.sh
+</code></pre></div><p>This command adds executable permissions to <code>hello_world.sh</code>.</p>
+<p>Finally, we can run our script:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">./hello_word.sh
+</code></pre></div><p>What do you see on the screen?</p>
+<p>We've made a basic example of creating and running a simple "Hello Word" script in Bash. This script is a great starting point for demonstrating the simplicity and ease of use of the Bash scripting language.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Setting up the Bash Environment<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Bash comes installed on almost all Linux, Unix, BSD, and MacOS platforms and is often the default shell application. Some of these systems (i.e. Kali Linux) default to ZSH etc. Although shell environments are used, all the packages you need to use bash are available in the system, and you can drop into bash shell by simply typing bash and pressing enter. We should also note that bash scripts will often run smoothly under shells like “zsh”, and etc.</p>
+<p>In Windows environments, bash is not included by default, but there are multiple ways to use bash on Windows operating systems. Let's take a look at them now:</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">WSL (Windows Subsystem for Linux)</h2>
+<p>Microsoft offers the Windows Subsystem for Linux feature on Windows 10 and later that lets users run Linux operating systems directly. This feature is one of the ways we can use Bash on Windows systems. In order to use this feature, there are a series of installation and settings that we need to configure.</p>
+<p>First, we need to open a PowerShell console with Administrator rights and run the following command and wait for the installation to complete:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">C:\&gt; wsl --install
+</code></pre></div><p><img class="md-image" src="../../assets/media/e9/e94f77cbd417f12d.webp" alt="" width="1596" height="544" loading="lazy" decoding="async" data-full="../../assets/media/e9/e94f77cbd417f12d.webp" data-caption=""></p>
+<p>After the installation is complete, you can access your Linux environment by locating the Ubuntu application from the Start menu and running it. However, in some cases, you are likely to receive an error message like the one below.</p>
+<p><img class="md-image" src="../../assets/media/e3/e3dab23057b2f9c2.webp" alt="" width="1600" height="264" loading="lazy" decoding="async" data-full="../../assets/media/e3/e3dab23057b2f9c2.webp" data-caption=""></p>
+<p>If you are getting this error message, you can try two things. First to find and activate the "Virtualization Support" option in your computer's BIOS settings. If your problem is not solved even after doing this, you can restart your computer after running the following commands:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">C:\&gt; DISM /Online /Enable-Feature /All /FeatureName:Microsoft-Hyper-V
+</code></pre></div><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">C:\&gt; bcdedit /set hypervisorlaunchtype auto
+</code></pre></div><p><img class="md-image" src="../../assets/media/5e/5ed6d21283a6d527.webp" alt="" width="1600" height="662" loading="lazy" decoding="async" data-full="../../assets/media/5e/5ed6d21283a6d527.webp" data-caption=""></p>
+<p>If everything went well and your Ubuntu System started working fine on WSL, it will ask us to define a username and password before it starts the bash console.</p>
+<p><img class="md-image" src="../../assets/media/bb/bb44f930e83fd189.webp" alt="" width="1600" height="885" loading="lazy" decoding="async" data-full="../../assets/media/bb/bb44f930e83fd189.webp" data-caption=""></p>
+<p>We need to make a file system related reminder. Ubuntu WSL runs on its own virtual file system. It mounts the file systems of your Windows under the /mnt/ directory. So, if you want to view the files and directories on the C:/ disk of your Windows system, you need to run the ls /mnt/c command. This is an important case you should consider while writing and running your scripts.</p>
+<p><img class="md-image" src="../../assets/media/46/460f8104a2b5a7b3.webp" alt="" width="1600" height="329" loading="lazy" decoding="async" data-full="../../assets/media/46/460f8104a2b5a7b3.webp" data-caption=""></p>
+<p>On Windows, to access your home directory in Ubuntu WSL environment, you should use <code>explorer.exe .</code> (note the dot at the end) in your home directory and press enter.</p>
+<p><img class="md-image" src="../../assets/media/b9/b9912457173f5459.webp" alt="" width="1600" height="741" loading="lazy" decoding="async" data-full="../../assets/media/b9/b9912457173f5459.webp" data-caption=""></p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">CygWIN</h2>
+<p>Cygwin is a software package designed to provide a POSIX compliant environment on Windows operating systems. POSIX is a set of standards that define how an operating system should work, and most Unix and Unix-like systems (Linux, BSD, etc.) follow these standards.</p>
+<p>Cygwin includes a library (cygwin1.dll) that translates POSIX APIs to Windows APIs, and many GNU and open-source applications which make these applications can run natively on Windows.</p>
+<p>Many Unix/Linux commands and services (for example, bash shell, ssh, tar, awk, make, grep, and more) become available on Windows with Cygwin. You can also compile and run Unix/Linux programs on Windows with Cygwin.</p>
+<p>To explain how Cygwin works in details; Cygwin is a tool that allows Unix/Linux applications that know how to perform Unix/Linux operating system calls (for example, opening a file or creating a process), and these applications convert these to a format that Windows understands.</p>
+<p>This makes the application feel "as if" it is running in a Unix/Linux environment. However, this type of conversion may not always be perfect and can sometimes cause applications to behave in unexpected ways.</p>
+<p>To install Cygwin, you need to download and run setup-x86.exe (for 32-bit systems) or setup-x86_64.exe (for 64-bit systems) from the Cygwin website ( <a href="https://www.cygwin.com" target="_blank" rel="noopener noreferrer">https://www.cygwin.com</a> ). During the installation, you can choose which packages to install. For the bash shell and some basic tools, the default options are usually sufficient. After the installation is complete, you can start Cygwin and use the bash shell.</p>
+<p>Now let's take a look at the installation steps:</p>
+<p><img class="md-image" src="../../assets/media/89/89cc4f9a37f4d4c0.webp" alt="" width="1054" height="744" loading="lazy" decoding="async" data-full="../../assets/media/89/89cc4f9a37f4d4c0.webp" data-caption=""></p>
+<p>After the welcome screen, we’ll see the options on how to download the files and how to install them. We can proceed with the default option.</p>
+<p><img class="md-image" src="../../assets/media/dd/dd0b4a22c2e2b093.webp" alt="" width="1054" height="744" loading="lazy" decoding="async" data-full="../../assets/media/dd/dd0b4a22c2e2b093.webp" data-caption=""></p>
+<p>In the next step, we need to select where to install CygWIN. We recommend leaving it as default.</p>
+<p><img class="md-image" src="../../assets/media/fc/fcacd52854c2fc23.webp" alt="" width="1054" height="744" loading="lazy" decoding="async" data-full="../../assets/media/fc/fcacd52854c2fc23.webp" data-caption=""></p>
+<p>In the next step, we need to select the “Local Package Directory” settings. This’ll be the directory where the packages will be downloaded. It is important for your security that you select a directory where only your account can access will provide you with security. If you don't need anything different, you can also leave this as default:</p>
+<p><img class="md-image" src="../../assets/media/8d/8d460b0e6357ab8c.webp" alt="" width="1054" height="744" loading="lazy" decoding="async" data-full="../../assets/media/8d/8d460b0e6357ab8c.webp" data-caption=""></p>
+<p>In the next step, we need to select where we want to download the packages from. You can pretty much select any download sites in the options but in cases where your connection is slow, you may need choose a mirror within your own country. Or if you have restricted access to some countries, you can choose a mirror from a non-restricted country, usually just click on any of them:</p>
+<p><img class="md-image" src="../../assets/media/3a/3ac259c96cbbb4f9.webp" alt="" width="1054" height="744" loading="lazy" decoding="async" data-full="../../assets/media/3a/3ac259c96cbbb4f9.webp" data-caption=""></p>
+<p>In the next step, you need to select the applications and packages you want to use with CygWIN. Here, we have selected the current versions of <code>Bash</code> related packages under <code>Shells</code> . But keep it in mind that we will need many more packages for a comfortable workspace.</p>
+<p><img class="md-image" src="../../assets/media/f1/f170080fb5f90812.webp" alt="" width="1600" height="1612" loading="lazy" decoding="async" data-full="../../assets/media/f1/f170080fb5f90812.webp" data-caption=""></p>
+<p>And now, the installation can begin:</p>
+<p><img class="md-image" src="../../assets/media/ad/ad4c4b11564cc4b4.webp" alt="" width="1056" height="748" loading="lazy" decoding="async" data-full="../../assets/media/ad/ad4c4b11564cc4b4.webp" data-caption=""></p>
+<p>When the installation process is complete, you can access your shell by clicking one of the <code>Cygwin64 Terminal</code> icons placed on your desktop and start menu.</p>
+<p><img class="md-image" src="../../assets/media/e2/e204b2cdce048c45.webp" alt="" width="631" height="465" loading="lazy" decoding="async" data-full="../../assets/media/e2/e204b2cdce048c45.webp" data-caption=""></p>
+<p>As you can see, it is possible to use Bash on Windows systems as well. It takes some time to get used to it to be able to use it effectively, but considering its capabilities, it's well worth it.</p>
+<p>Now let's go ahead and see what we can do with Bash.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Basics of Bash Scripting<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In this section, we will see the basic concepts we need to know in order to write Bash scripts and how to use them.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Variables</h2>
+<p>As in all programming/scripting languages, the use of variables is critical in Bash. You can think of variables simply as containers where we store some data for later use. In Bash, we can handle variables under two different headings:</p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Normal Variables</h2>
+<p>Defining a variable in Bash is pretty straightforward. All you have to do is specify the variable name and assign a value with an equal sign (=). For example:</p>
+<p>In this example, we created a variable named <code>our_variable</code> and assigned the value "Hello World" to it.</p>
+<p>To use the value of a variable, we put a dollar sign (<code>$</code>) in front of the variable name:</p>
+<p>This command prints the value of <code>our_variable</code> i.e., "Hello World".</p>
+<p><img class="md-image" src="../../assets/media/09/09611059c085a922.webp" alt="" width="1362" height="382" loading="lazy" decoding="async" data-full="../../assets/media/09/09611059c085a922.webp" data-caption=""></p>
+<p>Note that this definition is valid throughout the console session we are working on. We cannot access the value of this variable when we open a new console.</p>
+<p>If we want to define a variable that can be accessed from anywhere during a user's session, we need to use environmental variables.</p>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">Environmental Variables</h2>
+<p>Environmental variables are variables that exist throughout a particular shell session and usually contain system information, user settings, or information needed for programs to run.</p>
+<p>The names of environmental variables are usually capitalized, although not required. For example, the <code>PATH</code> environment variable specifies which directories the shell should check to look for commands.</p>
+<p>To read an environmental variable, we put a dollar sign (<code>$</code>) like a regular variable:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">echo $PATH
+</code></pre></div><p>This command prints the value of the <code>PATH</code> environmental variable to the screen.</p>
+<p>To create or modify an environmental variable, we use the <code>export</code> command:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">export NEW_VARIABLE="Hello World, Again…"
+</code></pre></div><p>In this example, we created an environmental variable named <code>NEW_VARIABLE</code> and assigned it the value "Hello World, Again...". This environment variable will be available throughout the current shell session and can be read by other programs.</p>
+<p>Variables and environment variables are some of the most important concepts in Bash scripts and they make Bash scripts dynamic and interactive.</p>
+<p><img class="md-image" src="../../assets/media/1b/1b6e0c1a9073b449.webp" alt="" width="1600" height="860" loading="lazy" decoding="async" data-full="../../assets/media/1b/1b6e0c1a9073b449.webp" data-caption=""></p>
+<p>As you can see in the example in the screenshot, it is also possible to see a list of all valid environmental variables in our active session with the "env" command in the Linux command line.</p>
+<hr>
+<h2 id="section-3-h2-4" class="anchored">Scope in variables</h2>
+<p>The variables we use within a Bash script have scopes. These are “Local” and “Global” scopes.</p>
+<p>“Global Variables” are variables that can be accessed from anywhere within a script.</p>
+<p>“Local Variables” are variables valid only within the “Function” in which they are used.</p>
+<p>In the future, we will refer to this subject again when we cover the “Functions” subject.</p>
+<hr>
+<h2 id="section-3-h2-5" class="anchored">Control Structures</h2>
+<p>Bash is a very useful tool for automating our tasks. However, there are times when we want to be able to do more than just do everything on a one-way, fixed path. This is where control structures come into play!</p>
+<p>Control structures allow our script to follow different paths for different conditions. Let's say you want to check if a file exists. Here you can use the "if" control structure. The "if" constructs in Bash work just like any other programming language. If a certain condition is true, it executes a certain block of code.</p>
+<p>Loops are also part of control structures. Let's say you want to list all files in a directory and do a specific action for each one. You can use the "for" loop here. This repeatedly runs a given block of code on an array element.</p>
+<p>Control structures which make our scripts smarter and more flexible bring out the real power in Bash scripts. They also allow us to automate more complex processes. So, control structures in Bash allow us to do things not only faster, but also smarter!</p>
+<p>Now, let's examine the control structures in Bash one by one:</p>
+<hr>
+<h2 id="section-3-h2-6" class="anchored">“if-else-if” Structure</h2>
+<p>This build checks whether a certain condition is true and runs different commands accordingly.</p>
+<p>For example, in this example, it asks the user to enter a number, assigns the user-entered value to a variable, and then checks whether the value of this variable:</p>
+<ul>
+<li>
+<p>is greater than 10,</p>
+</li>
+<li>
+<p>is equal to 10, or,</p>
+</li>
+<li>
+<p>is less than 10.</p>
+</li>
+</ul>
+<p>Note that we're not yet checking if the value from the user is an integer or not here.</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"Please Input Number:"</span>
+<span class="hljs-built_in">read</span> variable_number
+
+<span class="hljs-keyword">if</span> [ <span class="hljs-string">"<span class="hljs-variable">$variable_number</span>"</span> <span class="hljs-attr">-gt</span> <span class="hljs-string">"10"</span> ]
+<span class="hljs-keyword">then</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"The number you entered is GREATER THAN 10"</span>
+<span class="hljs-keyword">elif</span> [ <span class="hljs-string">"<span class="hljs-variable">$variable_number</span>"</span> <span class="hljs-attr">-eq</span> <span class="hljs-string">"10"</span> ]
+<span class="hljs-keyword">then</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"The number you entered is EQUAL TO 10"</span>
+<span class="hljs-keyword">else</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"The number you entered is LESS THAN 10"</span>
+<span class="hljs-keyword">fi</span>
+</code></pre></div><p><img class="md-image" src="../../assets/media/97/9733bbb56a11909c.webp" alt="" width="1600" height="635" loading="lazy" decoding="async" data-full="../../assets/media/97/9733bbb56a11909c.webp" data-caption=""></p>
+<p>In the example above, we used the comparison operators "If Equal", "If Greater", and "If Less Than". The table below lists all the standard comparison operators you can use in Bash. You should pay special attention to the different ways of checking for equality for data types "String" and "Integer":</p>
+<p><img class="md-image" src="../../assets/media/30/30780cd3410b24f5.webp" alt="" width="579" height="394" loading="lazy" decoding="async" data-full="../../assets/media/30/30780cd3410b24f5.webp" data-caption=""></p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Loops<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-4-h2-1" class="anchored">“For” Loop</h2>
+<p>This loop executes certain commands on an array of elements. For example:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+<span class="hljs-keyword">for</span> count_variable <span class="hljs-keyword">in</span> 1 2 3 4 5
+<span class="hljs-keyword">do</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"Current Value: <span class="hljs-variable">$count_variable</span>"</span>
+<span class="hljs-keyword">done</span>
+</code></pre></div><p>In this example, we created a loop through the numbers 1 to 5 and print the value for each one.</p>
+<p><img class="md-image" src="../../assets/media/1d/1da1d56164e1026d.webp" alt="" width="1600" height="293" loading="lazy" decoding="async" data-full="../../assets/media/1d/1da1d56164e1026d.webp" data-caption=""></p>
+<p>“For” structure of the Bash scripting doesn't just use the integer arrays we used in this example. For “for loop”, we can use strings, files and directories on the filesystem, or the output of any command as a string.</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+<span class="hljs-keyword">for</span> count_variable <span class="hljs-keyword">in</span> 1 2 3 4 5
+<span class="hljs-keyword">do</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"Current Value: <span class="hljs-variable">$count_variable</span>"</span>
+<span class="hljs-keyword">done</span>
+
+<span class="hljs-keyword">for</span> string_variable <span class="hljs-keyword">in</span> Torvalds Stallman Raymond Linux Bash
+<span class="hljs-keyword">do</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"<span class="hljs-variable">$string_variable</span> is Great"</span>
+<span class="hljs-keyword">done</span>
+
+<span class="hljs-keyword">for</span> filesystem_variable <span class="hljs-keyword">in</span> /home/letsdefend/ex*
+<span class="hljs-keyword">do</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"Example File: <span class="hljs-variable">$filesystem_variable</span>"</span>
+<span class="hljs-keyword">done</span>
+
+<span class="hljs-keyword">for</span> output_variable <span class="hljs-keyword">in</span> $(<span class="hljs-built_in">cut</span> <span class="hljs-attr">-d</span>: <span class="hljs-attr">-f1</span> /etc/passwd)
+<span class="hljs-keyword">do</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"User in Passwd File: <span class="hljs-variable">$output_variable</span>"</span>
+<span class="hljs-keyword">done</span>
+</code></pre></div><p>Now let's look at the output of this script:</p>
+<p><img class="md-image" src="../../assets/media/38/389f5d35336b86d6.webp" alt="" width="1600" height="730" loading="lazy" decoding="async" data-full="../../assets/media/38/389f5d35336b86d6.webp" data-caption=""></p>
+<p>As you can see in this example, you can easily interact with the operating system from within Bash scripts.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">“While” Loop</h2>
+<p>“While” loop runs certain commands as long as a certain condition is true. For example:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+our_variable=1
+<span class="hljs-keyword">while</span> [ <span class="hljs-variable">$our_variable</span> <span class="hljs-attr">-le</span> 5 ]
+<span class="hljs-keyword">do</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"Value: <span class="hljs-variable">$our_variable</span>"</span>
+    ((our_variable++))
+<span class="hljs-keyword">done</span>
+</code></pre></div><p>In this example, we created a loop as long as the value of the variable is less than or equal to 5. Then, in the "While" loop we started, we print the value to the screen in each loop and increase the value of our variable by 1. And here is the result:</p>
+<p><img class="md-image" src="../../assets/media/c8/c882fa51cabcfe16.webp" alt="" width="1600" height="297" loading="lazy" decoding="async" data-full="../../assets/media/c8/c882fa51cabcfe16.webp" data-caption=""></p>
+<p>In the example above, we did only a numerical check with "While" and we can do even more.</p>
+<p>In the example below:</p>
+<ul>
+<li>
+<p>First, we specify a “requested_value” (“Yes”)</p>
+</li>
+<li>
+<p>Next, we start a loop that will continue as long as the "requested_value" value is "Yes".</p>
+</li>
+<li>
+<p>We request an input from the user for each round of the loop.</p>
+</li>
+<li>
+<p>The loop continues until the user provides an input other than "Yes"</p>
+</li>
+</ul>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+requested_value=<span class="hljs-string">"Yes"</span>
+<span class="hljs-keyword">while</span> [ <span class="hljs-string">"<span class="hljs-variable">$requested_value</span>"</span> = <span class="hljs-string">"Yes"</span> ]
+<span class="hljs-keyword">do</span>
+   <span class="hljs-built_in">echo</span> <span class="hljs-string">"While is working..."</span>
+   <span class="hljs-built_in">echo</span> <span class="hljs-string">"Do you want to continue? (Yes/No)"</span>
+   <span class="hljs-built_in">read</span> requested_value
+<span class="hljs-keyword">done</span>
+</code></pre></div><p><img class="md-image" src="../../assets/media/7d/7dd89683f057b7c6.webp" alt="" width="1600" height="541" loading="lazy" decoding="async" data-full="../../assets/media/7d/7dd89683f057b7c6.webp" data-caption=""></p>
+<p>Let's do another example. For this example, let's create a loop that continues unless there is a file named "test.txt" under the "/tmp" directory:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+<span class="hljs-keyword">while</span> [ ! <span class="hljs-attr">-f</span> /tmp/test.txt ]
+<span class="hljs-keyword">do</span>
+   <span class="hljs-built_in">echo</span> <span class="hljs-string">"Loop Working..."</span>
+   <span class="hljs-built_in">sleep</span> 10
+<span class="hljs-keyword">done</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"File Found, Done."</span>
+</code></pre></div><p>When we run the script, the loop continues until we create the "test.txt" file in the "/tmp" directory and ends when we create the file:</p>
+<p><img class="md-image" src="../../assets/media/db/dbd4e3537a4e0b0b.webp" alt="" width="1600" height="523" loading="lazy" decoding="async" data-full="../../assets/media/db/dbd4e3537a4e0b0b.webp" data-caption=""></p>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">“Case” Structure</h2>
+<p>Now let's examine another control structure, the "case".</p>
+<p>“Case” allows us to perform different operations according to the different values that a variable can take.</p>
+<p>It is particularly useful in different circumstances, when we need to branch into different subroutines.</p>
+<p>Note that we mark every case with a “*” that does not meet the conditions we set in the example below.</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"Please input value"</span>
+<span class="hljs-built_in">read</span> our_variable
+
+<span class="hljs-keyword">case</span> <span class="hljs-variable">$our_variable</span> <span class="hljs-keyword">in</span>
+    1 )
+        <span class="hljs-built_in">echo</span> <span class="hljs-string">"our_variable value is Equal To 1"</span>
+        ;;
+    2 )
+        <span class="hljs-built_in">echo</span> <span class="hljs-string">"our_variable value is Equal To 2"</span>
+        ;;
+    * )
+        <span class="hljs-built_in">echo</span> <span class="hljs-string">"our_variable value is NOT Equal To 1 or 2"</span>
+        ;;
+<span class="hljs-keyword">esac</span>
+</code></pre></div><p>In this example, we check if the value of the variable is equal to 1 or 2, and display different messages accordingly:</p>
+<p><img class="md-image" src="../../assets/media/55/55d9eb87b3728c6d.webp" alt="" width="1600" height="603" loading="lazy" decoding="async" data-full="../../assets/media/55/55d9eb87b3728c6d.webp" data-caption=""></p>
+<p>These structures are the basic control structures of the Bash scripting language and allow you to perform a wide variety of logical operations within a Bash script.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Functions<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In the Bash scripting language, functions represent the name of a block of code that performs a specific function. Thanks to their versatile capabilities, functions help us organize our scripts, reuse our code, and generally make our lives easier.</p>
+<p>When we need to repeat an action multiple times, we can put it in a function and call it in anywhere in our script. This way, we don't have to write the same code over and over, which makes our code cleaner and more manageable. More importantly, when we need to make a change, we only need to make it in one place, in the function itself.</p>
+<p>Bash functions can take parameters and output them. In this way, they allow us to perform a certain action based on a certain input or use the result of an action elsewhere.</p>
+<p>A Bash function can be defined as follows:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-function"><span class="hljs-title">function_name</span></span>() {
+    Commands
+}
+</code></pre></div><p>For example, we could create a "hello" function and have it take a name parameter:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-function"><span class="hljs-title">hello</span></span>() {
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"Hello, <span class="hljs-variable">$1</span>!"</span>
+}
+</code></pre></div><p>To call this function, we can do as follows:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">Hello "Bash"
+</code></pre></div><p><img class="md-image" src="../../assets/media/a9/a9288053861186e6.webp" alt="" width="1600" height="453" loading="lazy" decoding="async" data-full="../../assets/media/a9/a9288053861186e6.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/ce/ce4ca00435977b6f.webp" alt="" width="1600" height="275" loading="lazy" decoding="async" data-full="../../assets/media/ce/ce4ca00435977b6f.webp" data-caption=""></p>
+<p>As you can imagine, you can create any number of functions in a script and call them whenever you want. It is even possible to call a function from within another function. Below is an example of this.</p>
+<ul>
+<li>
+<p>First, we define the “add” function. This function adds the two values sent to itself and returns the result.</p>
+</li>
+<li>
+<p>Then, we define the "multiply" function. This function multiplies the two values sent to itself and returns the result.</p>
+</li>
+<li>
+<p>Finally, we define the "calculate" function. This function, on the other hand, sends the values sent to itself to both the "add" and "multiply" functions and writes the results to the screen.</p>
+</li>
+</ul>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+<span class="hljs-comment"># A function that adds two numbers</span>
+<span class="hljs-function"><span class="hljs-title">add</span></span>() {
+    <span class="hljs-built_in">local</span> result=$(( <span class="hljs-variable">$1</span> + <span class="hljs-variable">$2</span> ))
+    <span class="hljs-built_in">echo</span> <span class="hljs-variable">$result</span>
+}
+
+<span class="hljs-comment"># A function that multiplies two numbers</span>
+<span class="hljs-function"><span class="hljs-title">multiply</span></span>() {
+    <span class="hljs-built_in">local</span> result=$(( <span class="hljs-variable">$1</span> * <span class="hljs-variable">$2</span> ))
+    <span class="hljs-built_in">echo</span> <span class="hljs-variable">$result</span>
+}
+
+<span class="hljs-comment"># A function that uses both add and multiply functions</span>
+<span class="hljs-function"><span class="hljs-title">calculate</span></span>() {
+    <span class="hljs-built_in">local</span> <span class="hljs-built_in">sum</span>=$(add <span class="hljs-variable">$1</span> <span class="hljs-variable">$2</span>)
+    <span class="hljs-built_in">local</span> product=$(multiply <span class="hljs-variable">$1</span> <span class="hljs-variable">$2</span>)
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"The sum of <span class="hljs-variable">$1</span> and <span class="hljs-variable">$2</span> is <span class="hljs-variable">$sum</span>."</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"The product of <span class="hljs-variable">$1</span> and <span class="hljs-variable">$2</span> is <span class="hljs-variable">$product</span>."</span>
+}
+
+<span class="hljs-comment"># Call the calculate function</span>
+calculate 5 3
+</code></pre></div><p>In the example code above, did you notice something?</p>
+<p>You've seen the term "local" for the first time. Those of you who are careful have noticed right away that it is related with the "local" and "global" variables we talked about in "Variables".</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+<span class="hljs-comment"># Global variable</span>
+greeting=<span class="hljs-string">"Hello, World!"</span>
+
+<span class="hljs-keyword">function</span> displayGreeting {
+    <span class="hljs-comment"># Local variable</span>
+    <span class="hljs-built_in">local</span> greeting=<span class="hljs-string">"Hello, User!"</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-variable">$greeting</span> <span class="hljs-comment"># This will print "Hello, User!" because local variable takes precedence in this scope</span>
+}
+
+<span class="hljs-comment"># Call the function</span>
+displayGreeting
+
+<span class="hljs-comment"># Print the global variable</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-variable">$greeting</span> <span class="hljs-comment"># This will print "Hello, World!" because the scope here has only access to the global variable</span>
+</code></pre></div><p>First, we create a global variable called 'greeting'. This variable can be accessed from anywhere - inside or outside any function. We assign the "Hello, World!" value to this variable. So whenever we say 'greeting', we will receive the "Hello, World!" output.</p>
+<p>Then we create a function called 'displayGreeting'. Inside this function, we create another variable called 'greeting'. But this time, we define the variable with the 'local' keyword, which means it is valid only inside this function, not outside of this function. We assign the "Hello, User!" value to this local 'greeting'.</p>
+<p>So what happens when we call the 'displayGreeting' function? The 'echo $greeting' code inside the function runs and says "Hello, User!" he greets us. Because the local variable inside the function rises above the global variable with the same name.</p>
+<p>After calling the function, we say 'echo $greeting' once again. This time, however, we receive the "Hello, World!" greeting as the 'greeting' variable is global and the scope of the local version is just the 'displayGreeting' function, so it takes the value of the global version:</p>
+<p><img class="md-image" src="../../assets/media/26/26f2914ff57a1e74.webp" alt="" width="1600" height="223" loading="lazy" decoding="async" data-full="../../assets/media/26/26f2914ff57a1e74.webp" data-caption=""></p>
+<p>To summarize, functions are extremely useful tools in the Bash scripting language. We can write more effective, efficient and organized scripts with the help of functions.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Error Handling<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>As in all programming/scripting languages, error management is very important in Bash scripting and should never be ignored.</p>
+<p>Good error handling helps your script better handle unexpected situations, which increases its overall reliability. You want your script to run properly, not when everything is going well, but also when errors and unexpected situations occur.</p>
+<p>If your script generates helpful error messages in the event of an error, it's easier to identify where and why errors occur. This can greatly facilitate debugging especially large and complex scripts.</p>
+<p>It definitely creates a better user experience for the end users if your script handles errors properly and provides helpful error messages. Error messages can help the user understand what went wrong and possibly what to do.</p>
+<p>In some cases, errors may lead to security vulnerabilities. For example, your script may run in unpredictable or undesirable ways and produce unwanted results if it is trying to read a file when a proper file is not available and if your script is not able to exit properly in case of an error.</p>
+<p>An unexpected error can stop or slow down automated business processes. This can affect large number of users and business processes, especially in large-scale systems or environment. For this reason, it is very important to effectively manage errors to ensure the business continuity.</p>
+<hr>
+<h2 id="section-6-h2-1" class="anchored">Error Catching</h2>
+<p>In the Bash scripting, you can use the <code>$?</code> variable to check the status of your script and catch errors. This variable stores the exit status of the last command executed. Generally, <code>0</code> represents a successful exit, while any value other than “0” indicates an error condition.</p>
+<p>As an example, let's consider a script that tries to delete a file. If you try to delete the file without checking whether it exists, this may generate an error condition. We can use the variable <code>$?</code> to control this situation:</p>
+<h4>#!/bin/bash</h4>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+<span class="hljs-built_in">rm</span> some_file.txt
+<span class="hljs-keyword">if</span> [ $? <span class="hljs-attr">-ne</span> 0 ]; <span class="hljs-keyword">then</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"Failed to delete the file"</span>
+    <span class="hljs-built_in">exit</span> 1
+<span class="hljs-keyword">fi</span>
+</code></pre></div><p><img class="md-image" src="../../assets/media/32/3210686310d26867.webp" alt="" width="1600" height="223" loading="lazy" decoding="async" data-full="../../assets/media/32/3210686310d26867.webp" data-caption=""></p>
+<p>Some of you may wonder why you need this in the script as we already get an error message when the script is run. The answer is simple. We may not notice the “rm: cannot remove 'some_file.txt': No such file or directory” message that the operating system displays on the screen in our script and control the flow of our program accordingly. But we can easily notice that an error has occurred when we check the script for errors. For example, in the code below, we create the file if there is none exists:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+<span class="hljs-built_in">rm</span> some_file.txt
+<span class="hljs-keyword">if</span> [ $? <span class="hljs-attr">-ne</span> 0 ]; <span class="hljs-keyword">then</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"Failed to delete the file because it does not exist, creating the file now..."</span>
+    <span class="hljs-built_in">touch</span> some_file.txt
+<span class="hljs-keyword">fi</span>
+</code></pre></div><hr>
+<h2 id="section-6-h2-2" class="anchored">Debugging</h2>
+<p>There are several ways to debug in the Bash scripting. The simplest way is to add <code>echo</code> commands to the highlights of your script. This way you can see at what point the script is and which variables have which values. However, this method may cause to lose the control easily in complex scripts.</p>
+<p>Instead, you can use the debug mode of the Bash scripting. You can start bash in debug mode using the <code>-x</code> parameter:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+<span class="hljs-built_in">set</span> <span class="hljs-attr">-x</span> <span class="hljs-comment"># turn on trace mode</span>
+
+<span class="hljs-comment"># some operations</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"This is a test"</span>
+var=<span class="hljs-string">"Hello, World!"</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-variable">$var</span>
+
+<span class="hljs-built_in">set</span> +x <span class="hljs-comment"># turn off trace mode</span>
+</code></pre></div><p>In this mode, the Bash prints each command to the screen and moves to the next line after the command is executed. This allows you to follow what the script is doing and identify where the errors occur step-by-step.</p>
+<p><img class="md-image" src="../../assets/media/8f/8fd952597d737a80.webp" alt="" width="1600" height="331" loading="lazy" decoding="async" data-full="../../assets/media/8f/8fd952597d737a80.webp" data-caption=""></p>
+<p>Another debugging method is to use set -e (or bash -e). set -e (or bash -e) causes the script to stop when the return value of any command in the Bash script is non-zero (it means if the script fails). This is helpful to prevent the uncontrolled spread of bugs. Under normal circumstances, if an error occurs in any line while executing a script, Bash continues from the next line. “-e” is a life-saving option in cases where it is not wanted for the script to continue despite the error.</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+<span class="hljs-built_in">set</span> <span class="hljs-attr">-e</span>  <span class="hljs-comment"># stop script execution on failure</span>
+
+<span class="hljs-comment"># This command will succeed</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"This command will succeed"</span>
+var=<span class="hljs-string">"Hello, World!"</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-variable">$var</span>
+
+<span class="hljs-comment"># This command will fail (assuming file_does_not_exist.txt does not exist)</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"Trying to display the contents of a file that does not exist..."</span>
+<span class="hljs-built_in">cat</span> file_does_not_exist.txt
+
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"This message will not be printed because the script already exited"</span>
+</code></pre></div><p>As you can see, the script exits before the last line since we are using "-e":</p>
+<p><img class="md-image" src="../../assets/media/4b/4b341004fc31becf.webp" alt="" width="1600" height="331" loading="lazy" decoding="async" data-full="../../assets/media/4b/4b341004fc31becf.webp" data-caption=""></p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Introduction to Bash Scripting<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/introduction-to-bash-scripting" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/introduction-to-bash-scripting" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">7 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction to Bash</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">History Of Bash</a></li><li><a href="#section-1-h2-2" data-toc-link="section-1-h2-2">Cons and Pros</a></li><li><a href="#section-1-h2-3" data-toc-link="section-1-h2-3">Terminology</a></li><li><a href="#section-1-h2-4" data-toc-link="section-1-h2-4">Hello World</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Setting up the Bash Environment</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">WSL (Windows Subsystem for Linux)</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">CygWIN</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Basics of Bash Scripting</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Variables</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Normal Variables</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">Environmental Variables</a></li><li><a href="#section-3-h2-4" data-toc-link="section-3-h2-4">Scope in variables</a></li><li><a href="#section-3-h2-5" data-toc-link="section-3-h2-5">Control Structures</a></li><li><a href="#section-3-h2-6" data-toc-link="section-3-h2-6">“if-else-if” Structure</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Loops</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">“For” Loop</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">“While” Loop</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">“Case” Structure</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Functions</span></a></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Error Handling</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Error Catching</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Debugging</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Introduction to Bash Scripting</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../introduction-to-bash-scripting/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Introduction to Bash Scripting</strong></a>
+  <a class="module-nav-link next" href="../introduction-to-c/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Introduction to C#</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

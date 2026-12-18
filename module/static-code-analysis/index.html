@@ -1,0 +1,1214 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Static Code Analysis · HTB Academy Library</title>
+<meta name="description" content="This module is designed to take you deeper into the intricacies of malware analysis and reverse engineering. Building on foundational knowledge from previous modules, we will explore complex code analysis techniques and…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Static Code Analysis</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Static Code Analysis</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>Static Code Analysis</h1>
+    <p class="module-summary">This module is designed to take you deeper into the intricacies of malware analysis and reverse engineering. Building on foundational knowledge from previous modules, we will explore complex code analysis techniques and…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>12 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±50 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>82 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>10.903 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="static-code-analysis" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/static-code-analysis.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-1-h2-1" class="anchored">Overview</h2>
+<p>This module is designed to take you deeper into the intricacies of malware analysis and reverse engineering. Building on foundational knowledge from previous modules, we will explore complex code analysis techniques and dissect real-world malware examples using disassembler tools like Cutter. The focus will be on understanding the functionalities of malware behavior through static code analysis and honing the skills necessary to perform expert-level malware investigations.</p>
+<hr>
+<h2 id="section-1-h2-2" class="anchored">Prerequisites</h2>
+<p>Before we get started, it’s important that you have a good grasp of a few key concepts covered in earlier modules of this Malware Analysis Path:</p>
+<ul>
+<li>
+<p><code>Knowledge of Operating Systems:</code>A solid understanding of operating system principles, especially Windows, is essential for comprehending how malware interacts with system resources and APIs.</p>
+</li>
+<li>
+<p><code>Registers and CPU Instructions:</code> Familiarity with how CPU instructions interact with registers to process data is important. This knowledge is vital for understanding the low-level workings of a system.</p>
+</li>
+<li>
+<p><code>Basics of Assembly Language:</code>A foundational understanding of x86 assembly language is necessary. This includes recognizing common instructions and knowing the responsibilities of different registers.</p>
+</li>
+<li>
+<p><code>Basic Understanding of Programming:</code>Familiarity with programming concepts and constructs, particularly in languages like C or C++, will aid in understanding how malware is written and functions.</p>
+</li>
+</ul>
+<p>This module will build on these fundamentals and go into greater detail, particularly focusing on the aspects that are most important for static code analysis. If you’re comfortable with these topics, you’ll find it much easier to follow along and get the most out of the material that will be covered in this module.</p>
+<hr>
+<h2 id="section-1-h2-3" class="anchored">Hands-On Participation</h2>
+<p>In addition to covering theoretical aspects, this module encourages active participation through practical exercises. You’re expected to follow along with guided hands-on analysis, applying what you learn by dissecting samples in a controlled environment. This approach not only reinforces the material but also enhances your analytical skills in real-world scenarios. So, be prepared to dive in and get your hands digitally dirty, it’s the best way to truly grasp the intricacies of static malware analysis!</p>
+<hr>
+<h2 id="section-1-h2-4" class="anchored">Final Thoughts</h2>
+<p>As we embark on this journey through static code analysis, remember that patience and persistence are key. Analyzing malware at a low level can be challenging, and it’s easy to get lost in the details of each instruction. However, the goal is not to understand every single line but rather to interpret the program as a whole. Focus on grasping the overall functionality and behavior of the code, this approach will lead to more efficient and insightful analysis. By the end of this module, you’ll have not only a solid foundation in static code analysis but also practical experience in uncovering and interpreting malware functionality.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Fundamentals of Code Analysis<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Up to this point, we've covered basic static and dynamic analysis techniques to gain an understanding of malware's behavior and functionality. However, there are still areas that remain unclear—such as the specific actions the malicious file performs behind the scenes. To address these uncertainties, we'll now transition into code analysis. This phase involves examining the internal structure and code of the malware to uncover its true intent and any hidden operations. By doing so, we'll gain a deeper, more accurate understanding of its behavior at the code level.</p>
+<p>Starting with basic static and dynamic analysis is important because it helps us get a good grasp of the malware's features and observable behavior. This initial step also points us in the right direction, showing which parts of the code deserve closer attention as we move forward with deeper analysis.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Different Methods of Code Analysis</h2>
+<ul>
+<li>
+<p><code>Static Code Analysis</code> : This method involves examining the malware’s code using a disassembler and decompiler without executing the file. It provides insight into the program’s structure, logic, and functionality at the code level.</p>
+</li>
+<li>
+<p><code>Dynamic Code Analysis</code> : Dynamic code analysis takes things a step further by using a debugger to observe the malware’s execution in real-time. This approach allows analysts to step through the code, inspect the flow of execution, set breakpoints, and examine memory and register states. It offers a detailed look at how the malware operates, including behaviors like data manipulation and anti-analysis techniques that may be hidden from static analysis alone.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Key Terminologies</h2>
+<ul>
+<li>
+<p><code>Disassembling</code> : Disassembling is the process of converting binary machine-level instructions into low level assembly language, which is easier for humans to interpret. Disassemblers are tools designed for this task and go beyond basic translation by distinguishing between code and embedded data, adding comments, labels, and other helpful annotations for reverse-engineering.</p>
+</li>
+<li>
+<p><code>Decompiling</code> : Decompiling takes it a step further by attempting to recreate the original high-level source code from the binary. It provides a more readable approximation of the program, usually in languages like C or C++. However, decompilers can struggle with complex or heavily obfuscated malware, which is why a strong understanding of assembly language remains crucial for in-depth analysis.</p>
+</li>
+<li>
+<p><code>Debugging</code> : Debugging enables analysts to execute the code step by step, set breakpoints, and inspect memory, registers, and variables in real-time. This functionality helps in closely monitoring the program's behavior, identifying bugs, vulnerabilities, or malicious operations that aren't apparent through static analysis alone.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Lifecycle of a Malware</h2>
+<p><img class="md-image" src="../../assets/media/5e/5ee689fb72946da3.webp" alt="" width="1600" height="900" loading="lazy" decoding="async" data-full="../../assets/media/5e/5ee689fb72946da3.webp" data-caption=""></p>
+<p>The lifecycle of malware outlines the various stages that malicious software (or any software) undergoes, from its creation as source code to its execution on a target system.</p>
+<ul>
+<li>
+<p><code>Source Code:</code> The life cycle begins with the malware being written as source code by the attacker. This source code is written in a programming language like C, C++, Python, or assembly and includes the logic and instructions that define the malware’s intended behavior, such as payload delivery, propagation mechanisms, and evasion techniques.</p>
+</li>
+<li>
+<p><code>Compiler/Assembler</code> : Once the source code is ready, it must be transformed into a format the computer can execute. For higher-level languages (like C or C++), this is done through a compiler, while assembly language code is processed by an assembler. The output is machine code, which the computer can understand. This machine code is stored in an object code format, which is a low-level, binary version of the malware’s instructions.</p>
+</li>
+<li>
+<p><code>Object File:</code> At this stage, the malware exists as an object file, which is an intermediate binary file. The object file contains machine-level instructions but is not yet executable. It may include references to external libraries or functions that are needed for the malware to operate, but it still requires linking to become a complete program.</p>
+</li>
+<li>
+<p><code>Linker:</code> The linker combines one or more object files, resolves external references, and links in required libraries to create an Executable File. The output is a standalone executable program or malware binary ready for execution.</p>
+</li>
+<li>
+<p><code>Executable File:</code> The final output is the executable file. This file contains all the necessary code, data, and instructions for the malware to carry out its malicious actions, such as infecting the system, spreading to other systems, stealing information, or performing destructive activities.</p>
+</li>
+<li>
+<p><code>Load into Memory:</code> When the malware runs, it may load dynamic libraries (e.g., DLLs) to access system functions like networking or file handling. These libraries are loaded during execution, allowing the malware to remain compact and utilize system resources without embedding all functionality in the executable.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-2-h2-4" class="anchored">Conclusion</h2>
+<p>In this section, we examined the fundamentals of code analysis, emphasizing the importance of various analysis methods and the overall lifecycle of malware. In the next section, we will review the key concepts of x86 assembly language, including its structure and common instructions.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>x86 Assembly Recap<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-3-h2-1" class="anchored">What is Assembly Language?</h2>
+<p>Assembly language is a low-level programming language used to communicate with a computer’s hardware. Unlike high-level languages such as Python or Java, assembly is much closer to the machine’s native language (binary code). While this makes it highly efficient and powerful, it is also more challenging to read and understand due to its complexity.</p>
+<p><img class="md-image" src="../../assets/media/2a/2a9c5dcb80acfdb6.webp" alt="" width="1600" height="900" loading="lazy" decoding="async" data-full="../../assets/media/2a/2a9c5dcb80acfdb6.webp" data-caption=""></p>
+<p>Malware is typically written in high-level languages like C or C++, but once compiled, it’s transformed into machine code (a set of binary instructions). These instructions are executed by the CPU. To analyze and understand the actions of malware, analysts often use disassemblers to convert the machine code back into assembly language, making the malware's behavior more interpretable for human analysis.</p>
+<p><img class="md-image" src="../../assets/media/97/979d2bfa9529b2fd.webp" alt="" width="1600" height="384" loading="lazy" decoding="async" data-full="../../assets/media/97/979d2bfa9529b2fd.webp" data-caption=""></p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Key Reasons for Using Assembly in Malware Analysis</h2>
+<h4>Understanding Low-Level Operations</h4>
+<p>Assembly language provides insight into how malware interacts with system resources like memory, files, and networks at the machine level. It allows analysts to see precise instruction sequences, function calls, and memory operations that are often hidden or abstracted away in high-level languages. This low-level view is essential for understanding how malware manipulates the system.</p>
+<h4>Identifying Malicious Intents</h4>
+<p>In malware analysis, the source code is almost never available. To uncover the malware's purpose, analysts must reverse engineer the compiled binary code into a readable form, typically Assembly. Tools like Ghidra or Cutter are used to disassemble machine code back into Assembly. By analyzing the Assembly instructions, analysts can understand logic flows, identify functions, and determine the specific tasks the malware is programmed to perform.</p>
+<h4>Detecting Obfuscation and Anti-Analysis Techniques</h4>
+<p>Malware often employs obfuscation and anti-analysis methods such as packing, encryption, and code mutation to make analysis more difficult. These techniques operate at the machine code level, where Assembly knowledge becomes crucial. Analysts skilled in Assembly can spot control flow manipulations, jumps, and patterns of obfuscation, enabling them to bypass these barriers and reveal the malware’s true behavior.</p>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">Why don’t we just Decompile the Binary?</h2>
+<ul>
+<li>
+<p><code>Loss of High-Level Information:</code> When source code is compiled into machine code, key details like variable names and function structures are stripped away. Decompilers struggle to recover these, making the resulting code less readable and lacking important context.</p>
+</li>
+<li>
+<p><code>Obfuscation Techniques:</code> Malware authors use techniques like encryption, packing, and instruction substitution to hide their code. These distortions can confuse decompilers, while assembly gives a clearer look at what’s really going on under the hood.</p>
+</li>
+<li>
+<p><code>Compiler Optimizations:</code> During compilation, optimizations are applied that change the structure of the code, making it harder for decompilers to recreate an accurate high-level version.</p>
+</li>
+<li>
+<p><code>Anti-Decompilation Techniques:</code> Many malware samples include techniques specifically designed to break decompilers, such as junk code or complex control flows. These tactics are easier to recognize and bypass when analyzing assembly.</p>
+</li>
+<li>
+<p><code>Granular Control and Precision:</code> Assembly offers a detailed view of the malware’s behavior at the instruction level, allowing analysts to trace its execution flow and uncover hidden operations. This level of precision is crucial for fully understanding malicious functionality.</p>
+</li>
+</ul>
+<p>Assembly is the closest approximation to the "source of truth" in reverse engineering, providing essential insights into how malware interacts with hardware and system resources. Understanding assembly is crucial for deep code analysis, reverse engineering, and uncovering the behavior and intent of malware.</p>
+<hr>
+<h2 id="section-3-h2-4" class="anchored">Syntax Styles</h2>
+<p>Assembly language syntax can vary based on the platform, assembler, and CPU architecture. The two most prevalent syntax styles for x86 assembly are “Intel” and “AT&amp;T” syntax. In this module, we'll focus only on Intel syntax to simplify our discussions and to focus on the core concepts of code analysis.</p>
+<p>The key takeaway is to prioritize mastering the principles of code analysis itself. While differences between syntax styles and tools exist, they are relatively minor and can be learned as you progress.</p>
+<hr>
+<h2 id="section-3-h2-5" class="anchored">Intel Instruction Format</h2>
+<p><img class="md-image" src="../../assets/media/cc/cc1455d8f349b564.webp" alt="" width="1095" height="116" loading="lazy" decoding="async" data-full="../../assets/media/cc/cc1455d8f349b564.webp" data-caption=""></p>
+<p><code>Note</code> : Here, the Square brackets ([ ]) depict that the component is optional. Mnemonic is the only mandatory component in an assembly instruction.</p>
+<p><img class="md-image" src="../../assets/media/fd/fd6f2cb7310da6f7.webp" alt="" width="1175" height="475" loading="lazy" decoding="async" data-full="../../assets/media/fd/fd6f2cb7310da6f7.webp" data-caption=""></p>
+<h4>Label (Optional Component)</h4>
+<ul>
+<li>
+<p>Labels are used to mark specific points in the code, such as loops, jump targets, or function entry points.</p>
+</li>
+<li>
+<p>Labels typically end with a colon ( <code>:</code> ) and are used by jump or call instructions to identify where to jump or branch.</p>
+</li>
+</ul>
+<p>Labels are displayed differently depending on the disassembler being used. For example, in Ghidra, labels may appear as “someLabel: `` or in hexadecimal format, such as “0x00401234:”. In Cutter, labels are typically prefixed with “sym.”, and are displayed as “sym.someLabel”.</p>
+<h4>Mnemonic</h4>
+<ul>
+<li>The mnemonic is the instruction that tells the CPU what operation to execute, such as MOV (move data), ADD (addition), or JMP (jump).</li>
+</ul>
+<h4>Operands (Optional Component)</h4>
+<ul>
+<li>
+<p>Operands are the data or addresses on which the mnemonic (instruction) operates. The number of operands depends on the instruction type (0, 1, 2, or even 3 operands).</p>
+</li>
+<li>
+<p>In x86 assembly, operands are usually registers (e.g: EAX), immediate values (e.g: 0x1044), or memory location (e.g: [1234h]).</p>
+</li>
+</ul>
+<h4>Comments (Optional Component)</h4>
+<ul>
+<li>
+<p>Comments start with a semicolon ( <code>;</code> ) and everything following the semicolon on the same line is ignored by the assembler.</p>
+</li>
+<li>
+<p>Comments are used to explain the code, making it easier to understand and maintain.</p>
+</li>
+</ul>
+<h4>Operand Order</h4>
+<p>The operand order specifies where the data should go and what data should be used. Intel syntax uses the “Destination, Source” format. This means that the first operand is the destination, and the second operand is the source.</p>
+<p>In the above example, EAX</p>
+<p>is the Destination and 5</p>
+<p>is the Source. This instruction will move the value 5 into EAX register:</p>
+<ul>
+<li>
+<p><code>MOV:</code> The mnemonic (instruction) that tells the CPU to move data.</p>
+</li>
+<li>
+<p><code>EAX:</code> The destination register — this is where the value will be stored.</p>
+</li>
+<li>
+<p><code>5:</code> The source value — this is the value that will be moved into EAX.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-3-h2-6" class="anchored">Memory Addressing Modes</h2>
+<p>A pointer is a variable or register that holds the memory address of another value. Instead of holding the value itself, it "points" to the address where that value is stored in memory.</p>
+<p>Accessing the value at that address is called dereferencing. In x86 assembly, dereferencing is done using square brackets [ ].</p>
+<p>Let’s understand how it is different from immediate or register operand with an example:</p>
+<h4>Register to Register Instruction</h4>
+<p><img class="md-image" src="../../assets/media/be/be31bec359d0ae12.webp" alt="" width="1383" height="268" loading="lazy" decoding="async" data-full="../../assets/media/be/be31bec359d0ae12.webp" data-caption=""></p>
+<p>In the above example, This instruction copies the value stored in the EBX register directly into the EAX register. It simply copies data between two registers without interacting with memory.</p>
+<p>After executing these instructions:</p>
+<ul>
+<li>
+<p><code>EBX = 10</code></p>
+</li>
+<li>
+<p><code>EAX = 10</code></p>
+</li>
+</ul>
+<h4>(Indirect) Memory to Register Instruction</h4>
+<p><img class="md-image" src="../../assets/media/6c/6c0942e97b0a9028.webp" alt="" width="1600" height="281" loading="lazy" decoding="async" data-full="../../assets/media/6c/6c0942e97b0a9028.webp" data-caption=""></p>
+<p>In this example, the last instruction dereferences [EBX], treating it as a pointer to a memory address. It moves the value stored at the memory location pointed to by EBX</p>
+<p>into EAX.</p>
+<p>The instruction does not move the value of EBX itself but rather moves the value stored at the memory address contained in EBX.</p>
+<p>After executing these instructions:</p>
+<ul>
+<li>
+<p>EBX contains the address “0x1000”.</p>
+</li>
+<li>
+<p>The memory at address “0x1000” contains the value 20.</p>
+</li>
+<li>
+<p>EAX now contains the value 20, which was read from memory at “0x1000”.</p>
+</li>
+</ul>
+<h4>(Direct) Memory to Register Instruction</h4>
+<p><img class="md-image" src="../../assets/media/90/90766d80654de6fd.webp" alt="" width="1485" height="204" loading="lazy" decoding="async" data-full="../../assets/media/90/90766d80654de6fd.webp" data-caption=""></p>
+<p>In this example, the instruction accesses the direct memory address “0x1000” and moves the value stored at that address into EAX. This is referred to as direct memory addressing because the address is specified directly in the instruction without using any registers.</p>
+<p>After executing this instruction:</p>
+<ul>
+<li>If memory location “0x1000” contains the value 10, then EAX will be equal to 10.</li>
+</ul>
+<h4>Effective (Calculated) Addressing Instruction</h4>
+<p>Effective Addressing (or calculated addressing) is used to compute memory addresses dynamically based on one or more registers and optional constants. The effective address is calculated using the following formula:</p>
+<p><img class="md-image" src="../../assets/media/c4/c4302989a7040974.webp" alt="" width="1354" height="142" loading="lazy" decoding="async" data-full="../../assets/media/c4/c4302989a7040974.webp" data-caption=""></p>
+<ul>
+<li>
+<p><code>Base:</code> A register that holds the base address, usually containing a starting address.</p>
+</li>
+<li>
+<p><code>Index:</code> A register that holds an offset value, often used to step through elements in an array. (e.g: ESI)</p>
+</li>
+<li>
+<p><code>Scale:</code> A constant multiplier (1, 2, 4, or 8) used to scale the index. (e.g: 4 for 4-byte integers).</p>
+</li>
+<li>
+<p><code>Displacement:</code> A fixed constant value added to the address. (e.g: 8)</p>
+</li>
+</ul>
+<h4>Example</h4>
+<p><img class="md-image" src="../../assets/media/b3/b30f5b40c7e8cd9b.webp" alt="" width="1230" height="144" loading="lazy" decoding="async" data-full="../../assets/media/b3/b30f5b40c7e8cd9b.webp" data-caption=""></p>
+<p>In this example, the effective address is calculated using a base register EBX, an index register ESI multiplied by 4, and a displacement value of 8.</p>
+<p><img class="md-image" src="../../assets/media/37/37a0aef364a713ce.webp" alt="" width="1064" height="177" loading="lazy" decoding="async" data-full="../../assets/media/37/37a0aef364a713ce.webp" data-caption=""></p>
+<p>This instruction will access memory at address “0x1010” and move its value into EAX.</p>
+<p>You'll frequently come across effective (calculated) memory addressing while analyzing malware. This addressing mode is commonly used and is important to understand when performing reverse engineering.</p>
+<hr>
+<h2 id="section-3-h2-7" class="anchored">Common CPU Instructions</h2>
+<h4>Data Movement and Manipulation Instructions</h4>
+<p><img class="md-image" src="../../assets/media/8c/8ca800d1576f7cab.webp" alt="" width="1144" height="890" loading="lazy" decoding="async" data-full="../../assets/media/8c/8ca800d1576f7cab.webp" data-caption=""></p>
+<h4>Arithmetic Instructions</h4>
+<p><img class="md-image" src="../../assets/media/51/515133e656884771.webp" alt="" width="1438" height="794" loading="lazy" decoding="async" data-full="../../assets/media/51/515133e656884771.webp" data-caption=""></p>
+<h4>Control Flow Instructions</h4>
+<p><img class="md-image" src="../../assets/media/cc/cca331fb1714c746.webp" alt="" width="1280" height="650" loading="lazy" decoding="async" data-full="../../assets/media/cc/cca331fb1714c746.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/e1/e161abb0caa5a7aa.webp" alt="" width="1027" height="946" loading="lazy" decoding="async" data-full="../../assets/media/e1/e161abb0caa5a7aa.webp" data-caption=""></p>
+<hr>
+<h2 id="section-3-h2-8" class="anchored">Conclusion</h2>
+<p>In this section, we took a fresh approach to revisit the essential concepts of x86 assembly, deepening our understanding of its intricacies. In the next section, we will install and explore the features of a disassembler, equipping ourselves with the tools necessary for effective code analysis.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Binary Analysis with Cutter<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In this section, we’ll start our exploration of binary analysis with an introduction to Cutter, a powerful disassembler tool. Cutter helps us translate a binary file into assembly language, enabling us to examine the program's structure and functionality more closely.</p>
+<p><code>Download and Install Cutter:</code> Visit the <a href="https://cutter.re/" target="_blank" rel="noopener noreferrer">https://cutter.re/</a> <a href="https://cutter.re/" target="_blank" rel="noopener noreferrer">Cutter disassembler download page</a> and download the installer version that matches your analysis machine’s operating system. After downloading, run the installer and follow the prompts to complete the installation.</p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">Load the Sample “HelloDefenders” Binary</h2>
+<p><img class="md-image" src="../../assets/media/9c/9ca67b9b0c5b7fbb.webp" alt="" width="452" height="464" loading="lazy" decoding="async" data-full="../../assets/media/9c/9ca67b9b0c5b7fbb.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/c1/c16a4b70c1e5d7a6.webp" alt="" width="606" height="670" loading="lazy" decoding="async" data-full="../../assets/media/c1/c16a4b70c1e5d7a6.webp" data-caption=""></p>
+<p>With Cutter open, load the "HelloDefenders" sample binary file available in the “C:\Users\Letsdefend\Desktop\CourseFiles” folder to begin the analysis. This file will serve as our initial hands-on example for exploring Cutter’s interface and its capabilities.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Overview of the Cutter Interface</h2>
+<p><img class="md-image" src="../../assets/media/1d/1d031575d432cab0.webp" alt="" width="1186" height="1038" loading="lazy" decoding="async" data-full="../../assets/media/1d/1d031575d432cab0.webp" data-caption=""></p>
+<h4>Top Menu Bar</h4>
+<p>The top menu bar provides access to Cutter's settings and configuration options.</p>
+<h4>Toolbar</h4>
+<p>Just below the menu bar, the toolbar includes a search field labeled "Type flag name or address here". This field helps you navigate to specific functions, memory addresses, or flags within the binary. The toolbar also includes controls for adjusting views, stepping through code, and managing the analysis process.</p>
+<h4>Side Panel</h4>
+<p>The side panel displays a list of functions identified within the binary. A “Quick Filter” field at the bottom of the panel allows you to filter functions based on text input, helping you quickly locate specific functions.</p>
+<h4>Window (View) Tabs</h4>
+<p>The tabs at the bottom provide access to essential tools and views for detailed analysis:</p>
+<ul>
+<li>
+<p><code>Dashboard:</code> Offers an overview of the binary’s properties and attributes.</p>
+</li>
+<li>
+<p><code>Strings:</code> Lists all the strings found within the binary. It is particularly useful for pivoting to interesting areas of the code by identifying suspicious strings that may indicate malicious intent.</p>
+</li>
+<li>
+<p><code>Imports:</code> Shows the functions or APIs the binary imports, which can reveal system calls and dependencies.</p>
+</li>
+<li>
+<p><code>Search:</code> Enables searching within the disassembled code or data, making it easier to locate specific instructions or values.</p>
+</li>
+<li>
+<p><code>Disassembly:</code> Displays the binary’s disassembled code, which enables it to analyze its assembly instructions and control flow.</p>
+</li>
+<li>
+<p><code>Graph:</code> Provides a graphical view of the code’s control flow, visualizing loops, branches, and function calls.</p>
+</li>
+<li>
+<p><code>Hexdump:</code> Displays a raw hexadecimal view of the binary, providing low-level data access for deeper analysis.</p>
+</li>
+<li>
+<p><code>Decompiler:</code> Provides a higher-level view of the code, resembling languages like C or Python, to simplify understanding compared to raw assembly.</p>
+</li>
+</ul>
+<p>Additional window tabs can be accessed by navigating to the "Windows" option in the top menu bar, allowing further customization of Cutter's layout.</p>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">Dashboard View</h2>
+<p><img class="md-image" src="../../assets/media/4d/4dc955f6e392349e.webp" alt="" width="826" height="906" loading="lazy" decoding="async" data-full="../../assets/media/4d/4dc955f6e392349e.webp" data-caption=""></p>
+<p>The Dashboard Window provides an at-a-glance summary of essential information of the binary:</p>
+<h4>File Information</h4>
+<ul>
+<li>
+<p><code>Architecture (x86) and Subsystem (Windows CUI):</code> Indicate the target system architecture and whether it’s a console-based or GUI application.</p>
+</li>
+<li>
+<p><code>Compilation Date:</code> Shows when the binary was created, which can correlate with known malware campaigns or the timing of emerging threats.</p>
+</li>
+</ul>
+<h4>Hashes</h4>
+<ul>
+<li><code>MD5, SHA1, and SHA256:</code> Unique identifiers for the file, allowing analysts to compare and classify malware samples using threat intelligence databases.</li>
+</ul>
+<h4>Entropy</h4>
+<p>Measures the randomness within the binary, where high entropy often suggests packing or obfuscation techniques, indicating attempts to evade detection or hinder static analysis.</p>
+<h4>Libraries</h4>
+<p>Lists imported DLLs (ex: kernel32.dll, urlmon.dll), which indicate system functions used by the binary, such as file handling, memory management, and network communication, hinting at the malware’s capabilities.</p>
+<h4>Stripped</h4>
+<p>If a binary is stripped of symbol information, it lacks function names and metadata that aid analysis. This absence complicates efforts to identify functions and analyze capabilities, requiring more advanced techniques to understand the binary’s structure and purpose.</p>
+<h4>Analysis Info</h4>
+<p>The number of Imports and Functions can show the complexity and capabilities of the malware.</p>
+<p>Strings often uncover embedded data such as URLs, IP addresses, or commands, providing critical clues about malware’s communication channels and control mechanisms.</p>
+<hr>
+<h2 id="section-4-h2-4" class="anchored">Functions Panel</h2>
+<p><img class="md-image" src="../../assets/media/8c/8c0e397b4456a0ad.webp" alt="" width="324" height="238" loading="lazy" decoding="async" data-full="../../assets/media/8c/8c0e397b4456a0ad.webp" data-caption=""></p>
+<p>The Functions Panel categorizes functions by prefixes, helping analysts quickly identify and interpret key areas of code.</p>
+<ul>
+<li>
+<p><code>dbg_ Functions:</code> These functions are often related to debugging or initialization routines. In most real-world malware samples, dbg_ functions are unlikely to appear, as attackers commonly strip out debugging symbols to hinder analysis. However, if present, they may reveal setup operations or anti-debugging techniques.</p>
+</li>
+<li>
+<p><code>sym. Functions:</code> Symbolic functions represent known libraries or system calls. For instance, functions like “sym.URLDownloadToFileA_20” suggest network activity, such as downloading files remotely, and can provide insights into the malware’s interactions with system APIs.</p>
+</li>
+<li>
+<p><code>main Function:</code> The primary entry point of the executable, where the core logic resides. Analyzing this function is essential to understanding the primary behavior and intent of the malware.</p>
+</li>
+<li>
+<p><code>Fcn. (unnamed) Functions:</code> These generic functions lack identifiable names, either because the disassembler couldn’t determine them or due to missing symbol information. They may still play crucial roles in the malware’s operation and warrant further investigation.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-5" class="anchored">Strings View</h2>
+<p><img class="md-image" src="../../assets/media/eb/eb91886bfc326d00.webp" alt="" width="842" height="328" loading="lazy" decoding="async" data-full="../../assets/media/eb/eb91886bfc326d00.webp" data-caption=""></p>
+<p>The Strings tab displays a list of strings found within the binary, similar to results obtained during basic static analysis. By filtering this view to the “.rdata” section, which stores read-only data, you can often uncover key strings such as URLs, file paths, or command strings embedded within the malware.</p>
+<p><img class="md-image" src="../../assets/media/07/0768bf4f4237ad4c.webp" alt="" width="852" height="115" loading="lazy" decoding="async" data-full="../../assets/media/07/0768bf4f4237ad4c.webp" data-caption=""></p>
+<p>Double-clicking a string takes you to its memory address in the disassembly view, allowing you to observe where it’s stored in the binary. In this example, the string (URL) is located at the virtual memory address “0x00404000” in the “.rdata” section, which is typically reserved for read-only data.</p>
+<h4>X-Refs (Cross-References)</h4>
+<p>X-Refs shows where a specific element (ex: function, string, or variable) is used within the binary.</p>
+<p><img class="md-image" src="../../assets/media/ce/ce335c264f665ee9.webp" alt="" width="1219" height="477" loading="lazy" decoding="async" data-full="../../assets/media/ce/ce335c264f665ee9.webp" data-caption=""></p>
+<p>In the example above, the X-Refs window shows that the string located at address “0x00404000” (a URL) is referenced at “0x00401536” within the “_downloadFile()” function. This helps to understand how the program interacts with resources.</p>
+<p>As previously mentioned, strings are often an effective starting point for malware analysis because they can provide immediate insights into the binary’s behavior. Strings such as APIs, URLs, file paths, IP addresses, or commands serve as entry points, guiding analysts to relevant sections of the code. By examining X-Refs, analysts can trace the usage of these strings, uncovering further details about the malware’s functionality, communication channels, and internal processes.</p>
+<hr>
+<h2 id="section-4-h2-6" class="anchored">Disassembly View</h2>
+<p>To begin analyzing the program's flow, select the “main” function from the “Functions” panel and navigate to the “Disassembly” tab. The disassembly view presents low-level assembly instructions, providing an in-depth look at the binary’s execution path.</p>
+<p><img class="md-image" src="../../assets/media/16/169ddda17af5c8cb.webp" alt="" width="947" height="529" loading="lazy" decoding="async" data-full="../../assets/media/16/169ddda17af5c8cb.webp" data-caption=""></p>
+<p>In the Disassembly Window:</p>
+<ul>
+<li>
+<p><code>Comments:</code> Annotated comments provide additional context about the code.</p>
+</li>
+<li>
+<p><code>Memory Address:</code> Each instruction is linked to a memory address (ex: 0x0040157b), which helps track the sequence of code execution.</p>
+</li>
+<li>
+<p><code>Operation (mnemonic):</code> The assembly operation (ex: push, mov, call) specifies the action taken, such as data manipulation or function calls.</p>
+</li>
+<li>
+<p><code>Source and Destination Operands:</code> Instructions like MOV involve a source operand (the data to be moved) and a destination operand (where the data will be placed).</p>
+</li>
+<li>
+<p><code>Control Flow Arrows:</code> Colored arrows illustrate the control flow paths, showing how execution jumps or branches between different code sections. These paths help visualize loops, conditionals, and function calls within the program.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-7" class="anchored">Graph View</h2>
+<p>The Graph View offers a visual representation of a function's control flow, making it easier to understand the program’s structure and logic. When you select the “main” function and open the “Graph” tab, Cutter organizes the code into a flowchart-like layout, where basic blocks are connected by arrows. This visualization is especially helpful for tracing execution paths in complex binaries.</p>
+<p><img class="md-image" src="../../assets/media/b5/b5655797cb574716.webp" alt="" width="1600" height="517" loading="lazy" decoding="async" data-full="../../assets/media/b5/b5655797cb574716.webp" data-caption=""></p>
+<ul>
+<li>
+<p><code>Basic Blocks</code> : Each rectangular box in the graph represents a basic block, which is a sequence of instructions with a single entry and exit point.</p>
+</li>
+<li>
+<p><code>Control Flow Arrows</code> : Colored arrows indicate how control flows between blocks. Green arrows represent successful branches, while red arrows indicate failed conditions.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-8" class="anchored">Hexdump View</h2>
+<p>The Hexdump View shows the raw hexadecimal representation of the binary, alongside its ASCII equivalent and memory addresses:</p>
+<p><img class="md-image" src="../../assets/media/db/dbe1f88bcf760e0e.webp" alt="" width="1059" height="498" loading="lazy" decoding="async" data-full="../../assets/media/db/dbe1f88bcf760e0e.webp" data-caption=""></p>
+<ul>
+<li>
+<p><code>Packed or Encrypted Sections:</code> The Hexdump view can help detect packed or encrypted areas by revealing irregular byte patterns or sections with high entropy. Such patterns often indicate attempts to obfuscate or conceal malicious functionality.</p>
+</li>
+<li>
+<p><code>Manual Inspection and Byte Modification:</code> Analysts can inspect specific byte sequences manually or even modify certain bytes to test changes in program behavior, useful for exploring how the binary responds to altered data.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-9" class="anchored">Decompiler View</h2>
+<p><img class="md-image" src="../../assets/media/1f/1f2a9cc9a5042593.webp" alt="" width="761" height="709" loading="lazy" decoding="async" data-full="../../assets/media/1f/1f2a9cc9a5042593.webp" data-caption=""></p>
+<p>The Decompiler translates low-level assembly or machine code back into a high-level language by inferring data types, control flow, and logic.</p>
+<p>However, due to the nature of compilation and optimization:</p>
+<ul>
+<li>
+<p><code>Original Source Code Information is Lost</code> : Variable names, comments, and some structural information are removed during compilation, making it difficult for decompilers to recreate the exact source code.</p>
+</li>
+<li>
+<p><code>Control Flow and Functionality Gaps</code> : Decompilers can misinterpret or simplify control flow statements, especially with complex branching or jumps (ex: goto statements or dynamic function calls), resulting in inaccuracies.</p>
+</li>
+</ul>
+<p>While decompiled output is invaluable for understanding a binary’s overall logic, it is an approximation rather than an exact replica of the original code. These limitations mean that the Decompiler View should be used alongside other analysis methods, as it may not fully capture or may even alter certain behaviors of the program.</p>
+<hr>
+<h2 id="section-4-h2-10" class="anchored">Conclusion</h2>
+<p>In this section, we explored the interfaces and functionalities of the Cutter disassembler, gaining valuable insights into its tools and features. In the next section, we will delve into how various code constructs are represented in assembly language, enhancing our ability to interpret and analyze the code effectively.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Interpreting Code Constructs<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In this section, we’ll examine how common C code structures translate into assembly language. Since a significant amount of malware is written in high-level languages, recognizing these patterns in assembly will be invaluable for understanding malware behavior.</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Global and Local Variables</h2>
+<p>In C language, global and local variables are declared similarly, but their representation in assembly differs significantly due to how they are stored and accessed in memory.</p>
+<h4>Local Variable</h4>
+<p><img class="md-image" src="../../assets/media/3f/3f1739c75e7b8f09.webp" alt="" width="979" height="816" loading="lazy" decoding="async" data-full="../../assets/media/3f/3f1739c75e7b8f09.webp" data-caption=""></p>
+<p>Local Variables are defined within functions and are accessible only within that specific function. In assembly, these variables are stored on the stack, with their addresses relative to the base pointer (EBP register).</p>
+<p>In the above example C program, we have two local variables: “attack_count” and “stealth_factor”. When we analyze the disassembled code, comments (highlighted in pink) indicate where these variables are stored in the stack.</p>
+<p>The disassembler uses labels such as “var_*” to represent these local variables:</p>
+<ul>
+<li>
+<p>“var_8h” corresponds to “attack_count”, stored at “stack - 0x8 ([ebp - 0x8])”</p>
+</li>
+<li>
+<p>“var_ch” corresponds to “stealth_factor”, stored at “stack - 0xC ([ebp - 0xC])”</p>
+</li>
+</ul>
+<p>These labels allow reverse engineers to identify and track local variables without needing to recalculate stack offsets repeatedly. Instead of repeatedly calculating memory offsets like “[ebp - 0xC]”, the disassembler provides a label (like “var_ch”) to represent the memory location, simplifying the analysis process.</p>
+<p>The following instructions assign values to these variables in memory:</p>
+<ul>
+<li>
+<p>mov dword [var_8h], 5</p>
+</li>
+<li>
+<p>mov dword [var_ch], 3</p>
+</li>
+</ul>
+<p>These instructions are used to assign the values “5” and “3” to the local variables “var_8h” and “var_ch” at their respective memory offsets (“[ebp-0x8]” and “[ebp-0xC]”).</p>
+<h4>Global Variable</h4>
+<p><img class="md-image" src="../../assets/media/4d/4daca752e2d62d4a.webp" alt="" width="987" height="771" loading="lazy" decoding="async" data-full="../../assets/media/4d/4daca752e2d62d4a.webp" data-caption=""></p>
+<p>Global Variables are declared outside of functions and can be accessed by any function within the program. In assembly, these variables are stored at fixed memory addresses rather than on the stack, making them accessible throughout the program.</p>
+<ul>
+<li>
+<p>The first instruction “mov edx, dword [data.00403004]” loads the value stored at memory address “0x403004” into the EDX register. This address corresponds to that global variable.</p>
+</li>
+<li>
+<p>Similarly, “mov eax, dword [data.00403008]” loads the value from memory address “0x403008” into the EAX register, representing another global variable.</p>
+</li>
+</ul>
+<p>Unlike local variables, these global variables are accessed directly via their fixed memory addresses (“data.0x403004” and “data.0x403008”) without referencing the stack. This difference highlights that global variables can be modified or read by any function within the program, as they exist outside the scope of individual functions.</p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Arithmetic Operations</h2>
+<p><img class="md-image" src="../../assets/media/b0/b058918f8ddcda43.webp" alt="" width="1105" height="716" loading="lazy" decoding="async" data-full="../../assets/media/b0/b058918f8ddcda43.webp" data-caption=""></p>
+<p>In this example, the variables “a” and “b” are local variables that are stored on the stack. The disassembler has labeled these variables as “var_8h” and “var_ch” respectively, where “var_8h” corresponds to “a” and “var_ch” corresponds to “b”.</p>
+<h4>Initialization of Variables (1 &amp; 2)</h4>
+<ul>
+<li>
+<p>The value “10” is assigned to “var_8h” (corresponding to “a”).</p>
+</li>
+<li>
+<p>The value “20” is assigned to “var_ch” (corresponding to “b”).</p>
+</li>
+<li>
+<p>The variable “c” (represented as “var_10h”) will be used to store the results of the subsequent arithmetic operations.</p>
+</li>
+</ul>
+<h4>Addition Operation (3)</h4>
+<ul>
+<li>
+<p>To perform the addition, the value of “a” (“var_8h”) is moved into the EDX register, while the value of “b” (“var_ch”) is loaded into the EAX register.</p>
+</li>
+<li>
+<p>The “add” instruction is used to add the contents of EDX (value of “a”) to EAX (value of “b”), storing the result in EAX.</p>
+</li>
+<li>
+<p>The result of EAX (which is now “a + b”) is then stored in “var_10h”, corresponding to the variable “c” in the C program.</p>
+</li>
+</ul>
+<h4>Division Operation (6)</h4>
+<ul>
+<li>
+<p>The value of “b” is loaded into EAX, and the “cdq” instruction is used to extend the sign of EAX into the EDX register. This sets up the “edx:eax” register pair for division, where EDX will hold the high-order 32 bits and EAX will hold the low-order 32 bits of the dividend.</p>
+</li>
+<li>
+<p>The “idiv” instruction divides “edx:eax” by the value of “a” (from “var_8h”). The quotient of the division is stored in EAX, and the remainder is stored in EDX.</p>
+</li>
+<li>
+<p>The quotient (result of the division) is then saved into “var_10h” (variable “c”).</p>
+</li>
+</ul>
+<h4>Other Operations (4,5, &amp; 7)</h4>
+<p>The subtraction (c = a - b), multiplication (c = a * b), and Modulus (c = b % a) operations follow a similar pattern:</p>
+<ul>
+<li>
+<p>Values of “a” and “b” are loaded into the registers EAX and EDX.</p>
+</li>
+<li>
+<p>The corresponding arithmetic instruction (sub, imul, or idiv) is executed.</p>
+</li>
+<li>
+<p>The result is then stored in “var_10h” (which corresponds to “c”).</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">If Statements</h2>
+<p><img class="md-image" src="../../assets/media/a4/a42f8a820c413159.webp" alt="" width="1224" height="805" loading="lazy" decoding="async" data-full="../../assets/media/a4/a42f8a820c413159.webp" data-caption=""></p>
+<p>This example illustrates how a basic if-else conditional statement from C is translated into assembly instructions.</p>
+<h4>[1] Initialization of Variable</h4>
+<p>The instruction “mov dword [var_8h], 1” sets the value of the variable “virtual_machine” to “1”.</p>
+<p>Here, “[var_8h]” is the local stack variable corresponding to “virtual_machine”.</p>
+<h4>[2] Decision Maker</h4>
+<p>The CMP instruction compares the value of “virtual_machine” (which is “1”) with “0”. This corresponds to the “if (virtual_machine == 0)” condition in the above C code.</p>
+<ul>
+<li>The comparison instruction is used to set the condition flags, which are then evaluated by a subsequent jump instruction to determine the next execution path based on the comparison result.</li>
+</ul>
+<p>JNE stands for Jump if Not Equal. This instruction will jump to the address “0x40155b” if the “virtual_machine” is not equal to 0 (ZF = 0).</p>
+<ul>
+<li>In this example, since “virtual_machine” is 1 (not 0), the JNE will jump to address “0x40155b”, bypassing the code block associated with the if statement.</li>
+</ul>
+<h4>[3] If True</h4>
+<p>This block executes “if virtual_machine == 0”, but it’s skipped in this example.</p>
+<p>If the condition were true, the following would occur:</p>
+<ul>
+<li>
+<p>The mov instruction would prepare the string "virtual_machine is 0.\nEncryption begins!" to be printed by pushing it onto the stack ([esp]).</p>
+</li>
+<li>
+<p>The “Call” instruction would invoke printf function to print the prepared string.</p>
+</li>
+<li>
+<p>The JMP instruction would skip the “else” block and jump to the end of the function at address “0x401567”.</p>
+</li>
+</ul>
+<h4>[4] Else</h4>
+<p>If JNE jumped to address “0x40155b” (which it does in this example because the virtual_machine variable is 1):</p>
+<ul>
+<li>
+<p>It prepares the string "virtual_machine is 1.\nSelf Destruct!" to be printed by pushing it onto the stack.</p>
+</li>
+<li>
+<p>Calls the printf function to print the message, "virtual_machine is 1.\nSelf Destruct!".</p>
+</li>
+</ul>
+<p><code>Graph View Representation:</code> We can view the same code in Graph view which represents the branching decisions made by the program, making it easier to visualize the conditional paths:</p>
+<p><img class="md-image" src="../../assets/media/e6/e606c0faf478fcfa.webp" alt="" width="1600" height="553" loading="lazy" decoding="async" data-full="../../assets/media/e6/e606c0faf478fcfa.webp" data-caption=""></p>
+<p>In this illustration, the arrows indicate the flow of execution based on different conditions.</p>
+<ul>
+<li>
+<p><code>Green Arrow (True Branch):</code> Indicates the path taken when JNE evaluates as true, meaning “virtual_machine” is not zero.</p>
+</li>
+<li>
+<p><code>Red Arrow (False Branch):</code> Represents the path for the condition “virtual_machine == 0”, which leads to the “if” block.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-5-h2-4" class="anchored">Loops</h2>
+<p><img class="md-image" src="../../assets/media/7b/7b63625d148747e1.webp" alt="" width="1555" height="400" loading="lazy" decoding="async" data-full="../../assets/media/7b/7b63625d148747e1.webp" data-caption=""></p>
+<p>This example shows how a “for” loop from C translates into assembly code, using comparison and jump instructions to control loop execution.</p>
+<h4>Initialization and Condition Check</h4>
+<ul>
+<li>
+<p>The initial value of the loop counter (“var_8h”) is set to “1”, matching the initialization statement “int i = 1” in the C code.</p>
+</li>
+<li>
+<p>The loop counter (“var_8h”) is compared to “5” using the CMP instruction. This corresponds to the “for” loop condition check (“i &lt;= 5”) in C.</p>
+</li>
+<li>
+<p>If the counter exceeds “5”, the JG (Jump if Greater) instruction breaks the loop by jumping to address “0x401568”, exiting the loop.</p>
+</li>
+</ul>
+<h4>Loop Body</h4>
+<p>If the condition is met (counter is not greater than 5), the loop body executes. The current value of the counter is printed by calling printf, displaying the counter value.</p>
+<h4>Counter Increment and Loop Continuation</h4>
+<ul>
+<li>
+<p>After printing, the counter is incremented by “1” using the ADD instruction.</p>
+</li>
+<li>
+<p>An unconditional JMP instruction then jumps back to the comparison instruction, forming a loop structure.</p>
+</li>
+<li>
+<p>This loop continues until the counter exceeds “5”, after which the loop exits to address “0x401568”.</p>
+</li>
+</ul>
+<h4>Graph View Representation</h4>
+<p><img class="md-image" src="../../assets/media/3b/3b67c36746826269.webp" alt="" width="1531" height="827" loading="lazy" decoding="async" data-full="../../assets/media/3b/3b67c36746826269.webp" data-caption=""></p>
+<p>In the Graph View, the structure of the loop is visually represented:</p>
+<ul>
+<li>
+<p><code>(A)</code> : Indicates the Initialization of the Counter.</p>
+</li>
+<li>
+<p><code>(B)</code> : Represents the Comparison and Decision-Making Block.</p>
+</li>
+<li>
+<p><code>(C)</code> : Shows the Loop Body Block where the core operations occur.</p>
+</li>
+<li>
+<p><code>(D)</code> : Marks the Exit Block, where the loop terminates.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-5-h2-5" class="anchored">Conclusion</h2>
+<p>In this section, we analyzed how various code constructs are represented in assembly language, enhancing our understanding of the translation from high-level code. In the next section, we will explore the intricacies of functions in assembly, including different calling conventions and methods for passing arguments, further deepening our understanding of assembly language dynamics.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Intricacies of Functions in Assembly<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>A function in computing is a self-contained block of code designed to perform a specific task. When using a function, there are three key elements involved:</p>
+<ul>
+<li>
+<p><code>Arguments:</code> These are the data passed into the function, usually via registers or pushed onto the stack by the calling code. The arguments provide the necessary information for the function to operate effectively.</p>
+</li>
+<li>
+<p><code>Function Body:</code> This section contains the code that defines what the function does. It includes the logic and steps that will be executed to complete the desired task using the provided arguments.</p>
+</li>
+<li>
+<p><code>Return Value:</code> After the function completes its execution, it typically places the result in a register (often EAX in x86 architecture) so the calling code can access the function's output.</p>
+</li>
+</ul>
+<p>When a function is called, the CPU uses a jump instruction to branch to the function's code. Before jumping, it saves the current address (the return address) on the stack. After the function executes, the CPU retrieves this address to continue processing from where it left off.</p>
+<hr>
+<h2 id="section-6-h2-1" class="anchored">Example Function</h2>
+<p><img class="md-image" src="../../assets/media/e3/e3c86222bb9f9d40.webp" alt="" width="1146" height="678" loading="lazy" decoding="async" data-full="../../assets/media/e3/e3c86222bb9f9d40.webp" data-caption=""></p>
+<p>This program demonstrates a simple function that prints an employee's details (name, age, and ID) using the “EmployeeDetails” function. The “EmployeeDetails” function receives a string (for the name) and two integers (for age and ID), then prints them in a formatted manner.</p>
+<h4>Assembly Representation of the EmployeeDetails Function</h4>
+<p><img class="md-image" src="../../assets/media/93/9314e3e3da143023.webp" alt="" width="891" height="479" loading="lazy" decoding="async" data-full="../../assets/media/93/9314e3e3da143023.webp" data-caption=""></p>
+<p>The corresponding disassembled code for the “EmployeeDetails” function illustrates how this operation is implemented at the assembly level. Let's delve into the different sections of the disassembled code for a deeper understanding of how each part functions.</p>
+<h4>Prologue</h4>
+<p>The prologue consists of a set of instructions executed at the start of a function. Its primary purpose is to establish the function's environment by creating a stack frame for it to operate in.</p>
+<p>A stack frame is a section of the stack memory that holds all the information needed for a function to execute.</p>
+<p><img class="md-image" src="../../assets/media/ff/ff69953a94baf40b.webp" alt="" width="727" height="144" loading="lazy" decoding="async" data-full="../../assets/media/ff/ff69953a94baf40b.webp" data-caption=""></p>
+<ul>
+<li>
+<p><code>Save the Old Base Pointer (EBP):</code> The current value of the base pointer (EBP) is pushed onto the stack. This action preserves the previous stack frame, allowing the calling function to restore it later.</p>
+</li>
+<li>
+<p><code>Set Up the New Base Pointer:</code> The base pointer is updated to the current stack pointer (ESP), indicating the start of the new function's stack frame. This update simplifies the referencing of function arguments and local variables throughout the function.</p>
+</li>
+<li>
+<p><code>Allocate Space for Local Variables:</code> The stack pointer is adjusted (typically by subtracting a specified value) to reserve space for the function's local variables. This allocation ensures that the function has the necessary memory to store temporary data during execution.</p>
+</li>
+</ul>
+<h4>Epilogue</h4>
+<p>The epilogue consists of a set of instructions executed at the end of a function. Its primary responsibility is to clean up the stack frame and return control to the caller.</p>
+<p><img class="md-image" src="../../assets/media/4f/4fa7e1945b97b9fc.webp" alt="" width="968" height="104" loading="lazy" decoding="async" data-full="../../assets/media/4f/4fa7e1945b97b9fc.webp" data-caption=""></p>
+<ul>
+<li>
+<p><code>Deallocate Local Variables:</code> The stack pointer (ESP) is restored to its original state, releasing the space used by local variables.</p>
+</li>
+<li>
+<p><code>Restore Registers and Clean Up the Stack Frame:</code> The base pointer (EBP) is popped from the stack, restoring the previous stack frame.</p>
+</li>
+<li>
+<p><code>Return to the Caller:</code> The return address (stored on the stack) is popped, and the RET instruction is executed, transferring control back to the calling function.</p>
+</li>
+</ul>
+<p>The LEAVE instruction is shorthand for two actions:</p>
+<ul>
+<li>
+<p>mov esp, ebp (restores the stack pointer to its original value)</p>
+</li>
+<li>
+<p>pop ebp (restores the base pointer to its previous state)</p>
+</li>
+</ul>
+<p>The RET is shorthand for:</p>
+<ul>
+<li>pop eip (pops the return address from the stack)</li>
+</ul>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">Call Conventions</h2>
+<p>Function call conventions define how functions receive arguments, return values, and manage resources like the stack and registers during a function call. These conventions ensure proper interaction between functions, even when compiled by different compilers or adhering to different standards. The most common call conventions in assembly include cdecl, stdcall, and fastcall.</p>
+<h4>Argument Passing</h4>
+<ul>
+<li>
+<p><code>cdecl and stdcall</code> : In both of these conventions, arguments are pushed onto the stack from right to left. This means the last argument is pushed first, allowing the function to access the arguments in the correct order.</p>
+</li>
+<li>
+<p><code>fastcall</code> : This convention optimizes argument passing by using registers (typically ECX and EDX) for the first few parameters. Any remaining arguments are passed on the stack, combining the benefits of both methods for efficient calling.</p>
+</li>
+</ul>
+<h4>Stack Cleanup</h4>
+<ul>
+<li>
+<p><code>cdecl:</code> The caller is responsible for cleaning up the stack after the function call. This allows for more flexibility, especially with functions that have variable arguments.</p>
+</li>
+<li>
+<p><code>stdcall and fastcall:</code> The callee (the called function) handles stack cleanup. This simplifies the caller's code but requires that the function adhere strictly to the convention.</p>
+</li>
+</ul>
+<p>In all three conventions, the return value is stored in the EAX register. Cdecl is commonly used in C libraries and for functions with variable arguments, stdcall is mainly used by the Windows API, and fastcall is used in performance-sensitive scenarios to minimize function call overhead.</p>
+<h4>Right to Left Argument Passing</h4>
+<p>In the right to left argument passing convention, function arguments are pushed onto the stack in reverse order. This means the last argument is pushed first, followed by the second-to-last, and so on, until the first argument is pushed last.</p>
+<p>For example, consider the “EmployeeDetails(char *name, int age, int id)” function. In this case, the id argument will be pushed onto the stack before age or name.</p>
+<p><img class="md-image" src="../../assets/media/84/840f5920b5edd6a2.webp" alt="" width="1600" height="575" loading="lazy" decoding="async" data-full="../../assets/media/84/840f5920b5edd6a2.webp" data-caption=""></p>
+<p>In the above image, you can observe that the last argument (1) is pushed onto the stack first, followed by the second-to-last argument (44), and finally the first argument (LetsDefend).</p>
+<p><img class="md-image" src="../../assets/media/f1/f148a197b126042d.webp" alt="" width="900" height="472" loading="lazy" decoding="async" data-full="../../assets/media/f1/f148a197b126042d.webp" data-caption=""></p>
+<p>(Stack)</p>
+<p>This order ensures that when the function accesses its arguments via the stack, the first argument (for “name”) is at the highest address, followed by “age”, and then “id”. This aligns perfectly with how the function expects to access these arguments based on their stack offsets.</p>
+<hr>
+<h2 id="section-6-h2-3" class="anchored">MOV vs PUSH</h2>
+<p>In assembly language, function arguments are often placed on the stack before a function call. There are two primary methods to achieve this: using the PUSH instruction or the MOV instruction. Each approach has distinct characteristics and implications for how the stack is managed during function calls.</p>
+<h4>MOV</h4>
+<p>The MOV instruction provides direct control over where data is placed, but it does not automatically adjust the stack pointer. This means that when MOV instruction is used to place arguments onto the stack, the stack pointer (ESP) must be manually adjusted beforehand using the SUB or ADD instructions to reserve the necessary space.</p>
+<p><img class="md-image" src="../../assets/media/a0/a09fb9d2156372ed.webp" alt="" width="742" height="234" loading="lazy" decoding="async" data-full="../../assets/media/a0/a09fb9d2156372ed.webp" data-caption=""></p>
+<ul>
+<li>
+<p><code>Adjust the stack pointer manually:</code> The SUB instruction is commonly used to reserve the necessary space for the arguments.</p>
+</li>
+<li>
+<p><code>Store the value:</code> The arguments are placed at the appropriate memory address relative to the adjusted stack pointer.</p>
+</li>
+</ul>
+<h4>PUSH</h4>
+<p>Unlike MOV, the PUSH instruction automatically decrements the stack pointer (ESP), moving it down by the size of the operand (usually 4 bytes for a 32-bit architecture). The operand (argument) is then stored at the new location pointed to by the stack pointer.</p>
+<p><img class="md-image" src="../../assets/media/30/3088859f94c9aeba.webp" alt="" width="743" height="156" loading="lazy" decoding="async" data-full="../../assets/media/30/3088859f94c9aeba.webp" data-caption=""></p>
+<p>The choice between MOV and PUSH to pass arguments ultimately depends on the compiler used to compile the program. Different compilers might generate different assembly instructions based on optimization settings and calling conventions. Understanding both methods is essential for malware analysts, as it enables accurate interpretation of the assembly code.</p>
+<hr>
+<h2 id="section-6-h2-4" class="anchored">Conclusion</h2>
+<p>In this section, we explored the core aspects of functions in assembly language, gaining insights into their structure and conventions. In the next two sections, we will dive into dissecting a sample HelloDefenders binary, allowing us to examine additional elements of code while reinforcing the concepts we have learned thus far.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Analyzing HelloDefenders Sample<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Now that we've equipped ourselves with essential concepts for understanding disassembled code, we can begin analyzing binaries. While the concepts we've covered are crucial, they do not encompass every aspect of binary analysis. You will likely encounter various code constructs that extend beyond our previous discussions, but with your newfound knowledge of interpreting instructions, you’ll be able to make sense of the new elements.</p>
+<p>Throughout this module, your primary goal is to grasp the overall functionality of the program, rather than scrutinizing every single instruction. Avoid getting caught up in the minute details; instead, focus on understanding how programs operate as a whole. Analyzing malware behavior does not require examining each instruction unless absolutely necessary. Given that disassembled programs can contain thousands or even millions of instructions, such an approach would be impractical.</p>
+<p>As a malware analyst, you should concentrate on understanding the code's overall functionality by analyzing instructions in groups. This method will help you uncover patterns and identify key behaviors that are critical for your analysis.</p>
+<hr>
+<h2 id="section-7-h2-1" class="anchored">Main Function</h2>
+<p>When a program runs, it doesn’t immediately jump to the main function. Instead, it starts with a setup phase known as startup routine. This routine handles essential tasks like memory setup, loading necessary libraries, and configuring system resources. Only after completing this setup does the program move control to the “main” function, where the core execution begins.</p>
+<p>In debugging, this initial setup is designated as the entry point. So, while we often think of "main" as the start, the actual entry point in memory is this setup phase. In Cutter, for example, the entry point is often labeled as “entry0” or “_start”.</p>
+<p>For our analysis of the “HelloDefenders” program, we’ll focus our attention directly on the main function, bypassing the initial setup phase to dive straight into the core logic and behavior of the program.</p>
+<p><img class="md-image" src="../../assets/media/3d/3d9b5d35dbf6e4a0.webp" alt="" width="1600" height="708" loading="lazy" decoding="async" data-full="../../assets/media/3d/3d9b5d35dbf6e4a0.webp" data-caption=""></p>
+<h4>Function Declaration</h4>
+<p><img class="md-image" src="../../assets/media/bc/bc4ab9068622b6e8.webp" alt="" width="1023" height="154" loading="lazy" decoding="async" data-full="../../assets/media/bc/bc4ab9068622b6e8.webp" data-caption=""></p>
+<ul>
+<li>
+<p><code>[1] Start of the Main Function:</code> The comment “ ;-- _main: ” marks the beginning of the main function. This label is used by the disassembler to indicate the start of the main function within the program.</p>
+</li>
+<li>
+<p><code>[2] Function Prototype Representation:</code> It reflects a prototype-like representation of the main() function in C, showing the parameters the function accepts.</p>
+</li>
+<li>
+<p><code>[3] Local Variable Usage:</code> A comment which indicates that a local variable named “var_8h” is being used on the stack. “var_8h” is a temporary label assigned by the disassembler to a variable at the offset of “-0x8” (8 bytes) from the base of the stack frame. (esp - 0x8)</p>
+</li>
+</ul>
+<h4>Prologue</h4>
+<p><img class="md-image" src="../../assets/media/89/896d0b6547a9680e.webp" alt="" width="904" height="219" loading="lazy" decoding="async" data-full="../../assets/media/89/896d0b6547a9680e.webp" data-caption=""></p>
+<ul>
+<li>
+<p><code>[1] Pushes the Base Pointer (EBP) onto the Stack:</code> This is standard practice for setting up a stack frame.</p>
+</li>
+<li>
+<p><code>[2] Sets the Base Pointer (EBP) to the Current Stack Pointer (ESP):</code> By updating EBP to ESP, the main function can use EBP to access its arguments and local variables in a structured manner, enabling easier reference throughout the function.</p>
+</li>
+<li>
+<p><code>[3] Aligns the Stack Pointer (ESP):</code> The stack pointer is adjusted to align to a 16-byte boundary. This is a common optimization technique.</p>
+</li>
+<li>
+<p><code>[4] Allocates Space on the Stack:</code> The prologue allocates 32 bytes of space on the stack for local variables or temporary storage.</p>
+</li>
+</ul>
+<h4>Main Body</h4>
+<p><img class="md-image" src="../../assets/media/be/be75fdf3266250dc.webp" alt="" width="1561" height="166" loading="lazy" decoding="async" data-full="../../assets/media/be/be75fdf3266250dc.webp" data-caption=""></p>
+<ul>
+<li>
+<p><code>[1] Function Call to dbg.__main:</code> The code begins by calling the “dbg.__main” function, which is typically used for initial setup tasks, such as constructor calls or global initialization. The call instruction also pushes the address of the next instruction (the value of EIP) onto the stack. This ensures that when the “dbg.__main” function completes, control will return to the instruction located at “0x00401589”.</p>
+</li>
+<li></li>
+<li>
+<p><code>[2] Storing Value in Local Variable:</code> The instruction stores the value 1 in the memory location represented by “var_8h” (located at esp -0x8). This variable is later used in a conditional check.</p>
+</li>
+<li></li>
+<li>
+<p><code>[3] Preparing the String Argument:</code> The address of the string "Hello, LetsDefenders" (located at memory address “0x40405f”) is moved into the stack pointer (ESP). This prepares the string to be passed as an argument to the next function call (“_puts”). If you navigate to the address “0x40405f” (either through the X-ref or by double-clicking the address), you can see the actual string stored in memory.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/d9/d99d4d80a03626b4.webp" alt="" width="1078" height="86" loading="lazy" decoding="async" data-full="../../assets/media/d9/d99d4d80a03626b4.webp" data-caption=""></p>
+<ul>
+<li><code>[4] Calling puts():</code> The code then calls the puts() function to print the string "Hello, LetsDefenders!" to the console. Upon reviewing the documentation for the <a href="https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/puts-putws?view=msvc-170" target="_blank" rel="noopener noreferrer">puts()</a> function, we find that it takes a single argument, which is a pointer to a null-terminated string (const char *s). This argument was prepared in the previous instruction.</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/bd/bd31829f132dc080.webp" alt="" width="427" height="254" loading="lazy" decoding="async" data-full="../../assets/media/bd/bd31829f132dc080.webp" data-caption=""></p>
+<h4>Comparison Block</h4>
+<p><img class="md-image" src="../../assets/media/d9/d9052cb86b2017ce.webp" alt="" width="943" height="106" loading="lazy" decoding="async" data-full="../../assets/media/d9/d9052cb86b2017ce.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/e9/e93451e427d0c981.webp" alt="" width="920" height="201" loading="lazy" decoding="async" data-full="../../assets/media/e9/e93451e427d0c981.webp" data-caption=""></p>
+<ul>
+<li>
+<p><code>[1] Comparison:</code> The first instruction compares the value of “var_8h” (located at “esp - 0x8”) with “1”. This determines the next execution path based on whether the value is equal to “1”. In this case, the result of this operation sets the Zero Flag (ZF) to “1”, indicating that the condition is true.</p>
+</li>
+<li>
+<p><code>[2] Conditional Jump:</code> The JE instruction stands for "jump if equal". In this case, it will perform a jump to the address “0x4015b7” because the result of the previous comparison was equal. (the ZF is set to 1) This can be interpreted as: "if var_8h == 1, go to the code at “0x4015b7”.</p>
+</li>
+</ul>
+<h4>True Block</h4>
+<p><img class="md-image" src="../../assets/media/58/5856513c2cbe1b47.webp" alt="" width="1367" height="340" loading="lazy" decoding="async" data-full="../../assets/media/58/5856513c2cbe1b47.webp" data-caption=""></p>
+<ul>
+<li>
+<p><code>[1] Jump to Address:</code> Since the comparison is true, the JE instruction causes a jump to the address “0x004015b7”.</p>
+</li>
+<li>
+<p><code>[2] NOP Instruction:</code> The nop (no operation) instruction does nothing and is typically used as a placeholder or for alignment purposes in the code.</p>
+</li>
+<li>
+<p><code>[3] Loading the String:</code> The program loads the string "Jumped to the skip label." onto the stack, preparing it for the upcoming puts() function call.</p>
+</li>
+<li>
+<p><code>[4] Calling puts():</code> Similar to what we saw earlier, the function prints the message "Jumped to the skip label." to the console.</p>
+</li>
+<li>
+<p><code>[5] Invoking a Custom Function:</code> The instruction “call _downloadFile” invokes a custom function named “_downloadFile”.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-7-h2-2" class="anchored">Conclusion</h2>
+<p>In this section, we analyzed the first part of the HelloDefenders binary, laying the groundwork for our understanding of its functionality. In the next section, we will continue our analysis by examining the custom “downloadFile” function call, ultimately uncovering the overall functionality of this binary.</p>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Analyzing HelloDefenders Sample - 2<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-8-h2-1" class="anchored">Analyzing “_downloadFile” Function</h2>
+<p><img class="md-image" src="../../assets/media/29/2901a8fe56269d34.webp" alt="" width="1131" height="821" loading="lazy" decoding="async" data-full="../../assets/media/29/2901a8fe56269d34.webp" data-caption=""></p>
+<p>In this section, we'll break down each component of the custom “_downloadFile” function, which is invoked by the true block of the program.</p>
+<h4>Function Declaration</h4>
+<p><img class="md-image" src="../../assets/media/94/94e785713f8d8ba0.webp" alt="" width="695" height="357" loading="lazy" decoding="async" data-full="../../assets/media/94/94e785713f8d8ba0.webp" data-caption=""></p>
+<p>This section of the disassembly presents the declaration of the custom “_downloadFile” function, along with the details of the local variables allocated on the stack. Following the declaration, you'll find the function prologue, which is structured similarly to the one observed in the main function, establishing the necessary environment for the function’s execution.</p>
+<h4>Core of the Function</h4>
+<p><img class="md-image" src="../../assets/media/30/30bb90485a3e4fe2.webp" alt="" width="1253" height="396" loading="lazy" decoding="async" data-full="../../assets/media/30/30bb90485a3e4fe2.webp" data-caption=""></p>
+<p><code>[A] Calling the Windows API Function:</code> This instruction calls the “URLDownloadToFileA” Windows API Function. According to the Microsoft <a href="https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/platform-apis/ms775123(v=vs.85)" target="_blank" rel="noopener noreferrer">documentation</a> , this function takes five arguments.</p>
+<p><img class="md-image" src="../../assets/media/38/38d4bdad0e35b392.webp" alt="" width="598" height="302" loading="lazy" decoding="async" data-full="../../assets/media/38/38d4bdad0e35b392.webp" data-caption=""></p>
+<p><code>[B] Initializing Local Variables:</code> The address “0x404000” and “0x40404b” are stored in the local variables “var_10h” and “var_14h”, respectively.</p>
+<p>These addresses point to a URL and a filename that will be used to carry out “URLDownloadToFile” operation.</p>
+<p><img class="md-image" src="../../assets/media/df/dfffb2c3a58d399d.webp" alt="" width="1108" height="101" loading="lazy" decoding="async" data-full="../../assets/media/df/dfffb2c3a58d399d.webp" data-caption=""></p>
+<p><code>[C] Loading the Filename:</code> The value of “var_14h” (which points to the string "downloaded_file.txt") is loaded into “var_34h”.</p>
+<p><code>[D] Loading the URL:</code> Similarly, the value of “var_10h” (which points to the URL) is loaded into “var_38h”. The code copies values from into new stack variables to ensure proper argument passing for the “URLDownloadToFileA” function.</p>
+<p><code>[E] Preparing Function Arguments:</code> The arguments for the “URLDownloadToFileA” function are prepared in the “Right-To-Left Argument passing order”.</p>
+<p><img class="md-image" src="../../assets/media/04/04f69511298be42d.webp" alt="" width="640" height="261" loading="lazy" decoding="async" data-full="../../assets/media/04/04f69511298be42d.webp" data-caption=""></p>
+<p>From this analysis, we understand that the “_downloadFile” function downloads a file from the specified URL and saves it as "downloaded_file.txt" using the “URLDownloadToFileA” Windows API function.</p>
+<h4>_downloadFile - Epilogue</h4>
+<p><img class="md-image" src="../../assets/media/05/059896a169cfe16b.webp" alt="" width="556" height="218" loading="lazy" decoding="async" data-full="../../assets/media/05/059896a169cfe16b.webp" data-caption=""></p>
+<p>In the epilogue of the “_downloadFile” function, the value in the EAX register is checked to determine the success or failure of the previous operation. If EAX is non-zero, AL is set to 1, indicating success; if zero, AL is set to 0, indicating failure. The leave instruction then cleans up the stack frame by restoring the previous base pointer and deallocating local variables. Finally, the function returns to its caller, with the result—either 1 for success or 0 for failure.</p>
+<p>This marks the end of the “_downloadFile” function.</p>
+<hr>
+<h2 id="section-8-h2-2" class="anchored">Main Epilogue</h2>
+<p><img class="md-image" src="../../assets/media/42/42100fa3c2d388e6.webp" alt="" width="612" height="146" loading="lazy" decoding="async" data-full="../../assets/media/42/42100fa3c2d388e6.webp" data-caption=""></p>
+<p>After the execution of the “_downloadFile” function, control returns to the “main” function, where the program transitions to its epilogue. In this section, the final cleanup tasks are performed before the program terminates.</p>
+<hr>
+<h2 id="section-8-h2-3" class="anchored">False Block</h2>
+<p>The “false block” refers to the portion of code that was skipped because the conditional jump evaluated to true, resulting in the program taking a different execution path.</p>
+<p><img class="md-image" src="../../assets/media/56/5652ff2d17a2513e.webp" alt="" width="1237" height="387" loading="lazy" decoding="async" data-full="../../assets/media/56/5652ff2d17a2513e.webp" data-caption=""></p>
+<ul>
+<li>
+<p><code>[A] Preparing the String Argument:</code> The address of the string "The program did not make a jump." (located at “0x404078”) is moved into the stack pointer (ESP), preparing it as an argument for the “puts” function.</p>
+</li>
+<li>
+<p><code>[B] Calling puts():</code> The program then calls the puts() function to print the string "The program did not make a jump."</p>
+</li>
+<li>
+<p><code>[C] Setting the Return Value:</code> After printing the message, the return value of the function is set to 0.</p>
+</li>
+<li>
+<p><code>[D] Unconditional Jump:</code> Finally, the code performs the unconditional JMP instruction to address “0x4015ce”. This jump leads to the main function’s epilogue, where the cleanup tasks are performed before the program terminates.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-8-h2-4" class="anchored">Decompiled Code</h2>
+<p><img class="md-image" src="../../assets/media/b1/b120785742044f25.webp" alt="" width="912" height="663" loading="lazy" decoding="async" data-full="../../assets/media/b1/b120785742044f25.webp" data-caption=""></p>
+<p>The decompiled code of the program can be a helpful reference for understanding some assembly instructions. By looking at the high-level code, you can get a clearer picture of what each assembly instruction is doing. This comparison allows you to see how the program's logic translates from a more human-readable format to the lower-level assembly language. It makes it easier to grasp how the various parts of the code work together and can clarify the overall behavior of the program.</p>
+<hr>
+<h2 id="section-8-h2-5" class="anchored">Summary of HelloDefenders Binary</h2>
+<p>In summary, the HelloDefenders binary performs the following actions:</p>
+<ul>
+<li>
+<p><code>Condition Check:</code> The program evaluates a condition based on the comparison.</p>
+</li>
+<li>
+<p><code>True Condition:</code> If the condition is true, the program prints the message “Jumped to the skip label.”. Then, it downloads a file from the URL “<a href="https://file-examples" target="_blank" rel="noopener noreferrer">https://file-examples</a>[.]com/wp-content/storage/2017/02/file-sample_100kB.doc” and saves it locally as "downloaded_file.txt".</p>
+</li>
+<li>
+<p><code>False Condition:</code> If the condition is false, the program prints the message "The program did not make a jump" and then exits.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-8-h2-6" class="anchored">Conclusion</h2>
+<p>Analyzing disassembled code can be overwhelming, even for a relatively simple program like “HelloDefenders”. Examining every single instruction of a malicious program is often impractical. Instead, concentrating on the overall functionality of the program proves to be much more effective.</p>
+<p>In this section, we successfully completed our analysis of the HelloDefenders binary, consolidating our understanding of its functionalities. In the next two sections, we will begin exploring a real ransomware sample, which will allow us to understand the workings of malware directly from its original code.</p>
+<p><code>Disclaimer:</code> The malware samples we’ll be using in the next two sections are inherently malicious. Please make sure to access them only on your dedicated analysis machine and keep them away from your personal or work devices.</p>
+</div></section>
+<section class="lesson" id="section-9" data-section="9"><div class="lesson-kicker">Bagian 09</div><h1>Dissecting a Ransomware<a class="anchor" href="#section-9" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p><code>Disclaimer:</code> The malware sample used in this section is inherently malicious. Accessing it on your personal or work devices could lead to serious consequences. Please make sure to only work with it on a secure analysis machine.</p>
+<p>In this section, we will delve into the analysis of a ransomware sample. To follow along, locate the binary file named “C:\Users\Letsdefend\Desktop\CourseFiles\RansomwareSample.malz” in the lab machine.</p>
+<p>Typically, we would gather as much information as possible about the malware using basic static and dynamic analysis methods before diving into the disassembled code. This preliminary analysis aids in understanding the disassembled code and the malware's behavior. However, in this section, we will skip the initial phase and dive straight into analyzing the disassembled code.</p>
+<hr>
+<h2 id="section-9-h2-1" class="anchored">Main Function</h2>
+<p><img class="md-image" src="../../assets/media/a3/a315fa83ecf326f1.webp" alt="" width="1600" height="711" loading="lazy" decoding="async" data-full="../../assets/media/a3/a315fa83ecf326f1.webp" data-caption=""></p>
+<p>Let’s start our analysis at the “main” function of the malware. At the beginning of the main() function, we can observe the stack layout and the usage of local variables.</p>
+<hr>
+<h2 id="section-9-h2-2" class="anchored">Prologue</h2>
+<p><img class="md-image" src="../../assets/media/b1/b19f0bccbbf25196.webp" alt="" width="560" height="128" loading="lazy" decoding="async" data-full="../../assets/media/b1/b19f0bccbbf25196.webp" data-caption=""></p>
+<h4>Stack Allocation and Register Saving</h4>
+<ul>
+<li>
+<p>The program allocates 80 bytes of space on the stack using the instruction “sub esp, 0x50” for local variables.</p>
+</li>
+<li>
+<p>Registers ESI and EDI are pushed onto the stack, which is a common practice to preserve their values for later restoration.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-9-h2-3" class="anchored">Load URL into Memory</h2>
+<p><img class="md-image" src="../../assets/media/90/90df721ea2cfc794.webp" alt="" width="1517" height="165" loading="lazy" decoding="async" data-full="../../assets/media/90/90df721ea2cfc794.webp" data-caption=""></p>
+<ul>
+<li>
+<p>[1] The instruction moves the value “0xe” (which is 14 in decimal) into the ECX register. This register will be used as a counter in the later operations.</p>
+</li>
+<li>
+<p>[2] The address of the URL string (“0x004313d0”) is loaded into the ESI register. By navigating to this address, we can see the full URL and the length of the string.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/7e/7ef2bac536e67d38.webp" alt="" width="1356" height="73" loading="lazy" decoding="async" data-full="../../assets/media/7e/7ef2bac536e67d38.webp" data-caption=""></p>
+<ul>
+<li>
+<p>[3] The effective address of the local stack variable “[var_8h]” is loaded into the EDI register. This register will later be used as a destination pointer for copying the URL.</p>
+</li>
+<li>
+<p>[4] This instruction performs an exclusive OR (XOR) operation on the EAX register with itself, which effectively sets EAX to “0”. This is a common practice for operations like string handling or clearing memory.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/77/77243a69d6b053eb.webp" alt="" width="1367" height="119" loading="lazy" decoding="async" data-full="../../assets/media/77/77243a69d6b053eb.webp" data-caption=""></p>
+<ul>
+<li>
+<p><code>[1] Rep (repeat)</code> : Implicitly uses the ECX register to determine the number of iterations, repeating the following string operation (such as movsb, movsd, etc.) until ECX reaches zero.</p>
+</li>
+<li>
+<p><code>[2] MOVsb/MOVsd:</code> Moves single/double byte from source to destination.</p>
+</li>
+</ul>
+<p>Repeats the movsd</p>
+<p>operation (moving 32-bit dwords) from the source (pointed to by ESI, which contains the URL) to the destination (pointed to by EDI, the local buffer [var_8h]). This repeats 14 times (as set by ecx = 0xe), moving 14 dwords (56 bytes) from ESI to EDI.</p>
+<p>As observed earlier, the address “0x004313d0” indicates that the length of the string is 57 bytes. The next instruction will move the last (null) byte to the local buffer, completing the transfer of all the 57 bytes of the string. After this operation, the local buffer (at [var_8h]) will contain the URL string.</p>
+<p>Finally, a single byte is moved from the address in ESI (the source URL) to the address in EDI (the local buffer). This instruction copies the null terminator (\0), marking the end of the string.</p>
+<p>The corresponding decompiled code provides a clearer understanding of the operations performed:</p>
+<p><img class="md-image" src="../../assets/media/95/957284a622ef20cf.webp" alt="" width="429" height="243" loading="lazy" decoding="async" data-full="../../assets/media/95/957284a622ef20cf.webp" data-caption=""></p>
+<hr>
+<h2 id="section-9-h2-4" class="anchored">Network Initialization</h2>
+<p><img class="md-image" src="../../assets/media/0d/0d32493cb765de13.webp" alt="" width="1171" height="336" loading="lazy" decoding="async" data-full="../../assets/media/0d/0d32493cb765de13.webp" data-caption=""></p>
+<p>This section of the code prepares for establishing an HTTP connection using the Windows WinInet API. To fully understand the parameters required by the API, we can refer to the <a href="https://learn.microsoft.com/en-us/windows/win32/api/wininet/nf-wininet-internetopena" target="_blank" rel="noopener noreferrer">https://learn.microsoft.com/en-us/windows/win32/api/wininet/nf-wininet-internetopena</a> <a href="https://learn.microsoft.com/en-us/windows/win32/api/wininet/nf-wininet-internetopena" target="_blank" rel="noopener noreferrer">Microsoft documentation</a> .</p>
+<p><img class="md-image" src="../../assets/media/bc/bc23af5bd18a7dcb.webp" alt="" width="840" height="332" loading="lazy" decoding="async" data-full="../../assets/media/bc/bc23af5bd18a7dcb.webp" data-caption=""></p>
+<p>First, the code pushes several NULL values (eax = 0) onto the stack for optional parameters like additional flags, proxy settings, and proxy bypass rules, indicating that no specific values are provided for these options. Next, it pushes the value “1”, which corresponds to direct internet access ( <a href="https://learn.microsoft.com/en-us/windows/win32/api/wininet/nf-wininet-internetopena#:~:text=Meaning-,INTERNET_OPEN_TYPE_DIRECT,-Resolves%20all%20host" target="_blank" rel="noopener noreferrer">INTERNET_OPEN_TYPE_DIRECT</a> ), meaning the malware will connect directly to the internet without a proxy. Finally, another NULL value is pushed for the user agent string (lpszAgent), and then the “InternetOpenA”</p>
+<p>function is called.</p>
+<hr>
+<h2 id="section-9-h2-5" class="anchored">Opening the URL</h2>
+<p><img class="md-image" src="../../assets/media/c4/c4e189106ced4f04.webp" alt="" width="1138" height="404" loading="lazy" decoding="async" data-full="../../assets/media/c4/c4e189106ced4f04.webp" data-caption=""></p>
+<p>In this section, the malware prepares to open the specified URL by pushing various parameters onto the stack before invoking the “InternetOpenUrlA” function. The malware first pushes various arguments onto the stack, including NULL values for context, headers, and header length, indicating it doesn't need special headers or context for this request. It then sets the flags to “0x84000000”, which is a</p>
+<p>combination of <a href="https://learn.microsoft.com/en-us/windows/win32/wininet/api-flags#:~:text=INTERNET_FLAG_DONT_CACHE" target="_blank" rel="noopener noreferrer">INTERNET_FLAG_NO_CACHE_WRITE</a></p>
+<p>and <a href="https://learn.microsoft.com/en-us/windows/win32/wininet/api-flags#:~:text=INTERNET_FLAG_RELOAD" target="_blank" rel="noopener noreferrer">INTERNET_FLAG_RELOAD</a> . This setting prevents the result from being cached, meaning the content fetched from the URL will not be stored locally.</p>
+<p>Next, the URL, which is stored in the local variable “var_14h”, is passed as an argument. Then, the internet session handle, which was returned by the previous “InternetOpenA” call and is stored in the ESI register, is also pushed onto the stack as part of the function's arguments. Finally, the “InternetOpenUrlA” function is invoked to open the specific URL using the arguments that have been prepared on the stack.</p>
+<hr>
+<h2 id="section-9-h2-6" class="anchored">ClosingHandle</h2>
+<p><img class="md-image" src="../../assets/media/d5/d561e700998c1827.webp" alt="" width="1192" height="172" loading="lazy" decoding="async" data-full="../../assets/media/d5/d561e700998c1827.webp" data-caption=""></p>
+<p>The last part of the internet operation, the malware prepares to clean up the connection by calling “InternetCloseHandle”. After attempting to open the URL using the “InternetOpenUrlA” function, the malware stores the resulting handle in the EDI register, which indicates whether the URL connection was successful or not. It then prepares to close the internet session by pushing the session handle received from “InternetOpenA” (stored in ESI) onto the stack and then moves the “InternetCloseHandle” function’s address into the ESI register.</p>
+<hr>
+<h2 id="section-9-h2-7" class="anchored">Decision Maker</h2>
+<p><img class="md-image" src="../../assets/media/45/4508a6091e4f10ed.webp" alt="" width="810" height="129" loading="lazy" decoding="async" data-full="../../assets/media/45/4508a6091e4f10ed.webp" data-caption=""></p>
+<p>In this segment of the code, the EDI register holds the return value from the “InternetOpenUrlA” function, which attempts to open the specified URL. The code checks if the URL was successfully opened by testing whether EDI contains a non-zero value (JNE). If the URL was successfully opened (indicated by a non-zero value in EDI), the program jumps to a section of the code, where it will perform resource cleanup and exit from the program. However, if the connection to the URL fails (when EDI contains zero), the program continues its execution without jumping, proceeding with its malicious activities.</p>
+<p><img class="md-image" src="../../assets/media/d3/d326742c230d6ab8.webp" alt="" width="825" height="440" loading="lazy" decoding="async" data-full="../../assets/media/d3/d326742c230d6ab8.webp" data-caption=""></p>
+<p>In the accompanying graph view, we can better understand the flow of the program. The JNE instruction determines whether the URL was successfully opened. If the JNE condition is true (the URL was opened successfully), the program jumps to the block on the right, where it performs resource cleanup and exits gracefully, avoiding any malicious activity. However, if the JNE condition is false (the URL could not be opened), the program proceeds with the block on the left. Here, we observe a “call fcn.00408090” instruction, which is responsible for executing all the malicious operations.</p>
+<p>From this analysis, we can conclude that the attempt to access the specified URL functions as the kill switch of the program. This kill switch mechanism acts as a safeguard, allowing the malware's activities to be stopped under certain conditions.</p>
+<hr>
+<h2 id="section-9-h2-8" class="anchored">Conclusion</h2>
+<p>In this section, we initiated our analysis of the ransomware binary, uncovering its foundational elements. In the next section, we will delve deeper into its operations by examining the nefarious function responsible for the malicious activities.</p>
+</div></section>
+<section class="lesson" id="section-10" data-section="10"><div class="lesson-kicker">Bagian 10</div><h1>Dissecting a Ransomware - 2<a class="anchor" href="#section-10" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p><code>Disclaimer:</code> The malware sample used in this section is inherently malicious. Accessing it on your personal or work devices could lead to serious consequences. Please make sure to only work with it on a secure analysis machine.</p>
+<hr>
+<h2 id="section-10-h2-1" class="anchored">Nefarious Entry Point</h2>
+<p><img class="md-image" src="../../assets/media/7f/7f9d63f4a300c602.webp" alt="" width="1281" height="810" loading="lazy" decoding="async" data-full="../../assets/media/7f/7f9d63f4a300c602.webp" data-caption=""></p>
+<p>In the previous section, we explored how ransomware makes an “InternetOpenUrlA” API call to check if a domain is operational. If the domain is not accessible, the execution flows into the block of code where the function “fcn.00408090” resides. We will refer to this function as the “Nefarious Entry Point”.</p>
+<p>When we take a closer look at the “Nefarious Entry Point” in the Graph view, we notice a variety of function calls and conditional jumps. This function essentially acts as the gateway to the malicious activities that the ransomware intends to carry out.</p>
+<h4>Retrieve Path of the Executable</h4>
+<p><img class="md-image" src="../../assets/media/d9/d91f5d00359972c7.webp" alt="" width="1099" height="178" loading="lazy" decoding="async" data-full="../../assets/media/d9/d91f5d00359972c7.webp" data-caption=""></p>
+<p>In the beginning of the function, the program prepares to call the “GetModuleFileNameA” function, which is used to retrieve the full path of the executable file for a specified module, or the current process if no module is specified.</p>
+<p>To set up this “call”, the program first pushes three arguments onto the stack:</p>
+<ul>
+<li>
+<p><code>Buffer Size:</code> It specifies the size of the buffer (260 bytes) that will hold the filename.</p>
+</li>
+<li>
+<p><code>Filename Address:</code> The address “0x70f760”, where the filename will be stored, is also pushed onto the stack.</p>
+</li>
+<li>
+<p><code>Module Path:</code> A NULL handle (0) is provided, indicating that the program is querying information about its own module–the currently running executable.</p>
+</li>
+</ul>
+<p>Once all the arguments are in place, the “GetModuleFileNameA” function is called. This function retrieves the full path of the current executable and stores it in the specified buffer at address “0x70f760”.</p>
+<h4>Argument Check</h4>
+<p><img class="md-image" src="../../assets/media/98/9880bf6e02d33b18.webp" alt="" width="1582" height="332" loading="lazy" decoding="async" data-full="../../assets/media/98/9880bf6e02d33b18.webp" data-caption=""></p>
+<p>This section of the code checks the number of command-line arguments passed to the program. First, the “__p___argc” function is called to retrieve the count of arguments (argc). The program then compares the value of argc to 2.</p>
+<p>If there are less than two arguments, the program follows the path on the left side of the graph, calling a function at “fcn.00407f20”, performing stack cleanup, and returning, which likely corresponds to its default behavior.</p>
+<p>However, if there are at least two arguments (Jump if Greater or Equal), the program jumps to a different section of the code at “0x4080b9”.</p>
+<h4>The fcn.00407f20 Function</h4>
+<p><img class="md-image" src="../../assets/media/9b/9bc165b711758ee5.webp" alt="" width="460" height="312" loading="lazy" decoding="async" data-full="../../assets/media/9b/9bc165b711758ee5.webp" data-caption=""></p>
+<p>The function “fcn.00407f20” appears to act as an intermediary or utility function. It invokes two other functions (“fcn.00407c40” and “fcn.00407ce0”) and then returns control to the caller. Let’s delve into the first function “call” “fcn.00407c40”.</p>
+<h4>The fcn.00407c40 Function</h4>
+<p><img class="md-image" src="../../assets/media/8d/8ddf92d427539f46.webp" alt="" width="1528" height="350" loading="lazy" decoding="async" data-full="../../assets/media/8d/8ddf92d427539f46.webp" data-caption=""></p>
+<p>In this section, the program prepares to format a string using the sprintf function. It utilizes the format string "%s -m security", located at the address “0x431330”, and inserts the full path to the executable, which was previously stored at “0x70f760” using “GetModuleFileNameA” function. The resulting formatted string will look something like "path\to\the\executable.exe -m security". The final formatted result will be stored in the buffer pointed to by EAX.</p>
+<p><img class="md-image" src="../../assets/media/75/75bbcbed9f444fdf.webp" alt="" width="1273" height="179" loading="lazy" decoding="async" data-full="../../assets/media/75/75bbcbed9f444fdf.webp" data-caption=""></p>
+<p>Following the formatting of the string, the program calls “OpenSCManagerA” to obtain a handle to the Service Control Manager (SCM) on the local machine. It requests full access rights ( <a href="https://learn.microsoft.com/en-us/windows/win32/services/service-security-and-access-rights#:~:text=SC_MANAGER_ALL_ACCESS%20(0xF003F)" target="_blank" rel="noopener noreferrer">0xf003f</a> ), which allows it to manipulate services, such as creating or modifying them. After the function call, the handle returned by the “OpenSCManagerA” is moved from EAX into the EDI register.</p>
+<p><img class="md-image" src="../../assets/media/2e/2e610cfaefa4f4db.webp" alt="" width="1428" height="698" loading="lazy" decoding="async" data-full="../../assets/media/2e/2e610cfaefa4f4db.webp" data-caption=""></p>
+<p>If EDI is zero, indicating that the “OpenSCManagerA” call failed and the handle to the Service Control Manager (SCM) was not obtained, the program jumps to the instruction at address “0x407cca”. In this block, the program performs cleanup tasks, including resetting the EAX register to zero, deallocating the stack space used, and returning control to the caller.</p>
+<p>However, if the “OpenSCManagerA” call succeeds (meaning EDI contains a valid handle), the program proceeds to create a new service.</p>
+<p><img class="md-image" src="../../assets/media/26/26cfb442dd881602.webp" alt="" width="1194" height="339" loading="lazy" decoding="async" data-full="../../assets/media/26/26cfb442dd881602.webp" data-caption=""></p>
+<p>The address of the “lpBinaryPathName”, located at “esp+0x54” as indicated by the comment at the start of the function, is loaded into ECX and then pushed onto the stack. This is the path to the executable file that the new service will run.</p>
+<ul>
+<li>
+<p><code>dwErrorControl = 1:</code> This indicates that if the service fails to start, the system will log an error but continue with the boot sequence.</p>
+</li>
+<li>
+<p><code>dwStartType = 2:</code> Indicates that the service will be started automatically during system startup.</p>
+</li>
+<li>
+<p><code>dwServiceType = 0x10:</code> Represents a WIN32_OWN_PROCESS service type, meaning the service will run in its own process.</p>
+</li>
+<li>
+<p><code>dwDesiredAccess = 0xf01ff:</code> Indicates full access rights for the new service.</p>
+</li>
+<li>
+<p><code>lpDisplayName = "Microsoft Security Center 2.0 Service":</code> This is the display name of the service as shown in the Services control panel.</p>
+</li>
+<li>
+<p><code>lpServiceName = "mssecsvc2.0":</code> This is the name of the service’s registry key.</p>
+</li>
+<li>
+<p><code>SC_handle = edi:</code> Passes return value of “OpenSCManagerA” as the handle to the SCM.</p>
+</li>
+</ul>
+<p>The “CreateServiceA” function creates a new service with the service name “mssecsvc2.0”, the display name “Microsoft Security Center 2.0 Service”, and a configuration that grants full access and ensures the service starts automatically on boot. Afterward, the address of “CloseServiceHandle” is stored in EBX, and the result of the “CreateServiceA” call (the service handle) is saved in ESI for further use.</p>
+<p><img class="md-image" src="../../assets/media/9c/9c39eea20d4e1fe1.webp" alt="" width="1533" height="771" loading="lazy" decoding="async" data-full="../../assets/media/9c/9c39eea20d4e1fe1.webp" data-caption=""></p>
+<p>The program then checks whether “CreateServiceA” successfully created the new service. If the result in ESI is zero (indicating failure), the program jumps to “0x407cbb” to perform cleanup tasks and return without attempting to start the service.</p>
+<p>However, If ESI is non-zero value, signifying that the service was successfully created, the program proceeds to start the newly created service.</p>
+<ul>
+<li>
+<p><code>lpServiceArgVectors = NULL”:</code> No command-line arguments will be passed to the service upon startup.</p>
+</li>
+<li>
+<p><code>dwNumServiceArgs = 0”:</code> Specifies that there are no command-line arguments to provide.</p>
+</li>
+<li>
+<p><code>hService = esi”:</code> This assigns the handle of the newly created service from ESI.</p>
+</li>
+</ul>
+<p>After starting the service, the program pushes the handle to the service (ESI) onto the stack and calls “CloseServiceHandle” (using the address stored in EBX). This ensures that the handle is closed and the resources associated with the service are released. Finally, the program performs cleanup tasks and returns control to the caller.</p>
+<hr>
+<h2 id="section-10-h2-2" class="anchored">Conclusion</h2>
+<p>In this section, we continued our analysis of the ransomware sample by examining its nefarious entry point, identifying the pivotal moment where the binary creates a new service within the system. We encourage you to explore this malware further, deepening your understanding of its operations and the various malicious activities it employs.</p>
+</div></section>
+<section class="lesson" id="section-11" data-section="11"><div class="lesson-kicker">Bagian 11</div><h1>Practical Lab<a class="anchor" href="#section-11" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-11-h2-1" class="anchored">Scenario</h2>
+<p>At Avenger Corp, an employee from the finance department noticed that some important files were suddenly inaccessible, showing errors when attempted to be opened and displaying an unfamiliar extension. Alarmed, they reached out to the IT department, who discovered that several workstations were experiencing similar behavior. The incident was immediately escalated, triggering an internal investigation.</p>
+<p>The Incident Response Team's initial assessment indicated that this activity might be linked to a ransomware attack, characterized by file tampering, downloading external resources, and establishing persistence. You, as a malware analyst, have been called in to dissect the ransomware sample and assist in mitigating the threat.</p>
+<hr>
+<h2 id="section-11-h2-2" class="anchored">Available Resources</h2>
+<ul>
+<li>
+<p>Cutter Disassembler, IDA Free, x64dbg, ImmunityDebugger</p>
+</li>
+<li>
+<p>“Raveng.bin” malicious file</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-11-h2-3" class="anchored">Lab Notes</h2>
+<ul>
+<li>
+<p>Use the file "Raveng.bin" to solve all the questions.</p>
+</li>
+<li>
+<p>File Location<code>:</code> C:\Users\LetsDefend\Desktop\QuestionFiles\Raveng.bin</p>
+</li>
+</ul>
+</div></section>
+<section class="lesson" id="section-12" data-section="12"><div class="lesson-kicker">Bagian 12</div><h1>Static Code Analysis<a class="anchor" href="#section-12" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/static-code-analysis" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/static-code-analysis" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">12 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">Overview</a></li><li><a href="#section-1-h2-2" data-toc-link="section-1-h2-2">Prerequisites</a></li><li><a href="#section-1-h2-3" data-toc-link="section-1-h2-3">Hands-On Participation</a></li><li><a href="#section-1-h2-4" data-toc-link="section-1-h2-4">Final Thoughts</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Fundamentals of Code Analysis</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Different Methods of Code Analysis</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Key Terminologies</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Lifecycle of a Malware</a></li><li><a href="#section-2-h2-4" data-toc-link="section-2-h2-4">Conclusion</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>x86 Assembly Recap</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">What is Assembly Language?</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Key Reasons for Using Assembly in Malware Analysis</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">Why don’t we just Decompile the Binary?</a></li><li><a href="#section-3-h2-4" data-toc-link="section-3-h2-4">Syntax Styles</a></li><li><a href="#section-3-h2-5" data-toc-link="section-3-h2-5">Intel Instruction Format</a></li><li><a href="#section-3-h2-6" data-toc-link="section-3-h2-6">Memory Addressing Modes</a></li><li><a href="#section-3-h2-7" data-toc-link="section-3-h2-7">Common CPU Instructions</a></li><li><a href="#section-3-h2-8" data-toc-link="section-3-h2-8">Conclusion</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Binary Analysis with Cutter</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Load the Sample “HelloDefenders” Binary</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Overview of the Cutter Interface</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">Dashboard View</a></li><li><a href="#section-4-h2-4" data-toc-link="section-4-h2-4">Functions Panel</a></li><li><a href="#section-4-h2-5" data-toc-link="section-4-h2-5">Strings View</a></li><li><a href="#section-4-h2-6" data-toc-link="section-4-h2-6">Disassembly View</a></li><li><a href="#section-4-h2-7" data-toc-link="section-4-h2-7">Graph View</a></li><li><a href="#section-4-h2-8" data-toc-link="section-4-h2-8">Hexdump View</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Interpreting Code Constructs</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Global and Local Variables</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Arithmetic Operations</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">If Statements</a></li><li><a href="#section-5-h2-4" data-toc-link="section-5-h2-4">Loops</a></li><li><a href="#section-5-h2-5" data-toc-link="section-5-h2-5">Conclusion</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Intricacies of Functions in Assembly</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Example Function</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Call Conventions</a></li><li><a href="#section-6-h2-3" data-toc-link="section-6-h2-3">MOV vs PUSH</a></li><li><a href="#section-6-h2-4" data-toc-link="section-6-h2-4">Conclusion</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Analyzing HelloDefenders Sample</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">Main Function</a></li><li><a href="#section-7-h2-2" data-toc-link="section-7-h2-2">Conclusion</a></li></ol></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Analyzing HelloDefenders Sample - 2</span></a><ol class="toc-sub"><li><a href="#section-8-h2-1" data-toc-link="section-8-h2-1">Analyzing “_downloadFile” Function</a></li><li><a href="#section-8-h2-2" data-toc-link="section-8-h2-2">Main Epilogue</a></li><li><a href="#section-8-h2-3" data-toc-link="section-8-h2-3">False Block</a></li><li><a href="#section-8-h2-4" data-toc-link="section-8-h2-4">Decompiled Code</a></li><li><a href="#section-8-h2-5" data-toc-link="section-8-h2-5">Summary of HelloDefenders Binary</a></li><li><a href="#section-8-h2-6" data-toc-link="section-8-h2-6">Conclusion</a></li></ol></li><li><a href="#section-9" data-toc-link="section-9"><span class="toc-num">09</span><span>Dissecting a Ransomware</span></a><ol class="toc-sub"><li><a href="#section-9-h2-1" data-toc-link="section-9-h2-1">Main Function</a></li><li><a href="#section-9-h2-2" data-toc-link="section-9-h2-2">Prologue</a></li><li><a href="#section-9-h2-3" data-toc-link="section-9-h2-3">Load URL into Memory</a></li><li><a href="#section-9-h2-4" data-toc-link="section-9-h2-4">Network Initialization</a></li><li><a href="#section-9-h2-5" data-toc-link="section-9-h2-5">Opening the URL</a></li><li><a href="#section-9-h2-6" data-toc-link="section-9-h2-6">ClosingHandle</a></li><li><a href="#section-9-h2-7" data-toc-link="section-9-h2-7">Decision Maker</a></li><li><a href="#section-9-h2-8" data-toc-link="section-9-h2-8">Conclusion</a></li></ol></li><li><a href="#section-10" data-toc-link="section-10"><span class="toc-num">10</span><span>Dissecting a Ransomware - 2</span></a><ol class="toc-sub"><li><a href="#section-10-h2-1" data-toc-link="section-10-h2-1">Nefarious Entry Point</a></li><li><a href="#section-10-h2-2" data-toc-link="section-10-h2-2">Conclusion</a></li></ol></li><li><a href="#section-11" data-toc-link="section-11"><span class="toc-num">11</span><span>Practical Lab</span></a><ol class="toc-sub"><li><a href="#section-11-h2-1" data-toc-link="section-11-h2-1">Scenario</a></li><li><a href="#section-11-h2-2" data-toc-link="section-11-h2-2">Available Resources</a></li><li><a href="#section-11-h2-3" data-toc-link="section-11-h2-3">Lab Notes</a></li></ol></li><li><a href="#section-12" data-toc-link="section-12"><span class="toc-num">12</span><span>Static Code Analysis</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../spring4shell/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Spring4Shell</strong></a>
+  <a class="module-nav-link next" href="../static-malware-analysis/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Static Malware Analysis</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

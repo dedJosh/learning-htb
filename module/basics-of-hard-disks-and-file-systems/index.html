@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Basics of Hard Disks and File Systems · HTB Academy Library</title>
+<meta name="description" content="In this section, we will learn about the structures and types of hard disks. First, let&#39;s understand what DFIR is and why it is important. Then, we can move on to hard disks, one of the most critical components of the…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Basics of Hard Disks and File Systems</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=general">General</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Basics of Hard Disks and File Systems</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-general" href="../../modules/?category=general">General</a></div>
+    <h1>Basics of Hard Disks and File Systems</h1>
+    <p class="module-summary">In this section, we will learn about the structures and types of hard disks. First, let&#39;s understand what DFIR is and why it is important. Then, we can move on to hard disks, one of the most critical components of the…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>6 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±29 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>20 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>6.282 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="basics-of-hard-disks-and-file-systems" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/basics-of-hard-disks-and-file-systems.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In this section, we will learn about the structures and types of hard disks. First, let's understand what DFIR is and why it is important. Then, we can move on to hard disks, one of the most critical components of the entire DFIR process, along with how they work.</p>
+<p>Cybersecurity has become more important than ever in our rapidly digitizing world, as it is responsible for protecting information technologies and network infrastructures, ensuring the privacy of personal data, and safeguarding corporate secrets and assets. It has grown into a complex and multifaceted field that affects not only individuals but also businesses, governments, and society as a whole. This broad scope places increasing responsibility on cybersecurity professionals, positioning them among today's most valuable professionals.</p>
+<p>Digital Forensics and Incident Response (DFIR) is a critical part of cyber security. DFIR involves determining the extent of damage after cyber-attacks and security breaches, uncovering how the attack occurred, who the attacker is, and how to remediate affected systems and prevent similar attacks in the future. This process requires detailed technical analysis, intensive research, and strong teamwork. DFIR specialists need to be able to collect, analyze, and report digital evidence, understand complex cyber incidents, and use this information to develop defensive strategies.</p>
+<p><img class="md-image" src="../../assets/media/e6/e64b5958f9c17cd3.webp" alt="" width="1600" height="913" loading="lazy" decoding="async" data-full="../../assets/media/e6/e64b5958f9c17cd3.webp" data-caption=""></p>
+<p>The importance of cybersecurity and DFIR should be assessed not only technologically, but also in legal, ethical, and societal terms. The scope and significance of these fields are further enhanced by issues such as the protection of personal data, the security of financial transactions, and the sustainability of critical infrastructure. Training and specializing in cybersecurity and DFIR is therefore an emerging career path.</p>
+<p>Training and continuous learning underpin expertise in these dynamic fields. Succeeding in this field requires staying current with a wide range of knowledge and skills, from basic hard drive and file system concepts to advanced cyber threat analysis. This training is designed to provide a solid foundation for your cyber security and DFIR journey.</p>
+<hr>
+<h2 id="section-1-h2-1" class="anchored">What is DFIR(Digital Forensics and Incident Response) ?</h2>
+<p><img class="md-image" src="../../assets/media/12/1231ebe3bf42398a.webp" alt="" width="1362" height="773" loading="lazy" decoding="async" data-full="../../assets/media/12/1231ebe3bf42398a.webp" data-caption=""></p>
+<p>DFIR encompasses disciplines related to cyber incident response and digital crime investigation. Digital forensics includes the processes for collecting, examining, and preserving evidence related to cybercrime, attacks, and security breaches. Incident Response is the process of responding to a detected security breach, isolating the incident, and quickly recovering systems. DFIR experts determine the extent of the damage, uncover the source of the attack, and provide critical information to prevent future incidents.</p>
+<p>The rise of cybercrime and related security threats poses serious risks to both individuals and organizations. Incidents such as ransomware attacks, data breaches, identity theft, and financial fraud have increased the importance of cybersecurity and DFIR professionals as these professionals play a critical role in quickly detecting, analyzing, and responding to threats. They are also essential in implementing the necessary measures to prevent future attacks. In addition, hard disks and file systems are of the utmost importance in DFIR operations, as a significant portion of the information required during DFIR processes is stored on these devices.</p>
+<hr>
+<h2 id="section-1-h2-2" class="anchored">The Importance of Disks and File Systems for DFIR</h2>
+<p>Hard drives and file systems are the foundation of a computer's data storage and access mechanisms. For DFIR specialists, these systems are like mines where they can find evidence of criminal activity. Every file operation, user action and system interaction leaves traces on the disc. These traces provide valuable data that can be obtained and analyzed during digital forensic investigations. It is important to remember that attackers often manipulate or corrupt this data to hide their tracks. Therefore, it is important for a DFIR specialist to understand the types of hard disks and file systems and to anticipate how to act when necessary.</p>
+<h4>Data Storage and Organization</h4>
+<p>Disks and file systems dictate how data is stored and organized on digital devices. Digital Forensics analysts must thoroughly understand these structures to find evidence.</p>
+<h4>Recovery of Deleted Data</h4>
+<p>Deleted files are often not completely erased from the disk; rather, the pointers to the files are removed from the file system. Digital Forensics experts can recover such deleted data by examining the file system's metadata.</p>
+<h4>Timestamps and User Activities</h4>
+<p>File systems record the creation, modification, and access times of files. These records are crucial for determining the timeframe of the crime and user activities.</p>
+<h4>Analysis of Hidden and Encrypted Data</h4>
+<p>Some file systems can encrypt data. Digital Forensics experts must understand the encryption mechanisms of the file system to analyze and access encrypted data.</p>
+<h4>System Logs and Operating System Artifacts</h4>
+<p>System logs and other artifacts generated by operating systems and applications are typically stored within file systems, providing valuable insights into device usage and the chronology of events.</p>
+<h4>Cross-Platform Compatibility</h4>
+<p>Different devices and operating systems utilize various file systems. Digital Forensics experts must be capable of working compatibility across multiple file systems.</p>
+<p>Disks and file systems are fundamental components of digital forensics work. A comprehensive understanding of these systems is essential for effectively collecting, analyzing, and presenting crime-related data. Digital forensics analysts play a crucial role in solving crimes and ensuring justice is served by accurately examining the data stored on disks and file systems. Thus, expertise in disks and file systems is vital for success in digital forensics.</p>
+<p>In this section, we discussed DFIR and its importance for disks and file systems. The next section will cover <code>Basics of Hard Disks</code>.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Basics of Hard Disks<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-2-h2-1" class="anchored">Structure and Operating Principles of SSDs</h2>
+<p>SSDs store data using NAND-based flash memory which electronically retains data without the need to write it to a magnetic medium. This provides SSDs with several significant advantages:</p>
+<p><code>Speed:</code> SSDs offer much faster data access times than mechanical disks. This results in noticeable improvements, especially in loading times for operating systems and applications.</p>
+<p><code>Durability:</code> SSDs have no moving parts, making them more resilient to physical shocks.</p>
+<p><code>Silent Operation:</code> Unlike mechanical disks, SSDs operate silently due to the absence of moving parts.</p>
+<p><code>Low Power Consumption:</code> SSDs consume less energy, which helps extend battery life, especially in portable devices.</p>
+<p>However, SSDs also have limitations and disadvantages:</p>
+<p><code>Write Wear:</code> Flash memory cells have a limited number of write-erase cycles, which theoretically limits the lifespan of an SSD.</p>
+<p><code>Cost:</code> The cost per gigabyte is generally higher compared to mechanical disks.</p>
+<p><img class="md-image" src="../../assets/media/d1/d17853b7e9add2c8.webp" alt="" width="1600" height="1175" loading="lazy" decoding="async" data-full="../../assets/media/d1/d17853b7e9add2c8.webp" data-caption=""></p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Structure and Operating Principles of Mechanical Disks</h2>
+<p>Mechanical disks record data onto magnetically coated spinning platters. Data is written to and read from these platters using read/write heads. Some key advantages of HDDs include:</p>
+<p><code>High Storage Capacity:</code> Mechanical disks offer terabytes of storage space, which is generally more cost-effective compared to SSDs.</p>
+<p><code>Cost-Effectiveness:</code> With a low cost per gigabyte, it provides a cost-effective solution for large data storage needs.</p>
+<p>The disadvantages of mechanical disks include:</p>
+<p><code>Slower Access Times:</code> Data access times are slower compared to SSDs.</p>
+<p><code>Sensitivity to Shocks:</code> Its moving parts increase vulnerability to physical shocks.</p>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Importance of SSDs in DFIR Applications</h2>
+<p>Understanding data storage technologies is critical in the field of DFIR. SSDs and HDDs leave different traces and pose different challenges in data recovery techniques.</p>
+<h4>Data Recovery from SSDs</h4>
+<p>SSDs often use the "TRIM" command when deleting data, which results in the irreversible removal of the SSD data, creating a challenge for digital forensics analysis as it becomes nearly impossible to recover data once it has been erased.</p>
+<p>SSDs use NAND flash memory and contain no moving parts. They have unique characteristics that affect the data recovery process.</p>
+<h4>TRIM Command and Erasing Data</h4>
+<p>In SSDs, the TRIM command allows the operating system to immediately remove deleted data from flash memory blocks. This process is critical to maintaining the SSD's write performance. However, as mentioned above, the TRIM command erases data and presents a significant challenge for digital forensics analysis and data recovery.</p>
+<h4>Wear Leveling</h4>
+<p>SSDs employ a process called wear leveling which ensures that data is evenly written across physical memory cells, extending the SSD's lifespan. However, this process causes data to be distributed in a physically unpredictable manner, complicating data recovery efforts.</p>
+<h4>Data Recovery Challenges</h4>
+<p>Recovering data from SSDs is technically more difficult than recovering data from mechanical discs. The amount of data that can be recovered is limited by wear leveling and the TRIM command. In addition, cell wear in SSDs can lead to data loss over time.</p>
+<hr>
+<h2 id="section-2-h2-4" class="anchored">Data Recovery from Mechanical Disks</h2>
+<p>In mechanical disks, deleted files are not immediately removed physically; instead, the space where the file resides is marked as available for reuse. This enables digital forensics specialists to recover deleted data more easily.</p>
+<p>Mechanical disks write data onto magnetically coated spinning platters. In terms of data recovery, HDDs offer several advantages:</p>
+<h4>Data Deletion Process</h4>
+<p>When data is deleted from mechanical disks, it is not physically removed from the disk immediately; only the reference in the file system is deleted. As long as new data is not written over the deleted data, it remains recoverable.</p>
+<h4>Forensic Advantages</h4>
+<p>The physical structure of HDDs also provides advantages in digital forensics analysis and data recovery processes. Deleted or damaged files can be relatively easier to recover using specialized software. Furthermore, mechanical failures in HDDs often show signs of physical damage, aiding in diagnosing the issue.</p>
+<h4>Data Recovery Process</h4>
+<p>Data recovery from mechanical disks varies based on the type of physical damage. Logical damages can often be resolved using software tools, while physical damages may require more complex hardware interventions.</p>
+<p><img class="md-image" src="../../assets/media/6a/6a93640c0160b083.webp" alt="" width="1600" height="922" loading="lazy" decoding="async" data-full="../../assets/media/6a/6a93640c0160b083.webp" data-caption=""></p>
+<hr>
+<h2 id="section-2-h2-5" class="anchored">Data Recovery Processes</h2>
+<p>The processes for recovering data from SSDs and mechanical (HDD) disks differ significantly due to these two storage technologies' physical structures and operating principles. Data recovery operations from both environments are complex and require specialized software and hardware tools.</p>
+<p>The fundamental differences and technical details required for data recovery operations from SSDs and HDDs are outlined below.</p>
+<h4>Data Recovery from Mechanical Disks (HDDs)</h4>
+<h4>Physical Structure and Recovery Challenges</h4>
+<p>HDDs have moving read/write heads that write to and read from magnetic platters. Data loss can occur due to physical damage (platter scratches, motor failures), logical errors (accidental deletion, formatting), or software faults.</p>
+<p>In cases of physical damage, recovery must be performed in cleanroom environments using specialized equipment.</p>
+<h4>Recovery Software and Hardware</h4>
+<ul>
+<li>
+<p><code>Software:</code> Tools like TestDisk, Recuva, R-Studio, and EaseUS Data Recovery Wizard can be used to recover accidentally deleted files, corrupted partitions, or formatted disks.</p>
+</li>
+<li>
+<p><code>Hardware:</code> For recovery operations, industry imaging tools like DeepSpar Disk Imager, cleanroom conditions, and micro-surgical tools may be required.</p>
+</li>
+</ul>
+<h4>Data Recovery from SSD</h4>
+<h4>Physical Structure and Recovery Challenges</h4>
+<p>SSDs are electronic devices that record data onto NAND flash memory chips. Data loss may occur due to NAND wear, electronic failures, or logical errors.</p>
+<p>The TRIM command helps maintain the performance and lifespan of SSDs because SSDs store data in flash memory cells, which have a limited number of write cycles. The TRIM command informs the operating system which data blocks are no longer in use, allowing the SSD to clear marks from these blocks. This reduces the time spent on finding free space and noticeably improves writing performance. Moreover, it eliminates the need to rewrite over unused data blocks, extending the SSD's lifespan. Finally, when data is deleted, there is no need for physical erasure on the SSD, speeding up the file deletion process.</p>
+<p>However, one disadvantage of this advantage is that the activation of the TRIM command allows new data to be quickly written over deleted data, complicating the recovery process.</p>
+<h4>Recovery Software and Hardware</h4>
+<ul>
+<li>
+<p><code>Software:</code> Recovery from SSDs requires software that uses specialized algorithms. For example, Stellar Data Recovery and Ontrack EasyRecovery consider the characteristics of NAND flash memory and the effects of the TRIM command.</p>
+</li>
+<li>
+<p><code>Hardware:</code> SSD recovery processes may involve repairing electronic components or directly reading NAND flash memory chips. Therefore, specialized hardware such as NAND readers, memory chip removers, and electronic repair kits may be necessary.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-2-h2-6" class="anchored">General Differences and Considerations</h2>
+<h4>Recovery Processes</h4>
+<p>Data recovery from HDDs typically focuses on mechanical and logical errors, while data recovery from SSDs concentrates more on electronic and logical errors.</p>
+<h4>Risk of Data Loss</h4>
+<p>When the TRIM command is active in SSDs, recovering deleted data can become nearly impossible. In contrast, in HDDs, deleted data is generally recoverable unless new data has been written over it.</p>
+<h4>Professional Help</h4>
+<p>In both cases, especially when physical damage is involved, data recovery operations should be carried out by professional service providers.</p>
+<p>The data recovery process can vary significantly depending on the characteristics of the storage technology used and the type of damage. Therefore, conducting a detailed analysis and seeking professional help is essential when it comes to recovering valuable data.</p>
+<hr>
+<h2 id="section-2-h2-7" class="anchored">Conclusion</h2>
+<p>There are significant differences in data recovery processes between SSD and HDD technologies. SSDs offer advantages in performance and durability, but data recovery and digital forensics analysis can be more difficult and sometimes impossible. Mechanical disks can be more suitable for data recovery and digital forensics investigations but have disadvantages such as slower performance and lower resistance to physical shocks.</p>
+<p>A thorough understanding of both types of storage is essential for effective digital forensics analysis and data recovery.</p>
+<p>In this section of the module, we have discussed the structure and operating principles of HDDs and SSDs, their importance in DFIR applications, data recovery processes and key considerations. The next section of the module will cover <code>Windows File System Fundamentals</code>.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Windows File System Fundamentals<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Windows operating systems utilize several different file systems for data storage and management. These file systems define how data is stored, organized, and accessed. The most commonly used Windows file systems are FAT32, NTFS, and exFAT. Each of these file systems has unique advantages, disadvantages, and use cases. In this section, we will cover the fundamentals of Windows file systems and their importance in DFIR (Digital Forensics and Incident Response) applications.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">FAT32 File System</h2>
+<p><img class="md-image" src="../../assets/media/29/296d06ed44220897.webp" alt="" width="1600" height="922" loading="lazy" decoding="async" data-full="../../assets/media/29/296d06ed44220897.webp" data-caption=""></p>
+<p>FAT32 stands for "File Allocation Table 32" and is one of the older file systems. It remains popular due to its wide compatibility with a range of devices. Introduced in 1996 with Windows 95 OSR2, FAT32 replaced FAT16 and was designed to support larger disk partitions and files. The technical structure and operating principles of FAT32 encompass several key features in the data storage and access processes.</p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Basic Structure of FAT32</h2>
+<p><img class="md-image" src="../../assets/media/15/1506f489732325a1.webp" alt="" width="1600" height="1103" loading="lazy" decoding="async" data-full="../../assets/media/15/1506f489732325a1.webp" data-caption=""></p>
+<h4>Cluster Size and Capacity</h4>
+<p>FAT32 stores data in units called "clusters." The cluster size typically varies depending on the disk size, ranging from 4 KB (kilobytes) to 32 KB. The FAT32 file system theoretically supports 2^32 clusters, but operating system limitations often reduce this number to 2^28. This makes FAT32's maximum partition size approximately 8 TB (terabytes), although, in practice, this limit is usually lower.</p>
+<h4>File Allocation Table (FAT)</h4>
+<p>The FAT is the core of FAT32 and serves as the heart of the filesystem. It contains a set of information for each file or folder, indicating the location of the file on the drive. The FAT keeps track of where file fragments are placed on the disk, allowing the operating system to seamlessly access and reassemble files, even if they are physically scattered. In other words, FAT allows files to be written to disk in pieces while retaining information about where those pieces are stored.</p>
+<h4>Root Directory</h4>
+<p>In FAT32, the root directory can be anywhere on the disk, rather than a fixed location, and its size is dynamic. In contrast, FAT16 has a limit on the number of files and folders that can be in the root directory.</p>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">Operational Principles of FAT32</h2>
+<h4>Data Storage</h4>
+<p>When a file is saved, the operating system seeks out free clusters of the appropriate size and writes the file's contents to them. The location of each part of the file is recorded in the FAT. If a file spans several clusters, the FAT keeps track of the order in which the file fragments appear on the disc.</p>
+<h4>File Access</h4>
+<p>When accessing a file, the operating system first checks the FAT for the file's start cluster location and then follows the FAT chain to read the entire file.</p>
+<h4>Deleting</h4>
+<p>When a file is deleted from a FAT32 file system, the operating system marks the space occupied by the file on the FAT as free, meaning that these clusters can be used for new data. However, this process does not physically erase the contents of the file from the disk; it simply makes the space available for overwriting. This feature is a significant advantage in data recovery and digital forensics operations.</p>
+<hr>
+<h2 id="section-3-h2-4" class="anchored">Advantages of FAT32</h2>
+<ul>
+<li>
+<p>Broad device support and compatibility.</p>
+</li>
+<li>
+<p>Low system resource usage due to its simple structure.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-3-h2-5" class="anchored">Disadvantages of FAT32</h2>
+<ul>
+<li>
+<p>Maximum file size limit of 4GB.</p>
+</li>
+<li>
+<p>Maximum partition size limited to 8TB.</p>
+</li>
+<li>
+<p>Data security and recovery features are not as advanced as NTFS.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-3-h2-6" class="anchored">NTFS File System</h2>
+<p>NTFS stands for "New Technology File System" and was developed by Microsoft for Windows NT and later versions. With its advanced features and performance, it is the preferred file system in modern Windows environments. Focusing on performance, security, and data integrity, NTFS has a more complex structure than FAT32, designed to meet the advanced needs of modern computer systems.</p>
+<hr>
+<h2 id="section-3-h2-7" class="anchored">Basic Structure of NTFS</h2>
+<p><img class="md-image" src="../../assets/media/5b/5b2962886bd34832.webp" alt="" width="1600" height="1146" loading="lazy" decoding="async" data-full="../../assets/media/5b/5b2962886bd34832.webp" data-caption=""></p>
+<h4>MFT (Master File Table)</h4>
+<p>At the heart of NTFS is the MFT, which contains a record for every file and folder in the file system. The MFT stores the metadata of files and folders, including file names, creation dates, permissions, and physical locations. Each MFT entry consists of attributes that contain information about the contents of the file or folder.</p>
+<h4>Attributes</h4>
+<p>NTFS uses attributes to store information about files and folders, including file names, file sizes, timestamps, and security information (permissions). Attributes provide important information about how files and folders are stored, protected, and accessed.</p>
+<p>The attributes are as follows:</p>
+<p><img class="md-image" src="../../assets/media/65/65f870b516ce5c32.webp" alt="" width="1600" height="1436" loading="lazy" decoding="async" data-full="../../assets/media/65/65f870b516ce5c32.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fscc/a82e9105-2405-4e37-b2c3-28c773902d85" target="_blank" rel="noopener noreferrer">https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fscc/a82e9105-2405-4e37-b2c3-28c773902d85</a> )</p>
+<p>These attributes also store a lot of information on their own. For example, the $SECURITY_DESCRIPTOR attribute holds the following information.</p>
+<ul>
+<li>
+<p><code>Owner</code> : The user or group that owns the file or folder.</p>
+</li>
+<li>
+<p><code>Group</code> : The user or group with default access permissions for the file or folder.</p>
+</li>
+<li>
+<p><code>DACL (Discretionary Access Control List)</code> : A list defining access permissions for specific users and groups.</p>
+</li>
+<li>
+<p><code>SACL (System Access Control List)</code> : A list defining access permissions for the operating system and other system components.</p>
+</li>
+<li>
+<p><code>Inherited Permissions</code> : Permissions that are automatically applied to subfolders and files.</p>
+</li>
+</ul>
+<h4>Journaling</h4>
+<p>NTFS uses journaling to recover the file system in the event of a system crash or power failure. This feature preserves data integrity by keeping a record of changes so that they can be rolled back or completed if the system stops unexpectedly.</p>
+<h4>Security and Permissions</h4>
+<p>NTFS provides complex security permissions for files and folders. Users and groups can be managed separately with read, write, execute, and special permissions, enhancing file-level security and helping to protect sensitive data.</p>
+<h4>Compression and Encryption</h4>
+<p>NTFS supports the compression and encryption of files and folders on disk. These features can be used not only to save storage space but also to protect data privacy.</p>
+<hr>
+<h2 id="section-3-h2-8" class="anchored">Advantages of NTFS</h2>
+<ul>
+<li>
+<p>Supports large file and partition sizes.</p>
+</li>
+<li>
+<p>Provides enhanced data protection with file permissions and security features.</p>
+</li>
+<li>
+<p>Includes features that optimize disk usage and maintain data integrity (e.g., compression, encryption, journaling).</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-3-h2-9" class="anchored">Disadvantages of NTFS</h2>
+<ul>
+<li>
+<p>It's more complex structure compared to FAT32 can lead to incompatibility with some older operating systems and hardware.</p>
+</li>
+<li>
+<p>May use more system resources.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-3-h2-10" class="anchored">exFAT File System</h2>
+<p>exFAT (Extended File Allocation Table) was developed by Microsoft specifically for portable storage devices like flash drives and SD cards. It was designed to overcome the limitations of FAT32 and incorporate some of the features NTFS offers in portable storage environments. exFAT supports large files, offers better storage management, and is compatible with a wider range of devices.</p>
+<hr>
+<h2 id="section-3-h2-11" class="anchored">Structure of the exFAT File System</h2>
+<p><img class="md-image" src="../../assets/media/c5/c5be96c8ee0e442c.webp" alt="" width="1600" height="1181" loading="lazy" decoding="async" data-full="../../assets/media/c5/c5be96c8ee0e442c.webp" data-caption=""></p>
+<h4>File Allocation Table (FAT)</h4>
+<p>exFAT uses a file allocation table, but it has been extended to support larger files and partition sizes compared to FAT32, allowing exFAT to store files larger than 4 GB and permitting much larger partition sizes.</p>
+<h4>64-bit Addressing</h4>
+<p>exFAT uses 64-bit addressing to determine the locations of files and folders on the disk. It theoretically supports file and partition sizes of up to 16 exbibytes (approximately 16 billion GiB), providing significant room for future storage needs.</p>
+<h4>Free Space Allocation Table</h4>
+<p>exFAT uses a free space allocation table to manage free space on the disk. It allows the file system to manage free space more efficiently and allocate room for large files.</p>
+<h4>Directory Chaining</h4>
+<p>exFAT stores directory records using a chaining method, eliminating directory size limits and allowing efficient management of large directories containing many files and folders.</p>
+<hr>
+<h2 id="section-3-h2-12" class="anchored">Operational Principles of the exFAT File System</h2>
+<p><img class="md-image" src="../../assets/media/6a/6aa5ec6e144c8d83.webp" alt="" width="1600" height="910" loading="lazy" decoding="async" data-full="../../assets/media/6a/6aa5ec6e144c8d83.webp" data-caption=""></p>
+<h4>Data Storage</h4>
+<p>exFAT employs a cluster-based method for storing files and metadata. The file system dynamically allocates clusters on the disk to store files and folders, allowing for more efficient use of storage space and optimizing free space on the disk.</p>
+<h4>File Access</h4>
+<p>When a user wants to access a file, the file system first locates the starting cluster of the file. It then follows the chain of clusters, providing fast and efficient access to files regardless of their physical location on disk.</p>
+<h4>Deleting and Overwriting</h4>
+<p>When a file is deleted in the exFAT file system, the system frees the corresponding cluster chain and marks these clusters as free space. This allows the deleted files to be replaced by new data. However, the contents of the deleted files are not physically erased from the hard drive and may still be recoverable with the appropriate tools.</p>
+<hr>
+<h2 id="section-3-h2-13" class="anchored">Advantages of exFAT</h2>
+<ul>
+<li>
+<p>Eliminates the 4 GB file size limitation of FAT32.</p>
+</li>
+<li>
+<p>Provides wide device support due to its simple structure.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-3-h2-14" class="anchored">Disadvantages of exFAT</h2>
+<ul>
+<li>Lacks advanced data protection features compared to NTFS.</li>
+</ul>
+<hr>
+<h2 id="section-3-h2-15" class="anchored">Comparison Table of File Systems</h2>
+<p>Here’s a comparison of the key features of FAT32, NTFS, and exFAT file systems:</p>
+<p><img class="md-image" src="../../assets/media/f0/f0db43ae3f10f76d.webp" alt="" width="940" height="541" loading="lazy" decoding="async" data-full="../../assets/media/f0/f0db43ae3f10f76d.webp" data-caption=""></p>
+<hr>
+<h2 id="section-3-h2-16" class="anchored">Conclusion</h2>
+<p>Understanding file systems is critical for DFIR professionals, especially in digital forensics investigations. NTFS, especially in Windows environments, contains rich metadata such as file permissions, ownership information, and data access logs. The journaling feature of NTFS records changes to the file system, making it a valuable resource in digital forensics investigations of deleted or modified files.</p>
+<p>FAT32 and exFAT have simpler structures and are widely used in portable storage devices due to their wide compatibility. Digital forensics analysis of these file systems typically focuses on recovering deleted files and examining file access timestamps.</p>
+<p>Each Windows file system has unique characteristics that play a significant role in shaping the strategies of DFIR professionals in data recovery, digital forensics analysis and incident response. A thorough understanding of these file systems is essential for effective digital forensics investigation and intervention.</p>
+<p>This section covered the structure, operating principles, advantages, disadvantages, characteristics, and importance of the FAT32, NTFS, and exFAT file systems to DFIR. The next section of the module discusses <code>Basics of *nix File Systems</code>.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Basics of *nix File Systems<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In this section, we will examine the file systems associated with Linux and its derivatives, which are commonly used in many places, from our computers to televisions, from our mobile phones to our cars.</p>
+<p><img class="md-image" src="../../assets/media/df/dfefda60df59c7cb.webp" alt="" width="1600" height="911" loading="lazy" decoding="async" data-full="../../assets/media/df/dfefda60df59c7cb.webp" data-caption=""></p>
+<p>Unix/Linux operating systems support various file systems, each offering different features in terms of data storage, management, and access mechanisms. These file systems are designed based on needs for performance, security, data integrity, and flexibility. In this section of the module and the next, we will detail some fundamental file systems commonly used under Unix/Linux and their features.</p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">What is Journaling?</h2>
+<p>Before discussing file systems commonly used in Linux environments, we need to understand the <code>journaling</code> feature, which is one of the most fundamental expectations of a file system today.</p>
+<p>The journaling process starts by recording changes to the file system in a log. This log is stored in a separate area of the disk. In the event of a system crash, when the system is restarted, the file system checks the log to identify any incomplete transactions. It can then use this information to revert the file system to its last stable state. This process preserves the integrity of the file system and minimizes data loss.</p>
+<p>The key features that make journaling important can be summarized as follows:</p>
+<p><code>Data integrity and reliability:</code> Maintains the consistency of the file system after unexpected events such as system crashes and power failures.</p>
+<p><code>Fast system recovery:</code> With journaling, recovery from a file system crash is much faster. Using the log information, the file system can be quickly restored to its last consistent state.</p>
+<p><code>Reduced risk of data loss:</code> Journaling minimizes the risk of data loss because all changes are logged first.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Extended File System (EXT) Family</h2>
+<h4>EXT2</h4>
+<p>The first extended file system for Linux, EXT2 is reliable but lacks some modern features (such as journaling). It is still preferred for simple storage tasks requiring low latency.</p>
+<h4>EXT3</h4>
+<p>An improved version of EXT2, EXT3 enhances data integrity and system recovery processes with journaling. It gained popularity due to its backward compatibility.</p>
+<h4>EXT4</h4>
+<p>An advanced version of EXT3, EXT4 offers larger file and partition sizes, improved logging, delayed allocation, and numerous performance enhancements. It is considered the default file system in modern Linux distributions.</p>
+<p><img class="md-image" src="../../assets/media/ec/ecfad6a823445631.webp" alt="" width="1600" height="911" loading="lazy" decoding="async" data-full="../../assets/media/ec/ecfad6a823445631.webp" data-caption=""></p>
+<p>The comparison table for EXT file systems is as follows:</p>
+<p><img class="md-image" src="../../assets/media/f3/f34e0bf2a1e8ad3e.webp" alt="" width="891" height="445" loading="lazy" decoding="async" data-full="../../assets/media/f3/f34e0bf2a1e8ad3e.webp" data-caption=""></p>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">ReiserFS</h2>
+<p><img class="md-image" src="../../assets/media/39/39ae5cee9393ebaa.webp" alt="" width="1600" height="1072" loading="lazy" decoding="async" data-full="../../assets/media/39/39ae5cee9393ebaa.webp" data-caption=""></p>
+<p>ReiserFS, first released for Linux in 2001, is a journaling file system known for its efficient management of small files and large numbers of files. Its design aims to make better use of disk space and increase the speed of file system operations. While ReiserFS was a popular choice in Linux distributions for a long time, the legal problems surrounding its developer, Hans Reiser, and the slowdown in its maintenance and development have led many Linux distributions to switch to alternatives such as EXT4. However, ReiserFS is still used in some systems, particularly for specific use cases.</p>
+<hr>
+<h2 id="section-4-h2-4" class="anchored">Btrfs (B-Tree File System)</h2>
+<p><img class="md-image" src="../../assets/media/f3/f3d0e32adb644abf.webp" alt="" width="1600" height="906" loading="lazy" decoding="async" data-full="../../assets/media/f3/f3d0e32adb644abf.webp" data-caption=""></p>
+<p>Btrfs is designed for managing large storage spaces, maintaining data integrity, and providing easily scalable storage solutions. It features snapshotting, data backup and recovery, dynamic volume management, and data compression, making it particularly suitable for enterprise environments with large data storage requirements. Btrfs operates using the B-Tree algorithm, which is a self-balancing tree data structure used for storing and managing ordered data.</p>
+<h4>Key Structure and Features of Btrfs</h4>
+<h4>Copy-on-Write (CoW)</h4>
+<p>Btrfs uses a CoW mechanism to manage data and metadata. It means that changes to files or blocks are made by first creating a copy in a new location before overwriting. This approach enhances data integrity and simplifies snapshot creation.</p>
+<h4>B-Tree Structure</h4>
+<p>Metadata is stored in a B-Tree structure. This structure ensures rapid and efficient file system operations, high performance on large datasets, and maintains performance when the file system scales.</p>
+<h4>Snapshot and Cloning</h4>
+<p>Btrfs supports creating snapshots at the file system level and cloning files or directories. Snapshots provide a frozen copy of the file system at a specific point in time for quick backups of important data.</p>
+<h4>Checksums for Data and Metadata</h4>
+<p>Btrfs uses checksums for both data and metadata, continuously verifying the integrity of stored data and detecting potential corruption.</p>
+<h4>Dynamic Inode Allocation</h4>
+<p>Btrfs dynamically allocates inodes (identifiers for file system objects), meaning there is no limit to the number of inodes on the file system.</p>
+<h4>Multiple Device Support</h4>
+<p>Btrfs can combine multiple storage devices into a single file system, allowing for direct management of RAID-like configurations.</p>
+<h4>Advantages of Btrfs</h4>
+<ul>
+<li>
+<p><code>Flexibility and Scalability: Btrfs can dynamically manage storage space and expand as needed.</code></p>
+</li>
+<li>
+<p><code>Enhanced Security: It provides comprehensive mechanisms to maintain data integrity and protect against potential corruption.</code></p>
+</li>
+<li>
+<p><code>Effective Storage Management: Thanks to CoW and B-Tree structure, it uses storage space efficiently and provides high performance even in large systems.</code></p>
+</li>
+<li>
+<p><code>Backup and Recovery: Easy snapshot creation and cloning features simplify data backup and recovery operations.</code></p>
+</li>
+</ul>
+<h4>Use Cases of Btrfs</h4>
+<p>Btrfs is ideal for applications requiring a high level of data integrity and flexible storage management, such as large-scale servers, storage area networks (SANs), network-attached storage (NAS), and cloud storage systems. It continues to evolve in the Linux world, offering innovative features. However, it’s essential to evaluate whether it’s suitable for a case and environment, as its complexity and certain features may require simpler alternatives in some situations.</p>
+<hr>
+<h2 id="section-4-h2-5" class="anchored">ZFS (Z File System)</h2>
+<p>ZFS provides high storage capacity, robust data integrity controls, data compression, fault tolerance, and snapshotting features. It combines a unique file system and logical volume manager, offering a storage solution that goes beyond conventional file systems. It is particularly designed for large data centers and storage networks.</p>
+<h4>Key Structures and Features of ZFS</h4>
+<h4>Pooled Storage</h4>
+<p>ZFS manages storage space as combined storage pools rather than traditional partitions or logical units, allowing for more flexible and efficient management.</p>
+<h4>Copy-on-Write (CoW)</h4>
+<p>ZFS also uses the CoW mechanism to maintain data integrity. When a file is modified, it is written to a new block and references to the old data are updated, helping to prevent data corruption and conflict.</p>
+<h4>Checksums and Self-Healing</h4>
+<p>ZFS calculates a checksum for each block to protect both data and metadata. It ensures continuous verification and correction of errors in the file system by automatically using a copy to repair the data (self-healing) if corruption is detected.</p>
+<h4>Snapshot and Cloning</h4>
+<p>ZFS can create snapshots of the file system at any point in time, allowing for data recovery and cloning without loss of data.</p>
+<h4>Dynamic Striping</h4>
+<p>ZFS dynamically distributes data across multiple disks, optimizing capacity and performance across all disks in the storage pool.</p>
+<h4>RAID-Z</h4>
+<p>ZFS's customized RAID implementation provides data protection features of traditional RAID levels while avoiding the "write hole" problem. RAID-Z protects against single or multiple disk failures, maintaining data integrity.</p>
+<h4>Compression and Deduplication</h4>
+<p>ZFS supports compression and deduplication to enhance storage efficiency, reducing the amount of data on disk and lowering storage costs.</p>
+<h4>Advantages of ZFS</h4>
+<ul>
+<li>
+<p><code>High Data Integrity</code> : Thanks to checksums and self-healing features, ZFS continuously maintains data integrity and automatically corrects potential errors.</p>
+</li>
+<li>
+<p><code>Flexible Storage Management</code> : The pooled storage model simplifies resource management and eases expansion.</p>
+</li>
+<li>
+<p><code>Enhanced Data Protection</code> : RAID-Z protects against disk failures, offering more reliable data protection than traditional RAID solutions.</p>
+</li>
+<li>
+<p><code>Effective Storage Usage</code> : Compression and deduplication maximize the efficiency of storage space.</p>
+</li>
+</ul>
+<h4>Use Cases of ZFS</h4>
+<p>ZFS is ideal for large data centers, cloud storage services, backup and archiving systems, and applications that require a high level of reliability and data integrity. It is also preferred for servers storing large multimedia files and high-performance scientific computing environments. Designed to meet modern storage needs with advanced features and robust architecture, ZFS requires sufficient hardware resources and proper system configuration to fully leverage all its capabilities.</p>
+<p>This section discussed the concept of journaling, file systems of the EXT family, the ReiserFS file system, the Btrfs file system, the ZFS file system, and their features. In the next section, we will explain <code>Basics of *nix Filesystems - 2</code> ," which continues from where we left off here.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Basics of *nix Filesystems - 2<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-5-h2-1" class="anchored">XFS</h2>
+<p>XFS is a high-performance file system designed for large-scale operating systems. Developed by Silicon Graphics, Inc. (SGI) in the 1990s for the IRIX operating system and subsequently ported to Linux, XFS is distinguished by its capacity to support large files, high storage capacity, and scalability. Additionally, it is renowned for its efficient metadata management and advanced journaling mechanisms.</p>
+<h4>Key Structures and Features of XFS</h4>
+<p><img class="md-image" src="../../assets/media/a5/a58274026db1dbb3.webp" alt="" width="1600" height="906" loading="lazy" decoding="async" data-full="../../assets/media/a5/a58274026db1dbb3.webp" data-caption=""></p>
+<h4>Separate Metadata Storage</h4>
+<p>XFS stores data and metadata separately, allowing for faster access and management of metadata. This feature enhances performance, especially in large file systems.</p>
+<h4>Journaling</h4>
+<p>XFS has an advanced journaling system to maintain file system integrity. This system reduces the risk of data loss and allows for rapid recovery after system crashes. It only records metadata changes, which does not affect the performance of data writing operations.</p>
+<h4>Allocation Groups</h4>
+<p>XFS divides the file system into multiple sections known as allocation groups. Each allocation group can be managed independently, improving the performance of simultaneous read and write operations.</p>
+<h4>Delayed Allocation</h4>
+<p>XFS uses a delayed allocation strategy to optimize data-writing operations. This strategy allows data to be placed more efficiently on disk, thus optimizing disk space usage.</p>
+<h4>Extent-based Allocation</h4>
+<p>The XFS file system employs a method of storing files as contiguous blocks of disk space, referred to as "extents." This approach mitigates the issue of file fragmentation and facilitates the efficient management of large files.</p>
+<h4>Advantages of XFS</h4>
+<ul>
+<li>
+<p><code>High Performance and Scalability:</code> XFS offers high performance for managing large files and file systems. It can support petabyte-scale storage systems as well.</p>
+</li>
+<li>
+<p><code>Reliability and Data Integrity:</code> The advanced journaling feature helps maintain data integrity and allows for quick file system recovery after crashes.</p>
+</li>
+<li>
+<p><code>Efficient Storage Management:</code> The features of delayed allocation and extent-based allocation enable more efficient use of disk space and reduce file fragmentation issues.</p>
+</li>
+</ul>
+<h4>Use Cases of XFS</h4>
+<p>XFS is the optimal choice for applications that necessitate high performance and accommodate substantial data volumes. It is the preferred option in domains such as video production, scientific calculations, and big data analysis. Consequently, it is frequently deployed in large-scale file servers and data centers. The extensibility and performance of XFS have contributed to its prevalence in Linux-based systems. However, before utilizing any file system, it is essential to evaluate its suitability for one's needs and hardware configuration.</p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">SquashFS</h2>
+<p><img class="md-image" src="../../assets/media/d7/d741e5a8479c22cc.webp" alt="" width="1600" height="906" loading="lazy" decoding="async" data-full="../../assets/media/d7/d741e5a8479c22cc.webp" data-caption=""></p>
+<p>SquashFS is designed as a read-only, compressed file system, primarily used for live Linux distributions, embedded systems, and application packaging. Due to its high compression ratio and efficiency, it is preferred for saving disk space and enhancing read speeds. SquashFS is suitable for hard drives, USB drives, and even network-accessible file systems.</p>
+<h4>Key Structure and Features of SquashFS</h4>
+<h4>High Compression Ratio</h4>
+<p>SquashFS supports various compression algorithms like LZMA, LZO, Gzip, and XZ. This allows the file system to be compressed to the smallest possible size, saving disk space.</p>
+<h4>Read-Only</h4>
+<p>SquashFS is a read-only file system, meaning that once its content is created, it cannot be altered, making it ideal for use in live systems and embedded devices.</p>
+<h4>Block-based Deduplication</h4>
+<p>SquashFS optimizes storage space further by storing similar data blocks within the file system as a single copy.</p>
+<h4>Random Access</h4>
+<p>SquashFS provides random access to compressed data, enabling quick access to specific files and directories.</p>
+<h4>Immutable File System</h4>
+<p>The SquashFS file system is immutable, meaning that its content cannot be changed after creation. This preserves the integrity of the file system and enhances security.</p>
+<h4>Advantages of SquashFS</h4>
+<ul>
+<li>
+<p><code>Space Saving:</code> Thanks to its high compression ratio, SquashFS significantly saves disk space.</p>
+</li>
+<li>
+<p><code>High Performance:</code> The reading speed is generally enhanced due to the faster reading of compressed data from storage devices.</p>
+</li>
+<li>
+<p><code>Portability and Ease of Distribution:</code> SquashFS file systems are excellent for live CDs/DVDs, USB drives, and network-bootable systems.</p>
+</li>
+<li>
+<p><code>Security and Integrity:</code> The immutability of the file system helps maintain system integrity and prevents malicious software from altering the system.</p>
+</li>
+</ul>
+<h4>Use Cases of SquashFS</h4>
+<h4>Live Linux Distributions</h4>
+<p>SquashFS is commonly used in live Linux distributions, where the system is stored in a single compressed file system and loaded into memory during use.</p>
+<h4>Embedded Systems</h4>
+<p>In embedded devices, the limited storage space and high read speed requirements make SquashFS an ideal option.</p>
+<h4>Application Packaging</h4>
+<p>Applications and their dependencies can be packaged within SquashFS, facilitating easy distribution and execution across different systems.</p>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">Tmpfs</h2>
+<p>Tmpfs is a file system that provides fast data storage and access by keeping data in RAM or swap space, eliminating disk access. It is particularly ideal for storing temporary files and applications that require high speed.</p>
+<h4>Key Features of Tmpfs</h4>
+<p><code>Memory-Based:</code> Tmpfs directly stores content in system memory or, when necessary, in swap space, providing extremely fast access times as physical disk access is not required.</p>
+<p><code>Dynamic Sizing:</code> Tmpfs adjusts the amount of memory used based on needs. It can grow or shrink as required, but a maximum size limit can be configured.</p>
+<p><code>Temporary Storage:</code> Data stored on tmpfs is not persistent. It is deleted when the system is rebooted or when the tmpfs is unmounted, making it an ideal environment for temporary files.</p>
+<p><code>Flexible Use:</code> Tmpfs can be utilized in directories like “/tmp”, “/var/tmp”, or “/dev/shm”, or for application-specific data storage, allowing applications to process temporary data quickly.</p>
+<h4>Use Cases of Tmpfs</h4>
+<p><code>Temporary File Storage:</code> It is used for storing temporary files in directories such as “/tmp” and “/var/tmp”, and enables applications or system processes to read and write temporary data quickly.</p>
+<p><code>Application Caching:</code> Applications can store runtime or cache data on tmpfs, avoiding delays caused by disk-based I/O operations.</p>
+<p><code>System Performance:</code> Memory-based file systems like “/dev/shm” are employed for inter-process communication (IPC), which can enhance system performance.</p>
+<h4>Advantages of Tmpfs</h4>
+<ul>
+<li>
+<p><code>High Performance:</code> Memory-based storage offers much faster access times compared to physical disks.</p>
+</li>
+<li>
+<p><code>Flexibility:</code> Tmpfs size can be dynamically adjusted according to the amount of memory needed.</p>
+</li>
+<li>
+<p><code>Convenience:</code> Ideal for managing temporary files and caches, particularly when permanent storage is not required.</p>
+</li>
+</ul>
+<h4>Disadvantages of Tmpfs</h4>
+<ul>
+<li>
+<p><code>Limited Storage Space:</code> Usage of tmpfs is confined to the limits of system memory and available swap space.</p>
+</li>
+<li>
+<p><code>Lack of Persistence:</code> Data in tmpfs is lost when the system is rebooted, making it unsuitable for permanent storage.</p>
+</li>
+</ul>
+<p>Tmpfs is an excellent solution for temporary file storage and applications requiring quick data access in Linux systems. However, its use should be carefully planned, and alternative methods should be considered for permanent data storage needs.</p>
+<hr>
+<h2 id="section-5-h2-4" class="anchored">Conclusion</h2>
+<p><img class="md-image" src="../../assets/media/3b/3b292fdc4fd9d0fb.webp" alt="" width="1600" height="1746" loading="lazy" decoding="async" data-full="../../assets/media/3b/3b292fdc4fd9d0fb.webp" data-caption=""></p>
+<p>Each file system is designed for specific needs and use cases in Linux/Unix environments. The choice of file system depends on factors like system performance, storage requirements, data integrity, and ease of management. Understanding and correctly utilizing these file systems is an important skill for system administrators and developers.</p>
+<p>The figure below provides a clear comparison of the most commonly used file systems in Linux:</p>
+<p><img class="md-image" src="../../assets/media/c1/c196a5c66f3714a1.webp" alt="" width="1028" height="581" loading="lazy" decoding="async" data-full="../../assets/media/c1/c196a5c66f3714a1.webp" data-caption=""></p>
+<p>The modular nature of Linux and its ecosystem of many developers support a wide variety of file systems that serve different purposes and features. Additionally, it is important to remember that multiple file systems may be in use simultaneously on a running Linux system. Therefore, during a DFIR analysis, you should first examine the existing disks and file systems and plan operations specific to each file system.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Basics of Hard Disks and File Systems<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/basics-of-hard-disks-and-file-systems" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/basics-of-hard-disks-and-file-systems" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">6 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">What is DFIR(Digital Forensics and Incident Response) ?</a></li><li><a href="#section-1-h2-2" data-toc-link="section-1-h2-2">The Importance of Disks and File Systems for DFIR</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Basics of Hard Disks</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Structure and Operating Principles of SSDs</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Structure and Operating Principles of Mechanical Disks</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Importance of SSDs in DFIR Applications</a></li><li><a href="#section-2-h2-4" data-toc-link="section-2-h2-4">Data Recovery from Mechanical Disks</a></li><li><a href="#section-2-h2-5" data-toc-link="section-2-h2-5">Data Recovery Processes</a></li><li><a href="#section-2-h2-6" data-toc-link="section-2-h2-6">General Differences and Considerations</a></li><li><a href="#section-2-h2-7" data-toc-link="section-2-h2-7">Conclusion</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Windows File System Fundamentals</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">FAT32 File System</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Basic Structure of FAT32</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">Operational Principles of FAT32</a></li><li><a href="#section-3-h2-4" data-toc-link="section-3-h2-4">Advantages of FAT32</a></li><li><a href="#section-3-h2-5" data-toc-link="section-3-h2-5">Disadvantages of FAT32</a></li><li><a href="#section-3-h2-6" data-toc-link="section-3-h2-6">NTFS File System</a></li><li><a href="#section-3-h2-7" data-toc-link="section-3-h2-7">Basic Structure of NTFS</a></li><li><a href="#section-3-h2-8" data-toc-link="section-3-h2-8">Advantages of NTFS</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Basics of *nix File Systems</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">What is Journaling?</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Extended File System (EXT) Family</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">ReiserFS</a></li><li><a href="#section-4-h2-4" data-toc-link="section-4-h2-4">Btrfs (B-Tree File System)</a></li><li><a href="#section-4-h2-5" data-toc-link="section-4-h2-5">ZFS (Z File System)</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Basics of *nix Filesystems - 2</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">XFS</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">SquashFS</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Tmpfs</a></li><li><a href="#section-5-h2-4" data-toc-link="section-5-h2-4">Conclusion</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Basics of Hard Disks and File Systems</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../aws-s3-basics/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>AWS S3 Basics</strong></a>
+  <a class="module-nav-link next" href="../brief-intro-to-hardware-attacks/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Brief Intro to Hardware Attacks</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

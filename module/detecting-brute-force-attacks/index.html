@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Detecting Brute Force Attacks · HTB Academy Library</title>
+<meta name="description" content="Brute force attacks are a frequently preferred attack technique by attackers as they provide direct access to the system if successful. It is extremely important to be able to detect this attack technique and take the…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Detecting Brute Force Attacks</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Detecting Brute Force Attacks</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>Detecting Brute Force Attacks</h1>
+    <p class="module-summary">Brute force attacks are a frequently preferred attack technique by attackers as they provide direct access to the system if successful. It is extremely important to be able to detect this attack technique and take the…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>9 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±10 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>19 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>2.242 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="detecting-brute-force-attacks" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/detecting-brute-force-attacks.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction to Detecting Brute Force Attacks<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Brute force attacks are a frequently preferred attack technique by attackers as they provide direct access to the system if successful. It is extremely important to be able to detect this attack technique and take the necessary precautions.</p>
+<p>In this tutorial, we will focus on what brute force attacks are and how these attacks can be detected.</p>
+<p>Training contents;</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Brute Force Attacks<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Brute force attack is the name given to the activity performed to find any username, password or directory on the web page or an encryption key by trial and error method.</p>
+<p><img class="md-image" src="../../assets/media/2c/2ce2f6399ae48626.webp" alt="" width="815" height="457" loading="lazy" decoding="async" data-full="../../assets/media/2c/2ce2f6399ae48626.webp" data-caption=""></p>
+<p>src: <a href="https://www.hackingarticles.in/password-crackingms-sql/" target="_blank" rel="noopener noreferrer">https://www.hackingarticles.in/password-crackingms-sql/</a></p>
+<p>The duration of the attack will vary according to the length of the sensitive data sought. If attempts are being made for a simple password or a username, this may take a short time or it may take years for complex expressions.</p>
+<p>We can basically explain brute-force attacks into two categories.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">1.1. Online Brute force attacks</h2>
+<p>In online brute force attacks, the attacker and the victim are online at the same time and contact each other depending on the situation. It is also possible to categorize these attacks as Active and Passive.</p>
+<h4>1.1.1. Passive Online Brute Force Attacks</h4>
+<p>In passive online brute force attacks, the attacker and the victim are on the same network, but do not have direct contact with each other. Usually, the attacker tries to obtain the password in passive ways without establishing a one-to-one connection with the victim machine. We can give the following examples of this type of attack.</p>
+<p><code>Man in the Middle:</code> In this attack style, traffic related to the environment and the target machine is listened to and the password etc. is attempted to be captured.</p>
+<p><code>Sniffing:</code> Sniffing style attacks are effective if there is a connection on the same network and a network tool such as a hub is used in the system because the hub sends a package to all the ports the whole LAN can see this package. If tools such as switches are used, then these tools will filter what is to be sent to the target system, and sniffing is not effective here.</p>
+<h4>1.1.2. Active Online Brute Force Attacks</h4>
+<p>In active online brute force attacks, the attacker communicates directly with the victim machine and makes the necessary trials to the relevant service on the victim machine. For example, user/password attempts made to a web server, email server, SSH service, RDP service or a database service can be given as an example for this title.</p>
+<p>This is a very advantageous method for simple passwords, but it usually doesn't work for strong passwords in the short term. It may cause situations such as account lockout and disabling the target system.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">1.2. Offline Brute force attacks</h2>
+<p>Offline brute-force attacks are used for previously captured encrypted or hashed data. In this type of attack, the attacker does not need to establish an active connection directly with the victim machine. Attacker can perform an offline attack on the password file that he/she somehow gained access to. The password information to be attacked can be obtained in different ways. For example;</p>
+<ul>
+<li>
+<p>By capturing packets on wireless networks</p>
+</li>
+<li>
+<p>Capturing a package with a mitm attack</p>
+</li>
+<li>
+<p>Dumping hashes from db with a SQLi weakness</p>
+</li>
+<li>
+<p>SAM or NTDS.dit database on Windows systems</p>
+</li>
+</ul>
+<p>Usually, these attacks are carried out in 3 different ways.</p>
+<h4>1.2.1. Dictionary Attacks</h4>
+<p><img class="md-image" src="../../assets/media/be/be0e542cae0aa0b1.webp" alt="" width="225" height="225" loading="lazy" decoding="async" data-full="../../assets/media/be/be0e542cae0aa0b1.webp" data-caption=""></p>
+<p>This is a problem caused by the use of a common password. This is an attack method that usually occurs as a result of more than one person using the same password accidentally. First, the attacker creates a dictionary for himself/herself from the passwords he/she will try. He/she can find a prepared dictionary on the internet or create it as he/she wishes. Then, each word in this dictionary is tested on the target system as a password.</p>
+<h4>1.2.2. Brute Force Attacks</h4>
+<p>Brute force attacks are a method performed by trying all possibilities in a certain range one by one. For example, if the password we are looking for consists of up to 5 characters, the attacker tries all the possibilities one by one, including 1 digit, 2 digits, 3 digits, 4 digits and 5 digits (including uppercase and lowercase letters, digits and special characters). If an attack is made to find a complex password, the attack time may be quite long depending on the condition of the hardware used.</p>
+<h4>1.2.3. Rainbow Table Attacks</h4>
+<p><img class="md-image" src="../../assets/media/e5/e5b662f627085c85.webp" alt="" width="1024" height="576" loading="lazy" decoding="async" data-full="../../assets/media/e5/e5b662f627085c85.webp" data-caption=""></p>
+<p>We should keep in mind that all password possibilities in a certain range are calculated with the relevant function in a rainbow attack. For example, we should calculate the MD5 values of all possible passwords up to 4 digits in advance.</p>
+<p>In this type of attack, the attacker quickly compares the pre-calculated hash file with the password they want to crack and obtains the password if there is a match. The biggest problem is calculating these hashes or accessing the calculated form. For instance, creating a rainbow table for a password containing all possibilities up to eight digits requires significant processing power and disk space.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Protocol/Services That Can Be Attacked by Brute Force<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Brute force attacks are mostly encountered in the following areas in institutions.</p>
+<ul>
+<li>
+<p>Web application login pages</p>
+</li>
+<li>
+<p>RDP services</p>
+</li>
+<li>
+<p>SSH services</p>
+</li>
+<li>
+<p>Mail server login pages</p>
+</li>
+<li>
+<p>LDAP services</p>
+</li>
+<li>
+<p>Database services(mssql,mysql, postgresql, oracle, etc.)</p>
+</li>
+<li>
+<p>Web application home directories(directory brute force)</p>
+</li>
+<li>
+<p>DNS servers, in order to detect DNS records (dns brute force)</p>
+</li>
+</ul>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Tools Used in Brute Force Attacks<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Aircrack-ng</p>
+<p>: aircrack-ng is an 802.11a/b/g WEP/WPA cracking program that can recover a 40-bit, 104-bit, 256-bit or 512-bit WEP key once enough encrypted packets have been gathered. Also it can attack WPA1/2 networks with some advanced methods or simply by brute force.</p>
+<p><code>John the Ripper</code> : John the Ripper is a tool designed to help systems administrators to find weak (easy to guess or crack through brute force) passwords, and even automatically mail users alert them about it, if it is desired. Runs on 15 different platforms including Unix, Windows, and OpenVMS.</p>
+<p><code>L0phtCrack</code> : a tool for cracking Windows passwords. It uses rainbow tables, dictionaries, and multiprocessor algorithms.</p>
+<p><code>Hashcat</code> : Hashcat supports five unique modes of attack for over 300 highly-optimized hashing algorithms. hashcat currently supports CPUs, GPUs, and other hardware accelerators on Linux, and has facilities to help distribute password cracking.</p>
+<p><code>Ncrack</code> : a tool for cracking network authentication. It can be used on Windows, Linux, and BSD. It was built to help companies secure their networks by proactively testing all their hosts and networking devices for poor passwords.</p>
+<p><code>Hydra</code> : Hydra is a parallelized login cracker which supports numerous protocols to attack. It is very fast and flexible, and new modules are easy to add.</p>
+<p>Reference: <a href="https://www.kali.org/tools/" target="_blank" rel="noopener noreferrer">kali.org/tools/</a></p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>How to Avoid Brute Force Attacks<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>To protect your organization from brute force attack, enforce the use of strong passwords.</p>
+<p>You can find some best practices for passwords below:</p>
+<ul>
+<li>
+<p>Never use information that can be found online (like names of family members).</p>
+</li>
+<li>
+<p>Have as many characters as possible.</p>
+</li>
+<li>
+<p>Combine letters, numbers, and symbols.</p>
+</li>
+<li>
+<p>Minimum 8 characters.</p>
+</li>
+<li>
+<p>Each user account is different.</p>
+</li>
+<li>
+<p>Avoid common patterns.</p>
+</li>
+</ul>
+<p>Here are some ways you can protect users from brute-force attacks as administrators of an organization:</p>
+<p><code>Lock Policy</code> - After a certain number of failed login attempts, you can lock accounts and then unlock them as an administrator.</p>
+<p><img class="md-image" src="../../assets/media/45/45cc886f1cac7b36.webp" alt="" width="600" height="291" loading="lazy" decoding="async" data-full="../../assets/media/45/45cc886f1cac7b36.webp" data-caption=""></p>
+<p><code>Progressive delays</code> - You can lock accounts for a limited time after a certain number of failed login attempts.</p>
+<p><code>Recaptcha</code> - With tools such as Captcha-reCAPTCHA, you can make it mandatory for users to complete simple tasks in order to log on to a system.</p>
+<p><img class="md-image" src="../../assets/media/19/1928e7aadeda897d.webp" alt="" width="1024" height="520" loading="lazy" decoding="async" data-full="../../assets/media/19/1928e7aadeda897d.webp" data-caption=""></p>
+<p><code>Strong Password Policy</code> - You can force users to define long and complex passwords and force them to change their password periodically.</p>
+<p><img class="md-image" src="../../assets/media/dc/dcf66048b5b24c4b.webp" alt="" width="391" height="265" loading="lazy" decoding="async" data-full="../../assets/media/dc/dcf66048b5b24c4b.webp" data-caption=""></p>
+<p><code>2FA</code>- It is the method where a second verification is required from the user with an additional verification mechanism (SMS,mail,token,push notification, etc.) after entering the username and password.</p>
+<p><img class="md-image" src="../../assets/media/9c/9c163b640c7bc7fa.webp" alt="" width="1024" height="609" loading="lazy" decoding="async" data-full="../../assets/media/9c/9c163b640c7bc7fa.webp" data-caption=""></p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">4.1. Brute Force Attack Detection</h2>
+<p>Specific rules are usually defined on SIEM systems to detect brute force attacks. When defining these rules, we consider how many unsuccessful login attempts are made by the user within a certain period of time. While analyzing the relevant alarms, the logs of the trial protocol/application are examined and the necessary inferences are made. Examples of some brute force attacks are given below.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>SSH Brute Force Attack Detection Example<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Simple passwords used on the server with an SSH brute force attack can be easily found by the attackers. If such attacks fail, the attacker will only attempt a certain number of failed passwords. If successful, the password is entered successfully after a certain number of unsuccessful login attempts.</p>
+<p>In an example SSH brute force analysis, when we view a linux machine log with the contents of the “/var/log/auth.log.1” file and failed login attempts, we can see who the failed login attempts belong to.</p>
+<p>cat auth.log.1 | grep "Failed password" | cut -d " " -f10 | sort | uniq -c | sort</p>
+<p><img class="md-image" src="../../assets/media/a9/a9083d1d7915cda2.webp" alt="" width="1024" height="208" loading="lazy" decoding="async" data-full="../../assets/media/a9/a9083d1d7915cda2.webp" data-caption=""></p>
+<p>A command such as the one below can be used to locate the IP addresses that made these attempts.</p>
+<p>cat auth.log.1 | grep "Failed password" | cut -d " " -f12 | sort | uniq -c | sort</p>
+<p><img class="md-image" src="../../assets/media/a8/a882ab1e73952638.webp" alt="" width="1024" height="170" loading="lazy" decoding="async" data-full="../../assets/media/a8/a882ab1e73952638.webp" data-caption=""></p>
+<p>Users who successfully log in can also be detected with the following command.</p>
+<p>cat auth.log.1 | grep "Accepted password"</p>
+<p><img class="md-image" src="../../assets/media/64/64782a8eb10681d0.webp" alt="" width="1024" height="223" loading="lazy" decoding="async" data-full="../../assets/media/64/64782a8eb10681d0.webp" data-caption=""></p>
+<p>As can be seen here, successful login attempts are seen with two different users from two different IP addresses.</p>
+<p>When the previous failed login attempts are compared, it is seen that the "analyst" user did not have an unsuccessful login attempt before from the ip address he successfully logged in. However, it is clearly seen that many unsuccessful attempts were made with the "letsdefend" user at the IP address of 188.58.65.203. This shows us that the attacker successfully logged in with the letsdefend user during the brute force.</p>
+<p><img class="md-image" src="../../assets/media/27/27a6ee73fa5c92cf.webp" alt="" width="1024" height="317" loading="lazy" decoding="async" data-full="../../assets/media/27/27a6ee73fa5c92cf.webp" data-caption=""></p>
+<p>As seen above, successful and unsuccessful logged in users can be easily found with basic Linux commands. When these two results are examined in detail, it is seen that there is a successful entry after many unsuccessful attempts by the letsdefend user from the 188.58.65.203 IP address.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>HTTP Login Brute Force Attack Detection Example<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In HTTP login brute force attacks, the attacker usually tries a password with a dictionary attack on a login page. In order to analyze this, the content of the relevant log file should be opened with a text editor and the logs should be examined.</p>
+<p>The following screenshot shows an HTTP login brute force attack. It is seen that the user found the password by successfully entering the password after a certain number of unsuccessful login attempts. Here, the difference between the package sizes in the response returned to failed login attempts and the package sizes in the response returned to successful login attempts is clearly seen.</p>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Windows Login Brute Force Detection Example<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-8-h2-1" class="anchored">7.1 Windows Login Records</h2>
+<p>In general, login activity is present in all successful or unsuccessful cyberattacks. Often, an attacker wants to log into the server to take over the system. To do so, they can perform a brute force attack or log in directly with the password. In both cases (successful login or unsuccessful login attempt), the log will be created.</p>
+<p>Suppose an attacker logs into the server after a brute force attack. To better analyze the attacker's actions after entering the system, we need to find the login date. To do so, we must find "Event ID 4624: An account was successfully logged on.</p>
+<p>Each event log has its own ID value. Filtering, analyzing and searching the log title is more difficult, so it is easy to use the ID value.</p>
+<p>You can find the details of which Event ID value means what from the URL address below.</p>
+<p><a href="https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/default.aspx" target="_blank" rel="noopener noreferrer">https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/default.aspx</a></p>
+<p>Log file for section:</p>
+<p><a href="https://files-ld.s3.us-east-2.amazonaws.com/Log_File.zip" target="_blank" rel="noopener noreferrer">Log_File.zip Pass=321</a> (<a href="https://files-ld.s3.us-east-2.amazonaws.com/Log_File.zip" target="_blank" rel="noopener noreferrer">https://files-ld.s3.us-east-2.amazonaws.com/Log_File.zip</a>)</p>
+<p>To reach the result, we open the “Event Viewer” and select “Security” logs.</p>
+<p><img class="md-image" src="../../assets/media/5b/5b75717f7917f92c.webp" alt="" width="239" height="209" loading="lazy" decoding="async" data-full="../../assets/media/5b/5b75717f7917f92c.webp" data-caption=""></p>
+<p>Then we create a filter for the “4624” Event ID.</p>
+<p><img class="md-image" src="../../assets/media/27/27837cc61ee264a8.webp" alt="" width="1024" height="585" loading="lazy" decoding="async" data-full="../../assets/media/27/27837cc61ee264a8.webp" data-caption=""></p>
+<p>And now we see that the number of logs has decreased significantly and we are only listing logs for successful login activities. Looking at the log details, we see that the user of “LetsDefendTest” first logged in at 23/02/2021 10:17 PM.</p>
+<p><img class="md-image" src="../../assets/media/2d/2da77302a5f279f6.webp" alt="" width="763" height="585" loading="lazy" decoding="async" data-full="../../assets/media/2d/2da77302a5f279f6.webp" data-caption=""></p>
+<p>When we look at the “Logon Type” field, we see the value 10. This indicates that you are logged in with “Remote Desktop Services” or “Remote Desktop Protocol”.</p>
+<p>You can find the meaning of the logon type values on Microsoft’s page.</p>
+<p><a href="https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624" target="_blank" rel="noopener noreferrer">https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624</a></p>
+<p>In the next section, we will detect the Brute force attack the attacker made before logging in.</p>
+<hr>
+<h2 id="section-8-h2-2" class="anchored">7.2 Windows RDP Brute Force Detection</h2>
+<p>In this section, we will catch an attacker who is in the lateral movement phase. The attacker is trying to jump to the other machine by brute force over RDP.</p>
+<p>Download log file: Log_File.zip Pass=321</p>
+<p><a href="https://files-ld.s3.us-east-2.amazonaws.com/Log_File.zip" target="_blank" rel="noopener noreferrer">Log_File.zip Pass=321</a> (<a href="https://files-ld.s3.us-east-2.amazonaws.com/Log_File.zip" target="_blank" rel="noopener noreferrer">https://files-ld.s3.us-east-2.amazonaws.com/Log_File.zip</a>)</p>
+<p>When an unsuccessful login operation is made on RDP, the "Event ID 4625 - An account failed to log on" log is generated. If we follow this log, we can track down the attacker.</p>
+<p><img class="md-image" src="../../assets/media/07/07854726a323d643.webp" alt="" width="1022" height="573" loading="lazy" decoding="async" data-full="../../assets/media/07/07854726a323d643.webp" data-caption=""></p>
+<p>After filtering, we see 4 logs with 4625 Event IDs.</p>
+<p><img class="md-image" src="../../assets/media/6c/6c000b9b449a892a.webp" alt="" width="601" height="142" loading="lazy" decoding="async" data-full="../../assets/media/6c/6c000b9b449a892a.webp" data-caption=""></p>
+<p>When we look at the dates, we see that the logs are formed one after the other. When we look at the details, it is seen that all logs are created for the "LetsDefendTest" user.</p>
+<p><img class="md-image" src="../../assets/media/19/193ce88d505b451b.webp" alt="" width="741" height="383" loading="lazy" decoding="async" data-full="../../assets/media/19/193ce88d505b451b.webp" data-caption=""></p>
+<p>As a result, we understand that the attacker has unsuccessfully attempted to login 4 times. To understand whether the attack was successful or not, we can search for the 4624 logs we saw in the previous section.</p>
+<p><img class="md-image" src="../../assets/media/80/80ebdd245dad51ba.webp" alt="" width="543" height="544" loading="lazy" decoding="async" data-full="../../assets/media/80/80ebdd245dad51ba.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/41/41b4daf496825838.webp" alt="" width="741" height="406" loading="lazy" decoding="async" data-full="../../assets/media/41/41b4daf496825838.webp" data-caption=""></p>
+<p>As can be seen from the results, the attacker succeeded in connecting to the system with the 4624 log after the 4625 logs.</p>
+</div></section>
+<section class="lesson" id="section-9" data-section="9"><div class="lesson-kicker">Bagian 09</div><h1>Brute Force<a class="anchor" href="#section-9" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/brute-force" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/brute-force" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">9 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction to Detecting Brute Force Attacks</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Brute Force Attacks</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">1.1. Online Brute force attacks</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">1.2. Offline Brute force attacks</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Protocol/Services That Can Be Attacked by Brute Force</span></a></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Tools Used in Brute Force Attacks</span></a></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>How to Avoid Brute Force Attacks</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">4.1. Brute Force Attack Detection</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>SSH Brute Force Attack Detection Example</span></a></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>HTTP Login Brute Force Attack Detection Example</span></a></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Windows Login Brute Force Detection Example</span></a><ol class="toc-sub"><li><a href="#section-8-h2-1" data-toc-link="section-8-h2-1">7.1 Windows Login Records</a></li><li><a href="#section-8-h2-2" data-toc-link="section-8-h2-2">7.2 Windows RDP Brute Force Detection</a></li></ol></li><li><a href="#section-9" data-toc-link="section-9"><span class="toc-num">09</span><span>Brute Force</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../detecting-advanced-web-attacks/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Detecting Advanced Web Attacks</strong></a>
+  <a class="module-nav-link next" href="../detecting-confluence-cves/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Detecting Confluence CVEs</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

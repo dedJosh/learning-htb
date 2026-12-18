@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Threat Hunting with Sysmon · HTB Academy Library</title>
+<meta name="description" content="System Monitor (Sysmon) is a Windows system service and device driver that, once installed on a system, remains resident across system reboots to monitor and log system activity to the Windows event log. Sysmon is very…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Threat Hunting with Sysmon</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Threat Hunting with Sysmon</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>Threat Hunting with Sysmon</h1>
+    <p class="module-summary">System Monitor (Sysmon) is a Windows system service and device driver that, once installed on a system, remains resident across system reboots to monitor and log system activity to the Windows event log. Sysmon is very…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>8 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±16 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>26 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>3.468 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="threat-hunting-with-sysmon" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/threat-hunting-with-sysmon.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Deploying Sysmon<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>System Monitor (Sysmon) is a Windows system service and device driver that, once installed on a system, remains resident across system reboots to monitor and log system activity to the Windows event log. Sysmon is very verbose and performs excellent visibility on an endpoint. It provides visibility in process executions, file system activities, network level events, Windows registry events and other Windows specific processes like named pipes. This makes sysmon a good data source during incidents because if sysmon was configured correctly, we can get the most of the incident events from this source.</p>
+<p>Deploying Sysmon is straight forward. We will download the package from Microsoft website, then download a very good config file for sysmon. Sysmon requires a config file so it knows how and what to monitor on the system. We can create our own sysmon config too, but there are very well known configs that are specifically tailored for security incidents and mapped to Mitre techniques as well.</p>
+<p>Sysmon can be downloaded from here:</p>
+<p><code>Sysmon</code> : <a href="https://docs.microsoft.com/en-us/sysinternals/downloads/sysmon" target="_blank" rel="noopener noreferrer">https://docs.microsoft.com/en-us/sysinternals/downloads/sysmon</a></p>
+<p>We will be using olaf hartongs sysmon config:</p>
+<p><code>Sysmon Config</code> : <a href="https://github.com/olafhartong/sysmon-modular" target="_blank" rel="noopener noreferrer">https://github.com/olafhartong/sysmon-modular</a></p>
+<p>Other well known sysmon config includes SwiftOnSecurity config.</p>
+<p>Lets deploy sysmon.</p>
+<p>1- First download the sysmon from official website. Then unzip the archive and open powershell as admin and navigate to the sysmon directory. We recommend unzipping the sysmon files under “C:\Windows\”, so the sysmon path becomes “C:\Windows\sysmon”.</p>
+<p><img class="md-image" src="../../assets/media/a3/a34ae4594b2f3cda.webp" alt="" width="487" height="200" loading="lazy" decoding="async" data-full="../../assets/media/a3/a34ae4594b2f3cda.webp" data-caption=""></p>
+<p>2- Download the sysmon config. Either do it manually by visiting github or we can also use powershell to directly download it. You can use the following command to do it:</p>
+<div class="code-block"><div class="code-head"><span>powershell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-powershell"><span class="hljs-built_in">PS</span> C:\&gt; <span class="hljs-built_in">Invoke-WebRequest</span> <span class="hljs-literal">-Uri</span> https://raw.githubusercontent.com/olafhartong/sysmon<span class="hljs-literal">-modular</span>/master/sysmonconfig.xml <span class="hljs-literal">-OutFile</span> C:\Windows\\Sysmon\config.xml
+</code></pre></div><p><img class="md-image" src="../../assets/media/91/918ea01464d99a07.webp" alt="" width="844" height="275" loading="lazy" decoding="async" data-full="../../assets/media/91/918ea01464d99a07.webp" data-caption=""></p>
+<p>3- Then run the following command to register sysmon as a service:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">Sysmon64.exe -accepteula -i config.xml
+</code></pre></div><p><img class="md-image" src="../../assets/media/f5/f515aa9318827c0c.webp" alt="" width="638" height="264" loading="lazy" decoding="async" data-full="../../assets/media/f5/f515aa9318827c0c.webp" data-caption=""></p>
+<p>4- Verify that service is running on the system. We can do it using the Get-Service powershell cmdlet:</p>
+<div class="code-block"><div class="code-head"><span>powershell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-powershell"><span class="hljs-built_in">PS</span> C:\&gt; <span class="hljs-built_in">Get-Service</span> <span class="hljs-literal">-name</span> Sysmon64
+</code></pre></div><p><img class="md-image" src="../../assets/media/ef/efe72c06001865d4.webp" alt="" width="378" height="129" loading="lazy" decoding="async" data-full="../../assets/media/ef/efe72c06001865d4.webp" data-caption=""></p>
+<p>This part of the training explains how to deploy sysmon. The next part of the training covers <code>Hunting Malwares with Process Execution</code>.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Hunting Malwares with Process Execution<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Sysmon Event ID 1 denotes process execution. Whenever a new process is spawned in memory, an event with id 1 is logged in Sysmon. This event is very crucial for security incidents as getting visibility on which programs or malware ran in memory provides more context important for analysis.</p>
+<p>Sysmon will not only show what processes are being run, it will also show when they are ended, as well as a lot of information about the executable or binary itself. It also provides hashes for all of the binaries that are run on the system and lists if they are signed or not, making it easy to see if malicious code is attempting to mimic legitimate programs such as PowerShell or other built-in Microsoft tools. It also shows the timestamps in UTC , so forensics analysts can make a timeline when a process was spawned.</p>
+<p>For example if a malware or a ransomware was executed on an endpoint, Event ID 1 will log all the details of that malicious process. These details will make the forensics analysis easy and provide rich context and data easier to correlate with.</p>
+<p>Let's discuss this with an example.</p>
+<p>Suppose mimikatz was used on an endpoint.</p>
+<p><img class="md-image" src="../../assets/media/d9/d982bad45751d7c9.webp" alt="" width="507" height="406" loading="lazy" decoding="async" data-full="../../assets/media/d9/d982bad45751d7c9.webp" data-caption=""></p>
+<p>We can see how much details are logged about the process. Of course in this example we can clearly see that the tool ran is called mimikatz, but soon we will discuss other use cases using the same tool. In the above example we can see some important fields which provides value during analysis phase:</p>
+<ul>
+<li>
+<p><code>Mitre Technique ID</code></p>
+</li>
+<li>
+<p><code>Process ID</code> (This can be used as an IOC and correlated with memory analysis.)</p>
+</li>
+<li>
+<p><code>File metadata</code> (This can be used in cases where file is renamed or tampered with but metadata remains intact.)</p>
+</li>
+<li>
+<p><code>CommandLine</code> (The most useful field in this event. This provides the full command line including the arguments if any.)</p>
+</li>
+<li>
+<p><code>Hashes</code> (The hash of the process executed. This is also useful as using this we can automatically verify using Threat intelligence platforms like virustotal, whether the file is known malicious or not.)</p>
+</li>
+<li>
+<p><code>Parent process</code> (This includes parent process id and the file which spawned the malicious process in question. This is also very useful as this provides the context of how a malicious process was executed. In our example we can see that powershell was responsible for spawning mimikatz, which is a big red flag.)</p>
+</li>
+</ul>
+<p>Lets rename the mimikatz file and move it to some other location. Then we will execute it, then discuss how to spot the anomaly.</p>
+<p><img class="md-image" src="../../assets/media/a9/a9a3d3214fabb6ea.webp" alt="" width="659" height="399" loading="lazy" decoding="async" data-full="../../assets/media/a9/a9a3d3214fabb6ea.webp" data-caption=""></p>
+<p>Here we can see a file named WinSvc in Windows folder. Threat actors love to setup their tools in legitimate file system locations in order to evade defenses. In our case, the file metadata immediately gives it away that the process spawned is actually mimikatz. Adversaries often make their own custom tools or strip the known default metadata like in our case it shows the companyname,description of tool etc. For a second assume that there's no file metadata or the metadata is also tampered and makes the tool look like a legitimate tool. In such cases we can make use of hashes using threat intelligence vendors. It may be that the same tool is used by different threat actors in various campaigns and its a known malicious tool.</p>
+<p><img class="md-image" src="../../assets/media/d2/d2613e361d526f1e.webp" alt="" width="1332" height="159" loading="lazy" decoding="async" data-full="../../assets/media/d2/d2613e361d526f1e.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/e7/e7d0bc753b91bad4.webp" alt="" width="1289" height="549" loading="lazy" decoding="async" data-full="../../assets/media/e7/e7d0bc753b91bad4.webp" data-caption=""></p>
+<p><a href="https://www.virustotal.com/gui/file/92804faaab2175dc501d73e814663058c78c0a042675a8937266357bcfb96c50" target="_blank" rel="noopener noreferrer">https://www.virustotal.com/gui/file/92804faaab2175dc501d73e814663058c78c0a042675a8937266357bcfb96c50</a></p>
+<p>The power of Sysmon Event ID 1 is the commandline visibility of the spawned processes. Commandline will offer visibility, even TTPs of threat actor. Specific threat actors are known to use specific tools with specific arguments. We can use sysmon command line visibility to monitor this behavior, which then makes threat attribution easier. Threat attribution is out of scope for this module, but essentially it is a research where we analyze the techniques/tactics and then attribute the campaign to threat groups based on those analytics.</p>
+<p>Anyways, back to our topic. Let's assume a powershell payload was executed on the endpoint which reached back to a command and control channel. If powershell logging is not enabled, how can we know what payload was executed which established the remote access for the attackers.</p>
+<p><img class="md-image" src="../../assets/media/e9/e96cbdba75b07004.webp" alt="" width="1049" height="443" loading="lazy" decoding="async" data-full="../../assets/media/e9/e96cbdba75b07004.webp" data-caption=""></p>
+<p>Here we can see the full command line. The first thing this event does is make it obvious that something fishy is going on. Secondly, we can now add this to TTPs being used by attackers. We can decode the command get useful information like the variables used, IP address etc. which can then be used to hunt across your environment in case same attacker has breached other systems which remained undetected so far.</p>
+<p><img class="md-image" src="../../assets/media/0a/0ad190a31bc94c2d.webp" alt="" width="1539" height="786" loading="lazy" decoding="async" data-full="../../assets/media/0a/0ad190a31bc94c2d.webp" data-caption=""></p>
+<p>Here we used cyberchef to decode this command, and it gave us important pieces about this incident.</p>
+<p>In this part of the training, the Process Execution example via Sysmon is mentioned. In the next part of the training, <code>Hunting Malicious C2 IPs and Domains</code> is explained.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Hunting Malicious C2 IPs and Domains<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>We will discuss 2 event ID in this section: Event ID 3 and 22</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Event ID 3: Network connection</h2>
+<p>Sysmon event ID 3 event logs TCP and UDP connections. Each network event is mapped with a process ID and ProcessGUID (To make correlation easy).</p>
+<p>These events can be useful in detecting <a href="https://www.blumira.com/glossary/command-and-control/" target="_blank" rel="noopener noreferrer">https://www.blumira.com/glossary/command-and-control/</a> <a href="https://www.blumira.com/glossary/command-and-control/" target="_blank" rel="noopener noreferrer">command and control</a> traffic (which may indicate that attackers are sending commands that steal data, spread <a href="https://www.blumira.com/glossary/malware/" target="_blank" rel="noopener noreferrer">https://www.blumira.com/glossary/malware/</a> <a href="https://www.blumira.com/glossary/malware/" target="_blank" rel="noopener noreferrer">malware</a> , etc.), as well as giving visibility into what applications are accessing certain internet resources.</p>
+<p>Lets directly dive in and showcase an event. We selected an event which was recorded when a metasploit payload was executed on an endpoint.</p>
+<p><img class="md-image" src="../../assets/media/60/60b8bd66ad578859.webp" alt="" width="462" height="354" loading="lazy" decoding="async" data-full="../../assets/media/60/60b8bd66ad578859.webp" data-caption=""></p>
+<p>We can see that this logs the full path of the file, the IP address of the source machine from where connection was made, the destination IP address which will be of the most importance to us in this event. We can develop list of IOCs and malicious IPs for threat hunting and future detection purposes. We get these fields from this configured event ID:</p>
+<ul>
+<li>
+<p><code>Mitre Technique ID</code></p>
+</li>
+<li>
+<p><code>ProcessID</code> : Process ID of the file responsible for making the connection.</p>
+</li>
+<li>
+<p><code>Image</code> : Full path of the file which made the question.</p>
+</li>
+<li>
+<p><code>User</code> : User context, responsible for making the question.</p>
+</li>
+<li>
+<p><code>Source IP</code> : IP Address of the machine making the connection. For example if we receive a connection from malicious IP address, then source IP address will be the malicious one as we are on the receiving side.</p>
+</li>
+<li>
+<p><code>Destination IP</code> : IP Address of the machine receiving the connection. In C2 cases and reverse shell cases, this field will be of the malicious IP address.</p>
+</li>
+<li>
+<p><code>Port</code> : Determining the source or destination port is important because we may get an idea what kind of service/program/framework we are dealing with. In our example we see the port 4444 which is a known metasploit port and definitely a thing to lookout for.</p>
+</li>
+</ul>
+<p>We can pivot from this information to further proceed with our investigation. For example we would be now interested in the file which made this suspicious connection. Why is notepad(a second copy of the file because of the ending “1” in naming convention) making a suspicious question, that too from uncommon path. Let’s filter for the event ID 1 to showcase how we would react in real incident scenario.</p>
+<p><img class="md-image" src="../../assets/media/98/989a6759939d3630.webp" alt="" width="436" height="411" loading="lazy" decoding="async" data-full="../../assets/media/98/989a6759939d3630.webp" data-caption=""></p>
+<p>We can see the verbose information which we already had discussed in section 2. We would acquire this file for malware analysis and reverse engineering and also check for hash in Threat intelligence vendors like virustotal.</p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Event ID 22: DNSEvent (DNS queries)</h2>
+<p>Now let's discuss Event ID 22 which is used for events related to DNS. This event is generated when a process executes a DNS query, whether the result is successful or fails. There are several benefits to logging DNS traffic, such as finding malicious remote access tools, security misconfigurations and command and control traffic.</p>
+<p><img class="md-image" src="../../assets/media/d2/d22f3b7975f55e55.webp" alt="" width="481" height="236" loading="lazy" decoding="async" data-full="../../assets/media/d2/d22f3b7975f55e55.webp" data-caption=""></p>
+<p>Here we see an event which is an interesting one. IT shows the DNS query, and the file full path which was responsible for the connection. In our case we visited the site via microsoft edge hence the “msedge.exe”.</p>
+<p>Real malware often time uses DNS to communicate to C2 server, DNS is also used in DNS tunneling technique which is a data exfiltration technique using DNS queries to blend in. If we see a lot of abnormal requests to a domain and its randomized subdomains, then its definitely a sign of DNS tunneling.</p>
+<p>In this event we get information regarding:</p>
+<ul>
+<li>
+<p><code>DNS Query</code> : This displays the full DNS query made by the application.</p>
+</li>
+<li>
+<p><code>Image</code> : The full path of the file responsible for making the DNS connection.</p>
+</li>
+<li>
+<p><code>User</code> : The user context under which that DNS query was made. This helps in user attribution.</p>
+</li>
+</ul>
+<p>In this section we discussed Network connections, specifically TCP/UDP and DNS query. We discussed how these can be utilized for detection or threat hunting purposes and how we should maximize these data sources to aid us during incidents.</p>
+<p>From next sections we will expand upon the same scenario as we discussed above, which includes the malicious C2 stager acting as notepad.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Hunting File System Changes<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>We will discuss 2 event ID in this section : 11, 15</p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">Event ID 11 : File create</h2>
+<p>Event ID 11 records File creation events. File create operations are logged when a file is created or overwritten. This event is useful for monitoring autostart locations, like the startup folder, as well as temporary and download directories, which are common places malware drops during initial infection.</p>
+<p>We can also utilize this event ID to monitor odd named files, files in uncommon locations etc. For example if we see files being created by an odd named file we can also use this event ID to correlate the relation between those files and create a timeline.</p>
+<p>Let's start by directly diving in.</p>
+<p><img class="md-image" src="../../assets/media/a7/a798e6ced702ba4a.webp" alt="" width="452" height="185" loading="lazy" decoding="async" data-full="../../assets/media/a7/a798e6ced702ba4a.webp" data-caption=""></p>
+<p>This event was logged when our C2 stager “notepad(1).exe” was created on the disk. Interesting thing about it is that we get to see the program or file which was responsible for creating this file. We can see that in our case the malicious C2 payload was downloaded from microsoft edge browser. We also get UTC timestamps in this event, just like all of the sysmon events. This helps us create a timeline of the incident.</p>
+<p>The event fields we get to see in this event are:</p>
+<ul>
+<li>
+<p><code>Image</code> : The full path of the file which was responsible for creating the file for which the event was generated.</p>
+</li>
+<li>
+<p><code>TargetFilename</code> : Full path of the file which was created and creation was logged.</p>
+</li>
+</ul>
+<p>One interesting thing to note is that after the file extension we see “Zone.Identifier” keyword. This is an Alternate Data Stream. This also indicates that this file was most probably downloaded using the browser. We will expand upon the Alternate Data Stream in next event.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Event ID 15 : FileCreateStreamHash</h2>
+<p>This event logs when a named file stream is created, and it generates events that log the hash of the contents of the file to which the stream is assigned (the unnamed stream), as well as the contents of the named stream. There are malware variants that drop their executables or configuration settings via browser downloads, and this event is aimed at capturing that based on the browser attaching a Zone.Identifier "mark of the web" stream.</p>
+<p>This event records mostly the records of file being downloaded using browsers. Lets dive in and see a practical example.</p>
+<p>Before we proceed, there are more than 1 event recorded consecutively for this event ID. The key to identifying them is that they are clustered and all logged at the same timestamp.</p>
+<p><img class="md-image" src="../../assets/media/b2/b29ac0c0817b95bc.webp" alt="" width="713" height="57" loading="lazy" decoding="async" data-full="../../assets/media/b2/b29ac0c0817b95bc.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/8f/8f358e762daae52d.webp" alt="" width="435" height="180" loading="lazy" decoding="async" data-full="../../assets/media/8f/8f358e762daae52d.webp" data-caption=""></p>
+<p>We can see the file responsible for creating this filestream which is microsoft edge in our case. We again see the Target File name as the full path of the file for which the event is being logged. We also see the hashes. These hashes will be different in all the 3 consecutive events we will be discussing. The correct hashes will be in the event where there is no “Zone identifier” keyword which denotes thats the original file without any additional data streams.We will expand on that in a bit. We also see the Contents which shows ZoneID 3. This means that file was downloaded from internet as internet is zone id 3.</p>
+<p>Let's move on to the second follow up event.</p>
+<p><img class="md-image" src="../../assets/media/87/8772d287b154f394.webp" alt="" width="543" height="238" loading="lazy" decoding="async" data-full="../../assets/media/87/8772d287b154f394.webp" data-caption=""></p>
+<p>All of the information is exactly same as from the previous event, only the contents section is missing. This event contains the correct hashes as we see only the file name, theres no zone identifier data stream which naturally alters the hash of the file.</p>
+<p>Now we move on to the final follow up event of this cluster.</p>
+<p><img class="md-image" src="../../assets/media/dd/dd3f2d604df6f5a7.webp" alt="" width="665" height="249" loading="lazy" decoding="async" data-full="../../assets/media/dd/dd3f2d604df6f5a7.webp" data-caption=""></p>
+<p>We see again, all the information is same except an additional verbose content field value which contains the exact URLl from which this file was download. This information is stored in the aforementioned zone.identifer data stream. This event is also critical as we get full URL including the URI/Path of the URL.</p>
+<p>The field we see in this event is:</p>
+<ul>
+<li>
+<p><code>Mitre Technique ID</code></p>
+</li>
+<li>
+<p><code>Image</code> : The full path of the file which was responsible for creating the file for which the event was generated.</p>
+</li>
+<li>
+<p><code>TargetFilename</code> : Full path of the file which was created and creation was logged.</p>
+</li>
+<li>
+<p><code>Hash</code> : The Hash of that file or the data stream. It's important to look out for the file name whether there is any data stream or not in the event. Because the true correct hash of the file will be in the event where there's no zone identifier data stream.</p>
+</li>
+<li>
+<p><code>Contents</code> : This field may be empty, may contain Zone ID information and the full URL from where the monitored file was downloaded.</p>
+</li>
+</ul>
+<p>In this section we discussed how to monitor file system changes and lookout for any malicious indicators.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Hunting Registry Tampering<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>We will discuss Event ID 12 and 13 which are related to registry operations.</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Event ID 12: RegistryEvent (Object create and delete) and Event ID 13 (Setting Registry value):</h2>
+<p>Registry key and value create and delete operations map to this event ID which can be useful for monitoring for changes to Registry autostart locations, or specific malware registry modifications.</p>
+<p>Whenever a key value pair is created or deleted anywhere in registry, that is recorded here. This is very crucial as attackers often tamper and manipulate registry for persistence, defense evasion etc.</p>
+<p>Let's dive into an example. We will hunt for a malicious event which was using getsystem module in metasploit. We first see a service being created and then deleted.</p>
+<p><img class="md-image" src="../../assets/media/e2/e2d434c8be428ddb.webp" alt="" width="439" height="244" loading="lazy" decoding="async" data-full="../../assets/media/e2/e2d434c8be428ddb.webp" data-caption=""></p>
+<p>Now to explain how this is a malicious event, let's open up event id 13 event just before this one.</p>
+<p><img class="md-image" src="../../assets/media/20/207d55d4f224cc0d.webp" alt="" width="478" height="231" loading="lazy" decoding="async" data-full="../../assets/media/20/207d55d4f224cc0d.webp" data-caption=""></p>
+<p>We can see that the execution of the service is redirected towards a named pipe(More details on this in next section). The above command line argument is suspicious and this is behavior of metasploit. This type of artifacts are create whenever get system is used in metasploit for privilege escalation.</p>
+<p>Now for service creation for persistence. We created a service called letsdefend service via metasploit session. Services are used for means of persistence.</p>
+<p><img class="md-image" src="../../assets/media/a2/a229d8edd96b1cae.webp" alt="" width="517" height="199" loading="lazy" decoding="async" data-full="../../assets/media/a2/a229d8edd96b1cae.webp" data-caption=""></p>
+<p>We can see the service name under the Services Registry key. The subkey “ImagePath” holds the value of path of the executable which would be used to execute the service.</p>
+<p>The image path looks very suspicious as the path and the name of the executable is fishy.</p>
+<p>We would definitely be looking more into such executables as its a higher chance that a malware is residing in her.</p>
+<p>If we look into another Event ID 13 event, immediately followed by above event we can see it shows another subkey of the target service.</p>
+<p><img class="md-image" src="../../assets/media/c4/c43b23380439d9be.webp" alt="" width="519" height="229" loading="lazy" decoding="async" data-full="../../assets/media/c4/c43b23380439d9be.webp" data-caption=""></p>
+<p>We can see here the subkey is “DisplayName” which holds the value for the displaying name of the service. The Display name is also another red flag here as its random characters.</p>
+<p>In this part of the training, the RegistryEvent example on Sysmon is mentioned. The next part of the training covers <code>Hunting Malicious Named Pipes</code>.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Hunting Malicious Named Pipes<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-6-h2-1" class="anchored">Event ID 17</h2>
+<p>This event is generated when a named pipe is created. Malware often uses named pipes for interprocess communication. Its like network sockets, and can be used to send and receive information between hosts and processes.</p>
+<p>For example, if one process wants to communicate with another, it can send a message over the network or by using a file, where one process writes the message to that file and the other one reads it. This makes it a valuable target to be abused by malicious actors and tools.</p>
+<p>We can use sysmon event ID 17 to monitor for any pipe creations. Pipe creation is a legitimate use case in Windows, as Microsoft and many other 3rd party apps use these regularly. So we need to monitor for any named pipe which are created by programs we would not expect to create pipes. We will also share some known bad names of named pipe like those used in cobalt strike.</p>
+<p>Let's start analyzing the logs.</p>
+<p><img class="md-image" src="../../assets/media/fa/fa43ea785b75f488.webp" alt="" width="373" height="190" loading="lazy" decoding="async" data-full="../../assets/media/fa/fa43ea785b75f488.webp" data-caption=""></p>
+<p>We see a pipe being created by the same malicious binary we have been using from section 3. We can see the pipe name and the image which was responsible for generating this named pipe. We also get UTC timestamps to help us aid in timeline generation.</p>
+<p><img class="md-image" src="../../assets/media/1a/1af30e424dac9825.webp" alt="" width="397" height="217" loading="lazy" decoding="async" data-full="../../assets/media/1a/1af30e424dac9825.webp" data-caption=""></p>
+<p>We can see another named pipe immediately after previous discussed event.</p>
+<p><img class="md-image" src="../../assets/media/12/125147cd70268331.webp" alt="" width="389" height="195" loading="lazy" decoding="async" data-full="../../assets/media/12/125147cd70268331.webp" data-caption=""></p>
+<p>Here, again we see another name pipe. One Pattern to note is that they all are created with milliseconds of difference. As we already discussed that malwares use named pipes to communicate either at host level or memory level.</p>
+<p>In previous section we briefly talked about a named pipe and service being created. That's how metasploit escalate its privileges. It executes the code via a service which is communicated via named pipes for evading defensive tools.</p>
+<p><img class="md-image" src="../../assets/media/70/70fff1588608da64.webp" alt="" width="367" height="210" loading="lazy" decoding="async" data-full="../../assets/media/70/70fff1588608da64.webp" data-caption=""></p>
+<p>Here we can see that this named pipe was created by the same binary. Now this specific event (for \hnrmmr named pipe)is not much useful without the event ID 12 and 13 events we discussed in previous section.</p>
+<p>In this section we discussed about named pipes and how to spot out malicious named pipes and catch any running malware on the system. Now in next section we will provide you a practical case for you to analyze where you will evaluate skills gained throughout the section.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Practical Analysis Case - Sysmon<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In this section we are providing you a dataset of sysmon logs. Your goal is to answer all the questions, evaluating your knowledge gained from all the previous sections.</p>
+<hr>
+<h2 id="section-7-h2-1" class="anchored">Scenario</h2>
+<p>LetsDefend Co was recently attacked. One of their IT Admin made a mistake which led to an incident. SOC team reported that all they know so far was that their was a ransomware attempt on the endpoint but the ransomware failed and did not execute, thankfully. Analyze the artifacts and perform root cause analysis so you can find out what happened.</p>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Threat Hunting with Sysmon<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/threat-hunting-with-sysmon" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/threat-hunting-with-sysmon" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">8 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Deploying Sysmon</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Hunting Malwares with Process Execution</span></a></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Hunting Malicious C2 IPs and Domains</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Event ID 3: Network connection</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Event ID 22: DNSEvent (DNS queries)</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Hunting File System Changes</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Event ID 11 : File create</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Event ID 15 : FileCreateStreamHash</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Hunting Registry Tampering</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Event ID 12: RegistryEvent (Object create and delete) and Event ID 13 (Setting Registry value):</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Hunting Malicious Named Pipes</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Event ID 17</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Practical Analysis Case - Sysmon</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">Scenario</a></li></ol></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Threat Hunting with Sysmon</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../threat-hunting-with-siem/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Threat Hunting with SIEM</strong></a>
+  <a class="module-nav-link next" href="../threat-hunting-with-waf/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Threat Hunting with WAF</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

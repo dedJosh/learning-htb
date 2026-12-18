@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Threat Hunting for Web Attacks · HTB Academy Library</title>
+<meta name="description" content="Web attacks are one of the most common and devastating security threats businesses face today. Components such as web applications, servers, and APIs have become critical targets for attackers. The &quot;Threat Hunting for…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Threat Hunting for Web Attacks</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Threat Hunting for Web Attacks</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>Threat Hunting for Web Attacks</h1>
+    <p class="module-summary">Web attacks are one of the most common and devastating security threats businesses face today. Components such as web applications, servers, and APIs have become critical targets for attackers. The &quot;Threat Hunting for…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>8 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±12 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>6 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>2.743 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="threat-hunting-for-web-attacks" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/threat-hunting-for-web-attacks.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Web attacks are one of the most common and devastating security threats businesses face today. Components such as web applications, servers, and APIs have become critical targets for attackers. The "Threat Hunting for Web Attacks" module aims to outline the fundamental steps for developing an effective defense against such attacks, understanding the threat surface, and identifying vulnerabilities. This training focuses on how a Threat Hunter can proactively monitor and prevent security threats targeting web applications.</p>
+<hr>
+<h2 id="section-1-h2-1" class="anchored">Understanding the Web Attack Surface</h2>
+<p>The first step in developing an effective defense against web attacks is understanding the web attack surface. Web applications, servers, and APIs are among the critical points attackers may target. Each of these components harbors potential security vulnerabilities. This section will focus on the scope of the web attack surface and how to analyze it.</p>
+<h4>Web Applications</h4>
+<p>Web applications are the most frequently targeted points due to user interactions and data processing. Common attack vectors such as SQL injection, cross-site scripting (XSS), and cross-site request forgery (CSRF) are often targeted.</p>
+<p>Threat hunters use Dynamic Application Security Testing (DAST) tools to detect vulnerabilities in web applications. They perform log analysis to detect abnormal user behavior. They conduct regular security tests and code analyses to identify potential vulnerabilities and attack vectors.</p>
+<h4>Servers</h4>
+<p>Web servers are critical systems where applications are hosted and data is stored. Factors such as configuration errors, security vulnerabilities, weak password policies, and outdated software can make servers vulnerable.</p>
+<p>The threat hunter periodically reviews server configurations and scans for security vulnerabilities. They test password policies to detect weak passwords and defend against malicious attempts. They implement regular update and audit processes for outdated software and unpatched systems.</p>
+<h4>APIs</h4>
+<p>Modern web applications use APIs (Application Programming Interfaces) to exchange data with other services. APIs are vulnerable to risks such as authentication weaknesses and data validation failures.</p>
+<p>Threat hunters monitor API calls and responses and analyze logs for vulnerabilities and anomalous activity. They regularly review API gateways and security mechanisms to ensure API security. They test authentication and data validation processes on APIs and identify potential vulnerabilities.</p>
+<p>Threat hunting actions specific to each web component help effectively monitor and manage potential web attack surface vulnerabilities.</p>
+<hr>
+<h2 id="section-1-h2-2" class="anchored">OWASP Top 10</h2>
+<p>The OWASP Top 10 is a report that identifies the most common and critical web application security risks. The list, compiled by the Open Web Application Security Project (OWASP), outlines the top threats and vulnerabilities that developers and cybersecurity professionals should consider. The OWASP Top 10 is recognized worldwide as a guide to secure software development processes, reduce vulnerabilities, and make web applications more secure. It is regularly updated to include the most prevalent security risks.</p>
+<p><img class="md-image" src="../../assets/media/d1/d1bf5de87ba85893.webp" alt="" width="1600" height="1249" loading="lazy" decoding="async" data-full="../../assets/media/d1/d1bf5de87ba85893.webp" data-caption=""></p>
+<p>(Image Source: <a href="https://www.linkedin.com/pulse/what-should-project-leaders-know-owasp-top-10-niharika-srivastav" target="_blank" rel="noopener noreferrer">https://www.linkedin.com/pulse/what-should-project-leaders-know-owasp-top-10-niharika-srivastav</a>)</p>
+<p>This section has provided an introduction to the topic. The next section in the training will cover <code>Common Web Attack Vectors.</code></p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Common Web Attack Vectors<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Web applications are one of the most common targets for attacks in the modern digital world. Therefore, developing proactive defense strategies against web-based attacks is of critical importance for security teams. In this section, various web attack vectors, mitigation measures and threat hunting actions will be outlined.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">SQL Injection</h2>
+<p>SQL Injection occurs when malicious code is injected into database queries through user input in web applications. This attack vector allows attackers to gain direct access to the database, modify, delete, or steal data.</p>
+<ul>
+<li>
+<p><code>How It Happens:</code> The attacker injects SQL code into user input points, such as web forms or URL parameters. This code is executed on the database server, enabling unauthorized data access.</p>
+</li>
+<li>
+<p><code>Example</code> : SELECT * FROM users WHERE username = 'admin' -- ' AND password = 'password';</p>
+</li>
+<li>
+<p><code>Prevention:</code> Techniques such as parameterized queries, ORM usage, and input validation at the database layer can prevent SQL Injection attacks.</p>
+</li>
+<li>
+<p><code>Threat Hunting Process:</code> Analyze SQL logs, detect suspicious query attempts, and investigate anomalous database query activity.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/ca/ca743159d35ab8ef.webp" alt="" width="1600" height="792" loading="lazy" decoding="async" data-full="../../assets/media/ca/ca743159d35ab8ef.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://portswigger.net/web-security/sql-injection" target="_blank" rel="noopener noreferrer">https://portswigger.net/web-security/sql-injection</a> )</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Cross-Site Scripting (XSS)</h2>
+<p>XSS is an attack vector that involves injecting malicious code (usually JavaScript) into web pages. This code is executed in the browsers of other users, enabling session hijacking or phishing attacks through fake forms.</p>
+<ul>
+<li>
+<p><code>How It Happens:</code> The attacker injects a malicious script into an input field or URL in the web application. When executed in a user’s browser, the script can steal user information or perform malicious activities.</p>
+</li>
+<li>
+<p><code>Example</code> : </p>
+</li>
+<li>
+<p><code>Prevention</code> : XSS attacks can be prevented through proper input filtering and encoding, and the implementation of a Content Security Policy (CSP).</p>
+</li>
+<li>
+<p><code>Threat Hunting Process:</code> Analyze web application logs to detect unusual JavaScript activities, and investigate unexpected user-generated requests.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/04/0430f3404b0c9eca.webp" alt="" width="1600" height="839" loading="lazy" decoding="async" data-full="../../assets/media/04/0430f3404b0c9eca.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://portswigger.net/web-security/cross-site-scripting" target="_blank" rel="noopener noreferrer">https://portswigger.net/web-security/cross-site-scripting</a> )</p>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Cross-Site Request Forgery (CSRF)</h2>
+<p>CSRF attacks allow unauthorized actions to be performed using the identity of an authorized user. The attacker sends requests on behalf of a user who is logged into a web application.</p>
+<ul>
+<li>
+<p><code>How it happens:</code> While the user is logged in, the attacker tricks the user into clicking a malicious URL that performs an authorized action without the user's knowledge.</p>
+</li>
+<li>
+<p><code>Example</code> : Transferring funds from a user’s bank account to the attacker’s account.</p>
+</li>
+<li>
+<p><code>Prevention</code> : Prevention: CSRF tokens, Referer header checks, and double-submit validation methods can prevent CSRF attacks.</p>
+</li>
+<li>
+<p><code>Threat Hunting Process</code> : Examine user requests, detect suspicious requests from different IP addresses, and investigate unauthorized transaction attempts.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/f7/f7aadde6801859b3.webp" alt="" width="1600" height="799" loading="lazy" decoding="async" data-full="../../assets/media/f7/f7aadde6801859b3.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://portswigger.net/web-security/csrf" target="_blank" rel="noopener noreferrer">https://portswigger.net/web-security/csrf</a> )</p>
+<hr>
+<h2 id="section-2-h2-4" class="anchored">File Inclusion Attacks</h2>
+<p>This attack vector allows attackers to include server files or external resources to harm the web server or access sensitive data.</p>
+<ul>
+<li>
+<p><code>Local File Inclusion (LFI)</code> : Attackers load local files from the server’s file system to exploit the server.</p>
+</li>
+<li>
+<p><code>Remote File Inclusion (RFI)</code> : Attackers load malicious files from external sources to take control of the server.</p>
+</li>
+<li>
+<p><code>Prevention</code> : Input validation, restricting dynamic file uploads, and proper file permissions can prevent such attacks.</p>
+</li>
+<li>
+<p><code>Threat Hunting Process</code> : Analyze file access logs, detect unusual access to local files, and investigate requests from external sources.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-2-h2-5" class="anchored">Brute Force Attacks</h2>
+<p>Brute force attacks use trial and error to guess username and password combinations in an attempt to gain access to a particular account or system.</p>
+<ul>
+<li>
+<p><code>How It Happens:</code> The attacker uses automated tools to rapidly try various username and password combinations.</p>
+</li>
+<li>
+<p><code>Prevention</code> : Password complexity policies, two-factor authentication (2FA), and login attempt limits can protect against brute force attacks.</p>
+</li>
+<li>
+<p><code>Threat Hunting Process:</code> Analyze user login logs, detect multiple failed login attempts from the same IP address, and investigate account takeover attempts.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-2-h2-6" class="anchored">Path Traversal Attack</h2>
+<p>Path Traversal attacks allow attackers to gain unauthorized access to the file system of a web server. This attack vector typically occurs when user-supplied filenames are not properly validated.</p>
+<ul>
+<li>
+<p><code>How It Happens</code> : The attacker uses directory traversal characters (e.g., ../) to access sensitive files on the server. For example, reading the /etc/passwd file.</p>
+</li>
+<li>
+<p><code>Example</code> : /../../etc/passwd</p>
+</li>
+<li>
+<p><code>Prevention:</code> Strict input validation and file access permissions can prevent such attacks.</p>
+</li>
+<li>
+<p><code>Threat Hunting Process</code> : Path traversal attacks allow attackers to gain unauthorized access to the Web server's file system, and can be carried out if there is a lack of proper input validation when users enter file names.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/5b/5b519ce49b4adec7.webp" alt="" width="1600" height="818" loading="lazy" decoding="async" data-full="../../assets/media/5b/5b519ce49b4adec7.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://portswigger.net/web-security/file-path-traversal" target="_blank" rel="noopener noreferrer">https://portswigger.net/web-security/file-path-traversal</a> )</p>
+<hr>
+<h2 id="section-2-h2-7" class="anchored">Denial of Service (DoS) and Distributed Denial of Service (DDoS) Attacks</h2>
+<p>DoS and DDoS attacks aim to disrupt services by overwhelming the target system or exhausting its resources.</p>
+<ul>
+<li>
+<p><code>How It Happens</code> :DoS attacks generate a large volume of traffic to a single system or network. On the other hand, DDoS attacks use multiple sources to flood the system with traffic simultaneously.</p>
+</li>
+<li>
+<p><code>Prevention:</code> Load balancers, traffic filtering, Intrusion Detection/Prevention Systems (IDS/IPS), and distributed network architectures can mitigate these attacks.</p>
+</li>
+<li>
+<p><code>Threat Hunting Process</code> : Use network traffic analysis tools to detect abnormal traffic patterns and investigate high-volume requests.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-2-h2-8" class="anchored">Summary</h2>
+<p>Understanding Web attack vectors and developing proactive defenses are fundamental steps in creating a secure Web environment. The types of attacks listed above are just a few of the most commonly encountered vectors. Appropriate threat hunting techniques and defense strategies can minimize the impact of such attacks.</p>
+<p>This section has discussed common Web attack vectors. The next section will cover <code>Threat Hunting Techniques for Web Attacks</code>.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Threat Hunting Techniques for Web Attacks<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Developing an effective defense strategy against web-based attacks requires advanced threat hunting techniques. We will cover a wide range of techniques, from log analysis to manual investigation, in Threat Hunting Techniques for Web Attacks. The focus of this module is on best practices for attack detection, monitoring, and prevention.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Knowledge Requirements</h2>
+<p>To conduct effective threat hunting against web attacks, certain knowledge and technologies are essential.</p>
+<ul>
+<li>
+<p><code>Web Attack Vectors:</code>Web attack vectors include the primary methods and vulnerabilities exploited by attackers. Deep knowledge of common attack types such as SQL Injection, XSS, and CSRF is necessary to understand how these attacks occur, which vulnerabilities they exploit, and how they can be detected.</p>
+</li>
+<li>
+<p><code>Network Protocols:</code>Understanding how network protocols such as HTTP, HTTPS, DNS, and TCP/IP work is critical to analyzing Web traffic and identifying potential attack vectors. It plays a key role in threat hunting to understand how attackers can exploit these protocols.</p>
+</li>
+<li>
+<p><code>Security standards:</code>Security standards such as the OWASP Top 10 list the most common web application vulnerabilities and attack vectors. Knowledge of these standards provides a basic guide for vulnerability identification, assessment, and mitigation.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Required Technologies and Tools</h2>
+<h4>Log Analysis (SIEM)</h4>
+<ul>
+<li>
+<p><code>Purpose:</code>SIEM systems collect and analyze logs from various sources on a centralized platform. SIEM can analyze logs from web servers, applications, networks, and security devices.</p>
+</li>
+<li>
+<p><code>Example:</code>Using SIEM, unusual HTTP requests to web servers can be detected. For instance, SQL Injection attacks can be identified by specific SQL query patterns. Rules can be created in SIEM to detect such patterns and flag SQL Injection attempts.</p>
+</li>
+</ul>
+<h4>Network Monitoring (IDS/IPS)</h4>
+<ul>
+<li>
+<p><code>Purpose:</code>IDS/IPS systems monitor network traffic to detect and block attack attempts. IDS only detects attacks, while IPS can also block them.</p>
+</li>
+<li>
+<p><code>Example:</code>IDS/IPS systems can detect Cross-Site Scripting (XSS) attacks by monitoring specific JavaScript code patterns in web traffic. They can block certain HTTP requests to mitigate the impact of XSS attacks.</p>
+</li>
+</ul>
+<h4>Web Application Firewall (WAF)</h4>
+<ul>
+<li>
+<p><code>Purpose:</code>WAF monitors and filters malicious traffic targeting web applications. It provides protection against Layer 7 (application layer) attacks.</p>
+</li>
+<li>
+<p><code>Example:</code>A WAF can detect Cross-Site Request Forgery (CSRF) attacks by analyzing incoming requests and enforcing CSRF protections. It can identify session hijacking or unauthorized transaction attempts and block them.</p>
+</li>
+</ul>
+<h4>Vulnerability Management (Vulnerability Scanning)</h4>
+<ul>
+<li>
+<p><code>Purpose:</code>Vulnerability scanning tools identify security vulnerabilities in systems and applications and provide recommendations for remediation.</p>
+</li>
+<li>
+<p><code>Example:</code>Tools like Nessus or OpenVAS can detect vulnerabilities such as SQL Injection and Remote File Inclusion (RFI) in web applications. These tools generate reports to help quickly address security gaps.</p>
+</li>
+</ul>
+<h4>Endpoint Detection and Response (EDR)</h4>
+<ul>
+<li>
+<p><code>Purpose:</code>EDR systems detect, analyze, and automatically respond to abnormal activities on endpoints (servers, computers).</p>
+</li>
+<li>
+<p><code>Example:</code> An EDR system can detect credential dumping attempts. For instance, if an attacker tries to access the LSASS process, the EDR can detect and block this activity. It can also monitor suspicious file changes and process execution activities.</p>
+</li>
+</ul>
+<h4>Network Traffic Analysis Tools</h4>
+<ul>
+<li>
+<p><code>Purpose:</code>Network traffic analysis tools examine all data flows on a network to identify abnormal behavior and potential attacks.</p>
+</li>
+<li>
+<p><code>Example:</code>Tools like Wireshark can detect Denial of Service (DoS) or Distributed Denial of Service (DDoS) attacks by identifying unusually high traffic volumes and analyzing their sources. This enables timely mitigation measures.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">Integrating Threat Intelligence in Web Threat Hunting</h2>
+<h4>Using Threat Intelligence for Web Attacks</h4>
+<p>Threat Intelligence is a critical tool for enabling a more proactive and effective defense against web attacks. When integrated into web threat hunting, it provides information on current threat trends, attacker tactics, techniques, and procedures (TTPs). This knowledge helps threat hunters anticipate potential attack vectors, identify vulnerabilities, and prepare for attacks. Threat Intelligence offers deep insights into the tools, methods, and targets used by attackers, enabling more effective configuration of security policies and defense mechanisms.</p>
+<h4>Collecting and Using Indicators of Compromise (IoCs)</h4>
+<p>IoCs are critical indicators that show traces of an attack in a system or network. In web threat hunting, IoCs can include suspicious IP addresses, malicious file hashes, malicious URLs, and specific file paths.</p>
+<p>These indicators are used to detect and track attacks. IoCs can be collected from threat intelligence sources (e.g., threat intelligence feeds or reports) and integrated into security systems for automated detection and response. Regularly updating IoCs ensures protection against new threats and helps detect attacks at an early stage.</p>
+<h4>Steps to Integrate Threat Intelligence into Web Threat Hunting</h4>
+<ul>
+<li>
+<p><code>Identify Threat Intelligence Sources:</code>Determine reliable threat intelligence providers and ensure continuous updates from these sources.</p>
+</li>
+<li>
+<p><code>Collect IoCs:</code>Gather suspicious IP addresses, malware hashes, phishing domains, and other attack indicators, and integrate them into security systems.</p>
+</li>
+<li>
+<p><code>Analyze and Correlate IoCs:</code>Compare collected IoCs with existing system logs and security events, create correlation rules, and integrate these rules into tools like SIEM.</p>
+</li>
+<li>
+<p><code>Develop Proactive Defense Strategies:</code>Use threat intelligence to create and update defense mechanisms for web applications and infrastructure.</p>
+</li>
+<li>
+<p><code>Continuous Monitoring and Updating:</code>Continuously monitor and update threat intelligence, integrate new IoCs, and revise security policies based on this information.</p>
+</li>
+</ul>
+<p>Integrating threat intelligence into threat hunting enables faster detection of attacks and more effective defense strategies. This process helps maintain a proactive security posture and allows organizations to adapt to the dynamic threat landscape.</p>
+<p>This section discussed the technologies and tools used in the threat hunting process to detect web attacks. The next section will cover the <code>SQL Injection-Based Unauthorized Data Access Hypothesis</code>.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>SQLi-Based Unauthorized Data Access Hypothesis<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-4-h2-1" class="anchored">Hypothesis</h2>
+<p>A Web application may be vulnerable to attempts to gain unauthorized data access through SQL injection. Attackers may attempt to gain access to the database by injecting malicious SQL commands into the application's input forms or URL parameters.</p>
+<p><img class="md-image" src="../../assets/media/07/0777225be92de00f.webp" alt="" width="1230" height="736" loading="lazy" decoding="async" data-full="../../assets/media/07/0777225be92de00f.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://www.secrash.com/2023/08/exploiting-sql-injection-with-sqlmap.html?m=1" target="_blank" rel="noopener noreferrer">https://www.secrash.com/2023/08/exploiting-sql-injection-with-sqlmap.html?m=1</a> )</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Data Resources</h2>
+<ul>
+<li>
+<p><code>Web Server Logs:</code> Monitoring HTTP requests to the web server, especially for SQL Injection attempts.</p>
+</li>
+<li>
+<p><code>Database Logs:</code> Recording abnormal SQL queries.</p>
+</li>
+<li>
+<p><code>WAF Logs:</code> Logging SQL Injection attempts detected by the Web Application Firewall.</p>
+</li>
+<li>
+<p><code>SIEM Logs:</code> Collecting and analyzing logs on a centralized platform.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">Analysis Steps</h2>
+<ul>
+<li>
+<p>Forward web server logs to centralized log management or SIEM solution.</p>
+</li>
+<li>
+<p>Search the log for SQL query patterns associated with SQL exploits (such as ';-- or ' OR '1'='1).</p>
+</li>
+<li>
+<p>Identify suspicious and anomalous SQL queries in database logs.</p>
+</li>
+<li>
+<p>Examine WAF logs to detect blocked or allowed SQL injection attempts.</p>
+</li>
+<li>
+<p>Identify normal traffic patterns and monitor for deviations.</p>
+</li>
+<li>
+<p>Identify potential attack vectors. Correlate with attacker information such as IP addresses and browser details.</p>
+</li>
+<li>
+<p>Take action based on the severity of detected incidents.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-4" class="anchored">Expected Results</h2>
+<ul>
+<li>
+<p>Traces of SQL injection attempts are detected in web server logs and database logs.</p>
+</li>
+<li>
+<p>WAF logs will confirm whether SQL injection attempts have been blocked or bypassed.</p>
+</li>
+<li>
+<p>Based on the correlation analysis in the SIEM, it will be determined whether this activity is indicative of a potential attack.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-5" class="anchored">Summary</h2>
+<p>These analysis steps provide strategies for detecting SQL injection attacks. Web server and database logs are critical data sources for monitoring and identifying such attacks. Anomaly detection enables early detection of potential attacks and rapid response. It plays a critical role in ensuring Web application security and proactive threat management.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Practical Lab 1<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-5-h2-1" class="anchored">Hypothesis</h2>
+<p><code>Note</code>: The questions in this section are prepared for Threat Hunting based on the following hypothesis:</p>
+<p><code>Hypothesis:</code>Attackers could exploit the web application's file upload features to damage the server or create backdoors by uploading malicious files.</p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Threat Hunting Lab Environment</h2>
+<ul>
+<li>
+<p>SIEM (Wazuh)</p>
+</li>
+<li>
+<p>WAF Events (FortiWeb)</p>
+</li>
+<li>
+<p>Web Access Logs (Microsoft IIS)</p>
+</li>
+<li>
+<p>Firewall Traffic Events</p>
+</li>
+<li>
+<p>EDR Events (SentinelOne)</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">Lab Notes</h2>
+<ul>
+<li>
+<p>Analyze the logs between "Aug 19, 2024 00:00 - Aug 23, 2024 00:00" to answer the questions below.</p>
+</li>
+<li>
+<p>Subsequent questions require correct answers from previous ones. Answer all questions strictly in the order they appear.</p>
+</li>
+</ul>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Practical Lab 2<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-6-h2-1" class="anchored">Hypothesis</h2>
+<p><code>Note</code>: The questions in this section are prepared for Threat Hunting based on the following hypothesis:</p>
+<p><code>Hypothesis:</code>A group of attackers could be trying to delete data by exploiting the SQL injection vulnerability on the organization's website.</p>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">Threat Hunting Lab Environment</h2>
+<ul>
+<li>
+<p>WAF Events (FortiWeb)</p>
+</li>
+<li>
+<p>Web Access Logs (Microsoft IIS)</p>
+</li>
+<li>
+<p>SIEM (Wazuh)</p>
+</li>
+<li>
+<p>CTI Events (<a href="https://app.letsdefend.io/threat-intelligence-feed" target="_blank" rel="noopener noreferrer">Threat Intel LetsDefend Platform</a>)</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-6-h2-3" class="anchored">Lab Notes</h2>
+<ul>
+<li>
+<p>Analyze the logs between "Aug 19, 2024 00:00 - Aug 23, 2024 00:00" to answer the questions below.</p>
+</li>
+<li>
+<p>Subsequent questions require correct answers from previous ones. Answer all questions strictly in the order they appear.</p>
+</li>
+</ul>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Practical Lab 3<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-7-h2-1" class="anchored">Hypothesis</h2>
+<p><code>Note</code>: The questions in this section are prepared for Threat Hunting based on the following hypothesis:</p>
+<p><code>Hypothesis:</code>Attackers could be trying to access sensitive data by accessing outdated backup files (.bak, .zip, .tar, etc.) that were left on the web server.</p>
+<hr>
+<h2 id="section-7-h2-2" class="anchored">Threat Hunting Lab Environment</h2>
+<ul>
+<li>
+<p>Web Access Logs (Microsoft IIS)</p>
+</li>
+<li>
+<p>SIEM (Wazuh)</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-7-h2-3" class="anchored">Lab Notes</h2>
+<ul>
+<li>
+<p>Analyze the logs between "Aug 19, 2024 00:00 - Aug 23, 2024 00:00" to answer the questions below.</p>
+</li>
+<li>
+<p>Subsequent questions require correct answers from previous ones. Answer all questions strictly in the order they appear.</p>
+</li>
+</ul>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Threat Hunting for Web Attacks<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/threat-hunting-for-web-attacks" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/threat-hunting-for-web-attacks" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">8 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">Understanding the Web Attack Surface</a></li><li><a href="#section-1-h2-2" data-toc-link="section-1-h2-2">OWASP Top 10</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Common Web Attack Vectors</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">SQL Injection</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Cross-Site Scripting (XSS)</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Cross-Site Request Forgery (CSRF)</a></li><li><a href="#section-2-h2-4" data-toc-link="section-2-h2-4">File Inclusion Attacks</a></li><li><a href="#section-2-h2-5" data-toc-link="section-2-h2-5">Brute Force Attacks</a></li><li><a href="#section-2-h2-6" data-toc-link="section-2-h2-6">Path Traversal Attack</a></li><li><a href="#section-2-h2-7" data-toc-link="section-2-h2-7">Denial of Service (DoS) and Distributed Denial of Service (DDoS) Attacks</a></li><li><a href="#section-2-h2-8" data-toc-link="section-2-h2-8">Summary</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Threat Hunting Techniques for Web Attacks</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Knowledge Requirements</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Required Technologies and Tools</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">Integrating Threat Intelligence in Web Threat Hunting</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>SQLi-Based Unauthorized Data Access Hypothesis</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Hypothesis</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Data Resources</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">Analysis Steps</a></li><li><a href="#section-4-h2-4" data-toc-link="section-4-h2-4">Expected Results</a></li><li><a href="#section-4-h2-5" data-toc-link="section-4-h2-5">Summary</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Practical Lab 1</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Hypothesis</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Threat Hunting Lab Environment</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Lab Notes</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Practical Lab 2</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Hypothesis</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Threat Hunting Lab Environment</a></li><li><a href="#section-6-h2-3" data-toc-link="section-6-h2-3">Lab Notes</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Practical Lab 3</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">Hypothesis</a></li><li><a href="#section-7-h2-2" data-toc-link="section-7-h2-2">Threat Hunting Lab Environment</a></li><li><a href="#section-7-h2-3" data-toc-link="section-7-h2-3">Lab Notes</a></li></ol></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Threat Hunting for Web Attacks</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../threat-hunting-for-ransomware-attacks/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Threat Hunting for Ransomware Attacks</strong></a>
+  <a class="module-nav-link next" href="../threat-hunting-tools/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Threat Hunting Tools</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

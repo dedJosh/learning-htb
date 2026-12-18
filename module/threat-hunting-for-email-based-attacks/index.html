@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Threat Hunting for Email-Based Attacks · HTB Academy Library</title>
+<meta name="description" content="Email based attacks are one of the most common and effective methods used by cybercriminals to carry out malicious activities. These attacks are designed to steal sensitive information, distribute malware, conduct…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Threat Hunting for Email-Based Attacks</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Threat Hunting for Email-Based Attacks</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>Threat Hunting for Email-Based Attacks</h1>
+    <p class="module-summary">Email based attacks are one of the most common and effective methods used by cybercriminals to carry out malicious activities. These attacks are designed to steal sensitive information, distribute malware, conduct…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>6 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±11 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>7 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>2.528 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="threat-hunting-for-email-based-attacks" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/threat-hunting-for-email-based-attacks.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Email-based attacks are one of the most common and effective methods used by cybercriminals to carry out malicious activities. These attacks are designed to steal sensitive information, distribute malware, conduct phishing attacks, and perform other harmful activities. Email is a communication tool used by nearly every organization and individual, making it an attractive attack vector for cybercriminals.</p>
+<p>Email-based threats can cause significant damage to an organization's reputation, financial stability, and business continuity. For example, if a phishing attack is successful, attackers can infiltrate corporate networks, steal sensitive information, and lay the groundwork for more advanced attacks. In addition, an email containing malware can infect devices within an organization, creating a widespread threat across the network. Since email-based attacks often rely on social engineering tactics to deceive employees, they are typically more difficult to detect than other types of attacks.</p>
+<p>Threat hunting plays a critical role in defending against email-based attacks. Threat hunters continuously analyze an organization's email traffic, detect suspicious activities, and proactively hunt for potential threats. This process involves a detailed examination of incoming and outgoing emails, monitoring for abnormal behavior, and identifying attacks in their early stages.</p>
+<p>Threat hunters use a variety of techniques to detect email-based threats. These techniques include content filtering, spam analysis, domain reputation checks, and behavioral analysis. For example, unusual email traffic, messages from unknown senders, or unexpected attachments can alert a threat hunter. In addition, threat intelligence data can be used to analyze known indicators of compromise (IOCs), such as malicious IP addresses or domains, to detect threats earlier.</p>
+<p>This section has provided an introduction to the topic. The next section will cover <code>Understanding Common Email Attack Vectors</code>.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Understanding Common Email Attack Vectors<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Email remains an attractive target for cybercriminals because it is used by nearly every organization and individual. Email-based attacks often rely on social engineering techniques to capture users' attention and persuade them to take specific actions. Below are some of the most common email attack vectors and how they work.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Phishing</h2>
+<ul>
+<li>
+<p><code>Phishing Attacks:</code> Phishing is one of the most common email attack vectors. Attackers often impersonate legitimate organizations to trick victims into revealing sensitive information, such as passwords or credit card numbers. These emails typically contain urgent messages, such as a security alert about an account or a fake prize notification, to pressure the victim into acting quickly.</p>
+</li>
+<li>
+<p><code>Spear Phishing:</code> Spear phishing is a targeted phishing attack aimed at a specific individual or organization. Attackers gather information about the target in advance to make the email more convincing. For example, a spear phishing email sent to a company CEO might be tailored to match their business approach.</p>
+</li>
+</ul>
+<p>A threat hunter detects phishing attacks by analyzing email server logs and monitoring user behavior. Machine learning algorithms can identify indicators such as anomalous email traffic, fake domains, or unusual language. In addition, users' interactions with incoming emails, such as clicking on suspicious links or opening attachments, should be closely monitored. Phishing simulations can also be run periodically to assess how employees respond to such attacks.</p>
+<p><img class="md-image" src="../../assets/media/86/865deb81871c8c08.webp" alt="" width="1600" height="834" loading="lazy" decoding="async" data-full="../../assets/media/86/865deb81871c8c08.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://www.cloudflare.com/learning/access-management/phishing-attack/" target="_blank" rel="noopener noreferrer">https://www.cloudflare.com/learning/access-management/phishing-attack/</a> )</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Business Email Compromise (BEC)</h2>
+<ul>
+<li>
+<p><code>Business Email Compromise (BEC):</code> BEC is a sophisticated email attack vector that often results in significant financial losses for businesses. Attackers typically impersonate high-level executives or business partners to trick victims into making fraudulent payments or sharing sensitive information. These attacks often involve compromising a target's email account or using a fake email address.</p>
+</li>
+<li>
+<p><code>CEO Fraud:</code> CEO fraud is a subtype of BEC. In these attacks, cybercriminals compromise the email account of a CEO or another high-level executive to request large money transfers from the accounting department or other employees.</p>
+</li>
+</ul>
+<p>To detect BEC attacks, threat hunters analyze email logs for unusual requests from high-ranking executives or suspicious payment transfers. They examine email headers to determine if sender information is fake. In addition, they monitor abnormal login attempts or password changes on targeted user accounts, which is critical to preventing BEC attacks.</p>
+<p><img class="md-image" src="../../assets/media/2e/2edb605e7c2caafa.webp" alt="" width="1600" height="847" loading="lazy" decoding="async" data-full="../../assets/media/2e/2edb605e7c2caafa.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://cybermate.com.au/2022/04/30/what-is-a-business-email-compromise-bec-attack-a-step-by-step-165k-example/" target="_blank" rel="noopener noreferrer">https://cybermate.com.au/2022/04/30/what-is-a-business-email-compromise-bec-attack-a-step-by-step-165k-example/</a> )</p>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Malware Distribution via Email</h2>
+<ul>
+<li>
+<p><code>Malware Distribution:</code> Email is a common tool for malware distribution. Attackers often send malicious attachments or links. When the victim opens the attachment or clicks on the link, malware is installed on their system. Common types of malware include ransomware, trojans, keyloggers, and spyware.</p>
+</li>
+<li>
+<p><code>Macro-Based Attacks:</code> Attacks using macros in Microsoft Office files (Word, Excel, etc.) are particularly common. A macro is a script that executes malicious software when opened. These attacks often convince users to execute macros.</p>
+</li>
+</ul>
+<p>To detect malware distribution emails, threat hunters analyze email attachments and links in detail. They closely examine suspicious attachments and emails from unknown sources or that contain malicious code. In addition, logs from email security gateways (SEGs) can help identify the initial points of malware infection. In addition, a rapid incident response process should be in place to prevent malware from spreading across the network.</p>
+<hr>
+<h2 id="section-2-h2-4" class="anchored">Email Spoofing</h2>
+<ul>
+<li>
+<p><code>Email Spoofing</code> : Email spoofing is a technique where attackers forge the sender's information to make the email appear legitimate, tricking the recipient into believing the email is from a trusted source. Spoofing is commonly used in phishing and BEC attacks.</p>
+</li>
+<li>
+<p><code>DMARC, DKIM and SPF</code> : Technologies like DMARC (Domain-based Message Authentication, Reporting &amp; Conformance), DKIM (DomainKeys Identified Mail), and SPF (Sender Policy Framework) are used to prevent email spoofing. These protocols verify the authenticity of an email, but improper implementation can still allow spoofing attacks.</p>
+</li>
+</ul>
+<p>To hunt for email spoofing attacks, threat hunters check whether authentication mechanisms like DMARC, DKIM, and SPF are properly implemented. These mechanisms help detect and block fake emails. Additionally, focusing on abnormal sender information or emails from unexpected IP addresses can help identify spoofing attempts. Continuous log analysis and email traffic monitoring are essential for early detection of spoofing.</p>
+<p><img class="md-image" src="../../assets/media/b7/b75dbc513d9f5d81.webp" alt="" width="279" height="321" loading="lazy" decoding="async" data-full="../../assets/media/b7/b75dbc513d9f5d81.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://www.techtarget.com" target="_blank" rel="noopener noreferrer">https://www.techtarget.com</a> )</p>
+<hr>
+<h2 id="section-2-h2-5" class="anchored">Email Attachment Exploits</h2>
+<ul>
+<li><code>Attachment Exploits:</code> Email attachments can contain malicious software or exploits targeting system vulnerabilities. Attackers disguise these files as legitimate documents to trick victims into opening them. Common file formats like PDF, ZIP, and Office documents are frequently used in such attacks.</li>
+</ul>
+<p>To hunt for attachment exploits, threat hunters scan and analyze email attachments for malicious code. They focus on commonly opened file types and check for known malware signatures. Suspicious attachments can also be isolated and executed in a sandbox environment to detect malicious behavior.</p>
+<p><img class="md-image" src="../../assets/media/b7/b74ad7a46484665a.webp" alt="" width="1370" height="525" loading="lazy" decoding="async" data-full="../../assets/media/b7/b74ad7a46484665a.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://blogs.juniper.net/en-us/threat-research/uncovering-the-dark-side-of-email-traffic" target="_blank" rel="noopener noreferrer">https://blogs.juniper.net/en-us/threat-research/uncovering-the-dark-side-of-email-traffic</a> )</p>
+<hr>
+<h2 id="section-2-h2-6" class="anchored">Email Link Exploits</h2>
+<ul>
+<li>
+<p><code>Link-Based Attacks:</code> Malicious links in emails are used to redirect users to harmful websites. These links can lead to malware downloads, phishing sites, or browser exploits. Attackers often craft these links to appear legitimate, tricking users into clicking them without suspicion.</p>
+</li>
+<li>
+<p><code>URL Shortening and Cloaking</code> : To hide malicious links, attackers often use URL shortening services or create URLs that appear legitimate. These techniques hide the true destination of the link, making it difficult for users to recognize the threat. For example, a shortened URL might redirect to a phishing site designed to steal login credentials or deliver malware.</p>
+</li>
+</ul>
+<p>To hunt for malicious links in email, threat hunters verify the legitimacy of URLs by analyzing their destinations. They use web security services to identify potential phishing sites and other malicious domains. Links that use URL shorteners or cloaking techniques receive special attention, as these are often indicators of malicious intent. In addition, threat hunters monitor whether users click on these links and implement proactive defenses to alert users when suspicious activity is detected.</p>
+<p><img class="md-image" src="../../assets/media/c1/c12bb1f290ddb3b1.webp" alt="" width="1300" height="640" loading="lazy" decoding="async" data-full="../../assets/media/c1/c12bb1f290ddb3b1.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://www.helpnetsecurity.com/2021/05/10/exploiting-url-redirection-methods/" target="_blank" rel="noopener noreferrer">https://www.helpnetsecurity.com/2021/05/10/exploiting-url-redirection-methods/</a> )</p>
+<hr>
+<h2 id="section-2-h2-7" class="anchored">Summary</h2>
+<p>Understanding email-based attack vectors is critical to developing effective defenses against cyber threats. These vectors must be examined in detail to understand how cybercriminals execute their attacks and deceive their victims. The insights gained contribute to threat hunting and cybersecurity strategies, helping companies build resilience against email-based attacks.</p>
+<p>This section has discussed email attack vectors. The next section will cover <code>Threat Hunting Techniques Against Email Attacks</code>.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Threat Hunting Techniques Against Email Attacks<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-3-h2-1" class="anchored">Email Log Analysis: Examining Email Server Logs and Identifying Suspicious Activities</h2>
+<p>Email server logs are a critical source of data that allows organizations to closely monitor email traffic and user activity. Log analysis is used to detect suspicious activity on email servers and identify early signs of attacks. These logs contain timestamps of sent and received emails, sender and recipient email addresses, IP addresses, email sizes, and many other details. Log analysis identifies email from unexpected IP addresses, large email transmissions at unusual times, or unusual error messages.</p>
+<ul>
+<li><code>Threat Hunting Techniques:</code> Threat hunters regularly scan and analyze email server logs. They focus on abnormal activity, such as email traffic from suspicious IP addresses or activity that occurs at unexpected times. These anomalies may indicate a potential attack, and a detailed investigation can be initiated to identify the source of the attack. In addition, logs can be used to investigate past attack attempts and their possible connections.</li>
+</ul>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Anomaly Detection: Techniques for Identifying Deviations from Normal Email Traffic</h2>
+<p>Anomaly detection is a technique used to identify deviations from normal email traffic. It works by learning the patterns that become normalized over time within an organization's email traffic and identifying activities that deviate from those norms. For example, a user who does not normally receive email at certain times may suddenly receive a large volume of email or email from an unexpected geographic location. Anomaly detection is a crucial technique for identifying both known and emerging threats.</p>
+<ul>
+<li><code>Threat Hunting Techniques</code> : Threat hunters use anomaly detection systems to identify unusual activities in email traffic. These systems learn normal email behavior and detect suspicious activities. Threat hunters investigate the causes of these suspicious behaviors to detect potential attacks early and take necessary actions. To prevent recurring threats, the sources of detected anomalies are analyzed.</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/56/568ea781c9dfb703.webp" alt="" width="1600" height="854" loading="lazy" decoding="async" data-full="../../assets/media/56/568ea781c9dfb703.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://abusix.com/blog/email-security/comprehensive-email-security-guide/" target="_blank" rel="noopener noreferrer">https://abusix.com/blog/email-security/comprehensive-email-security-guide/</a> )</p>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">Email Header Analysis: Detailed Examination of Email Headers and Detection of Spoofing</h2>
+<p>Email headers contain critical information such as the source of the email, the servers it passed through, and the time it was sent. Email header analysis is used to detect spoofed emails, phishing attacks, and email spoofing. For example, a spoofed email may appear to come from a legitimate source, but there may be inconsistencies in the email header. Analyzing details such as sender IP addresses, mail servers, and SPF and DKIM validation results is essential to verifying the authenticity of an email. Header analysis can also reveal whether an email has been redirected through another server or is coming from a spoofed address.</p>
+<ul>
+<li><code>Threat Hunting Techniques</code> : Threat hunters examine email headers in detail to detect fake emails. During this examination, signs of spoofing, such as abnormal IP addresses, misconfigured SPF and DKIM records, or unusual "Reply-To" addresses, are sought. This technique plays a critical role in identifying the source of an attack and understanding the methods used by attackers. Later, the information gathered can be used to enhance the organization's email security and prevent future attacks.</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/28/28ece9ac880436d2.webp" alt="" width="1438" height="1446" loading="lazy" decoding="async" data-full="../../assets/media/28/28ece9ac880436d2.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://www.vicarius.io/vsociety/posts/gone-phishing-email-header-and-body-analysis" target="_blank" rel="noopener noreferrer">https://www.vicarius.io/vsociety/posts/gone-phishing-email-header-and-body-analysis</a> )</p>
+<hr>
+<h2 id="section-3-h2-4" class="anchored">Endpoint Detection and Response (EDR): Endpoint Security Against Malicious Attachments and Links</h2>
+<p>Endpoint Detection and Response (EDR) is a security solution that monitors user devices and their activities. EDR protects against email-borne malware, phishing links, and malicious attachments. These systems analyze attachments and links that users receive via email and detect suspicious activity. EDR can prevent malicious software from running on a device, stop suspicious processes, and provide detailed logs for post-incident analysis.</p>
+<ul>
+<li><code>Threat Hunting Techniques</code> : Threat hunters review alerts from EDR systems to detect threats that are distributed via email. EDR monitors abnormal file executions, clicks on unknown links, and suspicious behavior on user devices. Threat hunters analyze this data to identify email-based attacks and take rapid action to prevent the distribution of malware. They also leverage EDR data to understand attackers' techniques and strengthen the organization's overall security posture.</li>
+</ul>
+<hr>
+<h2 id="section-3-h2-5" class="anchored">Threat Intelligence Integration</h2>
+<p>Threat intelligence provides information on known indicators of compromise (IoCs) and threat actor tactics, which is critical for detecting email attacks. The integration empowers blue teams to compare current email traffic with known threats to identify suspicious activity. It also facilitates proactive measures against new and emerging threats.</p>
+<ul>
+<li><code>Threat Hunting Techniques</code> : Threat hunters use threat intelligence databases to compare email traffic against known IoCs, which is an effective way to identify known threats such as suspicious domains, IP addresses, or malware signatures. Threat hunters use this intelligence to learn about new tactics and tools being used by attackers and apply this knowledge to strengthen the organization's cyber defense.</li>
+</ul>
+<p>This section discussed threat hunting techniques for combating email attacks. The next section will focus on <code>Suspicious Email Traffic Hypothesis</code> ."</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Suspicious Email Traffic Hypothesis<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-4-h2-1" class="anchored">Hypothesis</h2>
+<p>A sudden increase in email sending activity from a specific user account, along with inconsistencies in email headers, may indicate suspicious behavior.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Data Sources</h2>
+<ul>
+<li>
+<p><code>Email Server Logs:</code>Timestamps of sent and received emails, sender and recipient email addresses, IP addresses, and email headers.</p>
+</li>
+<li>
+<p><code>SIEM Logs:</code>Centralized collection and correlation analysis of email server logs integrated into a SIEM platform.</p>
+</li>
+<li>
+<p><code>Endpoint Detection and Response (EDR) Data:</code>Execution of email attachments and detection of suspicious activities on user devices.</p>
+</li>
+<li>
+<p><code>Threat Intelligence Feeds:</code>Data from known malicious domains, IP addresses, and email templates.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">Analysis Steps</h2>
+<ul>
+<li>
+<p>Transfer email server logs to a centralized log management system or SIEM solution.</p>
+</li>
+<li>
+<p>Record and analyze all email traffic over a specific period.</p>
+</li>
+<li>
+<p>Clarify normal email sending volumes and email headers.</p>
+</li>
+<li>
+<p>Identify deviations from normal email sending volumes and suspicious headers.</p>
+</li>
+<li>
+<p>Identify user accounts sending an abnormal number of emails.</p>
+</li>
+<li>
+<p>Analyze inconsistencies in email headers, such as domain/IP address mismatches.</p>
+</li>
+<li>
+<p>Evaluate whether email attachments and links are malicious using EDR systems.</p>
+</li>
+<li>
+<p>Compare email server logs with SIEM, EDR, and threat intelligence data.</p>
+</li>
+<li>
+<p>Perform correlation analysis and pattern recognition on detected anomalous email activity.</p>
+</li>
+<li>
+<p>Collect additional data to confirm suspicious email sending activity and assess the severity of the incident.</p>
+</li>
+<li>
+<p>Take necessary security measures to stop the spread of suspicious emails.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-4" class="anchored">Expected Results</h2>
+<ul>
+<li>
+<p>Anomalous email sending activity from a specific user account is detected in email server logs.</p>
+</li>
+<li>
+<p>Inconsistencies and potential signs of spoofing are identified in the headers of the emails that are being sent.</p>
+</li>
+<li>
+<p>EDR data and threat intelligence can be used to determine if these emails are associated with malware distribution or phishing attacks.</p>
+</li>
+<li>
+<p>Correlation analysis with SIEM logs determines if this activity is indicative of a potential attack.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-5" class="anchored">Summary</h2>
+<p>These analysis steps provide strategies for detecting a sudden increase in email sending activity from a specific user account and identifying suspicious email headers. Email server logs are a critical data source for monitoring and detecting such anomalous activity. Detected anomalies enable early identification of potential attacks and rapid implementation of necessary response measures. This process plays a critical role in ensuring email security and proactively managing email-based threats to the organization.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Practical Lab<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-5-h2-1" class="anchored">Hypothesis</h2>
+<p><code>Note</code>: The questions in this section are prepared for Threat Hunting based on the following hypothesis:</p>
+<p><code>Hypothesis:</code>Attackers may use anonymous email services to conceal their identities, cover their tracks, and send threatening messages to organization employees in order to blackmail them for cryptocurrency.</p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Threat Hunting Lab Environment</h2>
+<ul>
+<li>
+<p><code>Organization Name</code>: Nebula Core Dynamics</p>
+</li>
+<li>
+<p><code>Organization Domain</code>: nebulacore.io</p>
+</li>
+<li>
+<p>Email Security (Trendmicro DDEI)</p>
+</li>
+<li>
+<p>SIEM (Wazuh)</p>
+</li>
+<li>
+<p>CTI Events (<a href="https://app.letsdefend.io/threat-intelligence-feed" target="_blank" rel="noopener noreferrer">Threat Intel LetsDefend Platform</a>)</p>
+</li>
+<li>
+<p>EDR Events (Sysmon)</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">Lab Notes</h2>
+<ul>
+<li>
+<p>Analyze the logs between "Aug 19, 2024 00:00 - Aug 23, 2024 00:00" to answer the questions below.</p>
+</li>
+<li>
+<p>Subsequent questions require correct answers from previous ones. Answer all questions strictly in the order they appear.</p>
+</li>
+</ul>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Threat Hunting for Email-Based Attacks<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/threat-hunting-for-email-based-attacks" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/threat-hunting-for-email-based-attacks" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">6 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Understanding Common Email Attack Vectors</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Phishing</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Business Email Compromise (BEC)</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Malware Distribution via Email</a></li><li><a href="#section-2-h2-4" data-toc-link="section-2-h2-4">Email Spoofing</a></li><li><a href="#section-2-h2-5" data-toc-link="section-2-h2-5">Email Attachment Exploits</a></li><li><a href="#section-2-h2-6" data-toc-link="section-2-h2-6">Email Link Exploits</a></li><li><a href="#section-2-h2-7" data-toc-link="section-2-h2-7">Summary</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Threat Hunting Techniques Against Email Attacks</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Email Log Analysis: Examining Email Server Logs and Identifying Suspicious Activities</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Anomaly Detection: Techniques for Identifying Deviations from Normal Email Traffic</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">Email Header Analysis: Detailed Examination of Email Headers and Detection of Spoofing</a></li><li><a href="#section-3-h2-4" data-toc-link="section-3-h2-4">Endpoint Detection and Response (EDR): Endpoint Security Against Malicious Attachments and Links</a></li><li><a href="#section-3-h2-5" data-toc-link="section-3-h2-5">Threat Intelligence Integration</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Suspicious Email Traffic Hypothesis</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Hypothesis</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Data Sources</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">Analysis Steps</a></li><li><a href="#section-4-h2-4" data-toc-link="section-4-h2-4">Expected Results</a></li><li><a href="#section-4-h2-5" data-toc-link="section-4-h2-5">Summary</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Practical Lab</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Hypothesis</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Threat Hunting Lab Environment</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Lab Notes</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Threat Hunting for Email-Based Attacks</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../threat-hunting-for-data-exfiltration-attacks/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Threat Hunting for Data Exfiltration Attacks</strong></a>
+  <a class="module-nav-link next" href="../threat-hunting-for-network-based-attacks/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Threat Hunting for Network-Based Attacks</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

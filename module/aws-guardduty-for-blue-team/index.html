@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>AWS GuardDuty for Blue Team · HTB Academy Library</title>
+<meta name="description" content="AWS GuardDuty is a fully managed threat detection service offered by Amazon Web Services. It is designed to protect your AWS environment by continuously monitoring for malicious activities and unauthorized behavior. By…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">AWS GuardDuty for Blue Team</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>AWS GuardDuty for Blue Team</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>AWS GuardDuty for Blue Team</h1>
+    <p class="module-summary">AWS GuardDuty is a fully managed threat detection service offered by Amazon Web Services. It is designed to protect your AWS environment by continuously monitoring for malicious activities and unauthorized behavior. By…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>6 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±17 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>12 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>3.689 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="aws-guardduty-for-blue-team" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/aws-guardduty-for-blue-team.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction to AWS GuardDuty<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>AWS GuardDuty is a fully managed threat detection service offered by Amazon Web Services. It is designed to protect your AWS environment by continuously monitoring for malicious activities and unauthorized behavior. By analyzing billions of events across multiple AWS data sources, GuardDuty identifies security threats, such as unusual API calls, potentially compromised instances, and unauthorized access, providing you with actionable intelligence to remediate security issues proactively.</p>
+<p>We will explore Amazon Web Services' GuardDuty service in-depth, focusing on empowering blue teams to effectively detect, respond to, and mitigate security threats within their AWS environments.</p>
+<p><img class="md-image" src="../../assets/media/6b/6b25ad27953cfe76.webp" alt="" width="1180" height="494" loading="lazy" decoding="async" data-full="../../assets/media/6b/6b25ad27953cfe76.webp" data-caption=""></p>
+<p>In this part of the module, a brief introduction to AWS GuardDuty has been made. <code>Overview of AWS GuardDuty</code> will be explained in the next part.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Overview of AWS GuardDuty<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>AWS GuardDuty is a managed threat detection service that continuously monitors your AWS accounts and workloads for malicious activity and unauthorized behavior. It leverages machine learning and threat intelligence to identify security threats, such as compromised instances, unauthorized access, and data exfiltration attempts. GuardDuty analyzes various data sources, including AWS CloudTrail logs, VPC Flow Logs, and DNS logs, providing real-time threat detection and actionable insights to enhance your AWS security posture.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Key Features and Benefits</h2>
+<p><code>Real-Time Threat Detection</code> : GuardDuty detects security threats in real-time, enabling immediate response to potential incidents.</p>
+<p><code>Intelligent Threat Intelligence</code> : It uses machine learning algorithms and threat intelligence feeds to identify patterns indicative of malicious activities.</p>
+<p><code>Easy Integration</code> : GuardDuty seamlessly integrates with AWS services, allowing for automated responses and simplified security workflows.</p>
+<p><code>Scalability</code> : GuardDuty scales automatically with your AWS environment, providing effective threat detection regardless of the scale of your infrastructure.</p>
+<p><code>Cost-Effective</code> : By eliminating the need for deploying and managing complex security infrastructure, GuardDuty offers a cost-effective solution for robust threat detection.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Use Cases for GuardDuty</h2>
+<p><code>Incident Response</code> : GuardDuty assists security teams in identifying and responding to security incidents promptly, minimizing potential damage.</p>
+<p><code>Compliance Monitoring</code> : It helps in meeting compliance requirements by continuously monitoring for unauthorized activities and ensuring data protection standards are upheld.</p>
+<p><code>Insider Threat Detection</code> : GuardDuty identifies unusual user behavior, enabling organizations to detect insider threats and prevent data breaches.</p>
+<p><code>Phishing and Malware Detection</code> : By analyzing network traffic and API calls, GuardDuty detects phishing attempts and identifies instances infected with malware in real-time.</p>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Real World Examples</h2>
+<h4>Incident Response</h4>
+<p>Imagine a scenario where an organization's AWS environment is targeted by a sophisticated cyber-attack. The attackers manage to compromise an EC2 instance and attempt to exfiltrate sensitive customer data. AWS GuardDuty, with its real-time threat detection capabilities, immediately detects this unauthorized activity. Security teams receive an alert, allowing them to respond swiftly. By isolating the compromised instance, analyzing the attack vector, and implementing necessary security patches, the organization prevents the data breach and minimizes the impact on its customers.</p>
+<h4>Compliance Monitoring</h4>
+<p>In a regulatory environment where data protection standards are crucial, a financial organization must adhere to strict compliance requirements. GuardDuty continuously monitors AWS accounts and identifies any unauthorized access attempts or misconfigurations that could lead to compliance violations. By proactively addressing these issues based on GuardDuty findings, the organization ensures it remains compliant with industry regulations, avoiding potential legal consequences and reputational damage.</p>
+<h4>Insider Threat Detection</h4>
+<p>Consider a user with legitimate access to AWS resources who decides to abuse their privileges for personal gain. GuardDuty monitors user behavior and detects unusual patterns, such as a user accessing sensitive customer data without any valid business reason. The security team receives an alert, investigates the incident, and takes appropriate actions, including revoking the user's access and conducting an internal inquiry. GuardDuty plays a crucial role in identifying insider threats and safeguarding the organization's sensitive information.</p>
+<h4>Phishing and Malware Detection</h4>
+<p>Imagine a scenario where an organization's AWS infrastructure is targeted by a phishing campaign. Attackers attempt to trick users into revealing their credentials by impersonating a trusted service. GuardDuty analyzes DNS logs and network traffic patterns, detecting the unusual activity associated with the phishing attempt. By promptly identifying the malicious domain and IP addresses involved, security teams can take measures to block these sources, preventing users from falling victim to the phishing attack. GuardDuty's ability to detect such threats in real-time safeguards the organization from credential theft and potential data breaches.</p>
+<p>In this part of the module, the features, benefits, and real-world examples of AWS GuardDuty have been mentioned. <code>Understanding Threat Intelligence in GuardDuty</code> will be explained in the next part of the module.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Understanding Threat Intelligence in GuardDuty<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-3-h2-1" class="anchored">Sources of Threat Intelligence</h2>
+<p>GuardDuty integrates data from multiple sources to provide comprehensive threat intelligence, including:</p>
+<p><code>AWS CloudTrail Logs</code> : GuardDuty analyzes CloudTrail logs, identifying patterns of API calls and user activities. This data is crucial for detecting unauthorized access and changes in your AWS environment.</p>
+<p><code>Amazon VPC Flow Logs</code> : By examining VPC Flow Logs, GuardDuty monitors network traffic, enabling the detection of unusual communication patterns and potential security threats.</p>
+<p><code>DNS Logs</code> : GuardDuty analyzes DNS query logs, allowing it to identify connections to malicious domains and detect phishing attempts.</p>
+<p><code>External Threat Feeds</code> : AWS GuardDuty incorporates data from various external threat feeds, enriching the analysis with global threat intelligence. This integration ensures that GuardDuty is updated with the latest information on known threats.</p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Types of Threats Detected</h2>
+<p>GuardDuty is capable of identifying a wide range of threats, including but not limited to the ones below.</p>
+<p><code>Unauthorized Access</code> : GuardDuty detects unauthorized attempts to access your AWS resources, such as unusual login activities or suspicious API calls.</p>
+<p><code>Cryptocurrency Mining</code> : GuardDuty can identify instances that are compromised and used for cryptocurrency mining activities, leading to increased costs and reduced performance.</p>
+<p><code>Data Exfiltration</code> : GuardDuty monitors data transfer patterns and identifies potential data exfiltration attempts, helping to prevent sensitive information from being leaked.</p>
+<p><code>Malware and Trojan Activity</code> : GuardDuty detects instances communicating with known malware or command-and-control servers, indicating potential infections.</p>
+<p><code>Brute Force Attacks</code> : GuardDuty identifies repeated login attempts, helping to detect brute force attacks aimed at gaining unauthorized access.</p>
+<p><img class="md-image" src="../../assets/media/16/1654d4bb1a75b58d.webp" alt="" width="1600" height="759" loading="lazy" decoding="async" data-full="../../assets/media/16/1654d4bb1a75b58d.webp" data-caption=""></p>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">Severity Levels and Alerts</h2>
+<p>GuardDuty classifies findings into different severity levels, allowing for a prioritized response approach.</p>
+<p><code>Low Severity</code> : Low severity findings indicate potentially suspicious activities that might not be urgent but should be investigated to rule out any security threats.</p>
+<p><code>Medium Severity</code> : Medium severity findings suggest more suspicious activities, requiring prompt investigation as they could indicate ongoing security incidents.</p>
+<p><code>High Severity</code> : High-severity findings signify critical security threats that require immediate attention and remediation to prevent significant damage or data breaches.</p>
+<p><code>Alerts and Notifications</code> : GuardDuty generates alerts for each finding, providing detailed information about the threat. These alerts can be integrated with Amazon CloudWatch Events, allowing for automated responses and notifications to relevant stakeholders via SNS (Simple Notification Service) or other communication channels.</p>
+<p><img class="md-image" src="../../assets/media/13/13569be5dfe33096.webp" alt="" width="1600" height="946" loading="lazy" decoding="async" data-full="../../assets/media/13/13569be5dfe33096.webp" data-caption=""></p>
+<p>In this part of the module, threat intelligence sources for AWS GuardDuty, some threat types, severity levels, and alerts detectable by AWS GuardDuty have been introduced. In the next part, <code>Setting Up GuardDuty</code> will be explained.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Setting Up GuardDuty<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-4-h2-1" class="anchored">Enabling GuardDuty in your AWS account is a straightforward process</h2>
+<p><code>1. Sign in to AWS Management Console</code> : Log in to your AWS Management Console using your AWS credentials.</p>
+<p><img class="md-image" src="../../assets/media/b0/b0f4dba34e249cc5.webp" alt="" width="1600" height="1195" loading="lazy" decoding="async" data-full="../../assets/media/b0/b0f4dba34e249cc5.webp" data-caption=""></p>
+<p><code>2. Navigate to GuardDuty</code> : In the AWS Management Console, go to the GuardDuty service.</p>
+<p><img class="md-image" src="../../assets/media/50/50a220c8da09a82e.webp" alt="" width="1600" height="994" loading="lazy" decoding="async" data-full="../../assets/media/50/50a220c8da09a82e.webp" data-caption=""></p>
+<p><code>3. Enable GuardDuty</code> : Click on the "Enable GuardDuty" button to activate GuardDuty for your AWS account.</p>
+<p><img class="md-image" src="../../assets/media/3e/3e9aa5fa9a353bd5.webp" alt="" width="1600" height="783" loading="lazy" decoding="async" data-full="../../assets/media/3e/3e9aa5fa9a353bd5.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/1b/1b2621a82958cee7.webp" alt="" width="1600" height="783" loading="lazy" decoding="async" data-full="../../assets/media/1b/1b2621a82958cee7.webp" data-caption=""></p>
+<p><code>4. Select AWS Regions</code> : Choose the AWS regions where you want GuardDuty to monitor your resources. You can enable GuardDuty in specific regions based on your requirements.</p>
+<p><code>5. Confirm and Enable</code> : Review your configuration settings, and then confirm and enable GuardDuty. The service will start analyzing data and generating findings based on the selected regions.</p>
+<p><img class="md-image" src="../../assets/media/bc/bc15322234c1a597.webp" alt="" width="1600" height="880" loading="lazy" decoding="async" data-full="../../assets/media/bc/bc15322234c1a597.webp" data-caption=""></p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Configuring Data Sources</h2>
+<p>One of GuardDuty's key features is its ability to analyze various data sources to detect potential security threats. In this module, we'll take a closer look at how GuardDuty utilizes different AWS data sources and its analysis process.</p>
+<h4>AWS CloudTrail Event Logs</h4>
+<p>AWS CloudTrail provides a detailed history of API calls made within your AWS account, including calls made via AWS Management Console, SDKs, command line tools, and certain AWS services. GuardDuty monitors these CloudTrail event logs, identifying users, accounts, and source IP addresses for API calls. It processes these logs for profiling and anomaly detection while ensuring data security through encryption.</p>
+<h4>CloudTrail Management Events</h4>
+<p>GuardDuty also monitors CloudTrail management events, offering insight into management operations performed on your AWS resources. Examples of such events include configuring security settings (IAM AttachRolePolicyAPI operations), setting up routing rules (Amazon EC2 CreateSubnet API operations), and enabling logging (AWS CloudTrail CreateTrail API operations). GuardDuty analyzes these events to identify any unusual or unauthorized activities.</p>
+<h4>VPC Flow Logs</h4>
+<p>VPC Flow Logs capture information about IP traffic to and from network interfaces attached to Amazon EC2 instances. GuardDuty analyzes these flow logs, processing the data independently without altering your existing flow logs configuration. This analysis helps GuardDuty detect potential threats within your AWS environment.</p>
+<h4>GuardDuty Lambda Protection</h4>
+<p>GuardDuty offers optional Lambda Protection, enhancing security for your AWS Lambda functions. It monitors Lambda Network Activity, including VPC flow logs, ensuring comprehensive coverage against security threats. By configuring Lambda Protection, you can safeguard your Lambda functions effectively.</p>
+<h4>GuardDuty EKS Protection</h4>
+<p>When EKS Runtime Monitoring is enabled, GuardDuty analyzes VPC Flow Logs from EKS EC2 nodes, providing unique threat detection capabilities. This continuous coverage helps GuardDuty detect and mitigate security risks effectively. GuardDuty ensures there are no additional charges if runtime events are received from EKS EC2 nodes.</p>
+<h4>DNS Logs</h4>
+<p>GuardDuty can access and process DNS logs if you use AWS DNS resolvers for your Amazon EC2 instances. It analyzes request and response DNS logs through internal AWS DNS resolvers, offering insights into DNS-related activities. Note that if you use third-party DNS resolvers or set up custom DNS resolvers, GuardDuty cannot access data from this source.</p>
+<p>In summary, GuardDuty's ability to monitor and analyze these diverse data sources empowers you to maintain a secure AWS environment. By leveraging the service's capabilities and understanding its data sources, you can proactively protect your AWS assets from potential security threats.</p>
+<p>GuardDuty accesses all of these data sources without any of them having to be enabled; although it is a best practice to enable CloudTrail and VPC Flow Logs for your analysis.</p>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">Customizing Detector Settings</h2>
+<p>Customizing detector settings allows you to tailor GuardDuty's behavior to your specific security requirements.</p>
+<p><code>Adjusting Threat Intelligence Feeds</code> : GuardDuty integrates with external threat intelligence feeds. Customize which feeds you want GuardDuty to use based on your organization's threat profile.</p>
+<p><code>Setting Finding Thresholds</code> : Configure finding thresholds to adjust the sensitivity of GuardDuty. Fine-tune these settings to receive findings based on your desired level of confidence in the detected threats.</p>
+<p><code>Notification and Alert Settings</code> : Specify the AWS S3 bucket and SNS topic for storing findings and receiving notifications. Configure these settings to ensure that your security team is promptly alerted when GuardDuty detects suspicious activities.</p>
+<p><code>User Permission Settings</code> : Define IAM (Identity and Access Management) roles and permissions for GuardDuty users. Ensure that appropriate team members have the necessary access to view findings and respond to incidents.</p>
+<p><code>Automated Responses</code> : Explore automated response options, such as integrating GuardDuty findings with AWS Lambda functions. This allows you to automate responses to specific types of security threats, enhancing your incident response capabilities.</p>
+<p>In this part of the module, the installation and configuration of AWS GuardDuty have been mentioned. <code>Interpreting GuardDuty Findings</code> will be explained in the next part of the module.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Interpreting GuardDuty Findings<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In the vast landscape of cloud computing, security stands as the cornerstone of every successful digital endeavor. AWS GuardDuty, Amazon Web Services' advanced threat detection service, is our steadfast guardian in this realm, continuously patrolling the digital borders of our AWS environments. However, simply having GuardDuty in place isn’t enough; understanding its findings and managing false positives are the key to harnessing its full potential.</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Decoding GuardDuty Findings: The Anatomy of Security Insights</h2>
+<p>GuardDuty operates as a vigilant sentry, tirelessly analyzing data from various sources within your AWS ecosystem. When it detects something awry, it presents its findings in a structured format.</p>
+<p><code>Title</code> : The finding's essence, summarizing the detected threat.</p>
+<p><code>Description</code> : Detailed insights into the finding, outlining the observed behavior and potential impact.</p>
+<p><code>Severity</code> : An indicator of the finding’s severity: Low, Medium, or High.</p>
+<p><code>Resource Affected</code> : The AWS resources under threat, like EC2 instances or S3 buckets.</p>
+<p><code>Additional Context</code> : Information such as IP addresses or API calls providing context for the incident.</p>
+<p><code>Recommended Actions</code> : GuardDuty’s wisdom on responding guides your incident response strategy.</p>
+<p><img class="md-image" src="../../assets/media/b1/b17fd177dcfae0cf.webp" alt="" width="489" height="814" loading="lazy" decoding="async" data-full="../../assets/media/b1/b17fd177dcfae0cf.webp" data-caption=""></p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Unveiling the Investigation Process</h2>
+<p>When GuardDuty raises an alarm, it’s akin to a detective pointing out a potential crime scene. Here's how to investigate effectively:</p>
+<p><code>Incident Context</code> : Gather a timeline of events and related findings for a comprehensive view of the incident.</p>
+<p><code>Forensic Analysis</code> : Dive deep into logs and network traffic to unearth the root cause and understand the full scope of the compromise.</p>
+<p><code>Collaboration</code> : Work in tandem with different teams to gain insights and develop a holistic understanding of the incident.</p>
+<p><code>Remediation</code> : Take swift action to mitigate the threat, isolating affected instances or revoking unauthorized access.</p>
+<p><code>Documentation</code> : Document your investigation process, actions taken, and sections learned. This documentation is invaluable for future reference and analysis.</p>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">False Positives</h2>
+<p>GuardDuty, as robust as it is, might occasionally generate false alarms. Here's how to tackle this challenge:</p>
+<p><code>Tuning Findings</code> : Adjust GuardDuty’s detection thresholds and filters based on your organization’s unique needs, reducing false positives without compromising genuine threat detection.</p>
+<p><code>Contextual Analysis</code> : Consider user behavior patterns and legitimate use cases when evaluating findings, differentiating genuine threats from false positives.</p>
+<p><code>Regular Review</code> : Periodically review and validate findings, identifying recurring false positives and refining detection settings accordingly.</p>
+<p><code>Feedback Loop</code> : Foster a feedback culture within your security team. Promptly report potential false positives, analyze them, and fine-tune GuardDuty to minimize future occurrences.</p>
+<p><code>Continuous Improvement</code> : Keep refining your GuardDuty configurations and detection mechanisms based on feedback and the evolving threat landscape. Adaptability is the key to effective security.</p>
+<p>Interpreting GuardDuty findings accurately and managing false positives effectively are essential aspects of maintaining a robust security posture within your AWS environment. These practices ensure that your security team can respond to genuine threats promptly while minimizing unnecessary alerts.</p>
+<p>In this part of the module, the AWS GuardDuty Findings topic has been mentioned. <code>Real World Examples about GuardDuty</code> will be covered in the next part of the module.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Real World Examples about GuardDuty<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-6-h2-1" class="anchored">Suspicious File Activity</h2>
+<p>Detecting suspicious file activities involves identifying unauthorized access, modification, or exfiltration of files within your AWS environment.</p>
+<p>Imagine a scenario where a malicious insider gains access to an S3 bucket containing sensitive customer data. The insider attempts to download a large number of files or modifies existing files without proper permissions. AWS GuardDuty, with its continuous monitoring, can identify this unusual behavior and generate alerts. With the help of these alerts, you can promptly investigate the incident, revoke the insider's access, and implement stricter access controls to prevent similar incidents in the future.</p>
+<h4>Example of Suspicious File Activity Detected by AWS GuardDuty</h4>
+<h4>Threat Detected: EICAR-Test-File</h4>
+<ul>
+<li>
+<p>Severity: MEDIUM</p>
+</li>
+<li>
+<p>File Name: EICAR-Test-File</p>
+</li>
+<li>
+<p>Hash: 275a021bbfb6489e54d471899f7db9d1663fc345ec2fe2a2c4538aabf651fd0f</p>
+</li>
+<li>
+<p>File Path: tmp/eicar.com</p>
+</li>
+<li>
+<p>Volume ARN: arn:aws:ec2:us-west-2:123456789000:volume/vol-09d5050dea915943d</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/b9/b9bfd90e1a6eda88.webp" alt="" width="1287" height="932" loading="lazy" decoding="async" data-full="../../assets/media/b9/b9bfd90e1a6eda88.webp" data-caption=""></p>
+<p><code>Description</code> : In this specific instance, AWS GuardDuty detected a suspicious file named <code>eicar.com</code> within the path <code>tmp/eicar.com</code> on an AWS EC2 volume with the ARN <code>arn:aws:ec2:us-west-2:123456789000:volume/vol-09d5050dea915943d</code>. The file was flagged as a potential threat with a MEDIUM severity level.</p>
+<p><code>Analysis</code> : GuardDuty's ability to identify this file indicates its robust capability in recognizing known malware patterns, as evident from the provided EICAR test file hash. This proactive approach ensures that potential threats are spotted before they can cause harm.</p>
+<p><code>Action Taken</code> : Upon detection, security teams could swiftly respond by isolating the affected system, removing the suspicious file, and conducting a thorough security audit to ensure no further compromise occurs.</p>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">Unauthorized Activities</h2>
+<p>AWS GuardDuty is designed to detect various types of suspicious and unauthorized activities within your AWS environment, including unsuccessful access attempts. When it comes to credential-related threats, GuardDuty monitors activities such as failed login attempts, which can indicate unauthorized or malicious access attempts.</p>
+<p>GuardDuty analyzes different data sources, including VPC Flow Logs, AWS CloudTrail events, and DNS logs to identify patterns and anomalies in network traffic and account activities. If GuardDuty detects multiple failed login attempts or any other suspicious behavior that could indicate unauthorized access, it generates alerts to notify you. These alerts provide information about the attempted access, including the IP address, timestamp, and the targeted resource, allowing you to investigate further and take appropriate actions to secure your AWS environment.</p>
+<p>GuardDuty's ability to detect unsuccessful access attempts is valuable for identifying potential attackers trying to gain unauthorized access to your resources. It allows you to respond proactively and strengthen your security measures to prevent successful breaches.</p>
+<h4>Example of Credential Access Threat Detected by AWS GuardDuty</h4>
+<p>Finding ID: 169bb78e28e84a37a1148651a3518839</p>
+<p>Severity: MEDIUM</p>
+<p>Region: us-east-1</p>
+<p>Count: 1</p>
+<p>Account ID: 030597212547</p>
+<p>Resource ID: GeneratedFindingDBInstanceId</p>
+<p>Created at: 10-15-2023 16:48:50 (a day ago)</p>
+<p>Updated at: 10-15-2023 16:48:50 (a day ago)</p>
+<p><img class="md-image" src="../../assets/media/b7/b738378566753dee.webp" alt="" width="1287" height="726" loading="lazy" decoding="async" data-full="../../assets/media/b7/b738378566753dee.webp" data-caption=""></p>
+<p><code>Overview</code> : AWS GuardDuty detected a medium-severity threat related to Credential Access. An IP address (1.2.3.4) associated with known malicious activity attempted to log in unsuccessfully to the RDS database instance identified as GeneratedFindingDBInstanceId.</p>
+<p><code>Action Taken</code> : The malicious IP address (1.2.3.4) attempted to access the RDS database instance but was unsuccessful. GuardDuty promptly flagged this activity, allowing security teams to investigate the incident. While the attempted login failed in this case, it is crucial to assess the security posture, review access controls, and consider implementing additional security measures like multi-factor authentication (MFA) and IP whitelisting to enhance the RDS instance's security.</p>
+<h4>Recommendation</h4>
+<p><code>Review Access Policies</code> : Ensure that only authorized users and applications have access to the RDS instance. Regularly review and update access policies to minimize the attack surface.</p>
+<p><code>Implement Multi-Factor Authentication (MFA)</code> : Enforce the use of MFA for RDS logins to add an extra layer of security.</p>
+<p><code>Monitor and Respond</code> : Continuously monitor RDS login attempts and respond promptly to any suspicious activity. Implement automated responses or alerts to mitigate similar incidents in the future.</p>
+<hr>
+<h2 id="section-6-h2-3" class="anchored">Port Scan</h2>
+<p>AWS GuardDuty can detect port scans using machine learning algorithms and threat intelligence feeds to analyze network traffic and DNS log patterns within your AWS environment. One of the activities it can detect is port scanning, which involves unauthorized attempts to discover open ports on your instances.</p>
+<p>When GuardDuty detects a port scan, it generates an alert indicating the suspicious activity. These alerts include details such as the source IP address, the targeted instances, the ports scanned, and the timestamp. By monitoring network traffic patterns, GuardDuty can identify when an unusual number of connection attempts are made to various ports on your instances, signaling a potential port scanning activity.</p>
+<p>Detecting port scans is essential for identifying potential attackers trying to find vulnerable services within your AWS infrastructure. GuardDuty's ability to recognize and alert you about these activities helps you take proactive security measures to block malicious IP addresses, strengthen security group rules, and protect your AWS resources from potential threats.</p>
+<h4>Example of Port Scan Detected by AWS GuardDuty</h4>
+<p>Finding ID: 3b52fa81f55f42de8819b9d87c4308dc</p>
+<p>Severity: MEDIUM</p>
+<p>Region: us-east-1</p>
+<p>Count: 1</p>
+<p>Account ID: 030597212547</p>
+<p>Resource ID: i-99999999</p>
+<p>Created at: 10-15-2023 16:48:50 (a day ago)</p>
+<p>Updated at: 10-15-2023 16:48:50 (a day ago)</p>
+<p><img class="md-image" src="../../assets/media/4b/4bb6db6a402fe933.webp" alt="" width="1287" height="726" loading="lazy" decoding="async" data-full="../../assets/media/4b/4bb6db6a402fe933.webp" data-caption=""></p>
+<p><code>Overview</code> : AWS GuardDuty detected a medium-severity threat related to a Port Scan. An EC2 instance (i-99999999) within your AWS environment attempted outbound port scans against a remote host (198.51.100.0). The instance tried to connect to port 797 on the remote host.</p>
+<p><code>Instance Details</code> :</p>
+<p>Instance ID: i-99999999</p>
+<p>Instance Type: m3.xlarge</p>
+<p>Instance State: running</p>
+<p>Launch Time: 08-02-2016 05:05:06</p>
+<p>Outpost ARN: arn:aws:outposts:us-west-2:123456789000:outpost/op-0fbc006e9abbc73c3</p>
+<p><code>Network Details</code> :</p>
+<p>Local IP: 10.0.0.23</p>
+<p>Connection Direction: OUTBOUND</p>
+<p>Protocol: TCP</p>
+<p>Target IP: 198.51.100.0</p>
+<p>Target Port: 797</p>
+<p><code>Location Details</code> :</p>
+<p>City: GeneratedFindingCityName</p>
+<p>Country: GeneratedFindingCountryName</p>
+<p>Organization: GeneratedFindingORG</p>
+<p>ASN: -1</p>
+<p>ASN Org: GeneratedFindingASNOrg</p>
+<p>ISP: GeneratedFindingISP</p>
+<p><code>Action Taken</code> : GuardDuty identified the outbound port scanning activity from i-99999999 to 198.51.100.0:797. While the connection was not blocked in this case, it is imperative to investigate this activity. Port scanning attempts often precede more malicious actions. Security teams should analyze the instance for potential compromises and consider adjusting security groups or implementing network-based intrusion detection systems.</p>
+<h4>Recommendation</h4>
+<p><code>Investigate Thoroughly</code> : Perform a comprehensive investigation of i-99999999 to identify any signs of compromise or malicious activity.</p>
+<p><code>Enhance Security Measures</code> : Consider implementing stricter outbound traffic rules within security groups and network ACLs to prevent unauthorized port scans and outbound connections.</p>
+<p><code>Continuous Monitoring</code> : Implement continuous monitoring and automated alerting for outbound traffic patterns to detect and respond to similar incidents in real-time.</p>
+<hr>
+<h2 id="section-6-h2-4" class="anchored">Conclusion</h2>
+<p>In the ever-evolving landscape of cybersecurity, proactive defense, and rapid response hold great importance. Amazon GuardDuty emerges as a beacon of resilience in the cloud, tirelessly patrolling the digital frontlines of your AWS environment. As we conclude our exploration of AWS GuardDuty, it's evident that this robust threat detection service is not just a tool; it’s a strategic ally in your mission to secure your digital assets.</p>
+<h4>GuardDuty’s Key Strengths</h4>
+<p><code>Real-Time Vigilance</code> : GuardDuty’s ability to detect threats in real-time ensures that potential security incidents are identified swiftly, allowing for immediate response and mitigation.</p>
+<p><code>Actionable Insights</code> : Detailed findings and context-rich alerts empower your security teams, providing them with the information needed to make informed decisions and respond effectively.</p>
+<p><code>Adaptability</code> : GuardDuty’s integration capabilities allow it to seamlessly fit into your existing security workflows, enabling automated responses and enhancing your overall incident response strategies.</p>
+<p><code>Global Threat Intelligence</code> : By leveraging external threat feeds, GuardDuty enriches its analysis with up-to-date global threat intelligence, ensuring that it’s always equipped to identify the latest threats.</p>
+<h4>Key Takeaways</h4>
+<p><code>Continuous Monitoring</code> : GuardDuty’s continuous monitoring ensures that your AWS environment is under vigilant surveillance, safeguarding your data and resources from a wide array of threats.</p>
+<p><code>Collaborative Defense</code> : Encourage collaboration among your security teams. GuardDuty findings serve as a common language, fostering synergy and collective action in the face of security challenges.</p>
+<p><code>Automation for Efficiency</code> : Explore automation opportunities. Integrating GuardDuty with automated response mechanisms enhances your incident response speed, allowing you to stay ahead of adversaries.</p>
+<p><code>Educate and Evolve</code> : Regular training and drills ensure that your teams are well-prepared. Stay up to date on the ever-changing threat landscape and adapt your strategies accordingly.</p>
+<p>Congratulations on completing this comprehensive training on AWS GuardDuty! Armed with the knowledge and insights gained during this journey, you are now well-equipped to safeguard your AWS environment with confidence and precision.</p>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">6 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction to AWS GuardDuty</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Overview of AWS GuardDuty</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Key Features and Benefits</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Use Cases for GuardDuty</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Real World Examples</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Understanding Threat Intelligence in GuardDuty</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Sources of Threat Intelligence</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Types of Threats Detected</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">Severity Levels and Alerts</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Setting Up GuardDuty</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Enabling GuardDuty in your AWS account is a straightforward process</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Configuring Data Sources</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">Customizing Detector Settings</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Interpreting GuardDuty Findings</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Decoding GuardDuty Findings: The Anatomy of Security Insights</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Unveiling the Investigation Process</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">False Positives</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Real World Examples about GuardDuty</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Suspicious File Activity</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Unauthorized Activities</a></li><li><a href="#section-6-h2-3" data-toc-link="section-6-h2-3">Port Scan</a></li><li><a href="#section-6-h2-4" data-toc-link="section-6-h2-4">Conclusion</a></li></ol></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../aws-forensics/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>AWS Forensics</strong></a>
+  <a class="module-nav-link next" href="../aws-identity-and-access-management/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>AWS Identity and Access Management</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

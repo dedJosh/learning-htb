@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Introduction to Threat Hunting &amp; Hunting With Elastic · HTB Academy Library</title>
+<meta name="description" content="The median duration between an actual security breach and its detection, otherwise termed &quot;dwell time&quot;, is usually several weeks, if not months. This implies a potential adversarial presence within a network for a span…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Introduction to Threat Hunting &amp; Hunting With Elastic</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Introduction to Threat Hunting &amp; Hunting With Elastic</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a><a class="badge cat-path" href="../../modules/?path=soc-analyst">SOC Analyst</a><a class="badge cat-path" href="../../modules/?path=junior-cybersecurity-analyst">Junior Cybersecurity Analyst</a></div>
+    <h1>Introduction to Threat Hunting &amp; Hunting With Elastic</h1>
+    <p class="module-summary">The median duration between an actual security breach and its detection, otherwise termed &quot;dwell time&quot;, is usually several weeks, if not months. This implies a potential adversarial presence within a network for a span…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>6 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±51 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>34 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>11.251 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="introduction-to-threat-hunting-and-hunting-with-elastic" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/introduction-to-threat-hunting-and-hunting-with-elastic.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Threat Hunting Fundamentals<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-1-h2-1" class="anchored">Threat Hunting Definition</h2>
+<p>The median duration between an actual security breach and its detection, otherwise termed "dwell time", is usually several weeks, if not months. This implies a potential adversarial presence within a network for a span approaching three weeks, a duration that can be significantly impactful.</p>
+<p>This alarming fact underscores the growing inefficacy of traditional, defense-oriented cybersecurity tactics. In response, we advocate for a paradigm shift towards a proactive, offensive strategy – the initiation of threat hunting.</p>
+<p><code>Threat hunting</code> is an active, human-led, and often hypothesis-driven practice that systematically combs through network data to identify stealthy, advanced threats that evade existing security solutions. This strategic evolution from a conventionally reactive posture allows us to uncover insidious threats that automated detection systems or external entities such as law enforcement might not discern.</p>
+<p>The principal objective of threat hunting is to substantially reduce dwell time by recognizing malicious entities at the earliest stage of the cyber kill chain. This proactive stance has the potential to prevent threat actors from entrenching themselves deeply within our infrastructure and to swiftly neutralize them.</p>
+<p>The threat hunting process commences with the identification of assets – systems or data – that could be high-value targets for threat actors. Next, we analyze the TTPs (Tactics, Techniques, and Procedures) these adversaries are likely to employ, based on current threat intelligence. We subsequently strive to proactively detect, isolate, and validate any artifacts related to the abovementioned TTPs and any anomalous activity that deviates from established baseline norms.</p>
+<p>During the hunting endeavor, we regularly employ Threat Intelligence, a vital component that aids in formulating effective hunting hypotheses, developing counter-tactics, and executing protective measures to prevent system compromise.</p>
+<p>Key facets of threat hunting include:</p>
+<ul>
+<li>An offensive, <code>proactive</code> strategy that prioritizes threat anticipation over reaction, based on hypotheses, attacker TTPs, and intelligence.</li>
+<li>An offensive, <code>reactive</code> response that searches across the network for artifacts related to a <code>verified</code> incident, based on evidence and intelligence.</li>
+<li>A solid, practical comprehension of threat landscape, cyber threats, adversarial TTPs, and the cyber kill chain.</li>
+<li>Cognitive empathy with the attacker, fostering an understanding of the adversarial mindset.</li>
+<li>A profound knowledge of the organization's IT environment, network topology, digital assets, and normal activity.</li>
+<li>Utilization of high-fidelity data and tactical analytics, and leveraging advanced threat hunting tools and platforms.</li>
+</ul>
+<hr>
+<h2 id="section-1-h2-2" class="anchored">The Relationship Between Incident Handling &amp; Threat Hunting</h2>
+<p>So, how does threat hunting intersect with the various phases of Incident Handling?</p>
+<ul>
+<li>
+<p>In the <code>Preparation</code> phase of incident handling, a threat hunting team must set up robust, clear rules of engagement. Operational protocols must be established, outlining when and how to intervene, the course of action in specific scenarios, and so forth. Organizations may choose to weave threat hunting into their existing incident handling policies and procedures, obviating the need for separate threat hunting policies and procedures.</p>
+</li>
+<li>
+<p>During the <code>Detection &amp; Analysis</code> phase of incident handling, a threat hunter’s acumen is indispensable. They can augment investigations, ascertain whether the observed indicators of compromise (IoCs) truly signify an incident, and further, their adversarial mindset can help uncover additional artifacts or IoCs that might have been missed initially.</p>
+</li>
+<li>
+<p>In the <code>Containment, Eradication, and Recovery</code> phase of incident handling, the role of a hunter can be diverse. Some organizations might expect hunters to perform tasks within the Containment, Eradication, and Recovery stages. However, this is not a universally accepted practice. The specific roles and responsibilities of the hunting team will be stipulated in the procedural documents and security policies.</p>
+</li>
+<li>
+<p>Regarding the <code>Post-Incident Activity</code> phase of incident handling, hunters, with their extensive expertise spanning various IT domains and IT Security, can contribute significantly. They can proffer recommendations to fortify the organization's overall security posture.</p>
+</li>
+</ul>
+<p>We tried to shed light on the symbiotic relationship between incident handling and threat hunting. Whether these processes should be integrated or function independently is a strategic decision, contingent upon each organization's unique threat landscape, risk, etc.</p>
+<hr>
+<h2 id="section-1-h2-3" class="anchored">A Threat Hunting Team's Structure</h2>
+<p>The construction of a threat hunting team is a strategic and meticulously planned process that requires a diverse range of skills, expertise, and perspectives. It is crucial that each member of the team offers a unique set of competencies that, when combined, provide a holistic and comprehensive approach to identifying, mitigating, and eliminating threats.</p>
+<p>The ideal threat hunting team composition typically includes the following roles:</p>
+<ul>
+<li>
+<p><code>Threat Hunter</code>: The core role within the team, threat hunters are cybersecurity professionals with a deep understanding of the threat landscape, cyber adversaries' Tactics, Techniques, and Procedures (TTPs), and sophisticated threat detection methodologies. They proactively search for Indicators of Compromise (IoCs) and are proficient in using a variety of threat hunting tools and platforms.</p>
+</li>
+<li>
+<p><code>Threat Intelligence Analyst</code>: These individuals are responsible for gathering and analyzing data from a variety of sources, including open-source intelligence, dark web intelligence, industry reports, and threat feeds. Their job is to understand the current threat landscape and predict future trends, providing valuable insights to threat hunters.</p>
+</li>
+<li>
+<p><code>Incident Responders</code>: When threat hunters identify potential threats, incident responders step in to manage the situation. They investigate the incident thoroughly and they are also responsible for containment, eradication, and recovery actions, and they ensure that the organization can quickly resume normal operations.</p>
+</li>
+<li>
+<p><code>Forensics Experts</code>: These are the team members who delve deep into the technical details of an incident. They are proficient in digital forensics and incident response (DFIR), capable of analyzing malware, reverse engineering attacks, and providing detailed incident reports.</p>
+</li>
+<li>
+<p><code>Data Analysts/Scientists</code>: They play a pivotal role in examining large datasets, using statistical models, machine learning algorithms, and data mining techniques to uncover patterns, correlations, and trends that can lead to actionable insights for threat hunters.</p>
+</li>
+<li>
+<p><code>Security Engineers/Architects</code>: Security engineers are responsible for the overall design of the organization's security infrastructure. They ensure that all systems, applications, and networks are designed with security in mind, and they often work closely with threat hunters to implement tools and techniques that facilitate threat hunting, as well as kill-chain defenses.</p>
+</li>
+<li>
+<p><code>Network Security Analyst</code>: These professionals specialize in network behavior and traffic patterns. They understand the normal ebb and flow of network activity and can quickly identify anomalies indicative of a potential security breach.</p>
+</li>
+<li>
+<p><code>SOC Manager</code>: The Security Operations Center (SOC) manager oversees the operations of the threat hunting team, ensuring smooth coordination among team members and effective communication with the rest of the organization.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-1-h2-4" class="anchored">When Should We Hunt?</h2>
+<p>In the realm of cybersecurity, threat hunting should not be seen as a sporadic or reactionary practice, but rather as a sustained, forward-thinking activity. Nevertheless, there are specific instances that call for an immediate and intense threat hunting operation. Here's a more intricate breakdown of these instances:</p>
+<ul>
+<li>
+<p><code>When New Information on an Adversary or Vulnerability Comes to Light</code>: The cybersecurity landscape is always evolving, with fresh intel on potential threats and system vulnerabilities being uncovered regularly. If there's a newly discovered adversary or a vulnerability associated with an application that our network utilizes, this calls for an immediate threat hunting session. It's imperative to decipher the adversary's modus operandi and scrutinize the vulnerability to evaluate the possible risk to our systems. For instance, if we stumble upon a previously unknown vulnerability in a widely utilized application, we'd promptly kickstart a threat hunting initiative to seek out any signs of exploitation.</p>
+</li>
+<li>
+<p><code>When New Indicators are Associated with a Known Adversary</code>: Often, cybersecurity intelligence sources release new Indicators of Compromise (IoCs) tied to specific adversaries. If these indicators are associated with an adversary known for targeting networks akin to ours or if we've been a past target of the same adversary, we need to launch a threat hunting initiative. This aids in detecting any traces of the adversary's activities within our system, allowing us to ward off potential breaches.</p>
+</li>
+<li>
+<p><code>When Multiple Network Anomalies are Detected</code>: Network anomalies might sometimes be harmless, caused by system glitches or valid alterations. However, several anomalies appearing concurrently or within a short period might hint at a systemic issue or an orchestrated attack. In such cases, it's crucial to carry out threat hunting to pinpoint the root cause of these anomalies and address any possible threats. For instance, if we observe odd network traffic behavior or unexpected system activities, we'd initiate threat hunting to probe these anomalies.</p>
+</li>
+<li>
+<p><code>During an Incident Response Activity</code>: Upon the detection of a confirmed security incident, our Incident Response (IR) team will concentrate on containment, eradication, and recovery. Yet, while the IR process is in motion, it's vital to simultaneously conduct threat hunting across the network. This enables us to expose any connected threats that might not be readily visible, understand the full extent of the compromise, and avert further harm. For example, during a confirmed malware infiltration, while the IR team is dealing with the infected system, threat hunting can assist in identifying other potentially compromised systems.</p>
+</li>
+<li>
+<p><code>Periodic Proactive Actions</code>: Beyond the scenarios mentioned above, it's crucial to note that threat hunting should not be simply a reactive task. Regular, proactive threat hunting exercises are key to discovering latent threats that may have slipped past our security defenses. This guarantees a continual monitoring strategy, bolstering our overall security stance and minimizing the prospective impact of an attack.</p>
+</li>
+</ul>
+<p>In a nutshell, the ideal time for threat hunting is always the present. A proactive stance on threat hunting lets us detect and neutralize threats before they can inflict substantial damage.</p>
+<hr>
+<h2 id="section-1-h2-5" class="anchored">The Relationship Between Risk Assessment &amp; Threat Hunting</h2>
+<p>Risk assessment, as an essential facet of cybersecurity, enables a comprehensive understanding of the potential vulnerabilities and threat vectors within an organization. In the context of threat hunting, risk assessment serves as a key enabler, allowing us to prioritize our hunting activities and focus our efforts on the areas of greatest potential impact.</p>
+<p>To begin with, risk assessment entails a systematic process of identifying and evaluating risks based on potential threat sources, existing vulnerabilities, and the potential impact should these vulnerabilities be exploited. It involves a series of steps including asset identification, threat identification, vulnerability identification, risk determination, and finally, risk mitigation strategy formulation.</p>
+<p>In the threat hunting process, the information gleaned from a thorough risk assessment can guide our activities in several ways:</p>
+<ul>
+<li>
+<p><code>Prioritizing Hunting Efforts</code>: By recognizing the most critical assets (often referred to as 'crown jewels') and their associated risks, we can prioritize our threat hunting efforts on these areas. Assets could include sensitive data repositories, mission-critical applications, or key network infrastructure.</p>
+</li>
+<li>
+<p><code>Understanding Threat Landscape</code>: The threat identification step of the risk assessment allows us to understand the threat landscape better, including the Tactics, Techniques, and Procedures (TTPs) used by potential threat actors. This understanding assists us in developing our hunting hypotheses, which are essential for proactive threat hunting.</p>
+</li>
+<li>
+<p><code>Highlighting Vulnerabilities</code>: Risk assessment helps to highlight vulnerabilities in our systems, applications, and processes. Knowing these weaknesses enables us to look for exploitation indicators in these areas. For instance, if we know a particular application has a vulnerability that allows for privilege escalation, we can look for anomalies in user privilege levels.</p>
+</li>
+<li>
+<p><code>Informing the Use of Threat Intelligence</code>: Threat intelligence is often used in threat hunting to identify patterns of malicious behavior. Risk assessment helps inform the application of threat intelligence by identifying the most likely threat actors and their preferred methods of attack.</p>
+</li>
+<li>
+<p><code>Refining Incident Response Plans</code>: Risk assessment also plays a critical role in refining Incident Response (IR) plans. Understanding the likely risks helps us anticipate and plan for potential breaches, ensuring a swift and effective response.</p>
+</li>
+<li>
+<p><code>Enhancing Cybersecurity Controls</code>: Lastly, the risk mitigation strategies derived from risk assessment can directly feed into enhancing existing cybersecurity controls and defenses, further strengthening the organization’s security posture.</p>
+</li>
+</ul>
+<p>The technicalities of employing risk assessment for threat hunting include the use of advanced tools and techniques. These range from automated vulnerability scanners and penetration testing tools to sophisticated threat intelligence platforms. For instance, SIEM (Security Information and Event Management) systems can be used to aggregate and correlate events from various sources, providing a holistic view of the organization's security status and aiding in threat hunting.</p>
+<p>In essence, risk assessment and threat hunting are deeply intertwined, each augmenting the other to create a more robust and resilient cybersecurity posture. By regularly conducting comprehensive risk assessments, we can better focus our threat hunting activities, thereby reducing dwell time, mitigating potential damage, and enhancing our overall cybersecurity defense.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>The Threat Hunting Process<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>Below is a brief description of the threat hunting process:</p>
+<ul>
+<li>
+<p><code>Setting the Stage</code>: The initial phase is all about planning and preparation. It includes laying out clear targets based on a deep understanding of the threat landscape, our business's critical requirements, and our threat intelligence insights. The preparation phase also encompasses making certain our environment is ready for effective threat hunting, which might involve enabling extensive logging across our systems and ensuring threat hunting tools, such as SIEM, EDR, IDS, are correctly set up. Additionally, we stay informed about the most recent cyber threats and familiarize ourselves with threat actor profiles.</p>
+<ul>
+<li><code>Example</code>: During the planning and preparation phase, a threat hunting team might conduct in-depth research on the latest threat intelligence reports, analyze industry-specific vulnerabilities, and study the tactics, techniques, and procedures (TTPs) employed by threat actors. They may also identify critical assets and systems within the organization that are most likely to be targeted. As part of the preparation, extensive logging mechanisms can be implemented across servers, network devices, and endpoints to capture relevant data for analysis. Threat hunting tools like SIEM, EDR, and IDS are configured to collect and correlate logs, generate alerts, and provide visibility into potential security incidents. Additionally, the team stays updated on emerging cyber threats by monitoring threat feeds, subscribing to relevant security mailing lists, and participating in information sharing communities.</li>
+</ul>
+</li>
+<li>
+<p><code>Formulating Hypotheses</code>: The next step involves making educated predictions that will guide our threat hunting journey. These hypotheses can stem from various sources, like recent threat intelligence, industry updates, alerts from security tools, or even our professional intuition. We strive to make these hypotheses testable to guide us where to search and what to look for.</p>
+<ul>
+<li><code>Example</code>: A hypothesis might be that an attacker has gained access to the network by exploiting a particular vulnerability or through phishing emails. This hypothesis could be derived from recent threat intelligence reports that highlight similar attack vectors. It could also be based on an alert triggered by an intrusion detection system indicating suspicious network traffic patterns. The hypothesis should be specific and testable, such as "An advanced persistent threat (APT) group is leveraging a known vulnerability in the organization's web server to establish a command-and-control (C2) channel."</li>
+</ul>
+</li>
+<li>
+<p><code>Designing the Hunt</code>: Upon crafting a hypothesis, we need to develop a hunting strategy. This includes recognizing the specific data sources that need analysis, the methodologies and tools we'll use, and the particular indicators of compromise (IoCs) or patterns we'll hunt for. At this point, we might also create custom scripts or queries and utilize dedicated threat hunting tools.</p>
+<ul>
+<li><code>Example</code>: The threat hunting team may decide to analyze web server logs, network traffic logs, DNS logs, or endpoint telemetry data. They define the search queries, filters, and correlation rules to extract relevant information from the collected data. The team also leverages threat intelligence feeds and open-source intelligence (OSINT) to identify specific indicators of compromise (IoCs) associated with the suspected threat actor or known attack techniques. This may involve crafting custom scripts or queries to search for IoCs or using specialized threat hunting platforms that automate the process.</li>
+</ul>
+</li>
+<li>
+<p><code>Data Gathering and Examination</code>: This phase is where the active threat hunt occurs. It involves collecting necessary data, such as log files, network traffic data, endpoint data, and then analyzing this data using the predetermined methodologies and tools. Our goal is to find evidence that either supports or refutes our initial hypothesis. This phase is highly iterative, possibly involving refinement of the hypothesis or the investigation approach as we uncover new information.</p>
+<ul>
+<li><code>Example</code>: The threat hunting team might examine web server access logs to identify unusual or unauthorized access patterns, analyze network traffic captures to detect suspicious communications with external domains, or investigate endpoint logs to identify anomalous behavior or signs of compromise. They apply data analysis techniques such as statistical analysis, behavioral analysis, or signature-based detection to identify potential threats. They might employ tools like log analyzers, packet analyzers, or malware sandboxes to extract information from the collected data and uncover hidden indicators of compromise.</li>
+</ul>
+</li>
+<li>
+<p><code>Evaluating Findings and Testing Hypotheses</code>: After analyzing the data, we need to interpret the results. This could involve confirming or disproving the hypothesis, understanding the behavior of any detected threats, identifying affected systems, or determining the potential impact of the threat. This phase is crucial, as it will inform the next steps in terms of response and remediation.</p>
+<ul>
+<li><code>Example</code>: The threat hunting team might discover a series of failed login attempts from an IP address associated with a known threat actor, confirming the hypothesis of an attempted credential brute-force attack. They might also find evidence of suspicious outbound network connections to known malicious domains, supporting the hypothesis of a command-and-control (C2) communication channel. The team conducts deeper investigations to understand the behavior of the identified threats, assess the scope of the compromise, and determine the potential impact on the organization's systems and data.</li>
+</ul>
+</li>
+<li>
+<p><code>Mitigating Threats</code>: If we confirm a threat, we must undertake remediation actions. This could involve isolating affected systems, eliminating malware, patching vulnerabilities, or modifying configurations. Our goal is to eradicate the threat and limit any potential damage.</p>
+<ul>
+<li><code>Example</code>: If the threat hunting team identifies a compromised system communicating with a C2 server, they may isolate the affected system from the network to prevent further data exfiltration or damage. They may deploy endpoint protection tools to remove malware or perform forensic analysis on the compromised system to gather additional evidence and determine the extent of the breach. Vulnerabilities identified during the threat hunting process can be patched or mitigated to prevent future attacks. Network configurations can be adjusted to restrict unauthorized access or to strengthen security controls.</li>
+</ul>
+</li>
+<li>
+<p><code>After the Hunt</code>: Once the threat hunting cycle concludes, it's crucial to document and share the findings, methods, and outcomes. This might involve updating threat intelligence platforms, enhancing detection rules, refining incident response playbooks, or improving security policies. It's also vital to learn from each threat hunting mission to enhance future efforts.</p>
+<ul>
+<li><code>Example</code>: Once the threat hunting cycle concludes, the team documents the findings, methodologies, and outcomes of the investigation. They update threat intelligence platforms with newly discovered indicators of compromise (IoCs) and share relevant information with other teams or external partners to enhance the collective defense against threats. They may improve detection rules within security tools based on the observed attack patterns and refine incident response playbooks to streamline future incident handling. Lessons learned from the hunt are incorporated into security policies and procedures, and training programs are adjusted to enhance the organization's overall security posture.</li>
+</ul>
+</li>
+<li>
+<p><code>Continuous Learning and Enhancement</code>: Threat hunting is not a one-time task, but a continuous process of learning and refinement. Each threat hunting cycle should feed into the next, allowing for continuous improvement of hypotheses, methodologies, and tools based on the evolving threat landscape and the organization's changing risk profile.</p>
+<ul>
+<li><code>Example</code>: After each threat hunting cycle, the team reviews the effectiveness of their hypotheses, methodologies, and tools. They analyze the results and adjust their approach based on lessons learned and new threat intelligence. For example, they might enhance their hunting techniques by incorporating machine learning algorithms or behavioral analytics to detect more sophisticated threats. They participate in industry conferences, attend training sessions, and collaborate with other threat hunting teams to stay updated on the latest attack techniques and defensive strategies.</li>
+</ul>
+</li>
+</ul>
+<p>Threat hunting is a delicate balance of art and science. It demands technical prowess, creativity, and a profound understanding of both the organization's environment and the broader threat landscape. The most successful threat hunting teams are those that learn from each hunt and constantly hone their skills and processes.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">The Threat Hunting Process VS Emotet</h2>
+<p>Let's see how the abovementioned threat hunting process could have been applied to hunt for <a href="https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-280a" target="_blank" rel="noopener noreferrer">emotet malware</a> within an organization.</p>
+<ul>
+<li>
+<p><code>Setting the Stage</code>: During the planning and preparation phase, the threat hunting team extensively researches the Emotet malware's tactics, techniques, and procedures (TTPs) by studying previous attack campaigns, analyzing malware samples, and reviewing threat intelligence reports specific to Emotet. They gain a deep understanding of Emotet's infection vectors, such as malicious email attachments or links, and the exploitation of vulnerabilities in software or operating systems. The team identifies critical assets and systems that are commonly targeted by Emotet, such as endpoints with administrative privileges or email servers.</p>
+</li>
+<li>
+<p><code>Formulating Hypotheses</code>: Hypotheses in the context of Emotet threat hunting might be based on known Emotet IoCs or patterns observed in previous attacks. For example, a hypothesis could be that Emotet is using a new phishing technique to distribute malicious payloads via compromised email accounts. This hypothesis could be derived from recent threat intelligence reports highlighting similar Emotet campaigns or based on alerts triggered by email security systems detecting suspicious email attachments. The hypothesis should be specific, such as "Emotet is using compromised email accounts to send phishing emails with malicious Word documents containing macros."</p>
+</li>
+<li>
+<p><code>Designing the Hunt</code>: In the design phase, the threat hunting team determines the relevant data sources and collection methods to validate or invalidate the Emotet-related hypotheses. They may decide to analyze email server logs, network traffic logs, endpoint logs, or sandboxed malware samples. They define search queries, filters, and correlation rules to extract information related to Emotet's specific characteristics, such as email subject lines, attachment types, or network communication patterns associated with Emotet infections. They leverage threat intelligence feeds to identify Emotet-related IoCs, such as known command-and-control (C2) server addresses or file hashes associated with Emotet payloads.</p>
+</li>
+<li>
+<p><code>Data Gathering and Examination</code>: During the active threat hunting phase, the team collects and analyzes data from various sources to detect Emotet-related activities. For example, they might examine email server logs to identify patterns of suspicious email attachments or analyze network traffic captures to detect communication with known Emotet C2 servers. They apply data analysis techniques, such as email header analysis, network traffic pattern analysis, or behavioral analysis, to identify potential Emotet infections. They utilize tools like email forensics software, network packet analyzers, or sandbox environments to extract relevant information from the collected data and uncover hidden indicators of Emotet activity.</p>
+</li>
+<li>
+<p><code>Evaluating Findings and Testing Hypotheses</code>: In this phase, the team evaluates the findings from data analysis to confirm or refute the initial Emotet-related hypotheses. For example, they might discover a series of emails with similar subject lines and attachment types associated with Emotet campaigns, confirming the hypothesis of ongoing Emotet phishing activities. They might also find evidence of network connections to known Emotet C2 servers, supporting the hypothesis of an active Emotet infection. The team conducts deeper investigations to understand the behavior of the identified Emotet infections, assess the scope of the compromise, and determine the potential impact on the organization's systems and data.</p>
+</li>
+<li>
+<p><code>Mitigating Threats</code>: If Emotet infections are confirmed, the team takes immediate remediation actions. They isolate affected systems from the network to prevent further spread of the malware and potential data exfiltration. They deploy endpoint protection tools to detect and remove Emotet malware from compromised systems. Additionally, they analyze compromised email accounts to identify and remove unauthorized access. They patch or mitigate vulnerabilities exploited by Emotet to prevent future infections. Network configurations are adjusted to block communication with known Emotet C2 servers or malicious domains.</p>
+</li>
+<li>
+<p><code>After the Hunt</code>: Once the Emotet threat hunting cycle concludes, the team documents their findings, methodologies, and outcomes. They update threat intelligence platforms with new Emotet-related IoCs and share relevant information with other teams or external partners to enhance their collective defense against Emotet. They improve detection rules within security tools based on the observed Emotet attack patterns and refine incident response playbooks to streamline future incident handling. Lessons learned from the Emotet hunt are incorporated into security policies and procedures, and training programs are adjusted to enhance the organization's overall defenses against Emotet and similar malware.</p>
+</li>
+<li>
+<p><code>Continuous Learning and Enhancement</code>: Threat hunting for Emotet is an ongoing process that requires continuous learning and improvement. After each Emotet threat hunting cycle, the team reviews the effectiveness of their hypotheses, methodologies, and tools. They analyze the results and adjust their approach based on lessons learned and new Emotet-related threat intelligence. For example, they might enhance their hunting techniques by incorporating advanced behavior-based detection mechanisms or machine learning algorithms specifically designed to identify Emotet's evolving TTPs. They actively participate in industry conferences, attend training sessions, and collaborate with other threat hunting teams to stay updated on the latest Emotet attack techniques and defensive strategies.</p>
+</li>
+</ul>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Threat Hunting Glossary<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>Within the domain of cybersecurity and threat hunting, several crucial terms and concepts play a pivotal role. Here's an enriched understanding of these:</p>
+<ul>
+<li>
+<p><code>Adversary</code>: An adversary, within the realm of Cyber Threat Intelligence (CTI), refers to an entity driven by shared objectives as your organization, albeit unauthorized, seeking to infiltrate your business and satisfy their collection requirements, which may include financial gains, insider information, or valuable intellectual property. These adversaries possess varying levels of technical expertise and are motivated to circumvent your security measures.</p>
+<p>Adversaries can be classified into distinct categories, including <code>cyber criminals</code>, <code>insider threats</code>, <code>hacktivists</code>, or <code>state-sponsored operators</code>. Each category exhibits unique characteristics and motivations in their pursuit of unauthorized access and exploitation.</p>
+</li>
+<li>
+<p><code>Advanced Persistent Threat (APT)</code>: APTs are typically associated with highly organized groups or nation-state entities that possess extensive resources, thereby enabling them to carry out their malicious activities over prolonged periods. While APTs target various sectors, they show a marked preference for high-value targets, which can include governmental organizations, healthcare infrastructures, and defense systems.</p>
+<p>Contrary to what the name might suggest, being labeled as an APT doesn't necessarily imply that the group utilizes technologically advanced techniques. Rather, the 'Advanced' aspect can refer to the sophisticated strategic planning, and 'Persistent' alludes to their dogged persistence in achieving their objectives, backed by substantial resources including, but not limited to, financial backing, manpower, and time.</p>
+</li>
+<li>
+<p><code>Tactics, Techniques, and Procedures (TTPs)</code>: A term borrowed from the military, TTPs symbolize the distinct operational patterns or 'signature' of an adversary.</p>
+<ul>
+<li><code>Tactics</code>: This term describes the strategic objectives and high-level concepts of operations employed by the adversary. Essentially, it addresses the 'why' behind their actions.</li>
+<li><code>Techniques</code>: These are the specific methods utilized by an adversary to accomplish their tactical objectives, providing the 'how' behind their actions. Techniques don't provide step-by-step instructions but rather describe the general approach to achieving a goal.</li>
+<li><code>Procedures</code>: These are the granular, step-by-step instructions, essentially the 'recipe' for the implementation of each technique.</li>
+</ul>
+<p>Analyzing TTPs offers deep insights into how an adversary penetrates a network, moves laterally within it, and achieves their objectives. Understanding TTPs allows for the creation of Indicators of Compromise (IOCs), which can help detect and thwart future attacks.</p>
+</li>
+<li>
+<p><code>Indicator</code>: An indicator, when analyzed in CTI, encompasses both technical data and contextual information. Isolated technical data lacking relevant context holds limited or negligible value for network defenders. Contextual details allow for a comprehensive understanding of the indicator's significance, enabling effective threat analysis and response.</p>
+<p><img class="md-image" src="../../assets/media/83/836d7a72abbe60a8.webp" alt="Data plus context equals indicator." width="866" height="91" loading="lazy" decoding="async" data-full="../../assets/media/83/836d7a72abbe60a8.webp" data-caption="Data plus context equals indicator."></p>
+</li>
+<li>
+<p><code>Threat</code>: A threat is a multifaceted concept, consisting of three fundamental factors, intent, capability, and opportunity.</p>
+<p><img class="md-image" src="../../assets/media/13/13e5c0aead7a1eb7.webp" alt="Capability, Intent, and Opportunity combine to form a Threat." width="446" height="451" loading="lazy" decoding="async" data-full="../../assets/media/13/13e5c0aead7a1eb7.webp" data-caption="Capability, Intent, and Opportunity combine to form a Threat."></p>
+<p>Firstly, <code>intent</code> signifies the underlying rationale driving adversaries to target and exploit your network infrastructure. This intent can range from corporate espionage to financial gains through cybercrime, or even targeting your business relationships with other entities.</p>
+<p>Secondly, <code>capability</code> denotes the tools, resources, and financial backing that adversaries possess to carry out their operations successfully. Their skill level in penetrating your network and the availability of sufficient financial resources determine their capability to sustain ongoing attacks against your organization.</p>
+<p>Lastly, <code>opportunity</code> refers to conditions or events that provide favorable circumstances for adversaries to execute their operations. This encompasses instances where adversaries acquire relevant email addresses or credentials from your network, as well as their awareness of vulnerabilities in specific software systems.</p>
+</li>
+<li>
+<p><code>Campaign</code>: A campaign refers to a collection of incidents that share similar Tactics, Techniques, and Procedures (TTPs) and are believed to have comparable collection requirements. This type of intelligence necessitates substantial time and effort to aggregate and analyze, as businesses and organizations progressively report and uncover related malicious activities.</p>
+</li>
+<li>
+<p><code>Indicators of Compromise (IOCs)</code>: IOCs are digital traces or artifacts derived from active or past intrusions. They serve as 'signposts' of a specific adversary or malicious activity. IOCs can include a wide array of elements such as the hashes of malicious files, suspicious IP addresses, URLs, domain names, and names of malicious executables or scripts. Continually tracking, cataloging, and analyzing IOCs can greatly enhance our threat detection capabilities, leading to faster and more effective responses to cyber threats.</p>
+</li>
+<li>
+<p><code>Pyramid of Pain</code>: Pyramid of Pain is a critical visualization which presents a hierarchy of indicators that can support us in detecting adversaries. It also showcases the degree of difficulty in acquiring these specific indicators and the subsequent impact of gathering intelligence on them. The Pyramid of Pain concept was brought to life by David Bianco from FireEye in his insightful presentation, <a href="https://rvasec.com/slides/2014/Bianco_Pyramid%20of%20Pain.pdf" target="_blank" rel="noopener noreferrer">Intel-Driven Detection and Response to Increase Your Adversary’s Cost of Operations.</a> As we ascend the Pyramid of Pain, obtaining adversary-specific Indicators of Compromise (IOCs) becomes increasingly challenging. However, the flip side is that acquiring these specific IOCs forces the adversary to alter their attack methodologies, a task that is far from simple for them.</p>
+<p><img class="md-image" src="../../assets/media/77/77788230a6e692c7.webp" alt="Pyramid showing difficulty levels: TTPs are Tough, Tools are Challenging, Network/Host Artifacts are Annoying, Domain Names are Simple, IP Addresses are Easy, Hash Values are Trivial." width="769" height="447" loading="lazy" decoding="async" data-full="../../assets/media/77/77788230a6e692c7.webp" data-caption="Pyramid showing difficulty levels: TTPs are Tough, Tools are Challenging, Network/Host Artifacts are Annoying, Domain Names are Simple, IP Addresses are Easy, Hash Values are Trivial."></p>
+<ul>
+<li>
+<p><code>Hash Values</code>: Hash values are the digital fingerprints of files. They are created using algorithms like MD5, SHA-1, or SHA-256 that take an input (or 'message') and return a fixed-size string of bytes. For instance, malware binaries can be identified through their unique hash values. However, a slight change to the file, such as adding a byte or changing a single character, will dramatically alter the hash value, making it an easy-to-change and, therefore, less reliable indicator.</p>
+</li>
+<li>
+<p><code>IP Addresses</code>: IP addresses are unique identifiers for devices on a network. They can be used to track the source of network traffic or a potential attack. However, adversaries often use tactics such as IP spoofing, VPNs, proxies, or TOR networks to hide their true IP addresses, making this level of indicator easy to change and somewhat unreliable.</p>
+</li>
+<li>
+<p><code>Domain Names</code>: Domains are used to identify one or more IP addresses. For example, the domain name www.example.com represents about a dozen IP addresses. Malicious actors often use domain generation algorithms (DGAs) to produce a large number of pseudo-random domain names to evade detection. They can also use dynamic DNS services to quickly change the IP addresses associated with a domain.</p>
+</li>
+<li>
+<p><code>Network/Host Artifacts</code>:</p>
+<ul>
+<li>
+<p><code>Network Artifacts</code>: These are residual traces of an attacker's activities within the network infrastructure. They can be found in network logs, packet captures, netflow data, or DNS request logs, to name a few. Examples might include certain patterns in network traffic, unique packet headers, or unusual protocol usage. Network artifacts are challenging for an attacker to modify without impacting the effectiveness or stealth of their operation.</p>
+</li>
+<li>
+<p><code>Host Artifacts</code>: On the other hand, host artifacts refer to remnants of malicious activity left on individual systems or endpoints. These could be found within system logs, file systems, registry keys, list of running processes, loaded DLLs, or even in volatile memory. For instance, unusual entries in the Windows Registry, unique file paths, or suspicious running processes could all be considered host artifacts. These indicators are also fairly hard for an adversary to alter without affecting their intrusion campaign or revealing their presence.</p>
+</li>
+<li>
+<p>Analyzing these artifacts can provide valuable insights into an adversary's tools, techniques, and procedures (TTPs), and help in the detection and prevention of future attacks. However, the higher position of Network and Host Artifacts in the Pyramid of Pain indicates that they are harder to utilize for detection, and also harder for the attacker to change or obfuscate.</p>
+</li>
+</ul>
+</li>
+<li>
+<p><code>Tools</code>: Tools refer to the software used by adversaries to conduct their attacks. This could include malware, exploits, scripts, or command and control (C2) frameworks. Identifying the tools used by an adversary can provide valuable insight into their capabilities and intentions. However, sophisticated adversaries often use custom tools or modify existing ones to evade detection.</p>
+</li>
+<li>
+<p><code>TTPs (Tactics, Techniques, and Procedures)</code>: This is the pinnacle of the Pyramid of Pain. TTPs refer to the specific methods used by adversaries to conduct their attacks. Tactics describe the adversary's overall objectives, techniques describe the actions taken to achieve those objectives, and procedures are the exact steps taken to execute the techniques. Identifying an adversary's TTPs can provide the most valuable insight into their operations and are the most difficult for an adversary to change without significant cost and effort. Examples might include the use of spear-phishing emails for initial access (tactic), exploitation of a specific software vulnerability (technique), and the specific steps taken to exploit that vulnerability (procedure).</p>
+</li>
+</ul>
+</li>
+<li>
+<p><code>Diamond Model</code>: The <a href="https://apps.dtic.mil/sti/pdfs/ADA586960.pdf" target="_blank" rel="noopener noreferrer">Diamond Model of Intrusion Analysis</a> is a conceptual framework designed to illustrate the fundamental aspects of a cyber intrusion. This model, developed by Sergio Caltagirone, Andrew Pendergast, and Christopher Betz, aims to provide a more structured approach to understand, analyze, and respond to cyber threats.</p>
+<p>The model is structured around four key components, represented as vertices of a diamond:
+<img class="md-image" src="../../assets/media/9e/9e2578b9c162f447.webp" alt="Diagram with Adversary, Capability, Infrastructure, and Victim, including Meta-Features like Timestamp and Methodology." width="749" height="542" loading="lazy" decoding="async" data-full="../../assets/media/9e/9e2578b9c162f447.webp" data-caption="Diagram with Adversary, Capability, Infrastructure, and Victim, including Meta-Features like Timestamp and Methodology."></p>
+<ul>
+<li>
+<p><code>Adversary</code>: This represents the individual, group, or organization responsible for the cyber intrusion. It's important to understand their capabilities, motivations, and intent to effectively defend against their attacks.</p>
+</li>
+<li>
+<p><code>Capability</code>: This represents the tools, techniques, and procedures (TTPs) that the adversary uses to carry out the intrusion. This could include malware, exploits, and other malicious tools, as well as the specific methods used to deploy these tools.</p>
+</li>
+<li>
+<p><code>Infrastructure</code>: This represents the physical and virtual resources that the adversary uses to facilitate the intrusion. It can include servers, domain names, IP addresses, and other network resources used to deliver malware, control compromised systems, or exfiltrate data.</p>
+</li>
+<li>
+<p><code>Victim</code>: This represents the target of the intrusion, which could be an individual, organization, or system. Understanding the victim's vulnerabilities, the value of their assets, and their potential exposure to threats is crucial for effective defense.</p>
+</li>
+</ul>
+<p>These four components are connected by bidirectional arrows, representing the dynamic relationships and interactions between them. For example, an adversary uses capabilities through an infrastructure to target a victim. This model allows for the capture of complex relationships and the construction of robust strategies for threat detection, mitigation, and prediction.</p>
+<p>Comparing this to the Cyber Kill Chain model, we can see that the Diamond Model provides a more detailed view of the cyber intrusion ecosystem. While the Cyber Kill Chain focuses more on the stages of an attack (from reconnaissance to actions on objectives), the Diamond Model provides a more holistic view of the components involved in the intrusion and their interrelationships.</p>
+<p>Let's consider a technical example to illustrate the Diamond Model:
+Suppose a financial institution (Victim) is targeted by a cybercriminal group (Adversary). The group uses spear-phishing emails (Capability) sent from a botnet (Infrastructure) to deliver a banking Trojan. When a recipient clicks on a malicious link in the email, the Trojan is installed on their system, allowing the cybercriminals to steal sensitive financial data.</p>
+<p>In this scenario, the Diamond Model helps to highlight the interplay between the different components of the intrusion. By analyzing these components and their interactions, the financial institution can gain a deeper understanding of the threat they're facing and develop more effective strategies for mitigating this and future threats. This could involve strengthening their email security protocols, monitoring for signs of the specific banking Trojan, or implementing measures to detect and respond to unusual network activity associated with the botnet.</p>
+<p>Overall, the Diamond Model provides a complementary perspective to the Cyber Kill Chain, offering a different lens through which to understand and respond to cyber threats. Both models can be useful tools in the arsenal of a cybersecurity professional.</p>
+</li>
+</ul>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Threat Intelligence Fundamentals<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-4-h2-1" class="anchored">Cyber Threat Intelligence Definition</h2>
+<p><code>Cyber Threat Intelligence (CTI)</code> represents a vital asset in our arsenal, providing essential insights to fortify our defenses against cyberattacks. The primary objective of our CTI team is to transition our defense strategies from merely reactive measures to a more proactive, anticipatory stance. They contribute crucial insights to our Security Operations Center (SOC).</p>
+<p>Four fundamental principles make CTI an integral part of our cybersecurity strategy:
+<img class="md-image" src="../../assets/media/d6/d6a6aab513c66370.webp" alt="Cyber Threat Intelligence requires Time, Actionable, Accurate, and Relevant information." width="502" height="229" loading="lazy" decoding="async" data-full="../../assets/media/d6/d6a6aab513c66370.webp" data-caption="Cyber Threat Intelligence requires Time, Actionable, Accurate, and Relevant information."></p>
+<ul>
+<li><code>Relevance</code>: The cyber world is awash with diverse sources of information, from social media posts and security vendor reports to shared insights from similar organizations. However, the true value of this information lies in its relevance to our organization. For instance, if there is a reported vulnerability in a software that we, or our trusted partner organizations, do not use, the urgency to implement defensive measures is naturally diminished.</li>
+<li><code>Timeliness</code>: Swift communication of intelligence to our defense team is crucial for the implementation of effective mitigation measures. The value of information depreciates over time - freshly discovered data is more valuable, and 'aged' indicators lose their relevance as they might no longer be used by the adversary or may have been resolved by the affected organization.</li>
+<li><code>Actionability</code>: Data under analysis by a CTI analyst should yield actionable insights for our defense team. If the intelligence doesn't offer clear directives for action, its value diminishes. Intelligence must be scrutinized until it yields relevant, timely, and actionable insights for our network defense. Unactionable intelligence can lead to a self-perpetuating cycle of non-productive analysis, often referred to as a "self-licking ice cream cone".</li>
+<li><code>Accuracy</code>: Before disseminating any intelligence, it must be verified for accuracy. Incorrect indicators, misattributions, or flawed Tactics, Techniques, and Procedures (TTPs) can result in wastage of valuable time and resources. If the accuracy of any information is uncertain, it should be labeled with a confidence indicator, ensuring that our defense team is aware of potential inaccuracies.</li>
+</ul>
+<p>When these four factors synergize, the intelligence gleaned allows us to:</p>
+<ul>
+<li>Gain insights into potential adversary operations and campaigns that might be targeting our organization.</li>
+<li>Enrich our data pool through analysis by CTI analysts and other network defenders.</li>
+<li>Uncover adversary TTPs, enabling the development of effective mitigation measures and enhancing our understanding of adversary behavior.</li>
+<li>Provide decision-makers within our organization with pertinent information for informed, impactful decision-making related to business operations.</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">The Difference Between Threat Intelligence &amp; Threat Hunting</h2>
+<p>Threat Intelligence and Threat Hunting represent two distinct, yet intrinsically interconnected, specialties within the realm of cybersecurity. While they serve separate functions, they both contribute significantly to the development of a comprehensive security analyst. However, it's important to note that they are not substitutes for each other.</p>
+<p>Threat Intelligence (Predictive): The primary aim here is to anticipate the adversary's moves, ascertain their targets, and discern their methods of information acquisition. The adversary has a specific objective, and as a team involved in Threat Intelligence, our mission is to predict:</p>
+<ul>
+<li>The location of the intended attack</li>
+<li>The timing of the attack</li>
+<li>The operational strategies the adversary will employ</li>
+<li>The ultimate objectives of the adversary</li>
+</ul>
+<p>Threat Hunting (Reactive and Proactive): Yes, the two terms are opposites, but they encapsulate the essence of Threat Hunting. An initiating event or incident, whether it occurs within our network or in a network of a similar industry, prompts our team to launch an operation to ascertain whether an adversary is present in the network, or if one was present and evaded detection.</p>
+<p>Ultimately, Threat Intelligence and Threat Hunting bolster each other, strengthening our organization's overall network defense posture. As our Threat Intelligence team analyzes adversary activities and develops comprehensive adversary profiles, this information can be shared with our Threat Hunting analysts to inform their operations. Conversely, the findings from Threat Hunting operations can equip our Threat Intelligence analysts with additional data to refine their intelligence and enhance the accuracy of their predictions.</p>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">Criteria Of Cyber Threat Intelligence</h2>
+<p>What truly makes Cyber Threat Intelligence (CTI) valuable? What issues does it resolve? As discussed earlier, for CTI to be effective, it must be Actionable, Timely, Relevant, and Accurate. These four elements form the foundation of robust CTI that ultimately provides visibility into adversary operations. Additionally, well-constructed CTI brings forth secondary benefits, such as:</p>
+<ul>
+<li>Understanding of threats to our organization and partner entities</li>
+<li>Potential insights into our organization's network</li>
+<li>Enhanced awareness of potential problems that may have gone unnoticed</li>
+</ul>
+<p>Furthermore, from a leadership standpoint, high-quality CTI aids in fulfilling the business objective of minimizing risk as much as possible. As intelligence about an adversary targeting our business is gathered and analyzed, it empowers leadership to adequately assess the risk, formulate a contingency action plan if an incident occurs, and ultimately frame the problem and disseminate the information in a coherent and meaningful way.</p>
+<p><img class="md-image" src="../../assets/media/ad/adb9a5953856b92b.webp" alt="Diagram showing flow: Monitor internal and external reporting, Intelligence Assessment, Crisis Action Plans, Characterize and Problem and Disseminate." width="577" height="159" loading="lazy" decoding="async" data-full="../../assets/media/ad/adb9a5953856b92b.webp" data-caption="Diagram showing flow: Monitor internal and external reporting, Intelligence Assessment, Crisis Action Plans, Characterize and Problem and Disseminate."></p>
+<p>As this information is compiled, it transforms into intelligence. This intelligence can then be classified into three different categories, each having varying degrees of relevance for different teams within our organization. These categories are:</p>
+<ul>
+<li>Strategic Intelligence</li>
+<li>Operational Intelligence</li>
+<li>Tactical Intelligence</li>
+</ul>
+<p>In the diagram below, the ideal intersection is right at the core. At this convergence juncture, the Cyber Threat Intelligence (CTI) analyst is equipped to offer the most comprehensive and detailed portrait of the adversary and their modus operandi.</p>
+<p><img class="md-image" src="../../assets/media/0d/0d6bd08507515045.webp" alt="Venn diagram with Strategic, Operational, and Tactical areas." width="289" height="254" loading="lazy" decoding="async" data-full="../../assets/media/0d/0d6bd08507515045.webp" data-caption="Venn diagram with Strategic, Operational, and Tactical areas."></p>
+<p><code>Strategic Intelligence</code> is characterized by:</p>
+<ul>
+<li>Being consumed by C-suite executives, VPs, and other company leaders</li>
+<li>Aiming to align intelligence directly with company risks to inform decisions</li>
+<li>Providing an overview of the adversary's operations over time</li>
+<li>Mapping TTPs and Modus Operandi (MO) of the adversary</li>
+<li>Striving to answer the Who? and Why?</li>
+<li><code>Example</code>: A report containing strategic intelligence might outline the threat posed by APT28 (also known as Fancy Bear), a nation-state actor linked to the Russian government. This report could cover the group's past campaigns, its motivations (such as political espionage), targets (like governments, military, and security organizations), and long-term strategies. The report might also explore how the group adapts its tactics and tools over time, based on historical data and the geopolitical context.</li>
+</ul>
+<p><code>Operational Intelligence</code> is characterized by:</p>
+<ul>
+<li>Also including TTPs of an adversary (similar to strategic intelligence)</li>
+<li>Providing information on adversary campaigns</li>
+<li>Offering more detail than what's found in strategic intelligence reports</li>
+<li>Being produced for mid-level management personnel</li>
+<li>Working towards answering the How? and Where?</li>
+<li><code>Example</code>: A report containing operational intelligence can provide detailed analysis of a ransomware campaign conducted by the REvil group. It would include how the group gains initial access (like through phishing or exploiting vulnerabilities), its lateral movement tactics (such as credential dumping and exploiting Windows admin tools), and its methods of executing the ransomware payload (maybe after hours to maximize damage and encrypt as many systems as possible).</li>
+</ul>
+<p><code>Tactical Intelligence</code> is characterized by:</p>
+<ul>
+<li>Delivering immediate actionable information</li>
+<li>Being provided to network defenders for swift action</li>
+<li>Including technical details on attacks that have occurred or could occur in the near future</li>
+<li><code>Example</code>: A report containing tactical intelligence could include specific IP addresses, URLs, or domains linked to the REvil command and control servers, hashes of known REvil ransomware samples, specific file paths, registry keys, or mutexes associated with REvil, or even distinctive strings within the ransomware code. This type of information can be directly used by security technologies and incident responders to detect, prevent, and respond to specific threats.</li>
+</ul>
+<p>It's crucial to understand that there's a degree of overlap among these three types of intelligence. That's why we represent the intelligence in a Venn diagram. Tactical intelligence contributes to forming an operational picture and a strategic overview. The converse is also true.</p>
+<hr>
+<h2 id="section-4-h2-4" class="anchored">How To Go Through A Tactical Threat Intelligence Report</h2>
+<p>Interpreting threat intelligence reports loaded with tactical intelligence and Indicators of Compromise (IOCs) is a task that requires a structured methodology to optimize our responsiveness as SOC analysts or threat hunters. Let's delve into a procedural, in-depth process using a theoretical scenario involving a threat intelligence report on an elaborate Emotet malware campaign:</p>
+<ul>
+<li>
+<p><code>Comprehending the Report's Scope and Narrative</code>: The initial phase of interpreting the report involves comprehending its broader context. Suppose our report elucidates an ongoing Emotet campaign directed towards businesses in our sector. The report may offer macro-level insights about the attackers' objectives and the types of entities in their crosshairs. By grasping the narrative, we can assess the pertinence of the threat to our own business.</p>
+</li>
+<li>
+<p><code>Spotting and Classifying the IOCs</code>: Tactical intelligence typically encompasses a list of IOCs tied to the threat. In the context of our Emotet scenario, these might include IP addresses linked to command-and-control (C2) servers, file hashes of the Emotet payloads, email addresses or subject lines leveraged in phishing campaigns, URLs of deceptive websites, or distinct Registry alterations by the malware. We should partition these IOCs into categories for more comprehensible understanding and actionable results: Network-based IOCs (IPs, domains), Host-based IOCs (file hashes, registry keys), and Email-based IOCs (email addresses, subject lines). Furthermore, IOCs could also contain Mutex names generated by the malware, SSL certificate hashes, specific API calls enacted by the malware, or even patterns in network traffic (such as specific User-Agents, HTTP headers, or DNS request patterns). Moreover, IOCs can be augmented with supplementary data. For instance, IP addresses can be supplemented with geolocation data, WHOIS information, or associated domains.</p>
+</li>
+<li>
+<p><code>Comprehending the Attack's Lifecycle</code>: The report will likely depict the Tactics, Techniques, and Procedures (TTPs) deployed by the attackers, correspondingly mapped to the MITRE ATT&amp;CK framework. For the Emotet campaign, it might commence with a spear-phishing email (Initial Access), proceed to execute the payload (Execution), establish persistence (Persistence), execute defense evasion tactics (Defense Evasion), and ultimately exfiltrate data or deploy secondary payloads (Command and Control). Comprehending this lifecycle aids us in forecasting the attacker's moves and formulating an effective response.</p>
+</li>
+<li>
+<p><code>Analysis and Validation of IOCs</code>: Not all IOCs hold the same utility or accuracy. We need to authenticate them, typically by cross-referencing with additional threat intelligence sources or databases such as VirusTotal or AlienVault's OTX. We also need to contemplate the age of IOCs. Older ones may not be as pertinent if the attacker has modified their infrastructure or tactics. Moreover, contextualizing IOCs is critical for their correct interpretation. For example, an IP address employed as a C2 server may also host legitimate websites due to IP sharing in cloud environments. Analysts should also consider the source's reliability and whether the IOC has been whitelisted in the past. Ultimately, understanding the false positive rate is crucial to avoid alert fatigue.</p>
+</li>
+<li>
+<p><code>Incorporating the IOCs into our Security Infrastructure</code>: Once authenticated, we can integrate these IOCs into our security solutions. This might involve updating firewall rules with malicious IP addresses or domains, incorporating file hashes into our endpoint detection and response (EDR) solution, or creating new IDS/IPS signatures. For email-based IOCs, we can update our email security gateway or anti-spam solution. When implementing IOCs, we should consider the potential impact on business operations. For example, blocking an IP address might affect a business-critical service. In such cases, alerting rather than blocking might be more appropriate. Additionally, all changes should be documented and approved following change management procedures to maintain system integrity and avoid unintentional disruptions.</p>
+</li>
+<li>
+<p><code>Proactive Threat Hunting</code>: Equipped with insights from the report, we can proactively hunt for signs of the Emotet threat in our environment. This might involve searching logs for network connections to the C2 servers, scanning endpoints for the identified file hashes, or checking email logs for the phishing email indicators. Threat hunting shouldn't be limited to searching for IOCs. We should also look for broader signs of TTPs described in the report. For instance, Emotet often employs PowerShell for execution and evasion. Therefore, we might hunt for suspicious PowerShell activity, even if it doesn't directly match an IOC. This approach aids in detecting variants of the threat not covered by the specific IOCs in the report.</p>
+</li>
+<li>
+<p><code>Continuous Monitoring and Learning</code>: After implementing the IOCs, we must continually monitor our environment for any hits. Any detection should trigger a predefined incident response process. Furthermore, we should utilize the information gleaned from the report to enhance our security posture. This could involve user education around the phishing tactics employed by the Emotet group or improving our detection rules to catch the specific evasion techniques employed by this malware. While we should unquestionably learn from each report, we should also contribute back to the threat intelligence community. If we discover new IOCs or TTPs, these should be shared with threat intelligence platforms and ISACs/ISAOs (Information Sharing and Analysis Centers/Organizations) to aid other organizations in defending against the threat.</p>
+</li>
+</ul>
+<p>This meticulous, step-by-step process, while tailored to our Emotet example, can be applied to any threat intelligence report containing tactical intelligence and IOCs. The secret is to be systematic, comprehensive, and proactive in our approach to maximize the value we derive from these reports.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Hunting For Stuxbot<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-5-h2-1" class="anchored">Threat Intelligence Report: Stuxbot</h2>
+<p>The present Threat Intelligence report underlines the immediate menace posed by the organized cybercrime collective known as "Stuxbot". The group initiated its phishing campaigns earlier this year and operates with a broad scope, seizing upon opportunities as they arise, without any specific targeting strategy – their motto seems to be anyone, anytime. The primary motivation behind their actions appears to be espionage, as there have been no indications of them exfiltrating sensitive blueprints, proprietary business information, or seeking financial gain through methods such as ransomware or blackmail.</p>
+<ul>
+<li>Platforms in the Crosshairs: <code>Microsoft Windows</code></li>
+<li>Threatened Entities: <code>Windows Users</code></li>
+<li>Potential Impact: <code>Complete takeover of the victim's computer / Domain escalation</code></li>
+<li>Risk Level: <code>Critical</code></li>
+</ul>
+<p>The group primarily leverages opportunistic-phishing for initial access, exploiting data from social media, past breaches (e.g., databases of email addresses), and corporate websites. There is scant evidence suggesting spear-phishing against specific individuals.</p>
+<p>The document compiles all known Tactics Techniques and Procedures (TTPs) and Indicators of Compromise (IOCs) linked to the group, which are currently under continuous refinement. This preliminary sketch is confidential and meant exclusively for our partners, who are strongly advised to conduct scans of their infrastructures to spot potential successful breaches at the earliest possible stage.</p>
+<p>In summary, the attack sequence for the initially compromised device can be laid out as follows:</p>
+<p><img class="md-image" src="../../assets/media/4a/4a74d65d90dc2169.webp" alt="Phishing email leads to OneNote file, then Batch file, PowerShell script in memory, and RAT executable for persistence." width="1104" height="216" loading="lazy" decoding="async" data-full="../../assets/media/4a/4a74d65d90dc2169.webp" data-caption="Phishing email leads to OneNote file, then Batch file, PowerShell script in memory, and RAT executable for persistence."></p>
+<p><strong><code>Initial Breach</code></strong></p>
+<p>The phishing email is relatively rudimentary, with the malware posing as an invoice file. Here's an example of an actual phishing email that includes a link leading to a OneNote file:</p>
+<p><img class="md-image" src="../../assets/media/f3/f3798034b737795d.webp" alt="Email titled 'Invoice #76' from Megazone Ltd. requesting payment for an outstanding invoice, with a link to view the invoice." width="1161" height="513" loading="lazy" decoding="async" data-full="../../assets/media/f3/f3798034b737795d.webp" data-caption="Email titled 'Invoice #76' from Megazone Ltd. requesting payment for an outstanding invoice, with a link to view the invoice."></p>
+<p>Our forensic investigation into these attacks revealed that the link directs to a OneNote file, which has consistently been hosted on a file hosting service (e.g., Mega.io or similar platforms).</p>
+<p>This OneNote file masquerades as an invoice featuring a 'HIDDEN' button that triggers an embedded batch file. This batch file, in turn, fetches PowerShell scripts, representing stage 0 of the malicious payload.</p>
+<p><strong><code>RAT Characteristics</code></strong></p>
+<p>The RAT deployed in these attacks is modular, implying that it can be augmented with an infinite range of capabilities. While only a few features are accessible once the RAT is staged, we have noted the use of tools that capture screen dumps, execute <a href="https://attack.mitre.org/software/S0002/" target="_blank" rel="noopener noreferrer">Mimikatz</a>, provide an interactive <code>CMD shell</code> on compromised machines, and so forth.</p>
+<p><strong><code>Persistence</code></strong></p>
+<p>All persistence mechanisms utilized to date have involved an EXE file deposited on the disk.</p>
+<p><strong><code>Lateral Movement</code></strong></p>
+<p>So far, we have identified two distinct methods for lateral movement:</p>
+<ul>
+<li>Leveraging the original, Microsoft-signed PsExec</li>
+<li>Using WinRM</li>
+</ul>
+<p><strong><code>Indicators of Compromise (IOCs)</code></strong></p>
+<p>The following provides a comprehensive inventory of all identified IOCs to this point.</p>
+<p><strong>OneNote File</strong>:</p>
+<ul>
+<li><a href="https://transfer.sh/get/kNxU7/invoice.one" target="_blank" rel="noopener noreferrer">https://transfer.sh/get/kNxU7/invoice.one</a></li>
+<li><a href="https://mega.io/dl9o1Dz/invoice.one" target="_blank" rel="noopener noreferrer">https://mega.io/dl9o1Dz/invoice.one</a></li>
+</ul>
+<p><strong>Staging Entity (PowerShell Script)</strong>:</p>
+<ul>
+<li><a href="https://pastebin.com/raw/AvHtdKb2" target="_blank" rel="noopener noreferrer">https://pastebin.com/raw/AvHtdKb2</a></li>
+<li><a href="https://pastebin.com/raw/gj58DKz" target="_blank" rel="noopener noreferrer">https://pastebin.com/raw/gj58DKz</a></li>
+</ul>
+<p><strong>Command and Control (C&amp;C) Nodes</strong>:</p>
+<ul>
+<li>91.90.213.14:443</li>
+<li>103.248.70.64:443</li>
+<li>141.98.6.59:443</li>
+</ul>
+<p><strong>Cryptographic Hashes of Involved Files (SHA256)</strong>:</p>
+<ul>
+<li>226A723FFB4A91D9950A8B266167C5B354AB0DB1DC225578494917FE53867EF2</li>
+<li>C346077DAD0342592DB753FE2AB36D2F9F1C76E55CF8556FE5CDA92897E99C7E</li>
+<li>018D37CBD3878258C29DB3BC3F2988B6AE688843801B9ABC28E6151141AB66D4</li>
+</ul>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Hunting For Stuxbot With The Elastic Stack</h2>
+<p>Navigate to the bottom of this section and click on <code>Click here to spawn the target system!</code></p>
+<p>Now, navigate to <code>http://[Target IP]:5601</code>, click on the side navigation toggle, and click on "Discover". Then, click on the calendar icon, specify "last 15 years", and click on "Apply".</p>
+<p>Please also specify a <code>Europe/Copenhagen</code> timezone, through the following link <code>http://[Target IP]:5601/app/management/kibana/settings</code>.</p>
+<p><img class="md-image" src="../../assets/media/af/af44c429e2d23286.webp" alt="Elastic Stack Management settings: CSV separator, date format, timezone set to Europe/Copenhagen." width="1425" height="1157" loading="lazy" decoding="async" data-full="../../assets/media/af/af44c429e2d23286.webp" data-caption="Elastic Stack Management settings: CSV separator, date format, timezone set to Europe/Copenhagen."></p>
+<hr>
+<p><code>The Available Data</code></p>
+<p>The cybersecurity strategy implemented is predicated on the utilization of the Elastic stack as a SIEM solution. Through the "Discover" functionality we can see logs from multiple sources. These sources include:</p>
+<ul>
+<li><code>Windows audit logs</code> (categorized under the index pattern windows*)</li>
+<li><code>System Monitor (Sysmon) logs</code> (also falling under the index pattern windows*, more about Sysmon <a href="https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon" target="_blank" rel="noopener noreferrer">here</a>)</li>
+<li><code>PowerShell logs</code> (indexed under windows* as well, more about PowerShell logs <a href="https://www.splunk.com/en_us/blog/security/hunting-for-malicious-powershell-using-script-block-logging.html" target="_blank" rel="noopener noreferrer">here</a>)</li>
+<li><code>Zeek logs</code>, <a href="https://www.elastic.co/guide/en/beats/filebeat/current/exported-fields-zeek.html" target="_blank" rel="noopener noreferrer">a network security monitoring tool</a> (classified under the index pattern zeek*)</li>
+</ul>
+<p>Our available threat intelligence stems from March 2023, hence it's imperative that our Kibana setup scans logs dating back at least to this time frame. Our "windows" index contains around 118,975 logs, while the "zeek" index houses approximately 332,261 logs.</p>
+<p><code>The Environment</code></p>
+<p>Our organization is relatively small, with about 200 employees primarily engaged in online marketing activities, thus our IT resource requirement is minimal. Office applications are the primary software in use, with Gmail serving as our standard email provider, accessed through a web browser. Microsoft Edge is the default browser on our company laptops. Remote technical support is provided through TeamViewer, and all our company devices are managed via Active Directory Group Policy Objects (GPOs). We're considering a transition to Microsoft Intune for endpoint management as part of an upcoming upgrade from Windows 10 to Windows 11.</p>
+<p><code>The Task</code></p>
+<p>Our task centers around a threat intelligence report concerning a malicious software known as "Stuxbot". We're expected to use the provided Indicators of Compromise (IOCs) to investigate whether there are any signs of compromise in our organization.</p>
+<p><code>The Hunt</code></p>
+<div class="card bg-light">
+    <div class="card-body">
+				 <p class="mb-0">The sequence of hunting activities is premised on the hypothesis of a successful phishing email delivering a malicious OneNote file. If our hypothesis had been the successful execution of a binary with a hash matching one from the threat intelligence report, we would have undertaken a different sequence of activities.</p>
+    </div>
+</div>
+<p>The report indicates that initial compromises all took place via "invoice.one" files. Despite this, we must continue to conduct searches on other IOCs as the threat actors may have introduced different delivery techniques between the time the report was created and the present. Back to the "invoice.one" files, a comprehensive search can be initiated based on <a href="https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/event.aspx?eventid=90015" target="_blank" rel="noopener noreferrer">Sysmon Event ID 15</a> (FileCreateStreamHash), which represents a browser file download event. We're assuming that a potentially malicious OneNote file was downloaded from Gmail, our organization's email provider.</p>
+<p>Our search query should be the following.</p>
+<p><strong>Related fields</strong>: <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-winlog.html" target="_blank" rel="noopener noreferrer">winlog.event_id</a> or <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-ecs.html" target="_blank" rel="noopener noreferrer">event.code</a> and <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-ecs.html" target="_blank" rel="noopener noreferrer">file.name</a></p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">event.code:15 AND file.name:*invoice.one
+</code></pre></div><p><img class="md-image" src="../../assets/media/2d/2d1fd8bb45f88941.webp" alt="Search results for event.code:15 and file.name:invoice.one, showing 3 hits with timestamps and document details." width="1170" height="700" loading="lazy" decoding="async" data-full="../../assets/media/2d/2d1fd8bb45f88941.webp" data-caption="Search results for event.code:15 and file.name:invoice.one, showing 3 hits with timestamps and document details."></p>
+<p>While this development could imply serious implications, it's not yet confirmed if this file is the same one mentioned in the report. Further, signs of execution have not been probed. If we extend the event log to display its complete content, it'll reveal that MSEdge was the application (as indicated by <code>process.name</code> or <code>process.executable</code>) used to download the file, which was stored in the Downloads folder of an employee named Bob.</p>
+<p>The timestamp to note is: <code>March 26, 2023 @ 22:05:47</code></p>
+<p>We can corroborate this information by examining <a href="https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/event.aspx?eventid=90011" target="_blank" rel="noopener noreferrer">Sysmon Event ID 11</a> (File create) and the "invoice.one" file name. This method is especially effective when browsers aren't involved in the file download process. The query is similar to the previous one, but the asterisk is at the end as the file name includes only the filename with an additional Zone Identifier, likely indicating that the file originated from the internet.</p>
+<p><strong>Related fields</strong>: <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-winlog.html" target="_blank" rel="noopener noreferrer">winlog.event_id</a> or <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-ecs.html" target="_blank" rel="noopener noreferrer">event.code</a> and <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-ecs.html" target="_blank" rel="noopener noreferrer">file.name</a></p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">event.code:11 AND file.name:invoice.one*
+</code></pre></div><p><img class="md-image" src="../../assets/media/20/20917922bad98a85.webp" alt="Log entry showing a file creation event on March 26, 2023, with event code 11. The file name is 'invoice.one:Zone.Identifier'. The agent hostname is WS001, using Winlogbeat version 8.6.0." width="1179" height="251" loading="lazy" decoding="async" data-full="../../assets/media/20/20917922bad98a85.webp" data-caption="Log entry showing a file creation event on March 26, 2023, with event code 11. The file name is 'invoice.one:Zone.Identifier'. The agent hostname is WS001, using Winlogbeat version 8.6.0."></p>
+<p>It's relatively easy to deduce that the machine which reported the "invoice.one" file has the hostname WS001 (check the <code>host.hostname</code> or <code>host.name</code> fields of the Sysmon Event ID 11 event we were just looking at) and an IP address of 192.168.28.130, which can be confirmed by checking any network connection event (Sysmon Event ID 3) from this machine (execute the following query <code>event.code:3 AND host.hostname:WS001</code> and check the <code>source.ip</code> field).</p>
+<p>If we inspect network connections leveraging <a href="https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/event.aspx?eventid=90003" target="_blank" rel="noopener noreferrer">Sysmon Event ID 3</a> (Network connection) around the time this file was downloaded, we'll find that Sysmon has no entries. This is a common configuration to avoid capturing network connections created by browsers, which could lead to an overwhelming volume of logs, particularly those related to our email provider.</p>
+<p>This is where Zeek logs prove invaluable. We should filter and examine the DNS queries that Zeek has captured from WS001 during the interval from <code>22:05:00</code> to <code>22:05:48</code>, when the file was downloaded.</p>
+<p>Our <code>Zeek query</code> will search for a source IP matching 192.168.28.130, and since we're querying about DNS queries, we'll only pick logs that have something in the <code>dns.question.name</code> field. Note that this will return a lot of common noise, like google.com, etc., so it's necessary to filter that out. Here's the query and some filters.</p>
+<p><strong>Related fields</strong>: <a href="https://www.elastic.co/guide/en/ecs/current/ecs-source.html" target="_blank" rel="noopener noreferrer">source.ip</a> and <a href="https://www.elastic.co/guide/en/ecs/current/ecs-dns.html" target="_blank" rel="noopener noreferrer">dns.question.name</a></p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">source.ip:192.168.28.130 AND dns.question.name:*
+</code></pre></div><p><img class="md-image" src="../../assets/media/66/662bf69d1a3e6469.webp" alt="Search query filtering DNS questions from source IP 192.168.28.130 on March 26, 2023, excluding specific domains like google.com and google-analytics.com." width="1172" height="163" loading="lazy" decoding="async" data-full="../../assets/media/66/662bf69d1a3e6469.webp" data-caption="Search query filtering DNS questions from source IP 192.168.28.130 on March 26, 2023, excluding specific domains like google.com and google-analytics.com."></p>
+<div class="card bg-light">
+    <div class="card-body">
+				 <p class="mb-0">We can easily identify major sources of noise by looking at the most common values that Kibana has detected (click on a field as follows), and then apply a filter on the known noisy ones.</p>
+    </div>
+</div>
+<p><img class="md-image" src="../../assets/media/d7/d74db7b896f873a1.webp" alt="Elastic search interface showing 332,261 hits for 'dns.question.name' over the last 15 years. Top 5 DNS values include signaler-pa.clients6.google.com at 12%, ssl.gstatic.com at 9%, and play.google.com at 6%." width="1425" height="1184" loading="lazy" decoding="async" data-full="../../assets/media/d7/d74db7b896f873a1.webp" data-caption="Elastic search interface showing 332,261 hits for 'dns.question.name' over the last 15 years. Top 5 DNS values include signaler-pa.clients6.google.com at 12%, ssl.gstatic.com at 9%, and play.google.com at 6%."></p>
+<p>As part of our search process, since we're interested in DNS names, we'd like to display only the <code>dns.question.name</code> field in the result table. Please note the specified time <code>March 26th 2023 @ 22:05:00</code> to <code>March 26th 2023 @ 22:05:48</code>.</p>
+<p><img class="md-image" src="../../assets/media/60/6025f32b496b099c.webp" alt="Elastic search showing 232 DNS query hits from source IP 192.168.28.130 on March 26, 2023, excluding domains like google.com and google-analytics.com. Graph displays query frequency over time." width="1426" height="891" loading="lazy" decoding="async" data-full="../../assets/media/60/6025f32b496b099c.webp" data-caption="Elastic search showing 232 DNS query hits from source IP 192.168.28.130 on March 26, 2023, excluding domains like google.com and google-analytics.com. Graph displays query frequency over time.">
+<img class="md-image" src="../../assets/media/9d/9df195d7ba8f3f6f.webp" alt="Table showing 232 DNS query hits on March 26, 2023, with domains like ad-delivery.net, crt.usertrust.com, and track.venatusmedia.com." width="734" height="439" loading="lazy" decoding="async" data-full="../../assets/media/9d/9df195d7ba8f3f6f.webp" data-caption="Table showing 232 DNS query hits on March 26, 2023, with domains like ad-delivery.net, crt.usertrust.com, and track.venatusmedia.com."></p>
+<p>Scrolling down the table of entries, we observe the following activities.</p>
+<p><img class="md-image" src="../../assets/media/dd/dd82038fc5ba0038.webp" alt="Table of 232 DNS hits on March 26, 2023, showing Defender SmartScreen scanning nav-edge.smartscreen.microsoft.com, file hosting at file.io, and email access at mail.google.com." width="1116" height="938" loading="lazy" decoding="async" data-full="../../assets/media/dd/dd82038fc5ba0038.webp" data-caption="Table of 232 DNS hits on March 26, 2023, showing Defender SmartScreen scanning nav-edge.smartscreen.microsoft.com, file hosting at file.io, and email access at mail.google.com."></p>
+<p>From this data, we infer that the user accessed Google Mail, followed by interaction with "file.io", a known hosting provider. Subsequently, Microsoft Defender SmartScreen initiated a file scan, typically triggered when a file is downloaded via Microsoft Edge. Expanding the log entry for file.io reveals the returned IP addresses (<code>dns.answers.data</code> or <code>dns.resolved_ip</code> or <code>zeek.dns.answers</code> fields) as follows.</p>
+<p><code>34.197.10.85</code>, <code>3.213.216.16</code></p>
+<p>Now, if we run a search for any connections to these IP addresses during the same timeframe as the DNS query, it leads to the following findings.</p>
+<p><img class="md-image" src="../../assets/media/80/804a242c6fa973cb.webp" alt="Table showing 8 network traffic hits on March 26, 2023, with source IP 192.168.28.130 connecting to destination IP 34.197.10.85 on port 443." width="1163" height="511" loading="lazy" decoding="async" data-full="../../assets/media/80/804a242c6fa973cb.webp" data-caption="Table showing 8 network traffic hits on March 26, 2023, with source IP 192.168.28.130 connecting to destination IP 34.197.10.85 on port 443."></p>
+<p>This information corroborates that a user, Bob, successfully downloaded the file "invoice.one" from the hosting provider "file.io".</p>
+<p>At this juncture, we have two choices: we can either cross-reference the data with the Threat Intel report to identify overlapping information within our environment, or we can conduct an Incident Response (IR)-like investigation to trace the sequence of events post the OneNote file download. We choose to proceed with the latter approach, tracking the subsequent activities.</p>
+<p>Hypothetically, if "invoice.one" was accessed, it would be opened with the OneNote application. So, the following query will flag the event, if it transpired. <strong>Note</strong>: The time frame we specified previously should be removed, setting it to, say, 15 years again. The <code>dns.question.name</code> column should also be removed.</p>
+<p><img class="md-image" src="../../assets/media/f3/f30babbe9ae13221.webp" alt="Elastic search showing 1 hit for event code 1 with command line containing 'invoice.c' over the last 15 years. No DNS question name is listed." width="1423" height="673" loading="lazy" decoding="async" data-full="../../assets/media/f3/f30babbe9ae13221.webp" data-caption="Elastic search showing 1 hit for event code 1 with command line containing 'invoice.c' over the last 15 years. No DNS question name is listed."></p>
+<p><strong>Related fields</strong>: <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-winlog.html" target="_blank" rel="noopener noreferrer">winlog.event_id</a> or <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-ecs.html" target="_blank" rel="noopener noreferrer">event.code</a> and <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-ecs.html" target="_blank" rel="noopener noreferrer">process.command_line</a></p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">event.code:1 AND process.command_line:*invoice.one*
+</code></pre></div><p><img class="md-image" src="../../assets/media/94/944f5af937f28600.webp" alt="Elastic search showing 1 hit for event code 1 with command line 'invoice.one' over the last 15 years. Event details include timestamp March 26, 2023, at 22:05:53.601, hostname WS001, and process creation action." width="1172" height="314" loading="lazy" decoding="async" data-full="../../assets/media/94/944f5af937f28600.webp" data-caption="Elastic search showing 1 hit for event code 1 with command line 'invoice.one' over the last 15 years. Event details include timestamp March 26, 2023, at 22:05:53.601, hostname WS001, and process creation action."></p>
+<p>Indeed, we find that the OneNote file was accessed shortly after its download, with a delay of roughly 6 seconds. Now, with OneNote.exe in operation and the file open, we can speculate that it either contains a malicious link or a malevolent file attachment. In either case, OneNote.exe will initiate either a browser or a malicious file. Therefore, we should scrutinize any new processes where OneNote.exe is the parent process. The corresponding query is the following. <a href="https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/event.aspx?eventid=90001" target="_blank" rel="noopener noreferrer">Sysmon Event ID 1</a> (Process creation) is utilized.</p>
+<p><strong>Related fields</strong>: <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-winlog.html" target="_blank" rel="noopener noreferrer">winlog.event_id</a> or <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-ecs.html" target="_blank" rel="noopener noreferrer">event.code</a> and <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-ecs.html" target="_blank" rel="noopener noreferrer">process.parent.name</a></p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">event.code:1 AND process.parent.name:"ONENOTE.EXE"
+</code></pre></div><p><img class="md-image" src="../../assets/media/6c/6c14706aea558671.webp" alt="Table showing 3 process creation hits for ONENOTE.EXE on March 26, 2023, with event code 1. Hostname is WS001, using Winlogbeat version 8.6.0." width="1167" height="657" loading="lazy" decoding="async" data-full="../../assets/media/6c/6c14706aea558671.webp" data-caption="Table showing 3 process creation hits for ONENOTE.EXE on March 26, 2023, with event code 1. Hostname is WS001, using Winlogbeat version 8.6.0."></p>
+<p>The results of this query present three hits. However, one of these (the bottom one) falls outside the relevant time frame and can be dismissed. Evaluating the other two results:</p>
+<ul>
+<li>The middle entry documents (when expanded) a new process, OneNoteM.exe, which is a component of OneNote and assists in launching files.</li>
+<li>The top entry reveals "cmd.exe" in operation, executing a file named "invoice.bat". Here is the view upon expanding the log.</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/3f/3f79435fd100cd5e.webp" alt="Process details showing cmd.exe executing a batch file from OneNote export. Parent process is ONENOTE.EXE with command line referencing invoice.one." width="1146" height="737" loading="lazy" decoding="async" data-full="../../assets/media/3f/3f79435fd100cd5e.webp" data-caption="Process details showing cmd.exe executing a batch file from OneNote export. Parent process is ONENOTE.EXE with command line referencing invoice.one."></p>
+<p>Now we can establish a connection between "OneNote.exe", the suspicious "invoice.one", and the execution of "cmd.exe" that initiates "invoice.bat" from a temporary location (highly likely due to its attachment inside the OneNote file). The question now is, has this batch script instigated anything else? Let's search if a parent process with a command line argument pointing to the batch file has spawned any child processes with the following query.</p>
+<p><strong>Related fields</strong>: <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-winlog.html" target="_blank" rel="noopener noreferrer">winlog.event_id</a> or <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-ecs.html" target="_blank" rel="noopener noreferrer">event.code</a> and <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-ecs.html" target="_blank" rel="noopener noreferrer">process.parent.command_line</a></p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">event.code:1 AND process.parent.command_line:*invoice.bat*
+</code></pre></div><p><img class="md-image" src="../../assets/media/cc/cc79b756d4032467.webp" alt="Search query showing 1 hit for event code 1 with PowerShell execution. Process name is powershell.exe with arguments to execute a script from Pastebin." width="1171" height="342" loading="lazy" decoding="async" data-full="../../assets/media/cc/cc79b756d4032467.webp" data-caption="Search query showing 1 hit for event code 1 with PowerShell execution. Process name is powershell.exe with arguments to execute a script from Pastebin."></p>
+<p>This query returns a single result: the initiation of PowerShell, and the arguments passed to it appear conspicuously suspicious (note that we have added <code>process.name</code>, <code>process.args</code>, and <code>process.pid</code> as columns)! A command to download and execute content from Pastebin, an open text hosting provider! We can try to access and see if the content, which the script attempted to download, is still available (by default, it won't expire!).</p>
+<p><img class="md-image" src="../../assets/media/e5/e5db52a8c4b0bcef.webp" alt="Search result showing 1 hit for event code 1 with PowerShell execution. Process name is powershell.exe with arguments to download from Pastebin. Process ID is 9944." width="1600" height="586" loading="lazy" decoding="async" data-full="../../assets/media/e5/e5db52a8c4b0bcef.webp" data-caption="Search result showing 1 hit for event code 1 with PowerShell execution. Process name is powershell.exe with arguments to download from Pastebin. Process ID is 9944."></p>
+<p>Indeed, it is! This is referred to in the Threat Intelligence report, stating that a PowerShell Script from Pastebin was downloaded.</p>
+<p>To figure out what PowerShell did, we can filter based on the process ID and name to get an overview of activities. Note that we have added the <code>event.code</code> field as a column.</p>
+<p><strong>Related fields</strong>: <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-ecs.html" target="_blank" rel="noopener noreferrer">process.pid</a> and <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-ecs.html" target="_blank" rel="noopener noreferrer">process.name</a></p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">process.pid:"9944" and process.name:"powershell.exe"
+</code></pre></div><p><img class="md-image" src="../../assets/media/0f/0f0df49cb2aa64be.webp" alt="Search results showing 17 hits for process ID 9944 with PowerShell.exe. Event codes vary, including 1, 3, 11, and 4648. The first entry includes PowerShell arguments to download from Pastebin." width="1164" height="811" loading="lazy" decoding="async" data-full="../../assets/media/0f/0f0df49cb2aa64be.webp" data-caption="Search results showing 17 hits for process ID 9944 with PowerShell.exe. Event codes vary, including 1, 3, 11, and 4648. The first entry includes PowerShell arguments to download from Pastebin."></p>
+<p>Immediately, we can observe intriguing output indicating file creation, attempted network connections, and some DNS resolutions leverarging <a href="https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/event.aspx?eventid=90022" target="_blank" rel="noopener noreferrer">Sysmon Event ID 22</a> (DNSEvent). By adding some additional informative fields (<code>file.path</code>, <code>dns.question.name</code>, and <code>destination.ip</code> ) as columns to that view, we can expand it.</p>
+<p><img class="md-image" src="../../assets/media/2a/2a108da18e9bc768.webp" alt="Table showing 17 PowerShell.exe events on March 26, 2023. Includes password spraying script, EXE file drop, NGROK DNS, and Pastebin connections." width="1159" height="763" loading="lazy" decoding="async" data-full="../../assets/media/2a/2a108da18e9bc768.webp" data-caption="Table showing 17 PowerShell.exe events on March 26, 2023. Includes password spraying script, EXE file drop, NGROK DNS, and Pastebin connections."></p>
+<p>Now, this presents us with rich data on the activities. Ngrok was likely employed as C2 (to mask malicious traffic to a known domain). If we examine the connections above the DNS resolution for Ngrok, it points to the destination IP Address 443, implying that the traffic was encrypted.</p>
+<p>The dropped EXE is likely intended for persistence. Its distinctive name should facilitate determining whether it was ever executed. It's important to note the timestamps – there is some time lapse between different activities, suggesting it's less likely to have been scripted but perhaps an actual human interaction took place (unless random sleep occurred between the executed actions). The final actions that this process points to are a DNS query for DC1 and connections to it.</p>
+<p>Let's review Zeek data for information on the destination IP address <code>18.158.249.75</code> that we just discovered. Note that the <code>source.ip</code>, <code>destination.ip</code>, and <code>destination.port</code> fields were added as columns.</p>
+<p><img class="md-image" src="../../assets/media/71/71b32c2af06ce30b.webp" alt="Table showing 24 network connections over the last 2 years. Source IP 192.168.28.130 frequently connects to destination IP 18.158.249.75 on port 443." width="1174" height="761" loading="lazy" decoding="async" data-full="../../assets/media/71/71b32c2af06ce30b.webp" data-caption="Table showing 24 network connections over the last 2 years. Source IP 192.168.28.130 frequently connects to destination IP 18.158.249.75 on port 443."></p>
+<p>Intriguingly, the activity seems to have extended into the subsequent day. The reason for the termination of the activity is unclear... Was there a change in C2 IP? Or did the attack simply halt? Upon inspecting DNS queries for "ngrok.io", we find that the returned IP (<code>dns.answers.data</code>) has indeed altered. Note that the <code>dns.answers.data</code> field was added as a column.</p>
+<p><img class="md-image" src="../../assets/media/5c/5c9f59b3bd766f4d.webp" alt="Table showing 49 DNS query hits over the last 2 years. Source IP 192.168.28.132 frequently queries destination IP 192.168.28.200 on port 53, with some DNS answers including IPs like 3.125.102.39." width="1172" height="633" loading="lazy" decoding="async" data-full="../../assets/media/5c/5c9f59b3bd766f4d.webp" data-caption="Table showing 49 DNS query hits over the last 2 years. Source IP 192.168.28.132 frequently queries destination IP 192.168.28.200 on port 53, with some DNS answers including IPs like 3.125.102.39."></p>
+<p>The newly discovered IP also indicates that connections continued consistently over the following days.</p>
+<p><img class="md-image" src="../../assets/media/b2/b2ef5135c4eaab01.webp" alt="Table showing 29 network connections. Source IPs 192.168.28.132 and 192.168.28.130 connect to destination IP 3.125.102.39 on port 443, with some connections to 192.168.28.2 on port 53." width="1168" height="1202" loading="lazy" decoding="async" data-full="../../assets/media/b2/b2ef5135c4eaab01.webp" data-caption="Table showing 29 network connections. Source IPs 192.168.28.132 and 192.168.28.130 connect to destination IP 3.125.102.39 on port 443, with some connections to 192.168.28.2 on port 53."></p>
+<p>Thus, it's apparent that there is sustained network activity, and we can deduce that the C2 has been accessed continually. Now, as for the earlier uploaded executable file "default.exe" – did that ever execute? By probing the Sysmon logs for a process with that name, we can ascertain this. Note that the <code>process.name</code>, <code>process.args</code>, <code>event.code</code>, <code>file.path</code>, <code>destination.ip</code>, and <code>dns.question.name</code> fields were added as columns.</p>
+<p><strong>Related field</strong>: <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-ecs.html" target="_blank" rel="noopener noreferrer">process.name</a></p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">process.name:"default.exe"
+</code></pre></div><p><img class="md-image" src="../../assets/media/c7/c7dac214ff705f5c.webp" alt="Table showing 68 hits for process 'default.exe'. Includes connections to IPs like 3.125.102.39 and 18.158.249.75. Notable file paths include C:\Users\Public\SharpHound.exe and C:\Users\bob\AppData\Local\Temp\svchost.exe." width="1164" height="824" loading="lazy" decoding="async" data-full="../../assets/media/c7/c7dac214ff705f5c.webp" data-caption="Table showing 68 hits for process 'default.exe'. Includes connections to IPs like 3.125.102.39 and 18.158.249.75. Notable file paths include C:\Users\Public\SharpHound.exe and C:\Users\bob\AppData\Local\Temp\svchost.exe."></p>
+<p>Indeed, it has been executed – we can instantly discern that the executable initiated DNS queries for Ngrok and established connections with the C2 IP addresses. It also uploaded two files "svchost.exe" and "SharpHound.exe". SharpHound is a recognized tool for diagramming Active Directory and identifying attack paths for escalation. As for svchost.exe, we're unsure – is it another malicious agent? The name implies it attempts to mimic the legitimate svchost file, which is part of the Windows Operating System.</p>
+<p>If we scroll up there's further activity from this executable, including the uploading of "payload.exe", a VBS file, and repeated uploads of "svchost.exe".</p>
+<p>At this juncture, we're left with one question: did SharpHound execute? Did the attacker acquire information about Active Directory? We can investigate this with the following query (since it was an on-disk executable file).</p>
+<p><strong>Related field</strong>: <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-ecs.html" target="_blank" rel="noopener noreferrer">process.name</a></p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">process.name:"SharpHound.exe"
+</code></pre></div><p><img class="md-image" src="../../assets/media/6b/6b7023b139260c88.webp" alt="Table showing 4 hits for SharpHound.exe on March 27, 2023. Includes arguments for collection method 'all'." width="977" height="551" loading="lazy" decoding="async" data-full="../../assets/media/6b/6b7023b139260c88.webp" data-caption="Table showing 4 hits for SharpHound.exe on March 27, 2023. Includes arguments for collection method 'all'."></p>
+<p>Indeed, the tool appears to have been executed twice, roughly 2 minutes apart from each other.</p>
+<p>It's vital to note that Sysmon has flagged "default.exe" with a file hash (<code>process.hash.sha256</code> field) that aligns with one found in the Threat Intel report. This leads us to question whether this executable has been detected on other devices within the environment. Let's conduct a broad search. Note that the <code>host.hostname</code> field was added as a column.</p>
+<p><strong>Related field</strong>: <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-ecs.html" target="_blank" rel="noopener noreferrer">process.hash.sha256</a></p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">process.hash.sha256:018d37cbd3878258c29db3bc3f2988b6ae688843801b9abc28e6151141ab66d4
+</code></pre></div><p><img class="md-image" src="../../assets/media/62/62e71fae26fb1285.webp" alt="Table showing 12 hits for process hash with default.exe and svchost.exe. File paths include C:\Users\svc-sql1\AppData\Local\Temp\svchost.exe. Hostnames are PKI and WS001." width="1600" height="814" loading="lazy" decoding="async" data-full="../../assets/media/62/62e71fae26fb1285.webp" data-caption="Table showing 12 hits for process hash with default.exe and svchost.exe. File paths include C:\Users\svc-sql1\AppData\Local\Temp\svchost.exe. Hostnames are PKI and WS001."></p>
+<p>Files with this hash value have been found on WS001 and PKI, indicating that the attacker has also breached the PKI server at a minimum. It also appears that a backdoor file has been placed under the profile of user "svc-sql1", suggesting that this user's account is likely compromised.</p>
+<p>Expanding the first instance of "default.exe" execution on PKI, we notice that the parent process was "PSEXESVC", a component of PSExec from SysInternals – a tool often used for executing commands remotely, frequently utilized for lateral movement in Active Directory breaches.</p>
+<p><img class="md-image" src="../../assets/media/0c/0cd7c012983fa56d.webp" alt="Process creation log for default.exe with UTC timestamp March 27, 2023, at 22:18:12.402. Parent process is C:\Windows\PSEXESVC.exe. SHA256 hash is 018d37cbd3878258c29db3bc3f2988b6ae688843801b9abc28e6151141ab66d4." width="1160" height="754" loading="lazy" decoding="async" data-full="../../assets/media/0c/0cd7c012983fa56d.webp" data-caption="Process creation log for default.exe with UTC timestamp March 27, 2023, at 22:18:12.402. Parent process is C:\Windows\PSEXESVC.exe. SHA256 hash is 018d37cbd3878258c29db3bc3f2988b6ae688843801b9abc28e6151141ab66d4."></p>
+<p>Further down the same log, we notice "svc-sql1" in the <code>user.name</code> field, thereby confirming the compromise of this user.</p>
+<p>How was the password of "svc-sql1" compromised? The only plausible explanation from the available data so far is potentially the earlier uploaded PowerShell script, seemingly designed for Password Bruteforcing. We know that this was uploaded on WS001, so we can check for any successful or failed password attempts from that machine, excluding those for Bob, the user of that machine (and the machine itself).</p>
+<p><strong>Related fields</strong>: <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-winlog.html" target="_blank" rel="noopener noreferrer">winlog.event_id</a> or <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-ecs.html" target="_blank" rel="noopener noreferrer">event.code</a>, <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-winlog.html" target="_blank" rel="noopener noreferrer">winlog.event_data.LogonType</a>, and <a href="https://www.elastic.co/guide/en/beats/winlogbeat/current/exported-fields-ecs.html" target="_blank" rel="noopener noreferrer">source.ip</a></p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">(event.code:4624 OR event.code:4625) AND winlog.event_data.LogonType:3 AND source.ip:192.168.28.130
+</code></pre></div><p><img class="md-image" src="../../assets/media/d6/d6ef3dd4df6de610.webp" alt="Table showing 6 logon events. Successful logons (event code 4624) for user svc-sql1 on hosts PKI and PAW. Failed logons (event code 4625) for user administrator on host DC1." width="1171" height="474" loading="lazy" decoding="async" data-full="../../assets/media/d6/d6ef3dd4df6de610.webp" data-caption="Table showing 6 logon events. Successful logons (event code 4624) for user svc-sql1 on hosts PKI and PAW. Failed logons (event code 4625) for user administrator on host DC1."></p>
+<p>The results are quite intriguing – two failed attempts for the administrator account, roughly around the time when the initial suspicious activity was detected. Subsequently, there were numerous successful logon attempts for "svc-sql1". It appears they attempted to crack the administrator's password but failed. However, two days later on the 28th, we observe successful attempts with svc-sql1.</p>
+<p>At this stage, we have amassed a significant amount of information to present and initiate a comprehensive incident response, in accordance with company policies.</p>
+<div class="card bg-light">
+    <div class="card-body">
+				 <p class="mb-0">Please allow 3-5 minutes for Kibana to become available after spawning the target of the questions below. </p>
+    </div>
+</div>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Skills Assessment<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-6-h2-1" class="anchored">Hunting For Stuxbot (Round 2)</h2>
+<p>Recently uncovered details shed light on the operational strategy of Stuxbot's newest iteration.</p>
+<ol>
+<li>The newest iterations of Stuxbot are exploiting the <code>C:\Users\Public</code> directory as a conduit for deploying supplementary utilities.</li>
+<li>The newest iterations of Stuxbot are utilizing registry run keys as a mechanism to ensure their sustained presence within the infected system.</li>
+<li>The newest iterations of Stuxbot are utilizing PowerShell Remoting for lateral movement within the network and to gain access to domain controllers.</li>
+</ol>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">The Available Data</h2>
+<p>The cybersecurity strategy implemented is predicated on the utilization of the Elastic stack as a SIEM solution. Through the "Discover" functionality we can see logs from multiple sources. These sources include:</p>
+<ul>
+<li><code>Windows audit logs</code> (categorized under the index pattern windows*)</li>
+<li><code>System Monitor (Sysmon) logs</code> (also falling under the index pattern windows*, more about Sysmon <a href="https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon" target="_blank" rel="noopener noreferrer">here</a>)</li>
+<li><code>PowerShell logs</code> (indexed under windows* as well, more about PowerShell logs <a href="https://www.splunk.com/en_us/blog/security/hunting-for-malicious-powershell-using-script-block-logging.html" target="_blank" rel="noopener noreferrer">here</a>)</li>
+<li><code>Zeek logs</code>, <a href="https://www.elastic.co/guide/en/beats/filebeat/current/exported-fields-zeek.html" target="_blank" rel="noopener noreferrer">a network security monitoring tool</a> (classified under the index pattern zeek*)</li>
+</ul>
+<hr>
+<h2 id="section-6-h2-3" class="anchored">The Tasks</h2>
+<p>Navigate to the bottom of this section and click on <code>Click here to spawn the target system!</code></p>
+<p>Now, navigate to <code>http://[Target IP]:5601</code>, click on the side navigation toggle, and click on "Discover". Then, click on the calendar icon, specify "last 15 years", and click on "Apply".</p>
+<p><code>Hunt 1</code>: Create a KQL query to hunt for <a href="https://attack.mitre.org/techniques/T1570/" target="_blank" rel="noopener noreferrer">"Lateral Tool Transfer"</a> to <code>C:\Users\Public</code>. Enter the content of the <code>user.name</code> field in the document that is related to a transferred tool that starts with "r" as your answer.</p>
+<p><code>Hunt 2</code>: Create a KQL query to hunt for <a href="https://attack.mitre.org/techniques/T1547/001/" target="_blank" rel="noopener noreferrer">"Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder"</a>. Enter the content of the <code>registry.value</code> field in the document that is related to the first registry-based persistence action as your answer.</p>
+<p><code>Hunt 3</code>: Create a KQL query to hunt for <a href="https://www.ired.team/offensive-security/lateral-movement/t1028-winrm-for-lateral-movement" target="_blank" rel="noopener noreferrer">"PowerShell Remoting for Lateral Movement"</a>. Enter the content of the <code>winlog.user.name</code> field in the document that is related to PowerShell remoting-based lateral movement towards DC1.</p>
+<hr>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">6 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Threat Hunting Fundamentals</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">Threat Hunting Definition</a></li><li><a href="#section-1-h2-2" data-toc-link="section-1-h2-2">The Relationship Between Incident Handling &amp; Threat Hunting</a></li><li><a href="#section-1-h2-3" data-toc-link="section-1-h2-3">A Threat Hunting Team&#39;s Structure</a></li><li><a href="#section-1-h2-4" data-toc-link="section-1-h2-4">When Should We Hunt?</a></li><li><a href="#section-1-h2-5" data-toc-link="section-1-h2-5">The Relationship Between Risk Assessment &amp; Threat Hunting</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>The Threat Hunting Process</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">The Threat Hunting Process VS Emotet</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Threat Hunting Glossary</span></a></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Threat Intelligence Fundamentals</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Cyber Threat Intelligence Definition</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">The Difference Between Threat Intelligence &amp; Threat Hunting</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">Criteria Of Cyber Threat Intelligence</a></li><li><a href="#section-4-h2-4" data-toc-link="section-4-h2-4">How To Go Through A Tactical Threat Intelligence Report</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Hunting For Stuxbot</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Threat Intelligence Report: Stuxbot</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Hunting For Stuxbot With The Elastic Stack</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Skills Assessment</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Hunting For Stuxbot (Round 2)</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">The Available Data</a></li><li><a href="#section-6-h2-3" data-toc-link="section-6-h2-3">The Tasks</a></li></ol></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../introduction-to-threat-hunting/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Introduction to Threat Hunting</strong></a>
+  <a class="module-nav-link next" href="../ios-forensics/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>iOS Forensics</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Advanced Linux-Unix System Security · HTB Academy Library</title>
+<meta name="description" content="The Linux operating system provides a good amount of information about how the system works and what type of events occur. Log files store important information about the system which provides in depth information about…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Advanced Linux-Unix System Security</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Advanced Linux-Unix System Security</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>Advanced Linux-Unix System Security</h1>
+    <p class="module-summary">The Linux operating system provides a good amount of information about how the system works and what type of events occur. Log files store important information about the system which provides in depth information about…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>8 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±17 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>20 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>3.840 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="advanced-linux-unix-system-security" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/advanced-linux-unix-system-security.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Linux Log Infrastructure<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>The Linux operating system provides a good amount of information about how the system works and what type of events occur. Log files store important information about the system which provides in-depth information about it. In this training, we will learn about the Linux log engine, various log files and how you can use them.</p>
+<p>For any Linux system administrator or security professional, log files are an indispensable tool for identifying errors, monitoring system events, and detecting security issues. However, to be able to use the information provided by these files effectively requires certain knowledge and skills.</p>
+<p>This training will help you gain a deep understanding of the Linux log engine and teach you how to use these powerful tools. You will learn where the log files are located, how to read and analyze them, what information they contain and how to manage log files. We will also cover topics such as rotation of log files and the use of log analysis tools.</p>
+<hr>
+<h2 id="section-1-h2-1" class="anchored">Importance of Log Files</h2>
+<p>Linux log files give system and network administrators detailed information about what is happening on a system. Examining the log files of various services and applications is often an important step when administering a Linux system.</p>
+<p>We can collect the importance of Linux log files under the following headings:</p>
+<h4>Debugging</h4>
+<p>Log files are often the first place to look to understand why a service or application is not working properly. Log files are often helpful in finding causes and solutions to errors.</p>
+<h4>Security Auditing</h4>
+<p>Log files are used to detect suspicious or malicious activities. This may include login attempts, unauthorized file access, or system changes.</p>
+<h4>Performance Monitoring</h4>
+<p>Log files provide information about the performance of a system. For example, you can see how quickly a service responds or how long a transaction takes to complete.</p>
+<h4>System Maintenance</h4>
+<p>Log files allow you to monitor events on a system over a long period of time. This can help system administrators plan maintenance requirements, anticipate unexpected events, and intervene as needed.</p>
+<p>For these reasons, checking log files regularly and taking action when necessary is an essential part of keeping a Linux system safe and running efficiently.</p>
+<hr>
+<h2 id="section-1-h2-2" class="anchored">Locations and Functions of Log Files</h2>
+<p>Locations and functionality of log files may vary depending on distribution and configuration. The table below contains commonly used log files. If you are using a different Linux distribution or your system configuration has changed, it is important to verify the location and name of the log files.</p>
+<p><img class="md-image" src="../../assets/media/8b/8b523f3de6266874.webp" alt="" width="638" height="495" loading="lazy" decoding="async" data-full="../../assets/media/8b/8b523f3de6266874.webp" data-caption=""></p>
+<hr>
+<h2 id="section-1-h2-3" class="anchored">Reading and Understanding Log Files</h2>
+<p>Reading and understanding Linux log files is an essential skill for system administrators and security professionals. Log files help monitoring system status, analyze errors and examine security events by recording events that occur during system operation. Below are important steps for reading and understanding Linux log files:</p>
+<h4>Log File Location</h4>
+<p>We first need to determine the location of the log files that we need to read and review. In addition to the locations of the log files mentioned above the "/var/log" directory is another important location where the common log files are usually stored.</p>
+<h4>Reading Log File</h4>
+<p>You can use "less" or "tail" commands in the terminal to open a log file. For example, you can open the "syslog" file with the command "less /var/log/syslog". With the “tail -f /var/log/messages” command, you can follow the file continuously and see the newly added logs instantly.</p>
+<p><img class="md-image" src="../../assets/media/3e/3e42df2448e36b9a.webp" alt="" width="1600" height="333" loading="lazy" decoding="async" data-full="../../assets/media/3e/3e42df2448e36b9a.webp" data-caption=""></p>
+<p>The “/var/log” directory may contain many log files and directories where logs of applications are stored. We can use the "grep" command, where we can search for string expressions in the files if we are not sure where to search for data (IP address, domain, username, etc.).</p>
+<p>For example, let's search for user "vivek" in all log files:</p>
+<p><code>-r parameter:</code> It is also used to search for files in directories.</p>
+<p><img class="md-image" src="../../assets/media/b4/b4f10d54c7b516b0.webp" alt="" width="1600" height="224" loading="lazy" decoding="async" data-full="../../assets/media/b4/b4f10d54c7b516b0.webp" data-caption=""></p>
+<p>In this part of the training, we have covered the log infrastructure in Linux, the importance of log files, the locations and functions of log files, and how to read log files. We will learn about the <code>Syslog and Rsyslog</code> topic in the next part of our training.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Syslog and Rsyslog<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>“Syslog” is a standard protocol for collecting, processing and managing log messages on Linux systems. It is also a service used to collect log messages from different sources in the system (e.g. kernel, services, applications) and save them in a central location. It is used by many log files located in the “/var/log” directory and accepts log messages (debug, info, warning, error, critical, alert, emergency) at different levels. Syslog also has the ability to transmit log messages over the network to a remote syslog server.</p>
+<p>“Rsyslog” is a modern log management system with more advanced features based on the syslog service. Rsyslog has a faster and more powerful structure than previous syslog versions. It also supports previous syslog configurations to ensure compatibility. It receives, processes and manages log messages using the Syslog protocol and features. It is recommended to be used instead of syslogd and is included as the default log management service in most Linux distributions.</p>
+<p>Rsyslog also offers advanced features such as converting logs to various formats, filtering, processing and routing. This allows you to forward log messages to different files or even remote servers.</p>
+<p>Rsyslog's configuration file can usually be found as “/etc/rsyslog.conf” or “/etc/rsyslog.d/*.conf”. These files determine how rsyslog works and how log messages are routed.</p>
+<p>The rsyslog configuration file consists of the following sections:</p>
+<h4>Global Directives</h4>
+<p>This section contains commands that generally affect the rsyslog service. These commands determine the configurations that will apply system-wide. For example, general configurations such as where the logs will be saved and in what format the logs will be are specified here.</p>
+<p><img class="md-image" src="../../assets/media/14/14db2a49cd61e3ab.webp" alt="" width="1600" height="930" loading="lazy" decoding="async" data-full="../../assets/media/14/14db2a49cd61e3ab.webp" data-caption=""></p>
+<h4>Module Directives</h4>
+<p>This section contains configurations related to a specific module. For example, settings specific to imudp or imtcp modules are included in this section.</p>
+<p><img class="md-image" src="../../assets/media/8d/8d3ce138b947c43c.webp" alt="" width="1600" height="715" loading="lazy" decoding="async" data-full="../../assets/media/8d/8d3ce138b947c43c.webp" data-caption=""></p>
+<h4>Ruleset and Template Definitions</h4>
+<p>Rsyslog can process log messages according to logical groups called "rulesets". This section defines configurations for a specific ruleset. Additionally, structures called "templates" can also be defined to determine in which format the logs to be saved.</p>
+<p><img class="md-image" src="../../assets/media/c6/c6e02f02ab0ddf1e.webp" alt="" width="1326" height="1190" loading="lazy" decoding="async" data-full="../../assets/media/c6/c6e02f02ab0ddf1e.webp" data-caption=""></p>
+<h4>Log Directives</h4>
+<p>This section determines how log messages will be routed. Logs can be routed to files, remote servers, console, email addresses or other destinations. For example, "kern.* /var/log/kernel.log" will redirect the kernel logs to "/var/log/kernel.log".</p>
+<p><img class="md-image" src="../../assets/media/e5/e5c6be1de4d8b5f0.webp" alt="" width="1211" height="334" loading="lazy" decoding="async" data-full="../../assets/media/e5/e5c6be1de4d8b5f0.webp" data-caption=""></p>
+<h4>Include Directives</h4>
+<p>The Rsyslog configuration file can get quite complex. Therefore, "include" commands can be used to keep the configuration file organized and managed. "Include" commands include configurations from different files into the main configuration.</p>
+<p><img class="md-image" src="../../assets/media/d2/d23cc19c66baf990.webp" alt="" width="927" height="334" loading="lazy" decoding="async" data-full="../../assets/media/d2/d23cc19c66baf990.webp" data-caption=""></p>
+<p>Each rsyslog configuration file may be different, but the above sections are generally the sections most likely to be present in the configuration. There are also many documents and resources available with descriptions of rsyslog's configuration files, which will help you better understand the configuration.</p>
+<p>In summary, syslog and rsyslog are important services used for log management in Linux systems. Rsyslog is a more advanced version of syslogd and is a log management solution recommended and used in most Linux distributions.</p>
+<p>In this part of the training, we have covered the details about syslog and rsyslog. We will learn about the <code>Rotation and Management of Log Files</code> topic next.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Rotation and Management of Log Files<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>The rotation and management of Linux log files are one of the most important points to prevent the uncontrolled growth of logs and to ensure that the logs in the system are managed in an orderly manner. Log rotation is the process of compressing, deleting or moving log files to another location within a specified time period. This process prevents uncontrolled growth of log files, avoids problems such as running out of disk space, and makes logs easier to read and manage.</p>
+<p>One of the mostly preferred solution for rotation and management of Linux log files is the "logrotate" tool.</p>
+<p>“Logrotate” is a tool that provides automatic management of log files on Linux systems. Configuration files are located under the “/etc/logrotate.conf” and “/etc/logrotate.d/” directories. These configurations determine when log files are rotated, compressed, deleted, and moved to another location.</p>
+<p>Logrotate gives system administrators the flexibility to specify details such as how long log files will be kept and how many archive files will be preserved. Logrotate is usually run on a daily, weekly or monthly basis.</p>
+<p>The main rotation types/features are as follows:</p>
+<h4>Size-based Rotation</h4>
+<p>Rotation can be done by controlling the size of the log files. For example, when the log file reaches a certain size, a new file can be created and the old file is backed up.</p>
+<h4>Time-based Rotation</h4>
+<p>Log files can be rotated in a certain time period (daily, weekly, monthly). This keeps the log files in a clean state and allows them to use disk space more effectively.</p>
+<h4>Compressing Logs</h4>
+<p>Old log files can be compressed and stored. This helps you use disk space more efficiently and is useful for archiving purposes.</p>
+<p>Here are some of the Linux log rotate parameters:</p>
+<p><img class="md-image" src="../../assets/media/26/26af4fe828f79be3.webp" alt="" width="544" height="738" loading="lazy" decoding="async" data-full="../../assets/media/26/26af4fe828f79be3.webp" data-caption=""></p>
+<p>For example, the log rotation config file of firewalld logs is shown below:</p>
+<p><img class="md-image" src="../../assets/media/af/af24ac766aafb245.webp" alt="" width="924" height="446" loading="lazy" decoding="async" data-full="../../assets/media/af/af24ac766aafb245.webp" data-caption=""></p>
+<p>Rotation and management of log files is an important process for system administrators as it allows to clean disk space regularly, improve readability of logs and manage logs effectively. Correct log rotation policies are also critical for system security and performance.</p>
+<p>In this part of the training, We have covered the log rotation on Linux, its importance, types and features. We will learn about the <code>SElinux/Apparmor-1</code> topic in the next part of our training.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>SElinux/Apparmor-1<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>SELinux and AppArmor are two different security mechanisms used to increase the level of security in Linux-based operating systems. Both work on the basis of Mandatory Access Control (MAC) and are used to control the type of resources a process or application can access.</p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">SELinux</h2>
+<p>“SELinux” is a security module for the Linux kernel and gives systems more control to limit malicious or erroneous behavior. This is accomplished through security policies such as Access Control List (ACL), Role-Based Access Control (RBAC), and Mandatory Access Control (MAC).</p>
+<p>“SELinux” defines specific permissions and capabilities for each process running on the system, thus controlling how a process can use resources and file system. This prevents malware or erroneous applications from wreaking havoc on the system.</p>
+<p>SELinux is a project initiated by the National Security Agency (NSA) and is widely used in Red Hat-based distributions, especially Fedora, CentOS, and Red Hat.</p>
+<p>Example SELinux config file contents are as follows:</p>
+<p><img class="md-image" src="../../assets/media/6a/6a9522a5d4cd4d65.webp" alt="" width="1515" height="632" loading="lazy" decoding="async" data-full="../../assets/media/6a/6a9522a5d4cd4d65.webp" data-caption=""></p>
+<p>SELinux (Security-Enhanced Linux) can basically run in the following three modes:</p>
+<h4>Enforcing</h4>
+<p>In this mode, SELinux enforces policy rules and blocks and logs any rule violation. This is the default operating mode where SELinux actively enforces security policies.</p>
+<h4>Permissive</h4>
+<p>In this mode, SELinux only logs policy violations, but does not prevent these violations. This is typically used when system administrators set SELinux policies or perform debugging operations. This mode preserves SELinux's ability to report potential problems while avoiding the actual impact of these problems on the system.</p>
+<h4>Disabled</h4>
+<p>In this mode, SELinux is completely disabled. It is not possible for SELinux to enforce any security policy or log violations.</p>
+<p>If you want to check in which mode SELinux is running, you can use the "getenforce" command. To change the mode, you can make a permanent change by editing the "setenforce" command or the "/etc/selinux/config" file.</p>
+<p>SELinux offers flexibility with different policy types. The most common policy types used in SELinux are:</p>
+<h4>Targeted Policy</h4>
+<p>This is the most commonly used policy type. This policy runs most processes on the system as "unconfined", meaning no stringent SELinux rules apply to those processes. However, some important potentially risky services (eg HTTPD, SSHD) are marked as "confined" and special SELinux policies apply to these services.</p>
+<h4>Minimum Policy</h4>
+<p>This is a variant of the "targeted" policy and only enforces SELinux policies for certain services. This policy is only suitable for those who want to take security measures for certain services.</p>
+<h4>Multi-Level Security (MLS) Policy</h4>
+<p>This is used to limit access to sensitive information. Controls access to data using different security levels and categories. It is particularly suitable for organizations with very high security requirements such as military and government agencies.</p>
+<p>These policy types determine how SELinux is run in general. However, each policy type comes with many modules, rules, and tags within itself, so the details of SELinux configuration can be quite complex. Choosing a policy that fits the needs is important for optimizing system security and performance.</p>
+<h4>Examples;</h4>
+<p><img class="md-image" src="../../assets/media/75/7589954bca93c6f2.webp" alt="" width="688" height="446" loading="lazy" decoding="async" data-full="../../assets/media/75/7589954bca93c6f2.webp" data-caption=""></p>
+<p>In this part of the tutorial, we have covered SELinux, its modes and common policy types. We will keep learning about Selinux <code>SElinux/Apparmor-2</code> in the next part of our training.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>SElinux/Apparmor-2<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>“AppArmor” is a security module and is integrated into the Linux kernel. It controls what certain programs can do on the system. Using a permission-based system, AppArmor determines which files and directories programs can access, what capabilities they have, and which system calls they can use.</p>
+<p>AppArmor is widely used, especially in distributions such as Ubuntu and openSUSE, and is generally preferred by users as it has a simpler configuration than SELinux.</p>
+<p>Both security modules have been developed to increase the security of Linux systems. Which security module to use often depends on personal preference and the Linux distribution used. Both are powerful security tools and help protect systems from malicious or erroneous behavior.</p>
+<p>The main operating modes of AppArmor are:</p>
+<h4>Enforce Mode</h4>
+<p>In this mode, AppArmor enforces policies and prevents policy violations. It also records these violations in logs. This mode is the default operating mode where AppArmor actively enforces access control policies.</p>
+<h4>Complain Mode (or Permissive Mode)</h4>
+<p>In this mode, AppArmor logs potential violations, but does not prevent these violations. This is used when developing policy or detecting potential access issues in the system.</p>
+<h4>Disabled</h4>
+<p>AppArmor is completely disabled. Access control policies are not enforced or saved.</p>
+<p>You can use commands like “aa-status”, “aa-enforce” and “aa-complain” to control and change what mode the AppArmor profile is in. These commands are part of the AppArmor tools and are required to check if AppArmor is installed on the system.</p>
+<h4>Examples;</h4>
+<p><img class="md-image" src="../../assets/media/be/beb68205ad59cc79.webp" alt="" width="1194" height="670" loading="lazy" decoding="async" data-full="../../assets/media/be/beb68205ad59cc79.webp" data-caption=""></p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">SELinux and Apparmor Usage Examples</h2>
+<h4>Web Servers</h4>
+<p>SELinux or Apparmor forces web servers (eg Apache) to access only certain directories. This makes it difficult for a malicious attacker to compromise the system if a web application is compromised.</p>
+<h4>Database Servers</h4>
+<p>SELinux or Apparmor policies for database servers such as PostgreSQL and MySQL force these services to access only database files and necessary system resources.</p>
+<h4>File Sharing</h4>
+<p>For file sharing services like Samba or NFS, SELinux or Apparmor forces these services to access only certain folders and files.</p>
+<h4>Network Isolation</h4>
+<p>SELinux or Apparmor forces certain services to access only certain network ports and protocols. For example, a web server may be blocked from accessing its SMTP port.</p>
+<h4>User Isolation</h4>
+<p>SELinux or Apparmor forces users to access only their own files and certain system resources, ensuring that any potential harm to other users or processes running on the system is limited.</p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">SELinux and Apparmor Differences</h2>
+<p>The main differences between Apparmor and SELinux are:</p>
+<h4>Origin</h4>
+<p><code>AppArmor</code> was developed by the SUSE Linux company and was originally used for SUSE Linux Enterprise Server (SLES), but has since been used in other Linux distributions as well.</p>
+<p><code>SELinux</code> was developed by the NSA (National Security Agency) and Red Hat and later used in Red Hat Enterprise Linux (RHEL) and other Linux distributions.</p>
+<h4>Basic Working Principle:</h4>
+<p><code>AppArmor</code> is a profile-based system that defines the resources and files that apps can access. Applications' access to allowed resources is determined by profiles.</p>
+<p><code>SELinux</code> is a tag-based system that determines the resources that applications can access. Files and objects are tagged, applications' access permission is determined based on these tags.</p>
+<h4>Usage and Prevalence:</h4>
+<p><code>AppArmor</code> is simpler and easier to use than SELinux, so it may be preferred by default on some distributions.</p>
+<p><code>SELinux</code> has a more complex and flexible structure. It is widely used, especially in military, government agencies, and security-oriented environments. It is preferred in distributions with high security requirements such as Red Hat Enterprise Linux.</p>
+<h4>Authorization System:</h4>
+<p><code>AppArmor</code> has a file path based authorization system. The application can access certain files or access certain file types.</p>
+<p><code>SELinux</code> has a tag-based authorization system. Tags are set for files, folders and other objects and these tags are used in access control.</p>
+<p>Generally, security mechanisms such as AppArmor and SELinux are used in Linux-based systems to reduce vulnerabilities and minimize potential threats. The selection may vary depending on the policy, requirements, and management capabilities of the distribution to be used.</p>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">Conclusion/Summary</h2>
+<p>SELinux (Security-Enhanced Linux) and AppArmor are security modules for the Linux operating system that provide enforced access control. These modules limit access to system resources and processes, specifying what applications and services can and cannot do in accordance with certain policies and profiles. While SELinux provides more granular control, it is often more difficult to learn and configure due to its complexity. AppArmor, on the other hand, offers a user-friendly approach and limits app permissions based on file paths. Both modules aim to secure the system by offering an additional layer of protection against potential security threats.</p>
+<p>In this part of the tutorial, we have covered Apparmor, its basic operating modes, usage examples, and differences between SELinux &amp; Apparmor. We will be learning about the <code>Linux Firewall</code> topic next.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Linux Firewall<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Firewalls are simply security systems that monitor and analyze traffic in a computer network. These systems control which traffic can pass into or out of the network based on the security policies set. Firewalls can exist as hardware devices, software applications, or a combination of both.</p>
+<hr>
+<h2 id="section-6-h2-1" class="anchored">Purpose</h2>
+<h4>Data Protection</h4>
+<p>Firewalls protect the network by preventing unauthorized access to sensitive and private data.</p>
+<h4>Preventing Attacks</h4>
+<p>Protects the network by identifying and blocking potential threats. For example, it can prevent malware from infiltrating the network.</p>
+<h4>Traffic Management</h4>
+<p>Provides effective use of network resources by determining allowed traffic and applications.</p>
+<h4>Logging and Reporting</h4>
+<p>It keeps track of all the activities that occur on the network traffic. This is important for identifying suspicious activity, investigating potential security breaches, and blocking future threats.</p>
+<h4>Access Control</h4>
+<p>Limits the access of users, devices or applications to certain network services or resources.</p>
+<h4>Connection Status Monitoring</h4>
+<p>The firewall monitors the status of connections, allowing only legitimate and well-known connections to travel through the network.</p>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">Linux Firewalls</h2>
+<p>There are many different firewall solutions in Linux. These solutions basically use the kernel's netfilter infrastructure. Common firewall models used in Linux are:</p>
+<h4>Iptables</h4>
+<p>It is the standard firewall used in Linux for many years. It is used to manage IPv4 traffic. It works based on Netfilter infrastructure and supports functions such as packet filtering, Network Address Translation (NAT) and packet conversion.</p>
+<h4>Ip6tables</h4>
+<p>A version of iptables for managing IPv6 traffic.</p>
+<h4>Nftables</h4>
+<p>It is a new generation firewall that started to replace iptables as of Linux kernel 3.13. It is a single tool for both IPv4 and IPv6 traffic and offers a richer syntax.</p>
+<h4>Uncomplicated Firewall (UFW)</h4>
+<p>It is a firewall tool with a user-friendly interface, created to remove the complexity of iptables.</p>
+<h4>Firewalld</h4>
+<p>A tool used in RPM-based distributions such as Red Hat, CentOS, and Fedora that makes it easy to dynamically manage firewall rules.</p>
+<h4>Shorewall (Shoreline Firewall)</h4>
+<p>Serving as a shell for iptables, this firewall helps to manage complex network configurations in a simple way.</p>
+<h4>Arptables</h4>
+<p>A tool for filtering Address Resolution Protocol (ARP) packets.</p>
+<p>When choosing between these firewall solutions, you should choose the most suitable one based on your needs and experience. For example, for a simple home network, ufw may be sufficient, while for a large-scale business network, granular control of iptables or nftables may be more appropriate.</p>
+<p>Details for commonly used firewalls on Linux are as follows:</p>
+<hr>
+<h2 id="section-6-h2-3" class="anchored">iptables</h2>
+<p>“iptables” is a very powerful tool used for packet filtering and routing in Linux. iptables can control incoming and outgoing traffic, redirect traffic with custom rules, block or allow packets.</p>
+<p>The basic iptables components are as follows:</p>
+<p><code>Tables:</code> iptables has several different tables. The most commonly used of these tables are filter, nat, and mangle.</p>
+<p><code>Chains:</code> Each table has several predefined chains that determine how packets are handled. For example, the filter table has INPUT, FORWARD, and OUTPUT chains.</p>
+<p>The detailed table about iptables management is as follows:</p>
+<p><img class="md-image" src="../../assets/media/e6/e6e3421f7ddcf577.webp" alt="" width="492" height="365" loading="lazy" decoding="async" data-full="../../assets/media/e6/e6e3421f7ddcf577.webp" data-caption=""></p>
+<p>Some example rules of iptables are as in the image below:</p>
+<p><img class="md-image" src="../../assets/media/5b/5bb340aaedbab9b1.webp" alt="" width="1600" height="744" loading="lazy" decoding="async" data-full="../../assets/media/5b/5bb340aaedbab9b1.webp" data-caption=""></p>
+<hr>
+<h2 id="section-6-h2-4" class="anchored">firewalld</h2>
+<p>“firewalld” is a firewall manager used in modern Linux distributions. It is the default firewall tool especially for Red Hat based distributions (CentOS, Fedora). By using firewalld, you can perform operations such as packet filtering, NAT and port forwarding.</p>
+<h4>Key Features</h4>
+<p><code>Zones:</code> Used to classify network interfaces and IP addresses according to different security levels and features. Example zones: public, home, internal, work, external, etc.</p>
+<p><code>Services:</code> A service refers to a specific protocol and port number. For example, there are predefined settings for standard services such as SSH or HTTP.</p>
+<p>The usage examples of Firewalld are as follows:</p>
+<p><img class="md-image" src="../../assets/media/25/25a7c71f001ccea2.webp" alt="" width="605" height="496" loading="lazy" decoding="async" data-full="../../assets/media/25/25a7c71f001ccea2.webp" data-caption=""></p>
+<p>This table summarizes the basic functions that firewalld offers. For more complex configurations, you can review firewalld's main page or official documentation page. In particular, you should be careful when making permanent changes. After making the configuration changes permanent, do not forget to restart the firewalld service for these changes to take effect.</p>
+<p>In this part of the training, we have covered the usage purposes of Linux firewall, Linux firewall solutions and the details of these solutions. We will continue learning the <code>Uncomplicated Firewall (UFW)</code> next.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Uncomplicated Firewall (UFW)<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Uncomplicated Firewall (UFW) is a user-friendly tool designed for IP-based firewall management on Linux. Essentially, it can be seen as an interface that simplifies the complex configuration of iptables. It is especially popular in Ubuntu and similar distributions. Thanks to its simple syntax, users can easily control network traffic, open or close specific ports, and set permissions for specific IP addresses or IP ranges. Although powerful and flexible, UFW’s purpose is to make firewall configuration more understandable and accessible.</p>
+<p>The UFW's graphical interface may not be installed by default. The following command can be used to install:</p>
+<p><code>Command</code> : “sudo apt install gufw -y”</p>
+<p>Afterwards, you can open and use the “gufw” application.</p>
+<p><img class="md-image" src="../../assets/media/00/009e7e554e69ba23.webp" alt="" width="805" height="186" loading="lazy" decoding="async" data-full="../../assets/media/00/009e7e554e69ba23.webp" data-caption=""></p>
+<p>The default interface of the “gufw” application is as follows:</p>
+<p><img class="md-image" src="../../assets/media/25/2585a0b73b5d471f.webp" alt="" width="1600" height="1028" loading="lazy" decoding="async" data-full="../../assets/media/25/2585a0b73b5d471f.webp" data-caption=""></p>
+<p>To add rules from the “gufw” application interface, open the “Rules” tab, click on the “+” button and after entering the relevant rule details, finally click on the “Add” button.</p>
+<p><img class="md-image" src="../../assets/media/57/5746f1d53aecdddf.webp" alt="" width="1600" height="965" loading="lazy" decoding="async" data-full="../../assets/media/57/5746f1d53aecdddf.webp" data-caption=""></p>
+<p>Usage examples of ufw are as follows:</p>
+<p><img class="md-image" src="../../assets/media/98/98732a010bde9dec.webp" alt="" width="562" height="404" loading="lazy" decoding="async" data-full="../../assets/media/98/98732a010bde9dec.webp" data-caption=""></p>
+<p>This table summarizes the basic operations that can be done using a UFW. You can review the UFW main page or documentation for more complex configurations and features.</p>
+<hr>
+<h2 id="section-7-h2-1" class="anchored">Conclusion/Summary</h2>
+<p>Linux has many powerful tools to provide full control over network security and traffic. In this article, we talked about Linux's most popular firewall management tools: iptables, firewalld, and UFW. As a result, there are many options for managing network security in Linux. Depending on your needs, distribution, and level of technical expertise, you can choose any of these tools. But the important thing is that no matter which tool you choose, you should regularly review and keep your firewall rules up to date.</p>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Advanced Linux/Unix System Security<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/advanced-linux-unix-system-security" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/advanced-linux-unix-system-security" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">8 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Linux Log Infrastructure</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">Importance of Log Files</a></li><li><a href="#section-1-h2-2" data-toc-link="section-1-h2-2">Locations and Functions of Log Files</a></li><li><a href="#section-1-h2-3" data-toc-link="section-1-h2-3">Reading and Understanding Log Files</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Syslog and Rsyslog</span></a></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Rotation and Management of Log Files</span></a></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>SElinux/Apparmor-1</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">SELinux</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>SElinux/Apparmor-2</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">SELinux and Apparmor Usage Examples</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">SELinux and Apparmor Differences</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Conclusion/Summary</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Linux Firewall</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Purpose</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Linux Firewalls</a></li><li><a href="#section-6-h2-3" data-toc-link="section-6-h2-3">iptables</a></li><li><a href="#section-6-h2-4" data-toc-link="section-6-h2-4">firewalld</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Uncomplicated Firewall (UFW)</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">Conclusion/Summary</a></li></ol></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Advanced Linux/Unix System Security</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../advanced-linux-forensics/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Advanced Linux Forensics</strong></a>
+  <a class="module-nav-link next" href="../advanced-powershell-for-blue-team/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Advanced PowerShell for Blue Team</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

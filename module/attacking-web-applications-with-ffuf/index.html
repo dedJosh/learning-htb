@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Attacking Web Applications with Ffuf · HTB Academy Library</title>
+<meta name="description" content="Welcome to the Attacking Web Applications with Ffuf module! There are many tools and methods to utilize for directory and parameter fuzzing/brute forcing. In this module we will mainly focus on the ffuf tool for web…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Attacking Web Applications with Ffuf</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=offensive">Offensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Attacking Web Applications with Ffuf</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-path" href="../../modules/?path=penetration-tester">Penetration Tester</a><a class="badge cat-path" href="../../modules/?path=basic-toolset">Basic Toolset</a><a class="badge cat-path" href="../../modules/?path=crest-cct-app-preparation">CREST CCT APP Preparation</a></div>
+    <h1>Attacking Web Applications with Ffuf</h1>
+    <p class="module-summary">Welcome to the Attacking Web Applications with Ffuf module! There are many tools and methods to utilize for directory and parameter fuzzing/brute forcing. In this module we will mainly focus on the ffuf tool for web…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>13 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±25 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>10 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>5.527 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="attacking-web-applications-with-ffuf" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/attacking-web-applications-with-ffuf.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Welcome to the <code>Attacking Web Applications with Ffuf</code> module!</p>
+<p>There are many tools and methods to utilize for directory and parameter fuzzing/brute-forcing. In this module we will mainly focus on the <a href="https://github.com/ffuf/ffuf" target="_blank" rel="noopener noreferrer">ffuf</a> tool for web fuzzing, as it is one of the most common and reliable tools available for web fuzzing.</p>
+<p>The following topics will be discussed:</p>
+<ul>
+<li>Fuzzing for directories</li>
+<li>Fuzzing for files and extensions</li>
+<li>Identifying hidden vhosts</li>
+<li>Fuzzing for PHP parameters</li>
+<li>Fuzzing for parameter values</li>
+</ul>
+<p>Tools such as <code>ffuf</code> provide us with a handy automated way to fuzz the web application's individual components or a web page. This means, for example, that we use a list that is used to send requests to the webserver if the page with the name from our list exists on the webserver. If we get a response code 200, then we know that this page exists on the webserver, and we can look at it manually.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Web Fuzzing<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>We will start by learning the basics of using <code>ffuf</code> to fuzz websites for directories. We run the exercise in the question below, and visit the URL it gives us, and we see the following website:</p>
+<p><img class="md-image" src="../../assets/media/b0/b0839deb48a30c96.webp" alt="Welcome to HTB Academy text on dark background." width="1600" height="602" loading="lazy" decoding="async" data-full="../../assets/media/b0/b0839deb48a30c96.webp" data-caption="Welcome to HTB Academy text on dark background."></p>
+<p>The website has no links to anything else, nor does it give us any information that can lead us to more pages. So, it looks like our only option is to '<code>fuzz</code>' the website.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Fuzzing</h2>
+<p>The term <code>fuzzing</code> refers to a testing technique that sends various types of user input to a certain interface to study how it would react. If we were fuzzing for SQL injection vulnerabilities, we would be sending random special characters and seeing how the server would react. If we were fuzzing for a buffer overflow, we would be sending long strings and incrementing their length to see if and when the binary would break.</p>
+<p>We usually utilize pre-defined wordlists of commonly used terms for each type of test for web fuzzing to see if the webserver would accept them. This is done because web servers do not usually provide a directory of all available links and domains (unless terribly configured), and so we would have to check for various links and see which ones return pages. For example, if we visit <a href="https://www.hackthebox.eu/doesnotexist" target="_blank" rel="noopener noreferrer">https://www.hackthebox.eu/doesnotexist</a>, we would get an HTTP code <code>404 Page Not Found</code>, and see the below page:</p>
+<p><img class="md-image" src="../../assets/media/4c/4c96337ae3ea6456.webp" alt="404 error page with 'Are you lost?' message and 'Back to Home' button." width="1600" height="507" loading="lazy" decoding="async" data-full="../../assets/media/4c/4c96337ae3ea6456.webp" data-caption="404 error page with 'Are you lost?' message and 'Back to Home' button."></p>
+<p>However, if we visit a page that exists, like <code>/login</code>, we would get the login page and get an HTTP code <code>200 OK</code>, and see the below page:</p>
+<p><img class="md-image" src="../../assets/media/0d/0d1e3a69eff8743d.webp" alt="Hack The Box logo with 'Login' text on dark background." width="1600" height="516" loading="lazy" decoding="async" data-full="../../assets/media/0d/0d1e3a69eff8743d.webp" data-caption="Hack The Box logo with 'Login' text on dark background."></p>
+<p>This is the basic idea behind web fuzzing for pages and directories. Still, we cannot do this manually, as it will take forever. This is why we have tools that do this automatically, efficiently, and very quickly. Such tools send hundreds of requests every second, study the response HTTP code, and determine whether the page exists or not. Thus, we can quickly determine what pages exist and then manually examine them to see their content.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Wordlists</h2>
+<p>To determine which pages exist, we should have a wordlist containing commonly used words for web directories and pages, very similar to a <code>Password Dictionary Attack</code>, which we will discuss later in the module. Though this will not reveal all pages under a specific website, as some pages are randomly named or use unique names, in general, this returns the majority of pages, reaching up to 90% success rate on some websites.</p>
+<p>We will not have to reinvent the wheel by manually creating these wordlists, as great efforts have been made to search the web and determine the most commonly used words for each type of fuzzing. Some of the most commonly used wordlists can be found under the GitHub <a href="https://github.com/danielmiessler/SecLists" target="_blank" rel="noopener noreferrer">SecLists</a> repository, which categorizes wordlists under various types of fuzzing, even including commonly used passwords, which we'll later utilize for Password Brute Forcing.</p>
+<p>Within our PwnBox, we can find the entire <code>SecLists</code> repo available under <code>/opt/useful/SecLists</code>. The specific wordlist we will be utilizing for pages and directory fuzzing is another commonly used wordlist called <code>directory-list-2.3</code>, and it is available in various forms and sizes. We can find the one we will be using under:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">locate directory-list-2.3-small.txt
+
+/opt/useful/seclists/Discovery/Web-Content/directory-list-2.3-small.txt
+</code></pre></div><div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Tip: Taking a look at this wordlist we will notice that it contains copyright comments at the beginning, which can be considered as part of the wordlist and clutter the results. We can use the following in <code>ffuf</code> to get rid of these lines with the <code>-ic</code> flag.</p>
+    </div>
+</div>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Directory Fuzzing<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Now that we understand the concept of Web Fuzzing and know our wordlist, we should be ready to start using <code>ffuf</code> to find website directories.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Ffuf</h2>
+<p><code>Ffuf</code> is pre-installed on your PwnBox instance. If you want to use it on your own machine, you can either use "<code>apt install ffuf -y</code>" or download it and use it from its <a href="https://github.com/ffuf/ffuf.git" target="_blank" rel="noopener noreferrer">GitHub Repo</a>. As a new user of this tool, we will start by issuing the <code>ffuf -h</code> command to see how the tools can be used:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -h
+
+HTTP OPTIONS:
+  -H               Header `"Name: Value"`, separated by colon. Multiple -H flags are accepted.
+  -X               HTTP method to use (default: GET)
+  -b               Cookie data `"NAME1=VALUE1; NAME2=VALUE2"` for copy as curl functionality.
+  -d               POST data
+  -recursion       Scan recursively. Only FUZZ keyword is supported, and URL (-u) has to end in it. (default: false)
+  -recursion-depth Maximum recursion depth. (default: 0)
+  -u               Target URL
+...SNIP...
+
+MATCHER OPTIONS:
+  -mc              Match HTTP status codes, or "all" for everything. (default: 200,204,301,302,307,401,403)
+  -ms              Match HTTP response size
+...SNIP...
+
+FILTER OPTIONS:
+  -fc              Filter HTTP status codes from response. Comma separated list of codes and ranges
+  -fs              Filter HTTP response size. Comma separated list of sizes and ranges
+...SNIP...
+
+INPUT OPTIONS:
+...SNIP...
+  -w               Wordlist file path and (optional) keyword separated by colon. eg. '/path/to/wordlist:KEYWORD'
+
+OUTPUT OPTIONS:
+  -o               Write output to file
+...SNIP...
+
+EXAMPLE USAGE:
+  Fuzz file paths from wordlist.txt, match all responses but filter out those with content-size 42.
+  Colored, verbose output.
+    ffuf -w wordlist.txt -u https://example.org/FUZZ -mc all -fs 42 -c -v
+...SNIP...
+</code></pre></div><p>As we can see, the <code>help</code> output is quite large, so we only kept the options that may become relevant for us in this module.</p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Directory Fuzzing</h2>
+<p>As we can see from the example above, the main two options are <code>-w</code> for wordlists and <code>-u</code> for the URL. We can assign a wordlist to a keyword to refer to it where we want to fuzz. For example, we can pick our wordlist and assign the keyword <code>FUZZ</code> to it by adding <code>:FUZZ</code> after it:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -w /opt/useful/seclists/Discovery/Web-Content/directory-list-2.3-small.txt:FUZZ
+</code></pre></div><p>Next, as we want to be fuzzing for web directories, we can place the <code>FUZZ</code> keyword where the directory would be within our URL, with:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -w &lt;SNIP&gt; -u http://SERVER_IP:PORT/FUZZ
+</code></pre></div><p>Now, let's start our target in the question below and run our final command on it:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -w /opt/useful/seclists/Discovery/Web-Content/directory-list-2.3-small.txt:FUZZ -u http://SERVER_IP:PORT/FUZZ
+
+
+        /'___\  /'___\           /'___\       
+       /\ \__/ /\ \__/  __  __  /\ \__/       
+       \ \ ,__\\ \ ,__\/\ \/\ \ \ \ ,__\      
+        \ \ \_/ \ \ \_/\ \ \_\ \ \ \ \_/      
+         \ \_\   \ \_\  \ \____/  \ \_\       
+          \/_/    \/_/   \/___/    \/_/       
+
+       v1.1.0-git
+________________________________________________
+
+ :: Method           : GET
+ :: URL              : http://SERVER_IP:PORT/FUZZ
+ :: Wordlist         : FUZZ: /opt/useful/seclists/Discovery/Web-Content/directory-list-2.3-small.txt
+ :: Follow redirects : false
+ :: Calibration      : false
+ :: Timeout          : 10
+ :: Threads          : 40
+ :: Matcher          : Response status: 200,204,301,302,307,401,403
+________________________________________________
+
+&lt;SNIP&gt;
+blog                    [Status: 301, Size: 326, Words: 20, Lines: 10]
+:: Progress: [87651/87651]&nbsp;:: Job [1/1] :: 9739 req/sec :: Duration: [0:00:09] :: Errors: 0 ::
+</code></pre></div><p>We see that <code>ffuf</code> tested for almost 90k URLs in less than 10 seconds. This speed may vary depending on your internet speed and ping if you used <code>ffuf</code> on your machine, but it should still be extremely fast.</p>
+<p>We can even make it go faster if we are in a hurry by increasing the number of threads to 200, for example, with <code>-t 200</code>, but this is not recommended, especially when used on a remote site, as it may disrupt it, and cause a <code>Denial of Service</code>, or bring down your internet connection in severe cases. We do get a couple of hits, and we can visit one of them to verify that it exists:</p>
+<p><img class="md-image" src="../../assets/media/a8/a8a1547170bf4a50.webp" alt="Navigating to the endpoint found by ffuf from a browser." width="1600" height="403" loading="lazy" decoding="async" data-full="../../assets/media/a8/a8a1547170bf4a50.webp" data-caption="Navigating to the endpoint found by ffuf from a browser."></p>
+<p>We get an empty page, indicating that the directory does not have a dedicated page, but also shows that we do have access to it, as we do not get an HTTP code <code>404 Not Found</code> or <code>403 Access Denied</code>. In the next section, we will look for pages under this directory to see whether it is really empty or has hidden files and pages.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Page Fuzzing<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>We now understand the basic use of <code>ffuf</code> through the utilization of wordlists and keywords. Next, we will learn how to locate pages.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: We can spawn the same target from the previous section for this section's examples as well.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">Extension Fuzzing</h2>
+<p>In the previous section, we found that we had access to <code>/blog</code>, but the directory returned an empty page, and we cannot manually locate any links or pages. So, we will once again utilize web fuzzing to see if the directory contains any hidden pages. However, before we start, we must find out what types of pages the website uses, like <code>.html</code>, <code>.aspx</code>, <code>.php</code>, or something else.</p>
+<p>One common way to identify that is by finding the server type through the HTTP response headers and guessing the extension. For example, if the server is <code>apache</code>, then it may be <code>.php</code>, or if it was <code>IIS</code>, then it could be <code>.asp</code> or <code>.aspx</code>, and so on. This method is not very practical, though. So, we will again utilize <code>ffuf</code> to fuzz the extension, similar to how we fuzzed for directories. Instead of placing the <code>FUZZ</code> keyword where the directory name would be, we would place it where the extension would be <code>.FUZZ</code>, and use a wordlist for common extensions. We can utilize the following wordlist in <code>SecLists</code> for extensions:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -w /opt/useful/seclists/Discovery/Web-Content/web-extensions.txt:FUZZ &lt;SNIP&gt;
+</code></pre></div><p>Before we start fuzzing, we must specify which file that extension would be at the end of! We can always use two wordlists and have a unique keyword for each, and then do <code>FUZZ_1.FUZZ_2</code> to fuzz for both. However, there is one file we can always find in most websites, which is <code>index.*</code>, so we will use it as our file and fuzz extensions on it.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: The wordlist we chose already contains a dot (.), so we will not have to add the dot after "index" in our fuzzing.</p>
+    </div>
+</div>
+<p>Now, we can rerun our command, carefully placing our <code>FUZZ</code> keyword where the extension would be after <code>index</code>:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -w /opt/useful/seclists/Discovery/Web-Content/web-extensions.txt:FUZZ -u http://SERVER_IP:PORT/blog/indexFUZZ
+
+
+        /'___\  /'___\           /'___\       
+       /\ \__/ /\ \__/  __  __  /\ \__/       
+       \ \ ,__\\ \ ,__\/\ \/\ \ \ \ ,__\      
+        \ \ \_/ \ \ \_/\ \ \_\ \ \ \ \_/      
+         \ \_\   \ \_\  \ \____/  \ \_\       
+          \/_/    \/_/   \/___/    \/_/       
+
+       v1.1.0-git
+________________________________________________
+
+ :: Method           : GET
+ :: URL              : http://SERVER_IP:PORT/blog/indexFUZZ
+ :: Wordlist         : FUZZ: /opt/useful/seclists/Discovery/Web-Content/web-extensions.txt
+ :: Follow redirects : false
+ :: Calibration      : false
+ :: Timeout          : 10
+ :: Threads          : 5
+ :: Matcher          : Response status: 200,204,301,302,307,401,403
+________________________________________________
+
+.php                    [Status: 200, Size: 0, Words: 1, Lines: 1]
+.phps                   [Status: 403, Size: 283, Words: 20, Lines: 10]
+:: Progress: [39/39]&nbsp;:: Job [1/1] :: 0 req/sec :: Duration: [0:00:00] :: Errors: 0 ::
+</code></pre></div><p>We do get a couple of hits, but only <code>.php</code> gives us a response with code <code>200</code>.
+Great! We now know that this website runs on <code>PHP</code> to start fuzzing for <code>PHP</code> files.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Page Fuzzing</h2>
+<p>We will now use the same concept of keywords we've been using with <code>ffuf</code>, use <code>.php</code> as the extension, place our <code>FUZZ</code> keyword where the filename should be, and use the same wordlist we used for fuzzing directories:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -w /opt/useful/seclists/Discovery/Web-Content/directory-list-2.3-small.txt:FUZZ -u http://SERVER_IP:PORT/blog/FUZZ.php
+
+
+        /'___\  /'___\           /'___\       
+       /\ \__/ /\ \__/  __  __  /\ \__/       
+       \ \ ,__\\ \ ,__\/\ \/\ \ \ \ ,__\      
+        \ \ \_/ \ \ \_/\ \ \_\ \ \ \ \_/      
+         \ \_\   \ \_\  \ \____/  \ \_\       
+          \/_/    \/_/   \/___/    \/_/       
+
+       v1.1.0-git
+________________________________________________
+
+ :: Method           : GET
+ :: URL              : http://SERVER_IP:PORT/blog/FUZZ.php
+ :: Wordlist         : FUZZ: /opt/useful/seclists/Discovery/Web-Content/directory-list-2.3-small.txt
+ :: Follow redirects : false
+ :: Calibration      : false
+ :: Timeout          : 10
+ :: Threads          : 40
+ :: Matcher          : Response status: 200,204,301,302,307,401,403
+________________________________________________
+
+index                   [Status: 200, Size: 0, Words: 1, Lines: 1]
+REDACTED                [Status: 200, Size: 465, Words: 42, Lines: 15]
+:: Progress: [87651/87651]&nbsp;:: Job [1/1] :: 5843 req/sec :: Duration: [0:00:15] :: Errors: 0 ::
+</code></pre></div><p>We get a couple of hits; both have an HTTP code 200, meaning we can access them. index.php has a size of 0, indicating that it is an empty page, while the other does not, which means that it has content. We can visit any of these pages to verify this:</p>
+<p><img class="md-image" src="../../assets/media/0c/0c650f8ea9922eb2.webp" alt="Admin panel moved text on orange background." width="1600" height="411" loading="lazy" decoding="async" data-full="../../assets/media/0c/0c650f8ea9922eb2.webp" data-caption="Admin panel moved text on orange background."></p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Recursive Fuzzing<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>So far, we have been fuzzing for directories, then going under these directories, and then fuzzing for files. However, if we had dozens of directories, each with their own subdirectories and files, this would take a very long time to complete. To be able to automate this, we will utilize what is known as <code>recursive fuzzing</code>.</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Recursive Flags</h2>
+<p>When we scan recursively, it automatically starts another scan under any newly identified directories that may have on their pages until it has fuzzed the main website and all of its subdirectories.</p>
+<p>Some websites may have a big tree of sub-directories, like <code>/login/user/content/uploads/...etc</code>, and this will expand the scanning tree and may take a very long time to scan them all. This is why it is always advised to specify a <code>depth</code> to our recursive scan, such that it will not scan directories that are deeper than that depth. Once we fuzz the first directories, we can then pick the most interesting directories and run another scan to direct our scan better.</p>
+<p>In <code>ffuf</code>, we can enable recursive scanning with the <code>-recursion</code> flag, and we can specify the depth with the <code>-recursion-depth</code> flag. If we specify <code>-recursion-depth 1</code>, it will only fuzz the main directories and their direct sub-directories. If any sub-sub-directories are identified (like <code>/login/user</code>, it will not fuzz them for pages). When using recursion in <code>ffuf</code>, we can specify our extension with <code>-e .php</code></p>
+<div class="card bg-light">
+    <div class="card-body">
+				 <p class="mb-0">Note: we can still use `.php` as our page extension, as these extensions are usually site-wide.</p>
+    </div>
+</div>
+<p>Finally, we will also add the flag <code>-v</code> to output the full URLs. Otherwise, it may be difficult to tell which <code>.php</code> file lies under which directory.</p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Recursive Scanning</h2>
+<p>Let us repeat the first command we used, add the recursion flags to it while specifying <code>.php</code> as our extension, and see what results we get:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -w /opt/useful/seclists/Discovery/Web-Content/directory-list-2.3-small.txt:FUZZ -u http://SERVER_IP:PORT/FUZZ -recursion -recursion-depth 1 -e .php -v
+
+
+        /'___\  /'___\           /'___\       
+       /\ \__/ /\ \__/  __  __  /\ \__/       
+       \ \ ,__\\ \ ,__\/\ \/\ \ \ \ ,__\      
+        \ \ \_/ \ \ \_/\ \ \_\ \ \ \ \_/      
+         \ \_\   \ \_\  \ \____/  \ \_\       
+          \/_/    \/_/   \/___/    \/_/       
+
+       v1.1.0-git
+________________________________________________
+
+ :: Method           : GET
+ :: URL              : http://SERVER_IP:PORT/FUZZ
+ :: Wordlist         : FUZZ: /opt/useful/seclists/Discovery/Web-Content/directory-list-2.3-small.txt
+ :: Extensions       : .php 
+ :: Follow redirects : false
+ :: Calibration      : false
+ :: Timeout          : 10
+ :: Threads          : 40
+ :: Matcher          : Response status: 200,204,301,302,307,401,403
+________________________________________________
+
+[Status: 200, Size: 986, Words: 423, Lines: 56] | URL | http://SERVER_IP:PORT/
+    * FUZZ: 
+
+[INFO] Adding a new job to the queue: http://SERVER_IP:PORT/forum/FUZZ
+[Status: 200, Size: 986, Words: 423, Lines: 56] | URL | http://SERVER_IP:PORT/index.php
+    * FUZZ: index.php
+
+[Status: 301, Size: 326, Words: 20, Lines: 10] | URL | http://SERVER_IP:PORT/blog | --&gt; | http://SERVER_IP:PORT/blog/
+    * FUZZ: blog
+
+&lt;...SNIP...&gt;
+[Status: 200, Size: 0, Words: 1, Lines: 1] | URL | http://SERVER_IP:PORT/blog/index.php
+    * FUZZ: index.php
+
+[Status: 200, Size: 0, Words: 1, Lines: 1] | URL | http://SERVER_IP:PORT/blog/
+    * FUZZ: 
+
+&lt;...SNIP...&gt;
+</code></pre></div><p>As we can see this time, the scan took much longer, sent almost six times the number of requests, and the wordlist doubled in size (once with <code>.php</code> and once without). Still, we got a large number of results, including all the results we previously identified, all with a single line of command.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>DNS Records<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Once we accessed the page under <code>/blog</code>, we got a message saying <code>Admin panel moved to academy.htb</code>. If we visit the website in our browser, we get <code>can’t connect to the server at www.academy.htb</code>:</p>
+<p><img class="md-image" src="../../assets/media/05/057f0da7a0243a8b.webp" alt="Connection error page with troubleshooting steps and 'Try Again' button." width="1600" height="574" loading="lazy" decoding="async" data-full="../../assets/media/05/057f0da7a0243a8b.webp" data-caption="Connection error page with troubleshooting steps and 'Try Again' button."></p>
+<p>This is because the exercises we do are not public websites that can be accessed by anyone but local websites within HTB. Browsers only understand how to go to IPs, and if we provide them with a URL, they try to map the URL to an IP by looking into the local <code>/etc/hosts</code> file and the public DNS <code>Domain Name System</code>. If the URL is not in either, it would not know how to connect to it.</p>
+<p>If we visit the IP directly, the browser goes to that IP directly and knows how to connect to it. But in this case, we tell it to go to <code>academy.htb</code>, so it looks into the local <code>/etc/hosts</code> file and doesn't find any mention of it. It asks the public DNS about it (such as Google's DNS <code>8.8.8.8</code>) and does not find any mention of it, since it is not a public website, and eventually fails to connect. So, to connect to <code>academy.htb</code>, we would have to add it to our <code>/etc/hosts</code> file. We can achieve that with the following command:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo sh -c 'echo "SERVER_IP  academy.htb" &gt;&gt; /etc/hosts'
+</code></pre></div><p>Now we can visit the website (don't forget to add the PORT in the URL) and see that we can reach the website:</p>
+<p><img class="md-image" src="../../assets/media/b0/b0839deb48a30c96.webp" alt="Welcome to HTB Academy text on dark background." width="1600" height="602" loading="lazy" decoding="async" data-full="../../assets/media/b0/b0839deb48a30c96.webp" data-caption="Welcome to HTB Academy text on dark background."></p>
+<p>However, we get the same website we got when we visit the IP directly, so <code>academy.htb</code> is the same domain we have been testing so far. We can verify that by visiting <code>/blog/index.php</code>, and see that we can access the page.</p>
+<p>When we run our tests on this IP, we did not find anything about <code>admin</code> or panels, even when we did a full <code>recursive</code> scan on our target. <code>So, in this case, we start looking for sub-domains under '*.academy.htb' and see if we find anything, which is what we will attempt in the next section.</code></p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Sub-domain Fuzzing<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In this section, we will learn how to use <code>ffuf</code> to identify sub-domains (i.e., <code>*.website.com</code>) for any website.</p>
+<hr>
+<h2 id="section-7-h2-1" class="anchored">Sub-domains</h2>
+<p>A sub-domain is any website underlying another domain. For example, <code>https://photos.google.com</code> is the <code>photos</code> sub-domain of <code>google.com</code>.</p>
+<p>In this case, we are simply checking different websites to see if they exist by checking if they have a public DNS record that would redirect us to a working server IP. So, let's run a scan and see if we get any hits. Before we can start our scan, we need two things:</p>
+<ul>
+<li>A <code>wordlist</code></li>
+<li>A <code>target</code></li>
+</ul>
+<p>Luckily for us, in the <code>SecLists</code> repo, there is a specific section for sub-domain wordlists, consisting of common words usually used for sub-domains. We can find it in <code>/opt/useful/seclists/Discovery/DNS/</code>. In our case, we would be using a shorter wordlist, which is <code>subdomains-top1million-5000.txt</code>. If we want to extend our scan, we can pick a larger list.</p>
+<p>As for our target, we will use <code>inlanefreight.com</code> as our target and run our scan on it. Let us use <code>ffuf</code> and place the <code>FUZZ</code> keyword in the place of sub-domains, and see if we get any hits:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -w /opt/useful/seclists/Discovery/DNS/subdomains-top1million-5000.txt:FUZZ -u https://FUZZ.inlanefreight.com/
+
+
+        /'___\  /'___\           /'___\
+       /\ \__/ /\ \__/  __  __  /\ \__/
+       \ \ ,__\\ \ ,__\/\ \/\ \ \ \ ,__\
+        \ \ \_/ \ \ \_/\ \ \_\ \ \ \ \_/
+         \ \_\   \ \_\  \ \____/  \ \_\
+          \/_/    \/_/   \/___/    \/_/
+
+       v1.1.0-git
+________________________________________________
+
+ :: Method           : GET
+ :: URL              : https://FUZZ.inlanefreight.com/
+ :: Wordlist         : FUZZ: /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt
+ :: Follow redirects : false
+ :: Calibration      : false
+ :: Timeout          : 10
+ :: Threads          : 40
+ :: Matcher          : Response status: 200,204,301,302,307,401,403,405,500
+________________________________________________
+
+[Status: 301, Size: 0, Words: 1, Lines: 1, Duration: 381ms]
+    * FUZZ: support
+
+[Status: 301, Size: 0, Words: 1, Lines: 1, Duration: 385ms]
+    * FUZZ: ns3
+
+[Status: 301, Size: 0, Words: 1, Lines: 1, Duration: 402ms]
+    * FUZZ: blog
+
+[Status: 301, Size: 0, Words: 1, Lines: 1, Duration: 180ms]
+    * FUZZ: my
+
+[Status: 200, Size: 22266, Words: 2903, Lines: 316, Duration: 589ms]
+    * FUZZ: www
+
+&lt;...SNIP...&gt;
+</code></pre></div><p>We see that we do get a few hits back. Now, we can try running the same thing on <code>academy.htb</code> and see if we get any hits back:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -w /opt/useful/seclists/Discovery/DNS/subdomains-top1million-5000.txt:FUZZ -u http://FUZZ.academy.htb/
+
+
+        /'___\  /'___\           /'___\
+       /\ \__/ /\ \__/  __  __  /\ \__/
+       \ \ ,__\\ \ ,__\/\ \/\ \ \ \ ,__\
+        \ \ \_/ \ \ \_/\ \ \_\ \ \ \ \_/
+         \ \_\   \ \_\  \ \____/  \ \_\
+          \/_/    \/_/   \/___/    \/_/
+
+       v1.1.0-git
+________________________________________________
+
+ :: Method           : GET
+ :: URL              : https://FUZZ.academy.htb/
+ :: Wordlist         : FUZZ: /opt/useful/seclists/Discovery/DNS/subdomains-top1million-5000.txt
+ :: Follow redirects : false
+ :: Calibration      : false
+ :: Timeout          : 10
+ :: Threads          : 40
+ :: Matcher          : Response status: 200,204,301,302,307,401,403
+________________________________________________
+
+:: Progress: [4997/4997]&nbsp;:: Job [1/1] :: 131 req/sec :: Duration: [0:00:38] :: Errors: 4997 ::
+</code></pre></div><p>We see that we do not get any hits back. Does this mean that there are no sub-domain under <code>academy.htb</code>? - No.</p>
+<p>This means that there are no <code>public</code> sub-domains under <code>academy.htb</code>, as it does not have a public DNS record, as previously mentioned. Even though we did add <code>academy.htb</code> to our <code>/etc/hosts</code> file, we only added the main domain, so when <code>ffuf</code> is looking for other sub-domains, it will not find them in <code>/etc/hosts</code>, and will ask the public DNS, which obviously will not have them.</p>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Vhost Fuzzing<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>As we saw in the previous section, we were able to fuzz public sub-domains using public DNS records. However, when it came to fuzzing sub-domains that do not have a public DNS record or sub-domains under websites that are not public, we could not use the same method. In this section, we will learn how to do that with <code>Vhost Fuzzing</code>.</p>
+<hr>
+<h2 id="section-8-h2-1" class="anchored">Vhosts vs. Sub-domains</h2>
+<p>The key difference between VHosts and sub-domains is that a VHost is basically a 'sub-domain' served on the same server and has the same IP, such that a single IP could be serving two or more different websites.</p>
+<p><code>VHosts may or may not have public DNS records.</code></p>
+<p>In many cases, many websites would actually have sub-domains that are not public and will not publish them in public DNS records, and hence if we visit them in a browser, we would fail to connect, as the public DNS would not know their IP. Once again, if we use the <code>sub-domain fuzzing</code>, we would only be able to identify public sub-domains but will not identify any sub-domains that are not public.</p>
+<p>This is where we utilize <code>VHosts Fuzzing</code> on an IP we already have. We will run a scan and test for scans on the same IP, and then we will be able to identify both public and non-public sub-domains and VHosts.</p>
+<hr>
+<h2 id="section-8-h2-2" class="anchored">Vhosts Fuzzing</h2>
+<p>To scan for VHosts, without manually adding the entire wordlist to our <code>/etc/hosts</code>, we will be fuzzing HTTP headers, specifically the <code>Host: </code> header. To do that, we can use the <code>-H</code>  flag to specify a header and will use the <code>FUZZ</code> keyword within it, as follows:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -w /opt/useful/seclists/Discovery/DNS/subdomains-top1million-5000.txt:FUZZ -u http://academy.htb:PORT/ -H 'Host: FUZZ.academy.htb'
+
+
+        /'___\  /'___\           /'___\       
+       /\ \__/ /\ \__/  __  __  /\ \__/       
+       \ \ ,__\\ \ ,__\/\ \/\ \ \ \ ,__\      
+        \ \ \_/ \ \ \_/\ \ \_\ \ \ \ \_/      
+         \ \_\   \ \_\  \ \____/  \ \_\       
+          \/_/    \/_/   \/___/    \/_/       
+
+       v1.1.0-git
+________________________________________________
+
+ :: Method           : GET
+ :: URL              : http://academy.htb:PORT/
+ :: Wordlist         : FUZZ: /opt/useful/seclists/Discovery/DNS/subdomains-top1million-5000.txt
+ :: Header           : Host: FUZZ
+ :: Follow redirects : false
+ :: Calibration      : false
+ :: Timeout          : 10
+ :: Threads          : 40
+ :: Matcher          : Response status: 200,204,301,302,307,401,403
+________________________________________________
+
+mail2                   [Status: 200, Size: 900, Words: 423, Lines: 56]
+dns2                    [Status: 200, Size: 900, Words: 423, Lines: 56]
+ns3                     [Status: 200, Size: 900, Words: 423, Lines: 56]
+dns1                    [Status: 200, Size: 900, Words: 423, Lines: 56]
+lists                   [Status: 200, Size: 900, Words: 423, Lines: 56]
+webmail                 [Status: 200, Size: 900, Words: 423, Lines: 56]
+static                  [Status: 200, Size: 900, Words: 423, Lines: 56]
+web                     [Status: 200, Size: 900, Words: 423, Lines: 56]
+www1                    [Status: 200, Size: 900, Words: 423, Lines: 56]
+&lt;...SNIP...&gt;
+</code></pre></div><p>We see that all words in the wordlist are returning <code>200 OK</code>! This is expected, as we are simply changing the header while visiting <code>http://academy.htb:PORT/</code>. So, we know that we will always get <code>200 OK</code>. However, if the VHost does exist and we send a correct one in the header, we should get a different response size, as in that case, we would be getting the page from that VHosts, which is likely to show a different page.</p>
+</div></section>
+<section class="lesson" id="section-9" data-section="9"><div class="lesson-kicker">Bagian 09</div><h1>Filtering Results<a class="anchor" href="#section-9" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>So far, we have not been using any filtering to our <code>ffuf</code>, and the results are automatically filtered by default by their HTTP code, which filters out code <code>404 NOT FOUND</code>, and keeps the rest. However, as we saw in our previous run of <code>ffuf</code>, we can get many responses with code <code>200</code>. So, in this case, we will have to filter the results based on another factor, which we will learn in this section.</p>
+<hr>
+<h2 id="section-9-h2-1" class="anchored">Filtering</h2>
+<p><code>Ffuf</code> provides the option to match or filter out a specific HTTP code, response size, or amount of words. We can see that with <code>ffuf -h</code>:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -h
+...SNIP...
+MATCHER OPTIONS:
+  -mc              Match HTTP status codes, or "all" for everything. (default: 200,204,301,302,307,401,403)
+  -ml              Match amount of lines in response
+  -mr              Match regexp
+  -ms              Match HTTP response size
+  -mw              Match amount of words in response
+
+FILTER OPTIONS:
+  -fc              Filter HTTP status codes from response. Comma separated list of codes and ranges
+  -fl              Filter by amount of lines in response. Comma separated list of line counts and ranges
+  -fr              Filter regexp
+  -fs              Filter HTTP response size. Comma separated list of sizes and ranges
+  -fw              Filter by amount of words in response. Comma separated list of word counts and ranges
+&lt;...SNIP...&gt;
+</code></pre></div><p>In this case, we cannot use matching, as we don't know what the response size from other VHosts would be. We know the response size of the incorrect results, which, as seen from the test above, is <code>900</code>, and we can filter it out with <code>-fs 900</code>. Now, let's repeat the same previous command, add the above flag, and see what we get:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -w /opt/useful/seclists/Discovery/DNS/subdomains-top1million-5000.txt:FUZZ -u http://academy.htb:PORT/ -H 'Host: FUZZ.academy.htb' -fs 900
+
+
+       /'___\  /'___\           /'___\       
+       /\ \__/ /\ \__/  __  __  /\ \__/       
+       \ \ ,__\\ \ ,__\/\ \/\ \ \ \ ,__\      
+        \ \ \_/ \ \ \_/\ \ \_\ \ \ \ \_/      
+         \ \_\   \ \_\  \ \____/  \ \_\       
+          \/_/    \/_/   \/___/    \/_/       
+
+       v1.1.0-git
+________________________________________________
+
+ :: Method           : GET
+ :: URL              : http://academy.htb:PORT/
+ :: Wordlist         : FUZZ: /opt/useful/seclists/Discovery/DNS/subdomains-top1million-5000.txt
+ :: Header           : Host: FUZZ.academy.htb
+ :: Follow redirects : false
+ :: Calibration      : false
+ :: Timeout          : 10
+ :: Threads          : 40
+ :: Matcher          : Response status: 200,204,301,302,307,401,403
+ :: Filter           : Response size: 900
+________________________________________________
+
+&lt;...SNIP...&gt;
+admin                   [Status: 200, Size: 0, Words: 1, Lines: 1]
+:: Progress: [4997/4997]&nbsp;:: Job [1/1] :: 1249 req/sec :: Duration: [0:00:04] :: Errors: 0 ::
+</code></pre></div><p>We can verify that by visiting the page, and seeing if we can connect to it:</p>
+<p><img class="md-image" src="../../assets/media/a8/a8a1547170bf4a50.webp" alt="Navigating to the found from ffuf directory." width="1600" height="403" loading="lazy" decoding="async" data-full="../../assets/media/a8/a8a1547170bf4a50.webp" data-caption="Navigating to the found from ffuf directory."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note 1: Don't forget to add "admin.academy.htb" to "/etc/hosts".</p>
+    </div>
+</div>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note 2: If your exercise has been restarted, ensure you still have the correct port when visiting the website.</p>
+    </div>
+</div>
+<p>We see that we can access the page, but we get an empty page, unlike what we got with <code>academy.htb</code>, therefore confirming this is indeed a different VHost. We can even visit <code>https://admin.academy.htb:PORT/blog/index.php</code>, and we will see that we would get a <code>404 PAGE NOT FOUND</code>, confirming that we are now indeed on a different VHost.</p>
+<p>Try running a recursive scan on <code>admin.academy.htb</code>, and see what pages you can identify.</p>
+</div></section>
+<section class="lesson" id="section-10" data-section="10"><div class="lesson-kicker">Bagian 10</div><h1>Parameter Fuzzing - GET<a class="anchor" href="#section-10" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>If we run a recursive <code>ffuf</code> scan on <code>admin.academy.htb</code>, we should find <code>http://admin.academy.htb:PORT/admin/admin.php</code>. If we try accessing this page, we see the following:</p>
+<p><img class="md-image" src="../../assets/media/96/96a949354f986db0.webp" alt="You don't have access to read the flag text on dark background." width="1600" height="347" loading="lazy" decoding="async" data-full="../../assets/media/96/96a949354f986db0.webp" data-caption="You don't have access to read the flag text on dark background."></p>
+<p>That indicates that there must be something that identifies users to verify whether they have access to read the <code>flag</code>. We did not login, nor do we have any cookie that can be verified at the backend. So, perhaps there is a key that we can pass to the page to read the <code>flag</code>. Such keys would usually be passed as a <code>parameter</code>, using either a <code>GET</code> or a <code>POST</code> HTTP request. This section will discuss how to fuzz for such parameters until we identify a parameter that can be accepted by the page.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Tip:</b> Fuzzing parameters may expose unpublished parameters that are publicly accessible. Such parameters tend to be less tested and less secured, so it is important to test such parameters for the web vulnerabilities we discuss in other modules.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-10-h2-1" class="anchored">GET Request Fuzzing</h2>
+<p>Similarly to how we have been fuzzing various parts of a website, we will use <code>ffuf</code> to enumerate parameters. Let us first start with fuzzing for <code>GET</code> requests, which are usually passed right after the URL, with a <code>?</code> symbol, like:</p>
+<ul>
+<li><code>http://admin.academy.htb:PORT/admin/admin.php?param1=key</code>.</li>
+</ul>
+<p>So, all we have to do is replace <code>param1</code> in the example above with <code>FUZZ</code> and rerun our scan. Before we can start, however, we must pick an appropriate wordlist. Once again, <code>SecLists</code> has just that in <code>/opt/useful/seclists/Discovery/Web-Content/burp-parameter-names.txt</code>. With that, we can run our scan.</p>
+<div class="card bg-light">
+    <div class="card-body">
+				 <p class="mb-0">Once again, we will get many results back, so we will filter out the default response size we are getting.</p>
+    </div>
+</div>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -w /opt/useful/seclists/Discovery/Web-Content/burp-parameter-names.txt:FUZZ -u http://admin.academy.htb:PORT/admin/admin.php?FUZZ=key -fs xxx
+
+
+        /'___\  /'___\           /'___\       
+       /\ \__/ /\ \__/  __  __  /\ \__/       
+       \ \ ,__\\ \ ,__\/\ \/\ \ \ \ ,__\      
+        \ \ \_/ \ \ \_/\ \ \_\ \ \ \ \_/      
+         \ \_\   \ \_\  \ \____/  \ \_\       
+          \/_/    \/_/   \/___/    \/_/       
+
+       v1.1.0-git
+________________________________________________
+
+ :: Method           : GET
+ :: URL              : http://admin.academy.htb:PORT/admin/admin.php?FUZZ=key
+ :: Wordlist         : FUZZ: /opt/useful/seclists/Discovery/Web-Content/burp-parameter-names.txt
+ :: Follow redirects : false
+ :: Calibration      : false
+ :: Timeout          : 10
+ :: Threads          : 40
+ :: Matcher          : Response status: 200,204,301,302,307,401,403
+ :: Filter           : Response size: xxx
+________________________________________________
+
+&lt;...SNIP...&gt;                    [Status: xxx, Size: xxx, Words: xxx, Lines: xxx]
+</code></pre></div><p>We do get a hit back. Let us try to visit the page and add this <code>GET</code> parameter, and see whether we can read the flag now:</p>
+<p><img class="md-image" src="../../assets/media/68/68bef3a58d6d44db.webp" alt="This method is deprecated text on dark background." width="1600" height="346" loading="lazy" decoding="async" data-full="../../assets/media/68/68bef3a58d6d44db.webp" data-caption="This method is deprecated text on dark background."></p>
+<p>As we can see, the only hit we got back has been <code>deprecated</code> and appears to be no longer in use.</p>
+</div></section>
+<section class="lesson" id="section-11" data-section="11"><div class="lesson-kicker">Bagian 11</div><h1>Parameter Fuzzing - POST<a class="anchor" href="#section-11" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>The main difference between <code>POST</code> requests and <code>GET</code> requests is that <code>POST</code> requests are not passed with the URL and cannot simply be appended after a <code>?</code> symbol. <code>POST</code> requests are passed in the <code>data</code> field within the HTTP request. Check out the <a href="https://academy.hackthebox.com/module/details/35" target="_blank" rel="noopener noreferrer">Web Requests</a> module to learn more about HTTP requests.</p>
+<p>To fuzz the <code>data</code> field with <code>ffuf</code>, we can use the <code>-d</code> flag, as we saw previously in the output of <code>ffuf -h</code>. We also have to add <code>-X POST</code> to send <code>POST</code> requests.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Tip: In PHP, "POST" data "content-type" can only accept "application/x-www-form-urlencoded". So, we can set that in "ffuf" with "-H 'Content-Type: application/x-www-form-urlencoded'".</p>
+    </div>
+</div>
+<p>So, let us repeat what we did earlier, but place our <code>FUZZ</code> keyword after the <code>-d</code> flag:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -w /opt/useful/seclists/Discovery/Web-Content/burp-parameter-names.txt:FUZZ -u http://admin.academy.htb:PORT/admin/admin.php -X POST -d 'FUZZ=key' -H 'Content-Type: application/x-www-form-urlencoded' -fs xxx
+
+
+        /'___\  /'___\           /'___\       
+       /\ \__/ /\ \__/  __  __  /\ \__/       
+       \ \ ,__\\ \ ,__\/\ \/\ \ \ \ ,__\      
+        \ \ \_/ \ \ \_/\ \ \_\ \ \ \ \_/      
+         \ \_\   \ \_\  \ \____/  \ \_\       
+          \/_/    \/_/   \/___/    \/_/       
+
+       v1.1.0-git
+________________________________________________
+
+ :: Method           : POST
+ :: URL              : http://admin.academy.htb:PORT/admin/admin.php
+ :: Wordlist         : FUZZ: /opt/useful/seclists/Discovery/Web-Content/burp-parameter-names.txt
+ :: Header           : Content-Type: application/x-www-form-urlencoded
+ :: Data             : FUZZ=key
+ :: Follow redirects : false
+ :: Calibration      : false
+ :: Timeout          : 10
+ :: Threads          : 40
+ :: Matcher          : Response status: 200,204,301,302,307,401,403
+ :: Filter           : Response size: xxx
+________________________________________________
+
+id                      [Status: xxx, Size: xxx, Words: xxx, Lines: xxx]
+&lt;...SNIP...&gt;
+</code></pre></div><p>As we can see this time, we got a couple of hits, the same one we got when fuzzing <code>GET</code> and another parameter, which is <code>id</code>. Let's see what we get if we send a <code>POST</code> request with the <code>id</code> parameter. We can do that with <code>curl</code>, as follows:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">curl http://admin.academy.htb:PORT/admin/admin.php -X POST -d 'id=key' -H 'Content-Type: application/x-www-form-urlencoded'
+
+&lt;div class='center'&gt;&lt;p&gt;Invalid id!&lt;/p&gt;&lt;/div&gt;
+&lt;...SNIP...&gt;
+</code></pre></div><p>As we can see, the message now says <code>Invalid id!</code>.</p>
+</div></section>
+<section class="lesson" id="section-12" data-section="12"><div class="lesson-kicker">Bagian 12</div><h1>Value Fuzzing<a class="anchor" href="#section-12" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>After fuzzing a working parameter, we now have to fuzz the correct value that would return the <code>flag</code> content we need. This section will discuss fuzzing for parameter values, which should be fairly similar to fuzzing for parameters, once we develop our wordlist.</p>
+<hr>
+<h2 id="section-12-h2-1" class="anchored">Custom Wordlist</h2>
+<p>When it comes to fuzzing parameter values, we may not always find a pre-made wordlist that would work for us, as each parameter would expect a certain type of value.</p>
+<p>For some parameters, like usernames, we can find a pre-made wordlist for potential usernames, or we may create our own based on users that may potentially be using the website. For such cases, we can look for various wordlists under the <code>seclists</code> directory and try to find one that may contain values matching the parameter we are targeting. In other cases, like custom parameters, we may have to develop our own wordlist. In this case, we can guess that the <code>id</code> parameter can accept a number input of some sort. These ids can be in a custom format, or can be sequential, like from 1-1000 or 1-1000000, and so on. We'll start with a wordlist containing all numbers from 1-1000.</p>
+<p>There are many ways to create this wordlist, from manually typing the IDs in a file, or scripting it using Bash or Python. The simplest way is to use the following command in Bash that writes all numbers from 1-1000 to a file:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">for i in $(seq 1 1000); do echo $i &gt;&gt; ids.txt; done
+</code></pre></div><p>Once we run our command, we should have our wordlist ready:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cat ids.txt
+
+1
+2
+3
+4
+5
+6
+&lt;...SNIP...&gt;
+</code></pre></div><p>Now we can move on to fuzzing for values.</p>
+<hr>
+<h2 id="section-12-h2-2" class="anchored">Value Fuzzing</h2>
+<p>Our command should be fairly similar to the <code>POST</code> command we used to fuzz for parameters, but our <code>FUZZ</code> keyword should be put where the parameter value would be, and we will use the <code>ids.txt</code> wordlist we just created, as follows:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -w ids.txt:FUZZ -u http://admin.academy.htb:PORT/admin/admin.php -X POST -d 'id=FUZZ' -H 'Content-Type: application/x-www-form-urlencoded' -fs xxx
+
+
+        /'___\  /'___\           /'___\
+       /\ \__/ /\ \__/  __  __  /\ \__/
+       \ \ ,__\\ \ ,__\/\ \/\ \ \ \ ,__\
+        \ \ \_/ \ \ \_/\ \ \_\ \ \ \ \_/
+         \ \_\   \ \_\  \ \____/  \ \_\
+          \/_/    \/_/   \/___/    \/_/
+
+       v1.0.2
+________________________________________________
+
+ :: Method           : POST
+ :: URL              : http://admin.academy.htb:30794/admin/admin.php
+ :: Header           : Content-Type: application/x-www-form-urlencoded
+ :: Data             : id=FUZZ
+ :: Follow redirects : false
+ :: Calibration      : false
+ :: Timeout          : 10
+ :: Threads          : 40
+ :: Matcher          : Response status: 200,204,301,302,307,401,403
+ :: Filter           : Response size: xxx
+________________________________________________
+
+&lt;...SNIP...&gt;                      [Status: xxx, Size: xxx, Words: xxx, Lines: xxx]
+</code></pre></div><p>We see that we get a hit right away. We can finally send another <code>POST</code> request using <code>curl</code>, as we did in the previous section, use the <code>id</code> value we just found, and collect the flag.</p>
+</div></section>
+<section class="lesson" id="section-13" data-section="13"><div class="lesson-kicker">Bagian 13</div><h1>Skills Assessment - Web Fuzzing<a class="anchor" href="#section-13" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>You are given an online academy's IP address but have no further information about their website. As the first step of conducting a Penetration Test, you are expected to locate all pages and domains linked to their IP to enumerate the IP and domains properly.</p>
+<p>Finally, you should do some fuzzing on pages you identify to see if any of them has any parameters that can be interacted with. If you do find active parameters, see if you can retrieve any data from them.</p>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">13 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Web Fuzzing</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Fuzzing</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Wordlists</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Directory Fuzzing</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Ffuf</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Directory Fuzzing</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Page Fuzzing</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Extension Fuzzing</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Page Fuzzing</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Recursive Fuzzing</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Recursive Flags</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Recursive Scanning</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>DNS Records</span></a></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Sub-domain Fuzzing</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">Sub-domains</a></li></ol></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Vhost Fuzzing</span></a><ol class="toc-sub"><li><a href="#section-8-h2-1" data-toc-link="section-8-h2-1">Vhosts vs. Sub-domains</a></li><li><a href="#section-8-h2-2" data-toc-link="section-8-h2-2">Vhosts Fuzzing</a></li></ol></li><li><a href="#section-9" data-toc-link="section-9"><span class="toc-num">09</span><span>Filtering Results</span></a><ol class="toc-sub"><li><a href="#section-9-h2-1" data-toc-link="section-9-h2-1">Filtering</a></li></ol></li><li><a href="#section-10" data-toc-link="section-10"><span class="toc-num">10</span><span>Parameter Fuzzing - GET</span></a><ol class="toc-sub"><li><a href="#section-10-h2-1" data-toc-link="section-10-h2-1">GET Request Fuzzing</a></li></ol></li><li><a href="#section-11" data-toc-link="section-11"><span class="toc-num">11</span><span>Parameter Fuzzing - POST</span></a></li><li><a href="#section-12" data-toc-link="section-12"><span class="toc-num">12</span><span>Value Fuzzing</span></a><ol class="toc-sub"><li><a href="#section-12-h2-1" data-toc-link="section-12-h2-1">Custom Wordlist</a></li><li><a href="#section-12-h2-2" data-toc-link="section-12-h2-2">Value Fuzzing</a></li></ol></li><li><a href="#section-13" data-toc-link="section-13"><span class="toc-num">13</span><span>Skills Assessment - Web Fuzzing</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../attacking-graphql/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Attacking GraphQL</strong></a>
+  <a class="module-nav-link next" href="../attacking-wi-fi-protected-setup-wps/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Attacking Wi-Fi Protected Setup (WPS)</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

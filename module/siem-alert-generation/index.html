@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>SIEM Alert Generation · HTB Academy Library</title>
+<meta name="description" content="Fighting against today&#39;s sophisticated cyber threats requires organizations to continually strengthen their security measures. Therefore, security teams are looking for an effective approach to monitor their networks…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">SIEM Alert Generation</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>SIEM Alert Generation</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>SIEM Alert Generation</h1>
+    <p class="module-summary">Fighting against today&#39;s sophisticated cyber threats requires organizations to continually strengthen their security measures. Therefore, security teams are looking for an effective approach to monitor their networks…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>6 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±28 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>14 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>6.159 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="siem-alert-generation" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/siem-alert-generation.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>SIEM and Rule/Correlation<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Fighting against today's sophisticated cyber threats requires organizations to continually strengthen their security measures. Therefore, security teams are looking for an effective approach to monitor their networks and systems, detect and respond to potential threats. This is where SIEM systems and the rule/correlation relationship come into play. The real power of SIEM comes from the rules and correlation capabilities used when analyzing this data.</p>
+<p>The basic rules that the SIEM system uses to detect certain events or situations are called rules. For example, a rule might be triggered if a particular user has multiple failed login attempts, or if there is an unexpected increase in traffic on a particular port. However, complex and advanced threats often occur not in a single event, but as a result of multiple events simultaneously occurring. Here's where correlation plays a role.</p>
+<p>Correlation enables the detection of a potential threat by cross-analysis of different events and data points. Specifically, it is used to describe a possible threat that may arise from a series of events occurring together. For example, a combination of events, such as a user making many unsuccessful login attempts, or trying to pull sensitive data from another device, can trigger a correlation rule. This goes beyond isolated incidents and helps detect more complex threats.</p>
+<p><img class="md-image" src="../../assets/media/e5/e5d92ab911d63233.webp" alt="" width="1225" height="550" loading="lazy" decoding="async" data-full="../../assets/media/e5/e5d92ab911d63233.webp" data-caption=""></p>
+<p>(Image Source: <a href="https://www.pratum.com/blog/122-benefits-of-log-consolidation-in-a-siem-environment" target="_blank" rel="noopener noreferrer">https://www.pratum.com/blog/122-benefits-of-log-consolidation-in-a-siem-environment</a> )</p>
+<p>SIEM and the rule/correlation relationship enhance organizations' ability to defend against cyber threats by enabling them to detect and respond to security incidents more quickly and effectively.</p>
+<hr>
+<h2 id="section-1-h2-1" class="anchored">Rules-Based Threat Detection</h2>
+<p>Rule-based threat detection is a security approach that involves defining specific rules and patterns within a security system and identifying events or activities that conform to these rules.</p>
+<p>Rule-based threat detection relies on a specific set of rules when monitoring events and activities occurring within an organization's security infrastructure. These rules are used to assess compliance with the organization's security policies, recognize potential threats, and detect specific security events or patterns.</p>
+<p>Rules used for rule-based threat detection represent a combination of one or more conditions. Each rule contains a condition or pattern that describes a particular event or activity. An example rule might be: "If a user enters an incorrect password three times consecutively, generate a security alert."</p>
+<p>Rules-based threat detection begins with applying rules to events or activities collected from data sources. If an event or activity contains a condition that complies with one or more rules, that rule is triggered. Triggering the rule may lead to the generation of a security alert or the execution of a specific action.</p>
+<p>Rule-based threat detection is used in many security areas such as network, application, data, and system security. For example, network traffic monitoring and rule-based threat detection are commonly used to detect malicious network traffic and unwanted activities.</p>
+<p>Rule-based threat detection provides effective defense against specific and known threats. However, this method also has disadvantages including potential limitations in detecting unknown or advanced threats and the possibility of generating false positive alarms.</p>
+<p>For up-to-date and effective rule-based threat detection, rules need to be reviewed and updated regularly. Current rules must adapt to both the security needs of the organization and the evolving threat landscape.</p>
+<p>Rule-based threat detection is a powerful tool for monitoring security incidents in organizations and automatically detecting events that comply with certain rules. However, because of its limitations, organizations often combine rule-based detection with other advanced security approaches and threat intelligence.</p>
+<hr>
+<h2 id="section-1-h2-2" class="anchored">Correlation-Based Threat Detection</h2>
+<p>Correlation-based threat detection monitors an organization's network security and detects threats by analyzing security events and data. This approach goes beyond isolated events and involves evaluating multiple events and data points together.</p>
+<p>Correlation refers to the process of identifying meaningful relationships between events and data. In particular, it aims to detect a possible threat as a result of the combination of many separate events or activities. This approach typically includes data from different sources, such as network traffic, system logs, user behavior, and threat intelligence.</p>
+<p>Scenarios that use correlation include detecting abnormal activities on the network, monitoring malware attacks, detecting data leaks, and detecting advanced threats. For instance, you can use correlation to identify multiple users attempting to access sensitive data simultaneously or to recognize a certain malware showing similar behavior on different systems.</p>
+<p>Correlation-based threat detection is implemented using specialized correlation engines or security solutions such as SIEM systems. Correlation engines analyze data using specific rules and algorithms and try to identify potential threats. Correlation engines can be customized to lower false alarm rates and identify genuine risks.</p>
+<p>Advantages and Disadvantages of Threat Detection with Correlation:</p>
+<h4>Advantages:</h4>
+<ul>
+<li>
+<p>Ability to detect advanced threats.</p>
+</li>
+<li>
+<p>Understanding relationships between data points.</p>
+</li>
+<li>
+<p>High customization ability.</p>
+</li>
+</ul>
+<h4>Disadvantages:</h4>
+<ul>
+<li>
+<p>It can be complicated and time-consuming.</p>
+</li>
+<li>
+<p>It May lead to False Positive results (risk of missing real threats).</p>
+</li>
+</ul>
+<p>Correlation-based threat detection helps organizations develop a more effective defense strategy against more complex and advanced cyber threats. This method allows organizations to be better prepared against potential threats by conducting a more thorough analysis of security incidents.</p>
+<p>In this part of the training, we have discussed what correlation is, its significance, its relationship with SIEM, and rule/correlation-based threat detection. In the next part of the training, the subject <code>Basic Components of the Correlation Rule</code> will be explained.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Basic Components of the Correlation Rule<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>While the core components of the correlation rule aim to detect complex cyber threats, it includes several important components for this purpose. First, Events and Source of Data form the basis of these components. Security events and data are collected from the organization's networks and systems. These sources include security infrastructure such as network logs, system event logs, application logs, and security devices.</p>
+<p>The second important component of the correlation rule is the Fundamental Principle of the Correlation Rule. This principle defines the conditions under which a correlation rule is triggered when certain conditions or events occur. The correlation rule helps the organization be better prepared against security threats by analyzing meaningful relationships between security events and data.</p>
+<p>Another critical component of the correlation rule is the Conditions and Match conditions. This component contains the conditions and match conditions required to create and trigger the rule. For example, a specific security event or activity can trigger the rule if certain conditions or requirements are met. These conditions are determined in accordance with the organization's security policies and threat model.</p>
+<p>Finally, one of the components that makes the correlation rule work is triggering the rule. This means that when events and data are analyzed, the rule detects that a particular situation has occurred. A triggered rule signals the presence of a specific security event or threat and initiates an appropriate response. This component enables the organization to respond to security threats quickly and effectively.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Source of Events and Data</h2>
+<p>A key component of the correlation rule involves the sources of security events and data. This component plays a critical role in setting up the correlation rule and ensuring it works effectively.</p>
+<h4>Security Events and Data</h4>
+<p>The main elements used when creating the correlation rule are security events and data that come from the organization's security infrastructure. These may include network logs, system event logs, application logs, data generated by security devices, and threat intelligence.</p>
+<h4>Source of Incidents</h4>
+<p>The source of security incidents is the organization's network and systems. For instance, network logs may contain information about traffic and connections on the network while system logs capture events related to the operating system and applications.</p>
+<h4>Source of Data</h4>
+<p>The source of the data used when creating the correlation rule is also crucial. These resources come from security infrastructure components such as firewalls, intrusion detection and prevention systems (IDS/IPS), antivirus software, and SIEM systems.</p>
+<h4>Data Types</h4>
+<p>The data types used when creating a correlation rule can vary. For example, IP addresses, user IDs, port numbers, timestamps, file names, and more may be examples of these data types.</p>
+<h4>Threat Intelligence</h4>
+<p>Threat intelligence can also be used to increase the effectiveness of the correlation rule by providing information about new threats and malicious activities that the organization needs to know. This is important for updating correlation rules and being better prepared for new threats.</p>
+<h4>Collecting and Storing Data</h4>
+<p>Collecting and storing this data is a critical step for analyzing security incidents and applying correlation rules. Organizations often store this data using log management and storage systems.</p>
+<p>The source of events and data is a fundamental building block for the correlation rule to work effectively. Accurately identifying these resources increases the ability to detect security incidents and provides organizations with greater visibility. When creating the correlation rule, we should consider which data sources will be used and what type of data will be analyzed in accordance with the security needs of the organization.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Basic Principle of Correlation Rule</h2>
+<p>The basic principle of the correlation rule describes how the rule works to detect a specific security threat or event by analyzing security events and data. This principle helps organizations monitor and respond to cyber threats more effectively.</p>
+<p>More on the basic principle of the correlation rule:</p>
+<h4>Correlation of Security Events</h4>
+<p>The main purpose of the correlation rule is to identify relationships between security events and data. These relationships are created according to the organization's security policies and threat model. Specifically, it identifies scenarios where certain security events or activities combine to create a threat.</p>
+<h4>Timestamp of Events</h4>
+<p>A part of the basic principle of the correlation rule involves timestamping events. This identifies situations where the order and timing of events are important. For example, events such as a user repeatedly entering an incorrect password and then attempting to access a sensitive data file may require a specific sequence and timing.</p>
+<h4>Triggering the Correlation Rule</h4>
+<p>As a result of the basic principle, the correlation rule is triggered when it detects a combination of certain conditions or events. This provides the security team with an opportunity to identify potential threats or anomalies. It is particularly used for detecting complex threat scenarios.</p>
+<h4>Appropriate Response</h4>
+<p>Triggering the correlation rule leads the organization to provide an appropriate response. This response can take various forms, such as alerts, notifications, or automated responses to the security team. Thanks to the correlation rule, threats can be responded to more quickly and effectively.</p>
+<h4>Customization and Improvement</h4>
+<p>The basic principle of the correlation rule can be customized and improved to suit organizations' security policies and requirements. This allows organizations to become more susceptible to security threats.</p>
+<p>The fundamental principle of the correlation rule provides a basic guide for organizations to strengthen their security operations and help them detect more complex threats. Thanks to this principle, organizations can better understand security incidents and respond more effectively.</p>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Conditions and Matching Conditions</h2>
+<p>One of the key components of the correlation rule is defining the conditions and match conditions necessary for the rule to be triggered. This component is an important element that directs the operation of the correlation rule and links security events or situations to specific characteristics. Here are more detailed descriptions of these components:</p>
+<h4>Definition of Conditions</h4>
+<p>A correlation rule contains conditions that define a particular security event or condition. Each condition is determined in accordance with the organization's security objectives and threat model. For example, a condition might be "A certain user accidentally deleting a file more than once."</p>
+<h4>Matching Conditions</h4>
+<p>The circumstances in which certain conditions or events come together for the correlation rule to work are called matching conditions. These conditions determine when the rule will be triggered. For example, a match condition can be defined as "If Condition 1 AND Condition 2 AND Condition 3 match, trigger the rule.”</p>
+<h4>Binding Operators</h4>
+<p>Binding operators are used to combine matching conditions and create complex correlation rules. The most common binding operators are "AND" and "OR" operators. The "AND" operator means that all conditions must match at the same time, while the "OR" operator means that at least one condition must match.</p>
+<h4>Priority and Ordering</h4>
+<p>Organizations often have more than one correlation rule. The priority level of each rule is set to determine the situations in which that rule is primarily applied. This determines which rule takes precedence and is applied in cases where multiple rules are triggered at the same time.</p>
+<h4>Customization and Improvement</h4>
+<p>The conditions and matching conditions of the correlation rule can be customized, regularly reviewed, and improved to fit the security needs of the organization. This is important to enhance the accuracy and effectiveness of the correlation rule.</p>
+<p>Conditions and matching conditions are the basic building blocks of the correlation rule. Correctly identifying these components increases organizations' ability to detect specific threat scenarios and reduces false alarms. When making a correlation rule, we should plan the selection of conditions and matching conditions carefully, considering the organization's security policies, threat intelligence, and security objectives.</p>
+<hr>
+<h2 id="section-2-h2-4" class="anchored">Triggering the Correlation Rule</h2>
+<p>One of the key components of the correlation rule involves the mechanism by which the rule is triggered when certain conditions or events come together. This helps organizations detect and respond to cyber threats more effectively. Here's more information on how the correlation rule is triggered:</p>
+<h4>Match of Conditions</h4>
+<p>Triggering of the correlation rule occurs when the conditions of the rule or match conditions are met. This means that during the analysis of security events and data, the rule detects a specific threat or anomaly. For example, events such as a specific user entering an incorrect password into a system and then attempting to access sensitive data may meet the conditions of the rule.</p>
+<h4>Event Timestamp</h4>
+<p>Triggering the correlation rule also includes situations where the order and timing of events are important. Specifically, it describes scenarios where events must follow a specific order and timing. This allows organizations to analyze sequential events or events that occur over a period of time.</p>
+<h4>Analysis of Events</h4>
+<p>Triggering the correlation rule involves in-depth analysis of events and data. The rule aggregates security events and evaluates whether these events comply with the organization's security policies, threat model, and customized rule conditions.</p>
+<h4>Response Trigger</h4>
+<p>A triggered correlation rule allows the organization to initiate an appropriate response. This response can be in the form of alerts, notifications, or automated responses to the security team. In particular, it helps the organization quickly respond to potential threats.</p>
+<h4>Trigger Priority</h4>
+<p>Organizations often have more than one correlation rule. The triggering priority of the correlation rule is defined in a certain order. This determines which rule will be applied first in cases where more than one rule is triggered at the same time.</p>
+<p>The triggering mechanism of the correlation rule is an important component that helps organizations detect and respond to security threats more quickly and effectively. When creating the correlation rule, the conditions and trigger mechanism to be used should be carefully planned, taking into account the specific threat scenarios and security policies of the organizations.</p>
+<p>In this part of the training, some issues about the basic components of the correlation rule are mentioned. In the next part of the training, the topic <code>Creating Rules/Correlation</code> will be explained.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Creating Rules/Correlation<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>SIEM collects security events and data in a central location and helps detect potential threats by analyzing this data. Rules and correlations are the key components that make SIEM work effectively. Creating rules and correlations increases the SIEM's capacity to detect and respond to security incidents using its powerful analytics capabilities. These processes help organizations manage security operations more effectively and provide better protection against cyber threats.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Creating Rules</h2>
+<h4>Determining Goals and Objectives:</h4>
+<p>Before creating rules, it is important to determine the security goals and objectives of the organization. Information such as what types of threats should be detected and which systems or network areas need to be protected are considered in this process.</p>
+<h4>Defining Rule Conditions</h4>
+<p>Identifying the conditions that define a particular security event or condition is critical when creating a rule. For instance, you can specify conditions such as a particular user deleting a file or network traffic following a certain pattern.</p>
+<h4>Determining Trigger Match Conditions</h4>
+<p>We should define the match conditions required for the rule to trigger. These conditions determine the circumstances under which certain conditions or events come together. For example, a matching condition such as "If Condition 1 AND Condition 2 Match" could be used.</p>
+<h4>Defining Warning or Response Actions</h4>
+<p>We should determine what kind of response will be received if the rule is triggered. This may include alerts, notifications, or automated responses to the security team.</p>
+<h4>Customization and Improvement of the Rule</h4>
+<p>The created rule can be customized to fit the needs of the organization and improved by regular review. This is important to improve the accuracy and effectiveness of the rule.</p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Creating Correlation</h2>
+<h4>Defining Correlation Relationships</h4>
+<p>Correlation rules define relationships between multiple security events or data. For example, we can define relationships such as a user making multiple unsuccessful login attempts within a certain period followed by an attempt to access sensitive data.</p>
+<h4>Determining Correlation Rule Conditions</h4>
+<p>Conditions are determined in a similar way for correlation rules. However, these conditions require the combination of multiple security events or data.</p>
+<h4>Defining the Conditions for Triggering the Correlation Rule</h4>
+<p>The correlation rule is triggered when it detects that multiple events or data occur in a certain order or timing. This enables the organization to detect more complex threat scenarios.</p>
+<h4>Defining Correlation Rule Responses</h4>
+<p>A triggered correlation rule initiates an appropriate response. This response allows the organization to respond quickly and effectively to potential threats.</p>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">Creating Rules/Correlation with IBM QRadar</h2>
+<p>To write a new rule correlation on IBM QRadar, open the QRadar -&gt; Offenses -&gt; Rules -&gt; Actions -&gt; “New Event Rule” menu on the interface and the rule wizard screen opens.</p>
+<p><img class="md-image" src="../../assets/media/90/90af29ccd158cdd2.webp" alt="" width="1600" height="328" loading="lazy" decoding="async" data-full="../../assets/media/90/90af29ccd158cdd2.webp" data-caption=""></p>
+<p>With the “Rule Wizard”, first, we determine the criteria on which we will create a rule/correlation.</p>
+<p><code>What kind of criteria are there</code> :</p>
+<ul>
+<li>
+<p><code>when the event matches this search filter</code> : Searching for events that match the search filter.</p>
+</li>
+<li>
+<p><code>when the source IP is one of the following IP addresses</code> : When the source IP address is one of the filtered IP addresses.</p>
+</li>
+<li>
+<p><code>when these rules match at least this many times in this many minutes after any of these rules match</code> : When the selected rules are matched in the specified number of times after any of these rules are matched for the specified number of minutes.</p>
+</li>
+<li>
+<p><code>when the event QID is one of the following QIDs</code> : When the event QID matches one of the selected QIDs.</p>
+</li>
+<li>
+<p><code>when the event category for the event is one of the following categories</code> : When the event category matches one of the selected categories.</p>
+</li>
+<li>
+<p><code>when the event severity is greater than 5</code> : When the severity is greater than 5.</p>
+</li>
+</ul>
+<p>By typing filter in the search field, click on the "+" button at the beginning of the "when the event matches this search filter" option.</p>
+<hr>
+<h2 id="section-3-h2-4" class="anchored">Determine the Rule Name.</h2>
+<p>By clicking “this search filter”, determine the filter that is required to create an offense.</p>
+<p><img class="md-image" src="../../assets/media/5b/5b35672ad6616405.webp" alt="" width="1570" height="946" loading="lazy" decoding="async" data-full="../../assets/media/5b/5b35672ad6616405.webp" data-caption=""></p>
+<p>Select the field for creating the search criteria. The 'Event Category' below has been selected. After selecting the category, click on the “Add+” button and “Submit”.</p>
+<p><img class="md-image" src="../../assets/media/0a/0a7067f8e38a7019.webp" alt="" width="1600" height="631" loading="lazy" decoding="async" data-full="../../assets/media/0a/0a7067f8e38a7019.webp" data-caption=""></p>
+<p>After the filter required for the rule is created, select the group information, and press the “Next &gt;&gt;” button.</p>
+<p><img class="md-image" src="../../assets/media/e2/e2bf479ef05c823d.webp" alt="" width="1572" height="1492" loading="lazy" decoding="async" data-full="../../assets/media/e2/e2bf479ef05c823d.webp" data-caption=""></p>
+<p>The screen that opens consists of 4 parts.</p>
+<p><code>Rule Action:</code> The actions to be taken when an event triggering this rule occurs are specified.</p>
+<p><code>Rule Response:</code> What should be done when this rule is triggered by an event is determined.</p>
+<p><code>Response Limiter:</code> The frequency of this rule's response is configured, preventing the same offense from occurring again for a certain period of time after its initial occurrence.</p>
+<p><code>Enable Rule:</code> Enable this option if you want this rule to start tracking events immediately.</p>
+<p>Also :</p>
+<p><code>Dispatch New Event:</code> This action aims to create a new event when a specific rule or event is triggered.</p>
+<p><code>Ensure the dispatched event is part of an offense:</code> Ensure the dispatched event is part of an offense.</p>
+<p><img class="md-image" src="../../assets/media/07/0794cef845d08caf.webp" alt="" width="1600" height="1596" loading="lazy" decoding="async" data-full="../../assets/media/07/0794cef845d08caf.webp" data-caption=""></p>
+<p>In the last stage, summary information about the written rule/correlation is presented and if the information is correct, the rule is activated by clicking the "Finish" button.</p>
+<p><img class="md-image" src="../../assets/media/6d/6de33913790aac2d.webp" alt="" width="1600" height="860" loading="lazy" decoding="async" data-full="../../assets/media/6d/6de33913790aac2d.webp" data-caption=""></p>
+<p>The activity determined to test the created rule is created in the relevant system and the resulting offense falls on the QRadar -&gt; Offenses page.</p>
+<p><img class="md-image" src="../../assets/media/05/0551bdf4fda8ed0f.webp" alt="" width="1600" height="362" loading="lazy" decoding="async" data-full="../../assets/media/05/0551bdf4fda8ed0f.webp" data-caption=""></p>
+<p>We have seen how to write a rule/correlation on QRadar. Writing rules and correlations in QRadar gives your security team the ability to detect and respond to threats on your network. Creating the right rules and correlations means better security and risk management. Therefore, QRadar users should pay attention to this issue and keep it constantly updated.</p>
+<p>In this part of the training, the rule/correlation creation process has been explained through IBM QRadar. In the next part of the training, the topic <code>Sample Rule/Correlations</code> will be explained.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Sample Rule/Correlations<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In this part of the training, rule/correlation examples regarding important log sources for SIEM will be discussed. Based on these examples, different rules/correlations can be developed for the relevant sources.</p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">Common Rules</h2>
+<p>Common rules are a sample rule pool that can be created jointly for log sources such as firewall, operating systems, VPN, and VM platform.</p>
+<h4>Rule/Correlation Examples:</h4>
+<p><code>Rule Name</code>: Failed Login Attempts</p>
+<p><code>Conditions</code>: Consecutive failed login attempts in security logs.</p>
+<p><code>Trigger Condition</code>: Trigger when consecutive failed login attempts are detected.</p>
+<p><code>Rule Name</code>: Login activity during non-business hours.</p>
+<p><code>Conditions</code>: Login activity to critical systems during non-business hours.</p>
+<p><code>Trigger Condition</code>: Trigger on login activities that are not included during non-business hours.</p>
+<p><code>Rule Name</code>: New User Account Created</p>
+<p><code>Conditions</code>: Creation of a new user account in security logs.</p>
+<p><code>Trigger Condition</code>: Trigger when a new user account is created.</p>
+<p><code>Rule Name</code>: Account Deletion</p>
+<p><code>Conditions</code>: Deletion of a user account in security logs.</p>
+<p><code>Trigger Condition</code>: Trigger when a user account is deleted.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Firewall</h2>
+<p>Firewall logs are critical for network security. By analyzing firewall logs, SIEM detects abnormal activities on network traffic and can create trigger rules to protect the organization against possible threats. Integrating firewall logs with SIEM enables rapid detection and response to security incidents.</p>
+<h4>Rule/Correlation Examples:</h4>
+<p><code>Rule Name</code>: Illegal Port Scans</p>
+<p><code>Conditions</code>: Attempts to access prohibited or unauthorized ports in firewall rules.</p>
+<p><code>Trigger Condition</code>: Trigger when multiple prohibited port access attempts are detected from the same IP address within a certain period of time.</p>
+<p><code>Rule Name</code>: Illegal Country Resources</p>
+<p><code>Conditions</code>: Traffic from illegal or unknown countries in firewall logs.</p>
+<p><code>Trigger Condition</code>: Trigger when traffic from illegal countries is detected within a certain period of time.</p>
+<p><code>Rule Name</code>: Critical Port Accesses</p>
+<p><code>Conditions</code>: Access to critical ports (3389, 1433, 1521, 3306, etc.).</p>
+<p><code>Trigger Condition</code>: Trigger when access to critical ports is detected.</p>
+<p><code>Rule Name</code>: Adding Any Access Rule</p>
+<p><code>Conditions</code>: Adding values such as source_IP_address or destination_IP_address as “any” in newly added or edited firewall rules.</p>
+<p><code>Trigger condition</code>: Trigger if such a rule is added and the existing rule is edited.</p>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">IPS/IDS</h2>
+<p>IPS/IDS systems help detect and prevent attacks on the network. SIEM collects and analyzes events detected by IPS/IDS and monitors their compliance with the organization's security policies. In this way, dangerous events can be quickly identified and countermeasures can be taken.</p>
+<h4>Rule/Correlation Examples:</h4>
+<p><code>Rule Name</code>: Abnormal Traffic Behavior</p>
+<p><code>Conditions</code>: Abnormal traffic behavior in IDS/IPS logs over a period of time.</p>
+<h4>Trigger Cond</h4>
+<p><code>ition</code>: Trigger when abnormal traffic behavior is detected.</p>
+<p><code>Rule Name</code>: Critical Vulnerability Attacks</p>
+<p><code>Conditions</code>: Attack attempts against known critical vulnerabilities.</p>
+<p><code>Trigger Condition</code>: Trigger when attack attempts against critical vulnerabilities are detected.</p>
+<p><code>Rule Name</code>: Harmful Content Downloads</p>
+<p><code>Conditions</code>: Downloading files containing malware in IDS/IPS logs.</p>
+<p><code>Trigger Condition</code>: Trigger when downloading files containing malware is detected.</p>
+<hr>
+<h2 id="section-4-h2-4" class="anchored">WAF</h2>
+<p>WAF is used to keep web applications secure. SIEM monitors and protects against web application attacks detected by the WAF. Integrating WAF logs with SIEM increases web application security and enables instant detection of attack attempts.</p>
+<h4>Rule/Correlation Examples:</h4>
+<p><code>Rule Name</code>: SQL Injection Trials</p>
+<p><code>Conditions</code>: SQL Injection attempts in WAF logs.</p>
+<p><code>Trigger Condition</code>: Trigger when SQL Injection attempts are detected within a certain period of time.</p>
+<p><code>Rule Name</code>: XSS Attacks</p>
+<p><code>Conditions</code>: XSS (Cross-Site Scripting) attacks in WAF logs.</p>
+<p><code>Trigger Condition</code>: Trigger when XSS attacks are detected.</p>
+<p><code>Rule Name</code>: CSRF Attacks</p>
+<p><code>Conditions</code>: CSRF (Cross-Site Request Forgery) attacks on WAF logs.</p>
+<p><code>Trigger Condition</code>: Trigger when CSRF attacks are detected.</p>
+<p><code>Rule Name</code>: Bot Traffic Detection</p>
+<p><code>Conditions</code>: Automatic bot traffic detection in WAF logs.</p>
+<p><code>Trigger Condition</code>: Trigger when a high amount of bot traffic is detected.</p>
+<hr>
+<h2 id="section-4-h2-5" class="anchored">Windows</h2>
+<p>Windows servers and operating systems form a large part of organizations. SIEM tracks important information such as authentication, file access, and event logs by monitoring Windows logs. This is necessary to detect potential threats and security breaches.</p>
+<h4>Rule/Correlation Examples:</h4>
+<p><code>Rule Name</code>: Log Deletion</p>
+<p><code>Conditions</code>: Log deletion events in Windows security logs or system logs.</p>
+<p><code>Trigger Condition</code>: Trigger when log deletion events are detected.</p>
+<p><code>Rule Name</code>: New Member Added to Domain Admins Group</p>
+<p><code>Conditions</code>: Adding a new member to the "Domain Admins" group in Windows security logs.</p>
+<p><code>Trigger Condition</code>: Trigger when a new user is added to the "Domain Admins" group.</p>
+<p><code>Rule Name</code>: Member Deleted from Domain Admins Group</p>
+<p><code>Conditions</code>: Deletion of a member from the "Domain Admins" group in Windows security logs.</p>
+<p><code>Trigger Condition</code>: Trigger when a user is deleted from the "Domain Admins" group.</p>
+<p><code>Rule Name</code>: Members of Domain Admins Group Changed</p>
+<p><code>Conditions</code>: Changing the members of the "Domain Admins" group in Windows security logs (added or deleted members).</p>
+<p><code>Trigger Condition</code>: Trigger when members of the "Domain Admins" group are changed.</p>
+<p><code>Rule Name</code>: New Member Added to Enterprise Admins Group</p>
+<p><code>Conditions</code>: Adding a new member to the "Enterprise Admins" group in Windows security logs.</p>
+<p><code>Trigger Condition</code>: Trigger when a new user is added to the "Enterprise Admins" group.</p>
+<p><code>Rule Name</code>: Member Deleted from Enterprise Admins Group</p>
+<p><code>Conditions</code>: Deletion of a member from the "Enterprise Admins" group in Windows security logs.</p>
+<p><code>Trigger Condition</code>: Trigger when a user is deleted from the "Enterprise Admins" group.</p>
+<p><code>Rule Name</code>: Members of Enterprise Admins Group Changed</p>
+<p><code>Conditions</code>: Change of members of the "Enterprise Admins" group in Windows security logs (added or deleted members).</p>
+<p><code>Trigger Condition</code>: Trigger when members of the "Enterprise Admins" group are changed.</p>
+<p><code>Rule Name</code>: Suspicious Account Access</p>
+<p><code>Conditions</code>: Suspicious account access in Windows security logs.</p>
+<p><code>Trigger Condition</code>: Trigger when suspicious account access is detected.</p>
+<p><code>Rule Name</code>: Remote Access Attempts</p>
+<p><code>Conditions</code>: Remote access attempts via Windows RDP (Remote Desktop Protocol).</p>
+<p><code>Trigger Condition</code>: Trigger when remote access attempts are detected.</p>
+<p><code>Rule Name</code>: Attempt to Create a User Account Without Permission</p>
+<p><code>Conditions</code>: Unauthorized user account creation attempts in Windows security logs.</p>
+<p><code>Trigger Condition</code>: Trigger when unauthorized user account creation attempts are detected.</p>
+<hr>
+<h2 id="section-4-h2-6" class="anchored">Linux</h2>
+<p>Linux servers and operating systems are also a part of the infrastructure of organizations. SIEM analyzes important data such as network traffic, log files, and system events by monitoring Linux logs. Integration of Linux logs with SIEM enables organizations to centrally monitor multiple platforms and manage security incidents.</p>
+<h4>Rule/Correlation Examples:</h4>
+<p><code>Rule Name</code>: High Privilege Transactions</p>
+<p><code>Conditions</code>: Detection of highly privileged operations (privilege escalation) in Linux system logs.</p>
+<p><code>Trigger Condition</code>: Trigger when high-privilege transactions are detected.</p>
+<p><code>Rule Name</code>: Unauthorized Root Access Attempts</p>
+<p><code>Conditions</code>: Root access attempts in Linux security logs.</p>
+<p><code>Trigger Condition</code>: Trigger when unauthorized root access attempts are detected.</p>
+<p><code>Rule Name</code>: SSH Access Monitoring</p>
+<p><code>Conditions</code>: Monitoring SSH access in Linux security logs.</p>
+<p><code>Trigger Condition</code>: Trigger when suspicious activity related to SSH access is detected.</p>
+<p><code>Rule Name</code>: Direct Root Access</p>
+<p><code>Conditions</code>: Direct login activity with root user</p>
+<p><code>Trigger Condition</code>: Trigger if the root user logs in by any means.</p>
+<p><code>Rule Name</code>: Critical File Change</p>
+<p><code>Conditions</code>: Changes in critical files (/etc/passwd, /etc/shadows etc.)</p>
+<p><code>Trigger Condition</code>: Trigger if changes are detected in critical files.</p>
+<hr>
+<h2 id="section-4-h2-7" class="anchored">Network Devices (Router, Switch etc.)</h2>
+<p>Network devices are the foundation of organizations' communication infrastructure. SIEM monitors logs generated by network devices and provides information about network traffic, access attempts, and network performance. This helps detect network security and performance issues.</p>
+<h4>Rule/Correlation Examples:</h4>
+<p><code>Rule Name</code>: Use of Insecure Protocols</p>
+<p><code>Conditions</code>: Use of insecure protocols (e.g. Telnet) on network devices.</p>
+<p><code>Trigger Condition</code>: Trigger when the use of insecure protocols is detected.</p>
+<p><code>Rule Name</code>: Configurations Incompatible with Security Policies</p>
+<p><code>Conditions</code>: Configurations of network devices that do not comply with security policies.</p>
+<p><code>Trigger Condition</code>: Trigger when configurations that do not comply with security policies are detected.</p>
+<p><code>Rule Name</code>: Critical Port is Down</p>
+<p><code>Conditions</code>: Certain critical ports are down</p>
+<p><code>Trigger Condition</code>: Trigger if a down log occurs on ports specified as critical.</p>
+<hr>
+<h2 id="section-4-h2-8" class="anchored">Endpoint Security</h2>
+<p>Endpoint security solutions protect the organization's endpoints (computers, mobile devices, etc.). SIEM protects against malware, spyware, and other threats by analyzing data from endpoint security solutions.</p>
+<h4>Rule/Correlation Examples:</h4>
+<p><code>Rule Name</code>: Files Quarantined by Antivirus</p>
+<p><code>Conditions</code>: Files quarantined by Endpoint security (antivirus).</p>
+<p><code>Trigger Condition</code>: Trigger if files quarantined by the antivirus are detected.</p>
+<p><code>Rule Name</code>: Threats Detected by the EDR System</p>
+<p><code>Conditions</code>: Dangerous behavior or threats detected by the Endpoint Detection and Response (EDR) system.</p>
+<p><code>Trigger Condition</code>: Trigger if dangerous activities are detected by the EDR system.</p>
+<p><code>Rule Name</code>: Transactions Blocked by the EPP System</p>
+<p><code>Conditions</code>: Malicious processes or applications blocked by Endpoint Protection Platform (EPP).</p>
+<p><code>Trigger Condition</code>: Trigger if malicious activities blocked by the EPP system are detected.</p>
+<hr>
+<h2 id="section-4-h2-9" class="anchored">VPN</h2>
+<p>VPNs are widely used to provide remote access and secure communications. SIEM tracks authentication and access attempts by monitoring VPN logs, thus providing information about security events that occur over the VPN.</p>
+<h4>Rule/Correlation Examples:</h4>
+<p><code>Rule Name</code>: Anomaly Activity After VPN Access</p>
+<p><code>Conditions</code>: Access by the same user account outside normal business hours or normal usage patterns.</p>
+<p><code>Trigger Condition</code>: Trigger when abnormal activity is detected after successful VPN login.</p>
+<p><code>Rule Name</code>: Suspicious VPN Access</p>
+<p><code>Conditions</code>: Same user account, consecutive login attempts from different geographical locations.</p>
+<p><code>Trigger Condition</code>: Trigger when fast login attempts are detected from different geographical locations with the same user account.</p>
+<p><code>Rule Name</code>: Suspicious VPN Traffic</p>
+<p><code>Conditions</code>: Detection of certain malware or application signatures within VPN traffic.</p>
+<p><code>Trigger Condition</code>: Trigger when unauthorized software or application is detected in VPN traffic.</p>
+<hr>
+<h2 id="section-4-h2-10" class="anchored">VM Platform</h2>
+<p>Virtual machines help organizations use resources effectively. SIEM monitors logs from virtual machine platforms and ensures the security of the virtualization environment.</p>
+<h4>Rule/Correlation Examples:</h4>
+<p><code>Rule Name</code>: High Access Authority Changes</p>
+<p><code>Conditions</code>: High access privilege changes on the VM platform.</p>
+<p><code>Trigger Condition</code>: Trigger if high access privilege changes are detected.</p>
+<p><code>Rule Name</code>: Not Taking VM Backups Regularly</p>
+<p><code>Conditions</code>: Not taking regular backups on the VM platform.</p>
+<p><code>Trigger Condition</code>: Trigger if it is detected that VM backups are not taken regularly.</p>
+<p><code>Rule Name</code>: VM Deletion</p>
+<p><code>Conditions</code>: Deletion of a VM on the VM platform.</p>
+<p><code>Trigger Condition</code>: Trigger if deletion of a VM is detected.</p>
+<p><code>Rule Name</code>: VM Creation</p>
+<p><code>Conditions</code>: Creating a new VM on the VM platform.</p>
+<p><code>Trigger Condition</code>: Trigger if the creation of a new VM is detected.</p>
+<hr>
+<h2 id="section-4-h2-11" class="anchored">Vulnerability Management</h2>
+<p>Vulnerability management solutions help organizations detect and remediate security vulnerabilities. The logs of these solutions contain information about potential vulnerabilities and vulnerability scanning results. By analyzing these logs, SIEM identifies priority vulnerabilities and provides a rapid response.</p>
+<h4>Rule/Correlation Examples:</h4>
+<p><code>Rule Name</code>: Rapid Patching of Critical Weaknesses</p>
+<p><code>Conditions</code>: Detection of a critical vulnerability by the Vulnerability Management system.</p>
+<p><code>Trigger Condition</code>: If a critical vulnerability is detected, trigger it to be patched quickly.</p>
+<p><code>Rule Name</code>: Monitoring High Score Weaknesses</p>
+<p><code>Conditions</code>: Detection of high-risk (high score) vulnerabilities by the Vulnerability Management system.</p>
+<p><code>Trigger Condition</code>: If high-risk vulnerabilities are detected, trigger these vulnerabilities to be monitored.</p>
+<p><code>Rule Name</code>: Warnings from Weakness Parties</p>
+<p><code>Conditions</code>: Weaknesses detected by the Vulnerability Management system based on vulnerability scanning results.</p>
+<p><code>Trigger Condition</code>: Trigger the detected vulnerabilities based on the vulnerability scan results to be communicated to the SIEM side.</p>
+<p><code>Rule Name</code>: Failure of Vulnerability Scanning Operations</p>
+<p><code>Conditions</code>: Failure or blocking of vulnerability scanning by the vulnerability management system.</p>
+<p><code>Trigger Condition</code>: Trigger if vulnerability scanning processes are detected to be unsuccessful or blocked.</p>
+<hr>
+<h2 id="section-4-h2-12" class="anchored">Conclusion/Summary</h2>
+<p>The sample rules and correlations discussed in this section help SIEM systems better monitor organizations' security infrastructure and respond quickly to potential threats. By monitoring data from different technologies such as Firewall, IPS/IDS, WAF, Windows, Linux, network devices, endpoint security, VPN, VM platforms, and vulnerability management, they offer security teams a critical advantage in identifying abnormal activities and blocking threats.</p>
+<p>These rules and correlations cover different security areas such as network security, system security, access control, and vulnerability management. For example, by examining firewall logs, unauthorized port access attempts can be detected and a rapid response can be provided. Additionally, correlations with endpoint security solutions play an important role in avoiding malware detection.</p>
+<p>All these examples help organizations strengthen their cybersecurity strategies and minimize security vulnerabilities. However, it is important to remember that every organization has unique needs and security policies. Therefore, it is recommended to customize these sample rules and correlations to suit one’s own needs and technologies.</p>
+<p>In this part of the training, sample rules for Firewall, IPS/IDS, WAF, Windows, Linux, Network Devices, Endpoint products, VPN, virtual systems, and Vulnerability Management products are mentioned. In the next part of the training, the subject of <code>Creating Alarms</code> will be explained.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Creating Alarms<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Alarming with SIEM allows organizations to quickly react to security events. This helps identify when hackers or threat actors are trying to penetrate or cause harm. To raise alarms, SIEM monitors many security events or log entries where certain conditions are met. For example, events such as a failed login attempt, virus detection, or network traffic anomalies can be defined as alarm conditions.</p>
+<p>When creating an alarm with SIEM, the following basic steps are followed:</p>
+<p><code>Defining Rules and Correlations:</code> SIEM admins determine which events or log entries should trigger an alarm. For example, conditions can be defined as “a certain number of consecutive failed login attempts”.</p>
+<p><code>Alert and Notification:</code> When an alarm is triggered, instant notifications are sent to the security team or relevant persons. These notifications help the organization react quickly.</p>
+<p><code>Determining the Actions to be Taken:</code> The actions to be taken when the alarm is triggered are determined. These actions may include notifying the security team, automatically isolating the incident or other responses. At this stage, SOAR technology also comes into play.</p>
+<p>In summary; Various alarm types can be created for the rules/correlations created. Each SIEM solution has different alarm creation capabilities. The most commonly used alarm creation methods are:</p>
+<p><code>Email Notifications:</code> SIEM can send automatic email notifications to the security team or other relevant individuals when a specific alarm is triggered. This helps ensure quick response to security incidents.</p>
+<p><code>SMS Notifications:</code> Some SIEM solutions offer the ability to send SMS notifications on critical security events. In this way, the security team can be quickly notified in cases of emergency.</p>
+<p><code>Web-Based Notifications:</code> Sending web-based notifications through the SIEM console provides the security team with quick access to alerts. Alerts typically appear when users log in to the SIEM console.</p>
+<p><code>Mobile App Notifications:</code> SIEM applications may have the ability to send alarm notifications to security teams via mobile devices. This allows security professionals to receive alerts on the go.</p>
+<p><code>Webhooks and API Integrations:</code> SIEM can send notifications to other applications or messaging platforms (e.g. Slack, Microsoft Teams) via webhooks and API integrations. This allows the security team to receive information using different communication channels.</p>
+<p><code>Dashboard and Console Notifications:</code> The SIEM console visually displays many alerts and security events. The security team can monitor the alarm status by monitoring the console regularly.</p>
+<p>These mechanisms enable the security team to react quickly and effectively to security incidents. Businesses generally optimize security alarm management by configuring these mechanisms in a way that suits their organization.</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">IBM QRadar Alarm Creation</h2>
+<p>The steps to create alarms for the rules/correlations you define on IBM QRadar SIEM are as follows:</p>
+<p>The step of creating an alarm on IBM QRadar is determined during the rule/correlation writing phase. You can reach this step by following the steps below.</p>
+<p>Within the QRadar -&gt; Offenses -&gt; Rules -&gt; Actions -&gt; 'New Event Rule' screen, determine/create the rule response in the second step in the 'Rule Response' section.</p>
+<p><img class="md-image" src="../../assets/media/f8/f862ef2e049d4aa1.webp" alt="" width="938" height="454" loading="lazy" decoding="async" data-full="../../assets/media/f8/f862ef2e049d4aa1.webp" data-caption=""></p>
+<p>To create an email alarm, select the Email option, and write the email address to which the notification will be sent.</p>
+<p><img class="md-image" src="../../assets/media/9e/9e057f2e876f17c8.webp" alt="" width="908" height="332" loading="lazy" decoding="async" data-full="../../assets/media/9e/9e057f2e876f17c8.webp" data-caption=""></p>
+<p>With the Send to Forwarding Destinations option, you can forward the resulting offense to a different target (via syslog, etc.).</p>
+<p><img class="md-image" src="../../assets/media/e1/e106557ed84986d5.webp" alt="" width="1518" height="558" loading="lazy" decoding="async" data-full="../../assets/media/e1/e106557ed84986d5.webp" data-caption=""></p>
+<p>The Notify option creates a notification in the QRadar interface regarding the offense.</p>
+<p><img class="md-image" src="../../assets/media/94/9426c01ed293583d.webp" alt="" width="1202" height="420" loading="lazy" decoding="async" data-full="../../assets/media/94/9426c01ed293583d.webp" data-caption=""></p>
+<p>You can write the information contained in the resulting offense to the reference set by clicking "Add to Reference Set", and use this reference set with different rules.</p>
+<p><img class="md-image" src="../../assets/media/90/90739e4539a82a6a.webp" alt="" width="1460" height="446" loading="lazy" decoding="async" data-full="../../assets/media/90/90739e4539a82a6a.webp" data-caption=""></p>
+<p>With the Execute Custom Action option, you can run your own scripts after the offense occurs.</p>
+<p><img class="md-image" src="../../assets/media/88/888b2b1c59fd8194.webp" alt="" width="1042" height="568" loading="lazy" decoding="async" data-full="../../assets/media/88/888b2b1c59fd8194.webp" data-caption=""></p>
+<p>QRadar's rule response options provide a powerful set of tools to personalize and optimize security incident detection and response capabilities. These options help the security team respond quickly to threats and reduce potential risks. QRadar's flexible and customizable structure allows organizations to improve their security strategies. Therefore, security teams should learn to use QRadar's rule response options effectively.</p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Conclusion/Summary</h2>
+<p>Alarming with SIEM is vital for organizations to monitor their security status and respond quickly to threats. In this way, security vulnerabilities or malicious activities can be detected more quickly and precautions can be taken. Additionally, SIEM-generated alerts help the security team use their resources more effectively.</p>
+<p>In this part of the training, the basic steps to be followed when creating an alarm with SIEM and how to create an alarm on IBM QRadar have been mentioned.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>SIEM Alert Generation<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/siem-alert-generation" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/siem-alert-generation" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">6 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>SIEM and Rule/Correlation</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">Rules-Based Threat Detection</a></li><li><a href="#section-1-h2-2" data-toc-link="section-1-h2-2">Correlation-Based Threat Detection</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Basic Components of the Correlation Rule</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Source of Events and Data</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Basic Principle of Correlation Rule</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Conditions and Matching Conditions</a></li><li><a href="#section-2-h2-4" data-toc-link="section-2-h2-4">Triggering the Correlation Rule</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Creating Rules/Correlation</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Creating Rules</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Creating Correlation</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">Creating Rules/Correlation with IBM QRadar</a></li><li><a href="#section-3-h2-4" data-toc-link="section-3-h2-4">Determine the Rule Name.</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Sample Rule/Correlations</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Common Rules</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Firewall</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">IPS/IDS</a></li><li><a href="#section-4-h2-4" data-toc-link="section-4-h2-4">WAF</a></li><li><a href="#section-4-h2-5" data-toc-link="section-4-h2-5">Windows</a></li><li><a href="#section-4-h2-6" data-toc-link="section-4-h2-6">Linux</a></li><li><a href="#section-4-h2-7" data-toc-link="section-4-h2-7">Network Devices (Router, Switch etc.)</a></li><li><a href="#section-4-h2-8" data-toc-link="section-4-h2-8">Endpoint Security</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Creating Alarms</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">IBM QRadar Alarm Creation</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Conclusion/Summary</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>SIEM Alert Generation</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../siem-101/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>SIEM 101</strong></a>
+  <a class="module-nav-link next" href="../siem-alert-tuning/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>SIEM Alert Tuning</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

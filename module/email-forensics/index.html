@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Email Forensics · HTB Academy Library</title>
+<meta name="description" content="Email is an indispensable part of our daily communication, but it can also be used to commit crimes and illegal activities such as fraud. Therefore, cybersecurity professionals, legal professionals, and those working in…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Email Forensics</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Email Forensics</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>Email Forensics</h1>
+    <p class="module-summary">Email is an indispensable part of our daily communication, but it can also be used to commit crimes and illegal activities such as fraud. Therefore, cybersecurity professionals, legal professionals, and those working in…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>8 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±34 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>39 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>7.394 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="email-forensics" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/email-forensics.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction to Email Forensics<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Email is an indispensable part of our daily communication, but it can also be used to commit crimes and illegal activities such as fraud. Therefore, cybersecurity professionals, legal professionals, and those working in IT must be proficient in email forensics. Starting with how email systems work, this Email Forensics module is designed to teach you how to detect and analyze potential threats.</p>
+<hr>
+<h2 id="section-1-h2-1" class="anchored">Content of the module</h2>
+<p><code>Understanding Email Protocols</code>: The focus of this section is the operation of protocols such as SMTP, IMAP, and POP, which are the foundation of e-mail communication, and their security vulnerabilities. There will be a discussion of the basic principles of the protocols, their role in the exchange of e-mail, and their security vulnerabilities.</p>
+<p><code>Email Forensics Tools</code>: The tools, software, and techniques used to analyze email will be examined in this section. It will focus on how forensic processes use and apply these tools.</p>
+<p><code>Email Header Analysis</code>: This section will discuss how to analyze email headers to obtain information such as sender, recipient, date, and IP address and how to use this information in criminal investigations.</p>
+<p><code>Email Body Analysis</code>: This section will cover how to examine email body content, email body text, HTML content, and embedded elements, including email body language, link security, deceptive language, and malicious scripts. Methods for detecting social engineering tactics and content spoofing attempts will also be provided.</p>
+<p><code>Email Attachment Analysis</code>: Analyzing email attachments and detecting malware and other dangerous content is the objective of this section. It will focus on how to safely analyze attachments, which tools to use, and how to quarantine potentially harmful attachments. Contextual analysis of attachments and behavioral analysis techniques will also be covered.</p>
+<p><code>Identifying and Analyzing Email Threats</code>: In this section, you will learn how to identify and analyze phishing, spam, and other malicious e-mail threats. It will identify common attack tactics, threat vectors, and defense mechanisms against these attacks.</p>
+<p>The objective of this module is to provide students with an in-depth understanding of e-mail communications and the ability to effectively use the methods and tools of forensic investigation. Email analysis plays a critical role in the collection and evaluation of digital evidence. Knowledge and skills in this area are essential for anyone who wants to specialize in cybersecurity.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Understanding Email Protocols<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Understanding email protocols is essential in email forensics, criminal, and security breach investigations. In this section, we will discuss in detail the basic email protocols, how they work, and how they can be used in email forensic investigations.</p>
+<p>Email is an integral part of our daily communication and email protocols such as SMTP, POP3, and IMAP are the foundation of that communication. To meet users' messaging needs securely and effectively, these protocols define how email is sent, received, and managed. Each protocol presents different security challenges and solutions while addressing different needs.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">SMTP (Simple Mail Transfer Protocol)</h2>
+<p>SMTP (Simple Mail Transfer Protocol) is a basic protocol for sending email over the Internet. SMTP rules govern how an email message is sent and delivered. This protocol is often referred to as a "push" protocol because the messages are sent directly from the sender's e-mail server to the recipient's e-mail server.</p>
+<p><code>SMTP Operation Process</code> : When a user sends an email, their email client (such as Outlook or Gmail) uses SMTP to send the message to the email server. The sender's email server then connects to the recipient's email server, forwarding the message using SMTP commands and responses.</p>
+<p><code>Security and Vulnerabilities</code> : One of the disadvantages of SMTP from a security point of view is that it does not encrypt the contents of the message by default (unencrypted), which leaves the contents of the message vulnerable to interception or modification. However, with additional security measures such as TLS (Transport Layer Security), these weaknesses can be minimized.</p>
+<p><img class="md-image" src="../../assets/media/a3/a375550891193d76.webp" alt="" width="1200" height="628" loading="lazy" decoding="async" data-full="../../assets/media/a3/a375550891193d76.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://www.afternerd.com/blog/smtp/" target="_blank" rel="noopener noreferrer">https://www.afternerd.com/blog/smtp/</a> )</p>
+<p>Below is an explanation of the e-mail traffic in the image above:</p>
+<p>Let's follow the flow of the email as it goes from Bob to Alice.</p>
+<p><code>Step-1</code> : Bob opens his email application, enters Alice's email address (<a href="mailto:Alice@yahoo.com">Alice@yahoo.com</a>), types his message, and sends it.</p>
+<p><code>Step-2</code> : The email application communicates with Bob's email server and forwards Bob's typed email to Bob's email server, where it is stored for later delivery to the email address <a href="mailto:'Alice@yahoo.com">'Alice@yahoo.com</a>'.</p>
+<p><code>Step-3</code> : Bob's email server sees a message waiting to be sent to "<a href="mailto:Alice@yahoo.com">Alice@yahoo.com</a>". To send this message, it contacts the 'yahoo.com' mail server. This is where SMTP comes in. SMTP is the protocol that is in charge of the communication between these two e-mail servers. In this scenario, Bob's email server acts as an SMTP client and Alice's email server as an SMTP server.</p>
+<p><code>Step-4</code> : After the initial SMTP handshake between the Gmail and Yahoo mail servers, the SMTP client sends Bob's message to Alice's mail server.</p>
+<p><code>Step-5</code> : Alice's mail server receives the message and stores it in Alice's mailbox so that Alice can read it later.</p>
+<p><code>Step-6</code> : Alice uses Microsoft Outlook to retrieve the messages from her mailbox and reads the message that Bob has sent to her by e-mail.</p>
+<p>The flowchart of this email traffic when everything works correctly is as follows:</p>
+<p><img class="md-image" src="../../assets/media/c5/c5d40aa4ec462a4b.webp" alt="" width="647" height="600" loading="lazy" decoding="async" data-full="../../assets/media/c5/c5d40aa4ec462a4b.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://www.afternerd.com/blog/smtp/" target="_blank" rel="noopener noreferrer">https://www.afternerd.com/blog/smtp/</a> )</p>
+<p>SMTP is a text-based protocol of commands and responses.</p>
+<p>The SMTP client (Bob's email server in the example above) sends SMTP commands, while the SMTP server (Alice's email server in the example above) responds to these commands with numeric codes.</p>
+<p>Some of the commands used in the SMTP protocol are 'EHLO', 'MAIL FROM', 'RCPT TO', 'DATA' and 'QUIT' and their descriptions are as follows:</p>
+<p><code>EHLO</code> : Used by the SMTP client to authenticate itself during communication with the server and to obtain a list of commands supported by the server.</p>
+<p><code>MAIL FROM</code> : Used to identify the sender's email address. It shows who is sending the email.</p>
+<p><code>RCPT TO</code> : Used to identify the recipient email address, indicating to whom the email is being sent.</p>
+<p><code>DATA</code> : Specifies the start of the header and body of the email and contains the text data to be sent after this command.</p>
+<p><code>QUIT</code> : Used to end the SMTP client's communication with the server and close the connection.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Differences between SMTP Port 25 and Port 587</h2>
+<p>The ports used for the SMTP protocol may vary depending on the purpose and are essential for sending mail. The differences between port 25 and port 587 are due to the intended use of these ports and the security features of these ports.</p>
+<h4>Port 25</h4>
+<p><code>Purpose</code> : Port 25 is the default and oldest port of SMTP and is usually used for relay, i.e. communication between email servers. Basically, it is used for one email server to send email to another email server.</p>
+<p><code>Security</code> : Many Internet Service Providers (ISPs) restrict or block this port because sending email through port 25 can be a route for spam and fraud. In addition, port 25 generally supports unencrypted communication, which presents some security risks.</p>
+<h4>Port 587</h4>
+<p><code>Purpose</code> : Port 587 is specifically designed to allow e-mail clients (the e-mail programs used by users) to send e-mail messages to their own e-mail server. In other words, this port allows users to send mail. This port is used specifically to provide a secure way for users to connect to their own e-mail server.</p>
+<p><code>Security</code> : Port 587 is the preferred port for sending email in the modern era because it usually requires the use of encryption (SSL or TLS) to initiate messages, which provides an extra layer of security for user authentication and data integrity.</p>
+<h4>Comparison</h4>
+<p><code>Usage in real life</code> : Port 25 is typically used for server-to-server communication, while port 587 allows users to connect to an email server and send email.</p>
+<p><code>Security Protocols</code> : Port 587 is considered superior in terms of security because it typically requires encryption in communications, which protects user data.</p>
+<p>Therefore, if a user or organization wants to send a secure email, using port 587 is more appropriate and secure. Port 25 is generally used for communicating between servers in large and controlled networks.</p>
+<p><img class="md-image" src="../../assets/media/0c/0c6d2a9847f7e517.webp" alt="" width="1600" height="910" loading="lazy" decoding="async" data-full="../../assets/media/0c/0c6d2a9847f7e517.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://mailtrap.io/blog/smtp-ports-25-465-587-used-for/" target="_blank" rel="noopener noreferrer">https://mailtrap.io/blog/smtp-ports-25-465-587-used-for/</a> )</p>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">IMAP and POP3</h2>
+<p>IMAP (Internet Message Access Protocol) and POP3 (Post Office Protocol version 3) are two different protocols for receiving email from email servers. Depending on the scenario, both protocols offer different methods of managing email.</p>
+<h4>IMAP</h4>
+<p><code>Features</code> : IMAP manages emails on the server and allows users to access email across multiple devices. When users read emails, these changes are synchronized across all their devices.</p>
+<p><code>Security</code> : IMAP requires a persistent server connection and is usually encrypted with SSL/TLS. However, it is recommended that strong authentication and encryption methods are used, as there is a risk of credentials being transmitted in clear text.</p>
+<h4>IMAP Ports</h4>
+<p><code>Port 143</code> : This is the standard unencrypted port for the IMAP protocol. In modern use, however, this port is usually encrypted (STARTTLS).</p>
+<p><code>Port 993</code> : This is the port that provides a secure connection for IMAP and is used for TLS/SSL encrypted communications. It is generally preferred by modern email services as it provides security by encrypting email traffic.</p>
+<h4>POP3</h4>
+<p><code>Features</code> : POP3 downloads emails from the server and stores them locally, allowing access to emails without an Internet connection. However, messages are only viewable on the device they were downloaded.</p>
+<p><code>Security</code> : POP3 is usually encrypted with SSL/TLS, but is not as flexible as IMAP. If no local backups are made, the risk of data loss can increase.</p>
+<h4>POP3 Ports</h4>
+<p><code>Port 110</code> : This is the standard unencrypted port for the POP3 protocol. However, it is also possible to have secure communication on this port through the use of STARTTLS.</p>
+<p><code>Port 995</code> : This port provides a secure connection for POP3 and is used for TLS/SSL encrypted communications. It is recommended for secure email reception as it provides security by encrypting email communication.</p>
+<h4>Comparison and Usage Scenarios</h4>
+<p>IMAP is more suitable for situations requiring constant synchronization and email access on multiple devices.</p>
+<p>POP3 is ideal for users who have simple email needs and who usually use a single device to manage their email on a day-to-day basis.</p>
+<p>Let’s consider the email traffic between Bob and Alice mentioned in the SMTP topic above;</p>
+<p>In our scenario, we know that Bob uses the application to send his email to his email server. We also know that Alice receives Bob's email using her own application.</p>
+<p>Let's first look at Bob's process of sending the email message to the email server in Gmail:</p>
+<p>Bob's email application can also send Bob's message to his email server using SMTP protocol.</p>
+<p>It is the same process, except that the SMTP client is the one Bob is using and Bob's mail server is acting as the SMTP server.</p>
+<p>For Alice, however, the situation is a bit different. Alice does not want to send an email to her email server. What she wants to do is to receive and read messages that are already stored in her Yahoo mailbox. There are two common protocols the application can use: 'POP' and 'IMAP'.</p>
+<p>Of course, apart from these protocols, there are other ways of reading our emails on the 'SMTP server'. Nowadays, most of the email applications we use are browsers. (We visit yahoo.com or gmail.com from our browsers to send/read our emails). Protocols such as SMTP or POP/IMAP never come into play because our browsers send and receive HTTP messages. However, as mentioned above, the SMTP protocol is still used to communicate between the Gmail mail server and the Yahoo mail server.</p>
+<p><img class="md-image" src="../../assets/media/ec/ec03339cfc9ead78.webp" alt="" width="1600" height="505" loading="lazy" decoding="async" data-full="../../assets/media/ec/ec03339cfc9ead78.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://help.bizagi.com/bpm-suite/en/11.2.4.2x/index.html?using_an_smtp_server.htm" target="_blank" rel="noopener noreferrer">https://help.bizagi.com/bpm-suite/en/11.2.4.2x/index.html?using_an_smtp_server.htm</a> )</p>
+<p>Understanding how these logs work and potential security issues in email forensics investigations requires this information. For evidence collection and evaluation in forensic investigations, detailed analysis of email logs is critical.</p>
+<hr>
+<h2 id="section-2-h2-4" class="anchored">Conclusion</h2>
+<p>The email protocols SMTP, IMAP, and POP3 are the cornerstones of today's digital communications infrastructure. They play a critical role in sending, receiving, and managing email. IMAP and POP3 offer different benefits depending on how users receive and manage messages, while SMTP is used to send messages securely. A thorough knowledge of these protocols is essential to identify and address potential security breaches. By closing the security gaps in these protocols, training, and awareness help to create more secure digital communication environments. Professionals who are equipped with this knowledge can effectively carry out critical tasks such as the collection and evaluation of evidence in forensic IT processes.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Email Forensics Tools<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Email forensics tools are used to obtain information that can be used as evidence in legal proceedings by analyzing email traffic and content. These tools can examine email headers, bodies, attachments, and even metadata like timestamps and IP addresses. Some popular tools that are often used in email forensic investigations are detailed below:</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Wireshark</h2>
+<p><code>Overview:</code> Wireshark is a powerful, industry-recognized tool for capturing and analyzing network traffic. It supports email protocols (SMTP, IMAP, POP3) and can examine the data passing over these protocols in detail.</p>
+<p><code>Email forensics use:</code> It can be used to observe how email is sent and received across the network, detecting protocol errors and security vulnerabilities.</p>
+<p>You can use the 'smtp' filter to filter and examine only network traffic belonging to the SMTP protocol when analyzing traffic on Wireshark.</p>
+<p><img class="md-image" src="../../assets/media/e9/e909680150996c47.webp" alt="" width="1600" height="868" loading="lazy" decoding="async" data-full="../../assets/media/e9/e909680150996c47.webp" data-caption=""></p>
+<p>Right-click and select 'Follow TCP Stream' to see the SMTP traffic from start to finish.</p>
+<p><img class="md-image" src="../../assets/media/72/720844bcacf1545b.webp" alt="" width="1600" height="1177" loading="lazy" decoding="async" data-full="../../assets/media/72/720844bcacf1545b.webp" data-caption=""></p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">NetworkMiner</h2>
+<p><code>Overview:</code> NetworkMiner is a passive network monitoring and forensic analysis tool. It can analyze network traffic and extract data such as email messages.</p>
+<p><code>Email forensics use:</code> It can be used to examine email communications and file transfers from network traffic.</p>
+<p>You can analyze the 'SMTP' protocol in network traffic with the Network Miner application. In the "Session" tab, you can examine the sessions set up and identify possible e-mail traffic.</p>
+<p><img class="md-image" src="../../assets/media/df/df8fd6cc3297f4d0.webp" alt="" width="1446" height="578" loading="lazy" decoding="async" data-full="../../assets/media/df/df8fd6cc3297f4d0.webp" data-caption=""></p>
+<p>You can enter keywords for network traffic analysis and reporting in the Keywords tab.</p>
+<p><img class="md-image" src="../../assets/media/8c/8ca0affd097433f9.webp" alt="" width="1600" height="467" loading="lazy" decoding="async" data-full="../../assets/media/8c/8ca0affd097433f9.webp" data-caption=""></p>
+<p>You can also view and analyze detailed information about the hosts you are in contact with from the 'Hosts' tab.</p>
+<p><img class="md-image" src="../../assets/media/b9/b97d51da1a0e12eb.webp" alt="" width="1600" height="738" loading="lazy" decoding="async" data-full="../../assets/media/b9/b97d51da1a0e12eb.webp" data-caption=""></p>
+<p>Following the steps above, the network will be examined and the analysis will be expanded.</p>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">The Sleuth Kit (with Autopsy)</h2>
+<p><code>Overview</code> : The Sleuth Kit, when used with Autopsy, provides a set of tools for digital forensic investigations and a user-friendly graphical interface.</p>
+<p><code>Email Forensics use</code> : It can be used to extract email data from disc images, and examine and report on email archives.</p>
+<p>Autopsy's Email Parser module recognizes MBOX, EML, and PST format files based on file signatures, extracts emails from them, and creates a blackboard for each of them. This module skips known files and creates a whiteboard artifact for each message. It adds email attachments as derived files.</p>
+<p>To perform email forensics operations with Autopsy, we will add the '.eml' file from the 'Add a data source' section. Then select 'Generate new hostname based on data source name' and continue with 'Next'.</p>
+<p><img class="md-image" src="../../assets/media/2c/2ca5ca7340132917.webp" alt="" width="1600" height="1002" loading="lazy" decoding="async" data-full="../../assets/media/2c/2ca5ca7340132917.webp" data-caption=""></p>
+<p>Select “Logical Files” as the data source then click “Next”.</p>
+<p><img class="md-image" src="../../assets/media/f7/f70f8e43f9bc5d0b.webp" alt="" width="1600" height="1009" loading="lazy" decoding="async" data-full="../../assets/media/f7/f70f8e43f9bc5d0b.webp" data-caption=""></p>
+<p>Select “.eml” files with “Add” then continue by clicking “Next”.</p>
+<p><img class="md-image" src="../../assets/media/f8/f8e54e5a654f2f64.webp" alt="" width="1600" height="1013" loading="lazy" decoding="async" data-full="../../assets/media/f8/f8e54e5a654f2f64.webp" data-caption=""></p>
+<p>In the 'Configure Ingest' step, select the modules and tools to be used for data source processing. Ensure that 'Email Parser' is selected here.</p>
+<p><img class="md-image" src="../../assets/media/7e/7ef8b148982106aa.webp" alt="" width="1600" height="1006" loading="lazy" decoding="async" data-full="../../assets/media/7e/7ef8b148982106aa.webp" data-caption=""></p>
+<p>Then click on “Finish” and start the analysis process.</p>
+<p>You can find and examine details in the analysis report.</p>
+<p><img class="md-image" src="../../assets/media/4f/4fd39142359c1a6d.webp" alt="" width="1600" height="1060" loading="lazy" decoding="async" data-full="../../assets/media/4f/4fd39142359c1a6d.webp" data-caption=""></p>
+<p>Among the details obtained from the analysis results, those directly related to 'e-mail forensics' and worth prioritizing include the following:</p>
+<h4>Data Artifacts</h4>
+<p><code>Forensic analysis perspective</code> : Every finding and piece of data should be considered as potential evidence. Information from email accounts may contain metadata that can be linked to a crime or that can verify the identity of the user.</p>
+<p><code>How to analyze</code> : Each relevant piece of data must be analyzed in the context of the people the user was interacting with, the timeline, and the content of the email.</p>
+<h4>Communication Accounts</h4>
+<p><code>Forensic analysis perspective</code> : Communication accounts can reveal links to individuals or groups that may be particularly relevant to criminal activity. They can also reveal the use of multiple accounts or suspicious activity.</p>
+<p><code>How to analyze</code> : Analyze contact accounts for patterns of use and associated email addresses. Anomalous activity or suspicious accounts may require further investigation.</p>
+<h4>Email</h4>
+<p><code>Forensic analysis perspective</code> : All emails found and processed on the system may reveal information about a crime or malicious activity.</p>
+<p><code>How to analyze</code> : Analyze each email's sender and recipient information, subject lines, and message content to identify any malicious content or deceptive links.</p>
+<h4>E-Mail Messages</h4>
+<p><code>Forensic analysis perspective</code> : Email messages extracted from the investigated system play a key role in understanding the chronology of the incident and the nature of the crime.</p>
+<p><code>How to analyze</code> : Analyze each message in detail, focusing on technical details such as unusual text patterns, hidden messages, or email headers.</p>
+<h4>Metadata</h4>
+<p><code>Forensic analysis perspective</code> : Metadata contains information such as file creation and modification dates, which is essential for placing file accesses on a timeline.</p>
+<p><code>How to analyze</code> : Compare file creation and modification times, file ownership, and access times to the crime timeline.</p>
+<h4>Analysis Results</h4>
+<p><code>Forensic analysis perspective</code> : The analysis results provide an overview of the case under investigation and highlight important data.</p>
+<p><code>How to analyze</code> : Examine the results of the analysis modules and interpret the findings.</p>
+<h4>Keyword Hits</h4>
+<p><code>Forensic analysis perspective</code> : Keyword scans help to quickly identify important information through specific terms or phrases.</p>
+<p><code>How to analyze:</code> Evaluate matches found in keyword scans in terms of the context and significance of the relevant content and, if appropriate, include them as potential evidence.</p>
+<p>All the analysis points we have covered address different aspects of email forensics, providing critical information for the investigator to gain a comprehensive view of the case.</p>
+<p>Autopsy presents the processed data in a variety of views and reports. These reports can include file characteristics, keywords found, emails detected, websites visited, and other forensic findings. You can effectively review this data and identify key information about the case using Autopsy's user interface.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Email Header Analysis<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Email header analysis, as the name suggests, is the analysis of the information in the header of an email message. Email headers contain information such as where the message came from, how it was routed, and which servers were involved in the transmission process. Therefore, the information gained can be used to verify the email, detect spam, and investigate security breaches.</p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">What are the Components of Email Headers?</h2>
+<p>Email headers contain a range of technical parameters and metadata:</p>
+<h4>From</h4>
+<p>This field shows who sent the email message. It is usually in the form of an email address and plays a key role in identifying the sender.</p>
+<p><code>Significance:</code> It is a critical element in authenticating and assessing the trustworthiness of the sender.</p>
+<p>It is often tampered with during spoofing or phishing attacks.</p>
+<p><code>Attack Vector Analysis</code> : The 'From' field is examined to detect any forgery of the sender's identity.</p>
+<p>Verifying the legitimacy of an email address is a critical step in identifying phishing and spoofing attacks.</p>
+<h4>To</h4>
+<p>This field shows the recipient(s) to whom the message was sent. There can be more than one recipient, and each recipient is separated from the others by a comma.</p>
+<p><code>Significance:</code> Identifies recipients and describes who the message is for, also used for group communications or distribution lists.</p>
+<p><code>Attack Vector Analysis:</code> The 'To' field specifies the target users or groups. This insight is particularly important for spear-phishing or targeted attacks. If the recipients are unexpected or irrelevant groups, it may raise suspicion.</p>
+<h4>Subject Line</h4>
+<p>It is a short text that contains the topic of the email and allows recipients to get an idea of the content of the message at first sight.</p>
+<p><code>Significance:</code> The subject line is an important factor in attracting the recipient's attention and prioritizing the message. Spam filters scan subject lines to evaluate the content.</p>
+<p><code>Attack vector analysis:</code> The subject field often contains deceptive messages. Subject lines that are provocative or require immediate action, used in fraud or social engineering attempts, can be easily not recognized by examination.</p>
+<h4>Date</h4>
+<p>This field contains the date and time at which the message was sent. The format is generally following the RFC 2822 standard.</p>
+<p><code>Significance:</code> Timestamps are used to verify that the message arrived on time and to list events chronologically</p>
+<p><code>Attack vector analysis:</code> The Date field provides the time the email was sent, and this information can be used to detect time-based attack patterns or spam campaigns. In addition, timestamp tampering is also considered a sign of fraud.</p>
+<h4>Received</h4>
+<p>It contains the address of each server through which the email passes and the date and time of the operation on those servers.</p>
+<p>For each pass, there is a "Received" line.</p>
+<p><code>Significance</code> : It is used to trace the routing path of the email and to identify servers that may be suspicious. Forensically, this information is valuable to verify the origin of emails and to investigate security breaches.</p>
+<p><code>Attack Vector Analysis</code> : The "Received" section contains a sequential list of the servers the email has passed through, which is used to determine if the email has passed through potentially suspicious or malicious servers. It can also help identify cases where the message is routed in unexpected ways.</p>
+<h4>MIME-Version</h4>
+<p>It specifies the version of the Multipurpose Internet Mail Extensions (MIME) used by the e-mail message.</p>
+<p><code>Significance</code> : It defines how email content is formatted and encoded, ensuring that multi-part messages and non-text content are handled correctly.</p>
+<p><code>Attack Vector Analysis</code> : "MIME version specifies the MIME standard used; outdated or incompatible versions can increase the likelihood of malicious content. This field is particularly important when analyzing complex malicious email content.</p>
+<h4>Content-Type</h4>
+<p>It provides information about the content of the email body, e.g., and can take values like "text/plain", "text/html" or the more complex "multipart/mixed".</p>
+<p><code>Significance:</code> It instructs the recipient's email client on how to display the message.</p>
+<p>HTML content, images, and other media types are handled this way.</p>
+<p><code>Attack Vector Analysis:</code> The "content-type" information is used to evaluate which content is safe and which is not, by specifying the type of content.</p>
+<p>For example, "text/html" might contain malicious HTML scripts or hidden iframes.</p>
+<h4>Message-ID</h4>
+<p>It is a unique identifier generated for each email that identifies the message, usually containing a complex sequence and the @ character.</p>
+<p><code>Significance:</code> It is used to track email traffic, refer to specific messages, and organize email conversations, also utilized by spam detection systems.</p>
+<p><code>Attack Vector Analysis:</code> Since Message-ID provides a unique identifier, if these identifiers do not match the expected format, this may indicate forgery or spamming.</p>
+<p>It is also used to help understand the relationship between email chains.</p>
+<p>These details provide a better understanding of email headers and how they can be used in security, organization, and contact management.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Email Header Analysis</h2>
+<p>Email header analysis is an important process for understanding the source and direction of email, security threat identification, and general email traffic management.</p>
+<h4>How to collect Email Header metadata?</h4>
+<p>It is usually the email client or server that collects email header metadata. Email clients (Outlook, Apple Mail, Gmail, etc.) usually offer users the header details.</p>
+<p>Steps to collect header information may include:</p>
+<h4>Using the email client to view header information</h4>
+<ul>
+<li>Most email clients give the user an option to 'View Header Information' or similar. This option will show all the details in the header of the email.</li>
+</ul>
+<h4>Store header information</h4>
+<ul>
+<li>Header information can be saved, usually in plain text format. This is useful for later analysis.</li>
+</ul>
+<h4>Automatic collection tools</h4>
+<ul>
+<li>In a large-scale or enterprise environment, header information can be collected utilizing automated tools and software. These systems collect the header information of all incoming and outgoing emails systematically.</li>
+</ul>
+<p>You can access an email's header information in O365 by:</p>
+<ul>
+<li>
+<p>To access an email's header information in O365</p>
+</li>
+<li>
+<p>Click the "..." button on the email or right-click the email.</p>
+</li>
+<li>
+<p>Then click View -&gt; View Message Source.</p>
+</li>
+<li>
+<p>The section that opens will show all the details of the email.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/07/0770182ddf0c7d0d.webp" alt="" width="1600" height="660" loading="lazy" decoding="async" data-full="../../assets/media/07/0770182ddf0c7d0d.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/c5/c50e4081817c6887.webp" alt="" width="1460" height="1064" loading="lazy" decoding="async" data-full="../../assets/media/c5/c50e4081817c6887.webp" data-caption=""></p>
+<h4>How to analyze E-mail Header Info</h4>
+<p>Email header analysis is the process of examining and evaluating received data in detail. This process can include:</p>
+<h4>Timestamp and Path Analysis</h4>
+<ul>
+<li>Each 'Received' line needs to be analyzed because these lines contain the servers through which the email has passed and the timestamp details marked on each server. This analysis will therefore give an idea of the path that the email has taken and the times at which it arrived.</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/20/20fc51245c399c96.webp" alt="" width="1490" height="624" loading="lazy" decoding="async" data-full="../../assets/media/20/20fc51245c399c96.webp" data-caption=""></p>
+<h4>Verification of sender and recipient information</h4>
+<ul>
+<li>
+<p>Fields such as 'From', 'To', and 'CC' reveal the parties involved in the communication. These fields can be critical in identifying email attacks such as email spoofing or phishing.</p>
+</li>
+<li>
+<p>Note that the 'display name' shown in the email application may not be the same as the real name.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/d8/d827e2f2ed57d6c5.webp" alt="" width="1600" height="550" loading="lazy" decoding="async" data-full="../../assets/media/d8/d827e2f2ed57d6c5.webp" data-caption=""></p>
+<h4>Examination of Technical Parameters</h4>
+<ul>
+<li>
+<p>Fields such as 'MIME-Version' and 'Content-Type' indicate how and in what format the message is being sent. For messages with embedded malware or links, this information is particularly important. For example, in emails containing malware, the MIME version should be checked to ensure that the malicious attachment has been processed correctly.</p>
+</li>
+<li>
+<p>Mismatched or outdated MIME versions can be an indicator of malicious activity. Spam and scam emails often use complex content types (e.g. multipart/related). The content-type field can provide clues to help investigate these emails further.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">Conclusion</h2>
+<p>In conclusion, email header analysis is a crucial part of email security and a valuable skill for information security professionals. It is critical for email incident response, threat detection and prevention, and evidence gathering in forensic investigations. In addition, email header analysis can help organizations and individuals to strengthen their defenses against attacks via email.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Email Body Analysis<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>As the name suggests, email body analysis is the process of analyzing the main content of an email message, including text and rich text formats such as HTML, images, links, and other media types contained in the sent message. The purpose of the analysis is to ensure the security of the information in the body and to identify any malicious or suspicious content.</p>
+<p>Analysis of the information in the "message body" is fundamental in email forensics.</p>
+<p>This section outlines what you need to know to understand the information in the message body and identify potential threats.</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Content Extraction</h2>
+<p><code>What to look for:</code> All text, images, HTML, and other multimedia should be removed from the body of the email. All of this content should be in an accessible and processable format for further analysis <code>.</code></p>
+<p><code>Main Objective:</code> To securely isolate all email content and make it available for analysis.</p>
+<p><code>Note:</code> Email attachments can also be exported.</p>
+<p>The items extracted from a sample .eml file analyzed with Autopsy are as follows:</p>
+<p><img class="md-image" src="../../assets/media/59/598b6b6aa4ab8e50.webp" alt="" width="1600" height="685" loading="lazy" decoding="async" data-full="../../assets/media/59/598b6b6aa4ab8e50.webp" data-caption=""></p>
+<p>Under the 'Communication accounts' tab, you will find your email accounts.</p>
+<p><img class="md-image" src="../../assets/media/72/724c4a47ba1fcb14.webp" alt="" width="1600" height="707" loading="lazy" decoding="async" data-full="../../assets/media/72/724c4a47ba1fcb14.webp" data-caption=""></p>
+<p>The Metadata tab contains metadata information about the .eml file.</p>
+<p><img class="md-image" src="../../assets/media/ee/ee00bce419462e38.webp" alt="" width="1600" height="706" loading="lazy" decoding="async" data-full="../../assets/media/ee/ee00bce419462e38.webp" data-caption=""></p>
+<p>Under the 'Keyword Hits' tab, you can see how often each email address appears.</p>
+<p><img class="md-image" src="../../assets/media/1a/1a76e80a671f18d4.webp" alt="" width="1600" height="679" loading="lazy" decoding="async" data-full="../../assets/media/1a/1a76e80a671f18d4.webp" data-caption=""></p>
+<p>In addition, by using Autopsy's Score feature, you can identify and investigate in detail whether the .eml file you're scanning contains a "bad" or "suspicious" element.</p>
+<p><img class="md-image" src="../../assets/media/9c/9c621cca860e7179.webp" alt="" width="1600" height="911" loading="lazy" decoding="async" data-full="../../assets/media/9c/9c621cca860e7179.webp" data-caption=""></p>
+<p>The Autopsy tool is a great help for "Content Extraction" as part of "Email Forensics" as seen above.</p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Text Analysis</h2>
+<p><code>What to look for:</code> The linguistic structure of the email text, the phrases used, keywords, and anomalies in the use of language should be examined as they are important in identifying attempted fraud such as social engineering or phishing attacks.</p>
+<p><code>Objective:</code> To verify the information given in the text and determine if it contains any misleading or deceptive information.</p>
+<h4>Text Analysis Steps</h4>
+<h4>Linguistic structure analysis</h4>
+<p><code>Language and tone:</code> Is the language used formal or boring and inaccurate? The use of informal, imprecise language is a common feature of phishing emails.</p>
+<p><code>Urgency:</code> Does the email request urgent action? Phishing emails often use phrases that force the recipient to take immediate action.</p>
+<h4>Phrases and keywords</h4>
+<p><code>Threatening phrases:</code> Does the message contain threatening phrases, such as account suspension? Such phrases are designed to provoke an emotional response from the recipient, causing them to act impulsively.</p>
+<p><code>Keywords:</code> Words and phrases such as "verification", "urgent",and "will be suspended" should be monitored.</p>
+<h4>Anomalies in language use</h4>
+<p><code>Grammatical errors:</code> Does the email contain grammar mistakes? Phishing emails often do not fully adhere to grammar rules.</p>
+<p><code>Analysis of links:</code> Does the link sent take you to a reliable source? Is the URL that appears when you hover your mouse over the link the same as the URL that is clicked on? This is an often-used method used to redirect people to malicious sites.</p>
+<h4>General assessment</h4>
+<p><code>The sender's email address:</code> Does the email come from an expected and recognizable address? Could it be a fraudulent address?</p>
+<p><code>Context evaluation:</code> Is the message consistent with the status or past activities of the recipient? For example, a verification request from a service the receiver has not used may raise suspicion.</p>
+<p>Consider the following email example:</p>
+<p><img class="md-image" src="../../assets/media/3f/3f6ae16b79801aea.webp" alt="" width="1332" height="632" loading="lazy" decoding="async" data-full="../../assets/media/3f/3f6ae16b79801aea.webp" data-caption=""></p>
+<p><code>Subject title:</code> Note that "Account Need Update" is grammatically incorrect. The grammatically correct phrase would be "Account Needs Update". In English, verbs with a singular subject usually take the suffix "-s". Such mistakes can indicate that the message is not from an official source.</p>
+<p><code>Greeting:</code>Dear user" is usually informal and very general. More formal and credible emails usually use the recipient's name ("Dear [first name],").</p>
+<p><code>Threatening language:</code>Your account will be temporarily suspended" is often used in phishing emails to put pressure on the recipient. Formal and trustworthy messages usually use clear and non-threatening language about what the recipient needs to do.</p>
+<p><code>Grammar and structure:</code> The grammatical structure of the content is inadequate and incorrect. In particular, the phrase "Due to update in systems" is grammatically incorrect.</p>
+<p>A more correct use of the phrase should be "Due to an update in our systems,".</p>
+<p><code>Link text:</code> Link text such as "[Verify Account]" does not give the user clear information about where they are being directed. Trustworthy email typically uses clear and comprehensible link text (such as "Click here to verify your account on our official website").</p>
+<p>This is a good example of how email text should not be constructed. Linguistic and structural issues can help recipients spot fake emails, which are often used in phishing and other scams.</p>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">Link Analysis</h2>
+<p><code>What to look for:</code> Evaluate the security status of all body URLs. Check whether these URLs lead to malicious or fraudulent websites.</p>
+<p>The true destinations of shortened links should be clarified.</p>
+<p><code>Objective:</code> To detect potentially malicious links and to protect users from links that lead to malicious websites. You can use the Keyword Search feature to extract all URLs in .eml with Autopsy.</p>
+<p>The following figure shows how to find URLs in .eml.</p>
+<p><img class="md-image" src="../../assets/media/b1/b102cc7afb800df7.webp" alt="" width="1600" height="443" loading="lazy" decoding="async" data-full="../../assets/media/b1/b102cc7afb800df7.webp" data-caption=""></p>
+<p>Once the URLs are detected, IoCs are obtained as a result of the analysis performed specifically for the relevant URLs.</p>
+<hr>
+<h2 id="section-5-h2-4" class="anchored">HTML and Embedded Code Analysis</h2>
+<p><code>What to look for:</code> Embedded JavaScript, CSS, and other active codes in HTML content should be carefully examined, as these pieces of code may contain malicious scripts or be designed to collect user information.</p>
+<p><code>Objective:</code> To determine whether embedded codes and scripts are malicious or not, and to assess whether the email content is safe for users.</p>
+<p>If we take a look at an example of an email attachment, we can see that it is encoded using base64.</p>
+<p>Encoded data like this needs to be decoded first.</p>
+<p><img class="md-image" src="../../assets/media/8d/8d575f2a3ba2778b.webp" alt="" width="1600" height="1313" loading="lazy" decoding="async" data-full="../../assets/media/8d/8d575f2a3ba2778b.webp" data-caption=""></p>
+<p>The decoded version of the encoded data can be displayed by Autopsy. Alternatively, you can use online tools to decode Base64 encoded data. Click on the appropriate .eml file and you will find attachments in the Attachments tab.</p>
+<p><img class="md-image" src="../../assets/media/bb/bbc713218cc7c0ba.webp" alt="" width="1600" height="761" loading="lazy" decoding="async" data-full="../../assets/media/bb/bbc713218cc7c0ba.webp" data-caption=""></p>
+<p>Right-click on the attachment and select 'View file in directory' or select the appropriate .eml file under 'LogicalFileSet' to list the files it contains. Here you can view and export the files directly as text.</p>
+<p><img class="md-image" src="../../assets/media/fe/fe5fa2cbc0c6e63e.webp" alt="" width="1600" height="710" loading="lazy" decoding="async" data-full="../../assets/media/fe/fe5fa2cbc0c6e63e.webp" data-caption=""></p>
+<p>In this way, we learned how to analyze the data encoded in an e-mail and what to do in the "e-mail forensics" process.</p>
+<hr>
+<h2 id="section-5-h2-5" class="anchored">Conclusion</h2>
+<p>These procedures provide a detailed understanding of email content and identify potential threats during forensic analysis. Each phase is important to detect and prevent email attacks effectively.</p>
+<p>In the next section, we will discuss <code>Email Attachment Analysis</code> .</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Email Attachment Analysis<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Email Attachment Analysis is the process of detecting security threats and malicious content by examining the attachments of inbound and outbound email messages. This process is particularly important for large organizations and enterprises because email attachments are often used to hide/deliver malware and cause data leaks.</p>
+<p>As a result, the analysis of email attachments is an important part of the email forensics process and plays a crucial role in the detection of malicious content, fraud attempts, and security breaches.</p>
+<p>This analysis consists of three main phases: static analysis, dynamic analysis, and signature-based detection.</p>
+<hr>
+<h2 id="section-6-h2-1" class="anchored">Static Analysis</h2>
+<p>Static analysis examines the basic characteristics of email attachments. To determine whether a file is suspicious or malicious, static details such as file type, size, and metadata are evaluated.</p>
+<p><code>File types:</code> Certain file types (e.g. .exe, .scr, .rar) are common carriers of malware. These types are automatically flagged for further investigation.</p>
+<p><code>File sizes:</code> Abnormally large or small file sizes might indicate the presence of hidden content.</p>
+<p><code>Metadata:</code> Metadata, such as file creation and modification dates and author information, provides important clues about the file's origin and history.</p>
+<p>In previous sections, we learned how to export email attachments with Autopsy and how to decode them if necessary.</p>
+<h4>Sample Scenario</h4>
+<p>Let's say you received a PDF file by email. The source of the file is suspicious because it was received unexpectedly.</p>
+<p>The analysis is carried out in the following steps:</p>
+<h4>Check the file signature and type</h4>
+<p>The file's MIME type and signature are checked to determine what type of file it really is.</p>
+<p>Note that this step is necessary as, for example, a file ending in "exe" may be masked as ".pdf".</p>
+<h4>Compare hash values</h4>
+<p>The hash value of the file is obtained and compared with hash values in various malware databases.</p>
+<h4>Content analysis</h4>
+<p>With the help of PDF reader and editor software, the text, images, and embedded objects in the file are analyzed.</p>
+<p>PDF files often contain malicious JavaScript code.</p>
+<h4>String analysis</h4>
+<p>Extract plaintext (character strings) within the file and search for suspicious content such as malicious commands or IP addresses.</p>
+<p>The most popular static analysis tools available online are listed below:</p>
+<ul>
+<li><code>VirusTotal</code></li>
+</ul>
+<p>VirusTotal is an online service that can be used to analyze files, URLs, domains, and even IP addresses.</p>
+<p>It provides detailed information on file hashes, signatures, and content by checking each uploaded file against multiple antivirus engines and databases.</p>
+<ul>
+<li><code>Hybrid analysis</code></li>
+</ul>
+<p>Hybrid Analysis, powered by Falcon Sandbox, provides a wide range of dynamic and static analysis capabilities.</p>
+<p>It does in-depth analysis of user-uploaded files and is widely used by the security community.</p>
+<ul>
+<li><code>Strings (Linux/Unix command):</code> Strings is an offline tool and is often in use on Unix-like systems. It analyzes files by extracting their strings.</li>
+</ul>
+<p>For example, analyzing the file attached to the email on Virustotal with the hash of ".xls" will give the following results.</p>
+<p><img class="md-image" src="../../assets/media/84/84ad81f042f5991d.webp" alt="" width="1600" height="874" loading="lazy" decoding="async" data-full="../../assets/media/84/84ad81f042f5991d.webp" data-caption=""></p>
+<p>As you can see above, the file is reported as 'suspicious'.</p>
+<p>Also, it is reported as harmful by many vendors.</p>
+<p><img class="md-image" src="../../assets/media/d4/d4e4a037c4a84771.webp" alt="" width="1600" height="698" loading="lazy" decoding="async" data-full="../../assets/media/d4/d4e4a037c4a84771.webp" data-caption=""></p>
+<p>You can also view 'Connected URLs', 'Connected Domains', and 'Connected IP Addresses' in the 'Relationships' tab, as shown below.</p>
+<p><img class="md-image" src="../../assets/media/9d/9d61a3a07dc85190.webp" alt="" width="1600" height="1056" loading="lazy" decoding="async" data-full="../../assets/media/9d/9d61a3a07dc85190.webp" data-caption=""></p>
+<p>These tools allow cybersecurity professionals to investigate threats in more detail and provide the basis for static analysis of files. Tool selection depends on the type of file subject to analysis and your requirements.</p>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">Dynamic Analysis</h2>
+<p>Dynamic analysis is the real-time execution of e-mail attachments in a sandbox environment. This method aims to detect malicious activity by observing the behavioral characteristics of the emails attached.</p>
+<p><code>Sandbox Environment</code> : E-mail attachments are executed in an isolated virtual machine or container. In this way, malware cannot cause damage to real systems.</p>
+<p><code>Behavior Monitoring</code> : The file's access to system resources, communication over the network, and other operating system interactions are monitored, which is vital as malware often tends to copy itself, steal data, or spread to other systems.</p>
+<h4>Sample Scenario</h4>
+<p>A file with the extension "docx" is received by email. The file content encourages the recipient to open an important work-related document.</p>
+<p>The analysis is carried out in the following steps:</p>
+<h4>Execution in a sandbox environment</h4>
+<p>Run the file in an isolated virtual machine or sandbox environment so that the behavior of the malware can be observed without any damage to the computer.</p>
+<h4>Network activity monitoring</h4>
+<p>Monitor whether the file attempts to access the Internet and whether the file communicates to suspicious servers.</p>
+<h4>Monitoring File and Registry changes</h4>
+<p>Record the changes to the system made by the file, including changes to the file and registry entries.</p>
+<h4>Behavior monitoring</h4>
+<p>Detect possible malicious behavior of the malware (e.g. keystroke logger activity, suspicious file creation processes).</p>
+<p>The most popular dynamic analysis tools available online are:</p>
+<ul>
+<li><code>Any.Run</code></li>
+</ul>
+<p>Any.Run is an interactive online sandbox service that allows users to run malware in real time in an isolated environment and visually track all processes. The user can see how the malware interacts with the network, changes files, and makes other changes to the system.</p>
+<ul>
+<li><code>Cuckoo Sandbox</code></li>
+</ul>
+<p>Cuckoo Sandbox is an open-source sandbox software that allows users to run suspicious files in an isolated environment to analyze how they behave on the system. It reports network traffic, file interactions, and registry changes in detail.</p>
+<ul>
+<li><code>Joe Sandbox</code></li>
+</ul>
+<p>Joe Sandbox provides a wide range of file types and operating systems for comprehensive malware analysis. It performs automated and in-depth analysis, providing detailed information on malware network activity, file modifications, and registry entries.</p>
+<ul>
+<li><code>VMRay</code></li>
+</ul>
+<p>VMRay is best known for its advanced threat detection and response capabilities. While monitoring the behavior of malware, its sandbox technology uses advanced analysis techniques to detect malicious activity.</p>
+<p>When we analyze the sample file with the extension ".xlsx" on "any.run", you can view/examine:</p>
+<p>HTTP Requests:</p>
+<p><img class="md-image" src="../../assets/media/08/083f6204d474bfd4.webp" alt="" width="1370" height="240" loading="lazy" decoding="async" data-full="../../assets/media/08/083f6204d474bfd4.webp" data-caption=""></p>
+<p>Connections made:</p>
+<p><img class="md-image" src="../../assets/media/2a/2ad3cb82a0d33a04.webp" alt="" width="1376" height="400" loading="lazy" decoding="async" data-full="../../assets/media/2a/2ad3cb82a0d33a04.webp" data-caption=""></p>
+<p>DNS Queries:</p>
+<p><img class="md-image" src="../../assets/media/47/47ebf44b7aeb4b1b.webp" alt="" width="1600" height="219" loading="lazy" decoding="async" data-full="../../assets/media/47/47ebf44b7aeb4b1b.webp" data-caption=""></p>
+<p>If a threat has been detected, you can view it under the 'Threats' tab.</p>
+<p><img class="md-image" src="../../assets/media/50/50e8e639a9517fb6.webp" alt="" width="1314" height="194" loading="lazy" decoding="async" data-full="../../assets/media/50/50e8e639a9517fb6.webp" data-caption=""></p>
+<p>Last but not least, you can view the file activity in the Files section.</p>
+<p><img class="md-image" src="../../assets/media/f8/f8211dd20667487f.webp" alt="" width="1600" height="304" loading="lazy" decoding="async" data-full="../../assets/media/f8/f8211dd20667487f.webp" data-caption=""></p>
+<p>These tools make malware detection and analysis much easier for cybersecurity professionals. Each of them offers unique features to address different needs. Using these tools is recommended for effective malware analysis and threat hunting.</p>
+<hr>
+<h2 id="section-6-h2-3" class="anchored">Conclusion</h2>
+<p>The analysis covered in this section is essential to the security of email attachments and the prevention of email attacks. Each phase of analysis provides in-depth information in email forensics investigations and plays an important role in eliminating potential threats. They also provide accurate and reliable evidence in legal and security investigations and play a critical role in shaping institutional and individual security policies.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Identifying and Analyzing Email Threats<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>This section explains the most common attack vectors with examples and how they should be considered in the email forensics process.</p>
+<hr>
+<h2 id="section-7-h2-1" class="anchored">Phishing</h2>
+<p>Phishing is sending fake emails to users to redirect them to websites that appear legitimate but are in fact malicious. Their purpose is usually to steal the user's personal information, banking details, or login credentials.</p>
+<p><code>For example</code> : An email that appears to be from a bank asks users to click on a link to update their account information.</p>
+<p><code>Analysis points:</code> The legitimacy of the sender's address, the language and tone of the text, linguistic analysis, and the security of the links should all be checked.</p>
+<p>In the example below, 'Received-SPF' and 'Authentication-Results' show that SPF and DMARC validation failed, indicating that the email did not come from the legitimate-looking domain 'wellknownbank.com'. The support address in the 'From' header impersonates a legitimate bank, but the email was actually sent from a spoofed source on the 'mail.illegitimateserver.com' domain, and the 'Message-ID' header points to that server.</p>
+<p>These discrepancies are important clues to the identity of a phishing attempt.</p>
+<p><img class="md-image" src="../../assets/media/c6/c62c5a4944209311.webp" alt="" width="1600" height="632" loading="lazy" decoding="async" data-full="../../assets/media/c6/c62c5a4944209311.webp" data-caption=""></p>
+<hr>
+<h2 id="section-7-h2-2" class="anchored">Spear Phishing</h2>
+<p>It is a personalized phishing attack that targets a specific individual or organization. The aim is to gain the victim's trust by using information that has been previously gathered.</p>
+<p><code>For example</code> : An email pretending to be from the CEO of a company instructing the finance department to make an urgent payment.</p>
+<p><code>Analysis points</code> : Any targeting of personal data and custom content should be carefully considered.</p>
+<hr>
+<h2 id="section-7-h2-3" class="anchored">Spam</h2>
+<p>The term for large amounts of unsolicited or junk email, often containing advertising and sometimes malware.</p>
+<p><code>For example:</code> Emails offering free products, pharmaceutical promotions, or fake competitions.</p>
+<p><code>Analysis points:</code> Look out for unsolicited content, signs of bulk sending, and repetitive message patterns. You should analyze email headers and send times.</p>
+<hr>
+<h2 id="section-7-h2-4" class="anchored">Malware</h2>
+<p>Be wary of emails containing malware. This category includes viruses, Trojans, ransomware, and other malicious programs delivered via email attachments or malicious links.</p>
+<p><code>For example</code> : An employee opens an email attachment that appears to be work-related and their computer gets infected with ransomware.</p>
+<p><code>Analysis points</code> : Watch out for malicious attachments, macros, and executables.</p>
+<p>Use dynamic analysis techniques to monitor attachment behavior and detect malicious payloads.</p>
+<hr>
+<h2 id="section-7-h2-5" class="anchored">Business Email Compromise (BEC)</h2>
+<p>BEC is financial fraud through the impersonation or compromise of administrator accounts.</p>
+<p><code>For example</code> : Fraudulent payment instructions are sent to suppliers after the email account of a company's CFO is compromised.</p>
+<p><code>Analysis points:</code> Authorisation requests and urgent and unusual financial requests in the content are red flags.</p>
+<p>Check the identity of the sender and the consistency of the communication style with earlier emails.</p>
+<p>In the example below, the 'From' and 'Reply-To' headers show the email address of the company's CEO, but the 'Received' and 'Message-ID' headers reveal that the email was actually sent from a different server (externalmailserver.com and IP 203.0.113.5).</p>
+<p>The Received-SPF and Authentication-Results headers confirm that the sender has permission to send messages from the domain yourcompanydomain.com. However, this could be a sign that the attacker is manipulating SPF records and other authentication protocols.</p>
+<p><img class="md-image" src="../../assets/media/20/205d3c195b63e96d.webp" alt="" width="1600" height="570" loading="lazy" decoding="async" data-full="../../assets/media/20/205d3c195b63e96d.webp" data-caption=""></p>
+<hr>
+<h2 id="section-7-h2-6" class="anchored">Email Spoofing</h2>
+<p>Spoofing is deceiving the recipient by forging the sender's email address or other header information.</p>
+<p><code>For example:</code> An attacker can request sensitive information from employees by sending an email impersonating a company executive.</p>
+<p><code>Analysis points:</code> Check the From, Return-Path, and Reply-To headers, as well as the IP address and domain details, to identify spoofing indicators.</p>
+<p>As you can see, the email address of a trusted company appears in the 'From' and 'Reply-To' fields in this example. However, the 'Received' field shows that the email came from a different server (mailserver.example.com and IP 192.0.2.1). This is an indication that the true sender address is being masked and that the email is potentially being used for spoofing purposes.</p>
+<p>In reality, the "From" and "Reply-To" addresses are likely to be spoofed. The real sender address can be revealed by the IP address or server name in the "Received" field.</p>
+<p><img class="md-image" src="../../assets/media/5f/5fb2b8d70e82d21b.webp" alt="" width="1444" height="588" loading="lazy" decoding="async" data-full="../../assets/media/5f/5fb2b8d70e82d21b.webp" data-caption=""></p>
+<hr>
+<h2 id="section-7-h2-7" class="anchored">Domain Impersonation</h2>
+<p>Domain impersonation is the act of imitating a domain name that is real and trusted. Attackers can mislead buyers by slightly altering the domain name or using a similar-sounding name.</p>
+<p><code>For example:</code> Attackers can mislead users by using 'examp1e.com' instead of 'example.com'.</p>
+<p><code>Analysis points:</code> URLs that look similar but contain different characters should be carefully examined to spot subtle changes in domain names. DNS queries and WHOIS information should be used to verify domains.</p>
+<hr>
+<h2 id="section-7-h2-8" class="anchored">Credential Harvesting</h2>
+<p>Credential harvesting involves generating emails to steal usernames, passwords, and other credentials.</p>
+<p><code>For example:</code> A phishing email that tricks a user into entering login details via a form.</p>
+<p><code>Analysis points:</code> Forms and login page links should be checked, as should the security status of websites targeted by emailed URLs.</p>
+<hr>
+<h2 id="section-7-h2-9" class="anchored">Whaling</h2>
+<p>It's a type of spear-phishing that targets senior executives and aims to commit large-scale fraud or steal data.</p>
+<p><code>For example:</code> A CEO receives an email claiming to be from the company's legal department. The email asks for sensitive case information.</p>
+<p><code>Analysis points:</code> Tailored and detailed content aimed at senior executives should be monitored. Emails with unusual details of sender information and requests should be highlighted.</p>
+<hr>
+<h2 id="section-7-h2-10" class="anchored">Extortion</h2>
+<p>It is an email containing a ransom demand. Attackers may threaten users to disclose sensitive information or lock down data with ransomware.</p>
+<p><code>For example:</code> A user receives an email containing a threat to disclose their personal information in exchange for money.</p>
+<p><code>Analysis points:</code> Threatening content and ransom demands should be detected in the email. Requests that include user information and are often made under time pressure should be analyzed.</p>
+<hr>
+<h2 id="section-7-h2-11" class="anchored">Brand Impersonation</h2>
+<p>It is a form of forgery that uses the name and look of a well-known brand. Such emails are often designed to look like the brand's official emails.</p>
+<p><code>For example:</code> An email pretending to be from a popular technology company may ask users to verify their account.</p>
+<p><code>Analysis points:</code> Brand logos, color schemes, and communication styles may be mimicked. Visuals and content should be checked against the brand's official sources and verified.</p>
+<hr>
+<h2 id="section-7-h2-12" class="anchored">Data Exfiltration</h2>
+<p>It is the unauthorized exfiltration of sensitive data. Leaking sensitive information via email falls into this category.</p>
+<p><code>For example:</code> An employee emailing confidential company project details to a competitor.</p>
+<p><code>Analysis points:</code> Avoid the unauthorized disclosure of confidential data by checking email attachments and text content to ensure no information is leaked outside the organization.</p>
+<p>This section concludes the module.</p>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Email Forensics<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/email-forensics" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/email-forensics" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">8 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction to Email Forensics</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">Content of the module</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Understanding Email Protocols</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">SMTP (Simple Mail Transfer Protocol)</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Differences between SMTP Port 25 and Port 587</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">IMAP and POP3</a></li><li><a href="#section-2-h2-4" data-toc-link="section-2-h2-4">Conclusion</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Email Forensics Tools</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Wireshark</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">NetworkMiner</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">The Sleuth Kit (with Autopsy)</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Email Header Analysis</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">What are the Components of Email Headers?</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Email Header Analysis</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">Conclusion</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Email Body Analysis</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Content Extraction</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Text Analysis</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Link Analysis</a></li><li><a href="#section-5-h2-4" data-toc-link="section-5-h2-4">HTML and Embedded Code Analysis</a></li><li><a href="#section-5-h2-5" data-toc-link="section-5-h2-5">Conclusion</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Email Attachment Analysis</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Static Analysis</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Dynamic Analysis</a></li><li><a href="#section-6-h2-3" data-toc-link="section-6-h2-3">Conclusion</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Identifying and Analyzing Email Threats</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">Phishing</a></li><li><a href="#section-7-h2-2" data-toc-link="section-7-h2-2">Spear Phishing</a></li><li><a href="#section-7-h2-3" data-toc-link="section-7-h2-3">Spam</a></li><li><a href="#section-7-h2-4" data-toc-link="section-7-h2-4">Malware</a></li><li><a href="#section-7-h2-5" data-toc-link="section-7-h2-5">Business Email Compromise (BEC)</a></li><li><a href="#section-7-h2-6" data-toc-link="section-7-h2-6">Email Spoofing</a></li><li><a href="#section-7-h2-7" data-toc-link="section-7-h2-7">Domain Impersonation</a></li><li><a href="#section-7-h2-8" data-toc-link="section-7-h2-8">Credential Harvesting</a></li></ol></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Email Forensics</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../dynamic-malware-analysis/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Dynamic Malware Analysis</strong></a>
+  <a class="module-nav-link next" href="../event-log-analysis/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Event Log Analysis</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

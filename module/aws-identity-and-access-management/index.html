@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>AWS Identity and Access Management · HTB Academy Library</title>
+<meta name="description" content="Welcome to our AWS Identity and Access Management (IAM) module. This program is your gateway to mastering the core of AWS security. Throughout this journey, we&#39;ll navigate IAM fundamentals, explore best practices, and…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">AWS Identity and Access Management</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>AWS Identity and Access Management</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>AWS Identity and Access Management</h1>
+    <p class="module-summary">Welcome to our AWS Identity and Access Management (IAM) module. This program is your gateway to mastering the core of AWS security. Throughout this journey, we&#39;ll navigate IAM fundamentals, explore best practices, and…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>7 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±21 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>36 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>4.531 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="aws-identity-and-access-management" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/aws-identity-and-access-management.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction to AWS IAM<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Welcome to our AWS Identity and Access Management (IAM) module. This program is your gateway to mastering the core of AWS security. Throughout this journey, we'll navigate IAM fundamentals, explore best practices, and engage in hands-on exercises to empower you in managing identities, controlling access, and enforcing security policies within AWS. By delving into IAM principles, practical applications, and real-world scenarios, you'll be equipped to fortify our cloud infrastructure and effectively mitigate potential security risks.</p>
+<p><img class="md-image" src="../../assets/media/96/96d313ccfeff9426.webp" alt="" width="1600" height="665" loading="lazy" decoding="async" data-full="../../assets/media/96/96d313ccfeff9426.webp" data-caption=""></p>
+<p>After completing this module, you'll possess the skills and resources to confidently create, monitor, and strengthen security measures within AWS configurations.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>IAM Basics and Concepts<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-2-h2-1" class="anchored">What is IAM?</h2>
+<p>AWS IAM (Identity and Access Management) is a service provided by Amazon Web Services (AWS) that enables you to securely manage access to various AWS services and resources. It allows you to control access to particular resources and define the actions that users can take within your AWS environment.</p>
+<p>IAM helps you create and manage users, groups, and roles to control access to AWS services and resources.</p>
+<p><img class="md-image" src="../../assets/media/41/4162577eb24168d5.webp" alt="" width="1600" height="736" loading="lazy" decoding="async" data-full="../../assets/media/41/4162577eb24168d5.webp" data-caption=""></p>
+<p>Here are the key components and capabilities of IAM:</p>
+<p><code>Users</code> : IAM enables you to create and manage individual users within your AWS account. Each user can possess unique security credentials, such as access keys or passwords, along with specific permissions to access AWS resources.</p>
+<p><code>Groups</code> : You can organize users into groups to manage their permissions collectively. Groups allow you to assign permissions to multiple users simultaneously, simplifying access management.</p>
+<p><code>Roles</code> : “IAM Roles” define a set of permissions that an entity (such as an AWS service, user, or application) can assume. They are helpful for granting temporary access to resources, facilitating secure cross-account access, or enabling applications to access AWS resources without needing access keys.</p>
+<p><code>Policies</code> : IAM policies are JSON documents that define permissions. These policies can be attached to users, groups, or roles to specify what actions are allowed or denied on specific AWS resources. Policies follow the least privilege (Security) principle, granting only the necessary permissions required to perform actions.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">IAM Workflow</h2>
+<p><img class="md-image" src="../../assets/media/41/4162577eb24168d5.webp" alt="" width="1600" height="736" loading="lazy" decoding="async" data-full="../../assets/media/41/4162577eb24168d5.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://docs.aws.amazon.com/images/IAM/latest/UserGuide/images/intro-diagram%20_policies_800.png" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/images/IAM/latest/UserGuide/images/intro-diagram _policies_800.png</a> )</p>
+<h4>Authentication Process</h4>
+<h4>1. Sign-in Credentials</h4>
+<p>Human users or applications use sign-in credentials such as usernames and passwords, access keys, temporary security tokens, or other authentication mechanisms to authenticate with AWS.</p>
+<h4>2. Match to a Principal</h4>
+<p>AWS authenticates these credentials against a principal entity trusted by the AWS account. This principal can be an IAM user, federated user, IAM role, or even an application with necessary permissions.</p>
+<h4>Authorization Process</h4>
+<h4>1. Request for Access</h4>
+<p>Once authenticated, the principal makes a request to access specific AWS resources or services.</p>
+<h4>2. Authorization Check</h4>
+<p>The service or resource being accessed performs an authorization check to determine if the authenticated principal has the necessary permissions to perform the requested action.</p>
+<p>This authorization check involves:</p>
+<ul>
+<li>
+<p>Checking if the identity is on the list of authorized users for that resource.</p>
+</li>
+<li>
+<p>Evaluating policies associated with the authenticated identity (user, role, or federated user) to verify the level of access granted.</p>
+</li>
+<li>
+<p>Reviewing other relevant policies in effect that impact access control.</p>
+</li>
+</ul>
+<h4>Access Decision</h4>
+<p>Based on the outcome of the authorization check:</p>
+<ul>
+<li>
+<p>If the policies permit the requested action, access is granted to the resource or service.</p>
+</li>
+<li>
+<p>If the policies deny the action or if there's no explicit permission granted, access is denied.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Cross-Account Authorization</h2>
+<p>Authorization requests can originate not only within the same AWS account but also from other trusted AWS accounts (cross-account access).</p>
+<p>Trusted accounts can define roles or permissions to allow access to specific resources, enabling secure sharing of resources between accounts.</p>
+<p>This process ensures that authenticated entities are only granted access to the resources for which they have explicit authorization, based on the policies and permissions defined within IAM. It forms the core of secure access control within AWS environments.</p>
+<p>IAM allows for granular control over access to AWS services and resources, emphasizing security best practices such as the principle of least privilege. This principle ensures that users and entities have only the permissions necessary for their tasks, minimizing potential security risks.</p>
+<p>Overall, AWS IAM serves as a foundational service for managing access control and ensuring the security of your AWS infrastructure and resources.</p>
+<p>In this section, we covered IAM basics, and in the next section, we'll delve into "User Management."</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>User Management<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-3-h2-1" class="anchored">Create User</h2>
+<p>Creating a user in AWS IAM involves several steps. Here's a general guide on how to create an IAM user through the AWS Management Console:</p>
+<h4>1. Access the AWS Management Console</h4>
+<p>Log in to your AWS account at <a href="https://console.aws.amazon.com/" target="_blank" rel="noopener noreferrer">https://console.aws.amazon.com/</a> using your credentials.</p>
+<h4>2. Navigating to IAM</h4>
+<p>Once logged in, navigate to the IAM service. IAM is typically located in the "Security, Identity &amp; Compliance" section, or you can find it by searching for "IAM" in the AWS Management Console.</p>
+<p><img class="md-image" src="../../assets/media/8c/8c24ff8a40771b30.webp" alt="" width="919" height="891" loading="lazy" decoding="async" data-full="../../assets/media/8c/8c24ff8a40771b30.webp" data-caption=""></p>
+<h4>3. Accessing the Users Section</h4>
+<p>Within the IAM console, select the "Users" option from the left-hand menu.</p>
+<p><img class="md-image" src="../../assets/media/38/38f6390e275d68d2.webp" alt="" width="248" height="732" loading="lazy" decoding="async" data-full="../../assets/media/38/38f6390e275d68d2.webp" data-caption=""></p>
+<h4>4. Creating a New User</h4>
+<p>Click on the "Add user" or "Create user" button, depending on the console's layout.</p>
+<p><img class="md-image" src="../../assets/media/cc/cc4b203e5ca7878a.webp" alt="" width="1451" height="254" loading="lazy" decoding="async" data-full="../../assets/media/cc/cc4b203e5ca7878a.webp" data-caption=""></p>
+<h4>5. User Details</h4>
+<p>Provide the user details:</p>
+<p><code>User Details</code> : Enter the username for the new user.</p>
+<p><code>Access Type</code> : Choose between programmatic access (for API access) and AWS Management Console access (for logging in through the console).</p>
+<p><img class="md-image" src="../../assets/media/58/58142200d0583cc7.webp" alt="" width="1441" height="780" loading="lazy" decoding="async" data-full="../../assets/media/58/58142200d0583cc7.webp" data-caption=""></p>
+<h4>6. Setting Permissions</h4>
+<p>You can add the user to existing groups with predefined permissions or attach policies directly to grant specific permissions.</p>
+<p>During this step, AWS offers options to create new groups or policies.</p>
+<p><img class="md-image" src="../../assets/media/ed/ed2715f3c770b13b.webp" alt="" width="1462" height="553" loading="lazy" decoding="async" data-full="../../assets/media/ed/ed2715f3c770b13b.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/83/835f68733f02164e.webp" alt="" width="1443" height="784" loading="lazy" decoding="async" data-full="../../assets/media/83/835f68733f02164e.webp" data-caption=""></p>
+<h4>7. Completing the User Creation</h4>
+<p>Once the user details and permissions are set, review the information, and click on the "Create user" or "Add user" button.</p>
+<p><img class="md-image" src="../../assets/media/6b/6b4babb8e458e8eb.webp" alt="" width="1108" height="656" loading="lazy" decoding="async" data-full="../../assets/media/6b/6b4babb8e458e8eb.webp" data-caption=""></p>
+<h4>8. Access Keys (if applicable)</h4>
+<p>If you select programmatic access, AWS will provide you with an option to create an access key and secret key pair. These are crucial for programmatic access to AWS services via the API or CLI.</p>
+<h4>9. Accessing User Information</h4>
+<p>After creation, AWS will display the user details, including the user ARN (Amazon Resource Name) and important information. You can also download the user's credentials if access keys were created.</p>
+<p><img class="md-image" src="../../assets/media/bb/bbf4ef69f716e519.webp" alt="" width="1600" height="555" loading="lazy" decoding="async" data-full="../../assets/media/bb/bbf4ef69f716e519.webp" data-caption=""></p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">User Permissions</h2>
+<p>The importance of AWS IAM user permissions lies in their significant role in shaping the security and operational landscape of an AWS environment. User permissions determine the actions individuals or systems can perform within AWS services, ensuring a fine-tuned access control strategy.</p>
+<p>Adhering to the principle of least privilege, granting users only the essential permissions required for their tasks, organizations enhance security by minimizing the potential impact of security breaches and reducing the attack surface.</p>
+<p>Additionally, precise permissions enhance operational efficiency, allowing users to fulfill their responsibilities effectively while preventing unauthorized access or misuse of critical resources.</p>
+<p>Overall, user permissions in AWS IAM are a cornerstone in achieving a secure, compliant, and well-managed cloud environment.</p>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">What is the principle of least privilege?</h2>
+<p>The principle of least privilege in AWS IAM revolves around granting users or roles only the minimum permissions essential for their specific tasks or responsibilities.</p>
+<p>It ensures that access is finely tailored, limiting users' capabilities to precisely what they need, and minimizing the risk of unauthorized actions, accidental misuse, or potential security breaches. By employing granular permissions, effectively using IAM groups, regularly reviewing and refining access rights, and leveraging AWS tools for fine-grained control, organizations can adhere to this principle. This approach enhances security and mitigates risks within their AWS environments.</p>
+<p>Here are all the details you need to know at a basic level for User Management. In the next section, we’ll cover Group and Role Management.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Group and Role Management<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-4-h2-1" class="anchored">What are AWS IAM User Groups?</h2>
+<p>IAM user groups in AWS are a means of simplifying and streamlining permission management by grouping IAM users based on shared responsibilities, tasks, or access requirements.</p>
+<p>These groups allow for centralized permission assignment, making it easier to manage permissions for multiple users collectively rather than individually.</p>
+<p>By associating users with specific groups, administrators can assign common permissions to the entire group at once, reducing the complexity of access management.</p>
+<p>AWS IAM user groups offer several benefits:</p>
+<p><code>Simplified Permission Management:</code> User groups streamline access control by allowing administrators to assign permissions to a group rather than individual users. This simplifies the management of permissions, especially in scenarios where multiple users require the same level of access.</p>
+<p><code>Efficiency in Access Assignment:</code> Instead of assigning permissions to each user separately, assigning permissions to a group ensures that any new user added to that group automatically inherits the group's permissions, reducing administrative overhead.</p>
+<p><code>Consistency and Uniformity:</code> User groups enable consistent access across users with similar roles or responsibilities. This ensures that users within a group have uniform permissions, reducing the risk of inconsistent or erroneous access assignments.</p>
+<p><code>Ease of Maintenance:</code> Making changes to permissions or access levels becomes more straightforward when applied to a group. Modifying permissions for a group immediately impacts all users within that group, ensuring swift and consistent updates.</p>
+<p><code>Enhanced Security:</code> By following the principle of least privilege, user groups allow administrators to assign the minimum required permissions to users based on their roles or functions. This limits the risk of granting excessive access and helps enforce stringent security controls.</p>
+<p><code>Scalability and Flexibility:</code> As an organization grows or roles evolve, managing access through user groups offers scalability and flexibility. New users can be easily added to relevant groups, inheriting the necessary permissions without requiring individual permission assignments.</p>
+<p><img class="md-image" src="../../assets/media/7a/7a1f5b30448a1b3c.webp" alt="" width="399" height="519" loading="lazy" decoding="async" data-full="../../assets/media/7a/7a1f5b30448a1b3c.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://docs.aws.amazon.com/images/IAM/latest/UserGuide/images/Relationship_Between_Entities_Example.diagram.png" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/images/IAM/latest/UserGuide/images/Relationship_Between_Entities_Example.diagram.png</a> )</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Creating a User Group</h2>
+<h4>1. Access the AWS Management Console</h4>
+<p>Log in to your AWS account using your credentials.</p>
+<h4>2. Navigate to IAM</h4>
+<p>In the AWS Management Console, go to the IAM service.</p>
+<h4>3. Access the "Groups" Section</h4>
+<p>From the left-hand menu in IAM, select "User Groups."</p>
+<p><img class="md-image" src="../../assets/media/82/82e2aa69fb0e8077.webp" alt="" width="248" height="735" loading="lazy" decoding="async" data-full="../../assets/media/82/82e2aa69fb0e8077.webp" data-caption=""></p>
+<h4>4. Create a New Group</h4>
+<p>Click on the "Create group" button.</p>
+<p><img class="md-image" src="../../assets/media/04/045478b0ad43c49a.webp" alt="" width="1161" height="253" loading="lazy" decoding="async" data-full="../../assets/media/04/045478b0ad43c49a.webp" data-caption=""></p>
+<h4>5. Group Details</h4>
+<p><code>Group Name</code> : Enter a name for the new IAM group (e.g., "Developers," "Administrators," etc.).</p>
+<p><code>Attach Policy</code> : You can attach an existing policy to the group to define its permissions or proceed without attaching a policy initially.</p>
+<p><code>Review and Create</code> :</p>
+<p>After specifying the group name and policies, review the details to ensure they are accurate.</p>
+<p><img class="md-image" src="../../assets/media/c2/c2398f757267d199.webp" alt="" width="1520" height="812" loading="lazy" decoding="async" data-full="../../assets/media/c2/c2398f757267d199.webp" data-caption=""></p>
+<h4>6. Create the Group</h4>
+<p>Click on the "Create group" button to finalize and create the IAM group.</p>
+<h4>7. Add Users to the Group</h4>
+<p>Once the group is created, you can add users to it. From the "Groups" section in IAM, select the group you just created and navigate to the "Add users to group" tab. Then, select the users you want to add to this group. Users can be assigned to multiple groups.</p>
+<p>You can also add users while creating the group.</p>
+<p><img class="md-image" src="../../assets/media/ae/aee1991713d9b1b5.webp" alt="" width="967" height="237" loading="lazy" decoding="async" data-full="../../assets/media/ae/aee1991713d9b1b5.webp" data-caption=""></p>
+<p>In this section of the module, we've covered the process of creating an AWS IAM User Group. The rest of this topic, <code>Group and Role Management-2,</code> will be explored in the next part of the module.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Group and Role Management - 2<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-5-h2-1" class="anchored">What is an AWS IAM Role?</h2>
+<p>In AWS IAM, a role is a set of permissions that define what actions an entity (such as an AWS service, user, or application) can perform within your AWS environment. Think of an IAM role as a set of policies that specify what actions are allowed or denied for its assigned entities. Roles are not associated directly with users but are assumed by users, applications, or AWS services to temporarily gain permissions and carry out specific tasks, or access resources.</p>
+<p>Roles are used to delegate access across different AWS accounts, services, or resources securely. They help manage permissions effectively by following the principle of least privilege, granting only the necessary permissions required for a specific task or service.</p>
+<p>For example, you can create an IAM role that allows an AWS Lambda function to access an S3 bucket, or you can create a role that permits an EC2 instance to manage resources within an AWS account.</p>
+<p>Roles facilitate secure access management and enable various entities within AWS to perform tasks or access resources without the need to share long-term credentials, enhancing security and reducing potential risks associated with excessive access or credential exposure.</p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Common Scenarios</h2>
+<h4>Cross-Account Access</h4>
+<p><code>Use Case</code> : An organization ("Account A") has separate AWS accounts for development and production purposes. The development team, operating in the development account, requires access to specific resources (e.g., S3 buckets) within the production account for testing purposes. However, direct access with long-term credentials is not preferred due to security concerns.</p>
+<h4>Solution with IAM Roles:</h4>
+<h4>1. Setup in Production Account (Account B)</h4>
+<p>In the production account, create an IAM role (e.g., "DevTeamRole") with permissions allowing read-only access to the required S3 buckets.</p>
+<p>Define a trust policy for this role that specifies the development account (Account A) as a trusted entity, allowing roles from Account A to assume this role.</p>
+<h4>2. Assuming the Role from Development Account (Account A)</h4>
+<p>In the development account, configure IAM roles for the development team users.</p>
+<p>Define policies granting the necessary permissions to assume the "DevTeamRole" in the production account.</p>
+<p>When users from the development team need access to the production resources, they assume the "DevTeamRole" in the production account through the IAM console, CLI, or SDK.</p>
+<h4>3. Accessing Production Resources</h4>
+<p>Once assumed, users temporarily obtain credentials associated with the "DevTeamRole" in the production account.</p>
+<p>They can now access the specified S3 buckets or other permitted resources in the production account based on the defined permissions of the assumed role.</p>
+<h4>Application Services Access</h4>
+<p><code>Use Case</code> : A serverless application running on AWS Lambda needs to access an S3 bucket to process and store data. However, providing long-term access keys within the application for accessing the S3 bucket poses security risks.</p>
+<h4>Solution with IAM Roles:</h4>
+<h4>1. Creating an IAM Role</h4>
+<ul>
+<li>
+<p>Go to the IAM console in your AWS Management Console.</p>
+</li>
+<li>
+<p>Select "Roles" and then click on "Create role."</p>
+</li>
+<li>
+<p>Choose the service that will use this role (AWS Lambda).</p>
+</li>
+<li>
+<p>Click on “Next”.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/02/0277309b780b47b7.webp" alt="" width="1258" height="738" loading="lazy" decoding="async" data-full="../../assets/media/02/0277309b780b47b7.webp" data-caption=""></p>
+<p>Select the AWS-managed policies <code>AWSLambdaBasicExecutionRole</code> and <code>AWSXRayDaemonWriteAccess</code>, and click on “Next”.</p>
+<p><img class="md-image" src="../../assets/media/85/8573ed42b3b9efe3.webp" alt="" width="1220" height="775" loading="lazy" decoding="async" data-full="../../assets/media/85/8573ed42b3b9efe3.webp" data-caption=""></p>
+<p>Enter a Role name and then choose “Create role.”</p>
+<p><img class="md-image" src="../../assets/media/39/39f2469d436a0eaa.webp" alt="" width="896" height="805" loading="lazy" decoding="async" data-full="../../assets/media/39/39f2469d436a0eaa.webp" data-caption=""></p>
+<h4>2. From the list of IAM roles, choose the role that you just created.</h4>
+<p><img class="md-image" src="../../assets/media/4c/4ca081986a7d6529.webp" alt="" width="1466" height="811" loading="lazy" decoding="async" data-full="../../assets/media/4c/4ca081986a7d6529.webp" data-caption=""></p>
+<p>The trust policy needs to enable Lambda to assume the execution role by including “lambda.amazonaws.com” as a trusted service. To achieve this, access the “Trust Relationships” tab, select “Edit trust policy”, and update the policy with the following content:</p>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">"Version"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"2012-10-17"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"Statement"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+     <span class="hljs-attr">"Effect"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"Allow"</span><span class="hljs-punctuation">,</span>
+     <span class="hljs-attr">"Principal"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+     <span class="hljs-attr">"Service"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"lambda.amazonaws.com"</span>
+    <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"Action"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"sts:AssumeRole"</span>
+  <span class="hljs-punctuation">}</span>
+ <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span>
+</code></pre></div><p>If the trust policy is correct you can skip this part.</p>
+<p><img class="md-image" src="../../assets/media/9b/9b07186f01273aef.webp" alt="" width="1227" height="652" loading="lazy" decoding="async" data-full="../../assets/media/9b/9b07186f01273aef.webp" data-caption=""></p>
+<p>Choose “Update policy.”</p>
+<h4>3. In the Permissions tab, select “Create inline policy.</h4>
+<p><img class="md-image" src="../../assets/media/d7/d76f1fe299a64820.webp" alt="" width="1450" height="355" loading="lazy" decoding="async" data-full="../../assets/media/d7/d76f1fe299a64820.webp" data-caption=""></p>
+<h4>4. Choose the JSON tab.</h4>
+<p><img class="md-image" src="../../assets/media/b9/b9f98cd0441b293d.webp" alt="" width="1201" height="773" loading="lazy" decoding="async" data-full="../../assets/media/b9/b9f98cd0441b293d.webp" data-caption=""></p>
+<h4>5. Enter a resource-based IAM policy that grants access to your S3 bucket.</h4>
+<p>This IAM policy offers access to a particular Amazon S3 bucket specifically for obtaining permissions using the Get action. When accessing objects within the bucket, ensure accurate path specification or utilize a wildcard character ("*").</p>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">"Version"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"2012-10-17"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"Statement"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">"Sid"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"ExampleStmt"</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">"Action"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+        <span class="hljs-string">"s3:GetObject"</span>
+      <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">"Effect"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"Allow"</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">"Resource"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+        <span class="hljs-string">"arn:aws:s3:::/*"</span>
+      <span class="hljs-punctuation">]</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span>
+</code></pre></div><p>Replace "arn:aws:s3:::&lt;bucket_name&gt;" with your S3 buckets Amazon Resource Name (ARN).</p>
+<h4>6. Choose Next.</h4>
+<p>Enter a name for your policy.</p>
+<p>Select “Create policy.”</p>
+<p><img class="md-image" src="../../assets/media/61/61bd1743377b253e.webp" alt="" width="1446" height="401" loading="lazy" decoding="async" data-full="../../assets/media/61/61bd1743377b253e.webp" data-caption=""></p>
+<h4>7. Set up the IAM role as the execution role for your Lambda functions.</h4>
+<ul>
+<li>
+<p>Access the Lambda console.</p>
+</li>
+<li>
+<p>Select your Lambda function.</p>
+</li>
+<li>
+<p>Under "Execution role," choose the existing IAM role you created.</p>
+</li>
+<li>
+<p>Save your changes.</p>
+</li>
+</ul>
+<h4>8. Verify the S3 bucket policy.</h4>
+<p>The following example IAM S3 bucket policy grants a Lambda execution role access to an S3 bucket.</p>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">"Id"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"ExamplePolicy"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"Version"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"2012-10-17"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"Statement"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">"Sid"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"ExampleStmt"</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">"Action"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+        <span class="hljs-string">"s3:GetObject"</span>
+      <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">"Effect"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"Allow"</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">"Resource"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+        <span class="hljs-string">"arn:aws:s3:::/*"</span>
+      <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">"Principal"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">"AWS"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+          <span class="hljs-string">"arn:aws:iam:::role/Lambda_allow_S3"</span>
+        <span class="hljs-punctuation">]</span>
+      <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span>
+</code></pre></div><p>After completing these steps, your Lambda function will have the necessary permissions to access the specified Amazon S3 bucket. You can then write code within your Lambda function to interact with the S3 bucket using AWS SDKs or Lambda runtime environments.</p>
+<p>That's all for the Group and Role management section. We have covered creating user groups and IAM roles. Now, let's delve into Policy Management.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Policy Management<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-6-h2-1" class="anchored">What is AWS IAM Policy?</h2>
+<p>An AWS IAM policy is a set of rules or permissions that define what actions are allowed or denied within an AWS environment. These policies are JSON documents that specify the resources, actions, effects (allow or deny), and optional conditions that determine access permissions for AWS users, groups, or roles.</p>
+<p>IAM policies enable fine-grained control over access to AWS services and resources. They follow the principle of least privilege, allowing administrators to grant only the necessary permissions required for users, groups, or roles to perform their tasks or access specific resources.</p>
+<p>IAM policies can be attached to IAM identities (users, groups, or roles) and also to AWS resources like S3 buckets, Lambda functions, or EC2 instances. They can be managed and customized to grant or restrict access to various AWS services and API actions based on specific requirements.</p>
+<p>These policies can range from granting full administrative access to defining highly granular permissions for specific actions or resources. AWS provides predefined policies that cover common use cases, and administrators can also create custom policies tailored to their organization's needs.</p>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">Policy Structure Basics</h2>
+<h4>JSON Format</h4>
+<p>IAM policies are written in JSON format, comprising key-value pairs within curly braces {}.</p>
+<h4>Components</h4>
+<p><code>Version</code> : Indicates the policy language version (e.g., "Version": "2012-10-17").</p>
+<p><code>Statement(s)</code> : Contains an array of individual statements, each defining a specific permission or restriction.</p>
+<p><code>Effect</code> : Specifies whether the statement allows ("Allow") or denies ("Deny") access.</p>
+<p><code>Action</code> : Describes the AWS service API actions (e.g., s3:GetObject, ec2:DescribeInstances) allowed or denied.</p>
+<p><code>Resource</code> : Specifies the AWS resources (e.g., ARNs, resource identifiers) the statement applies to.</p>
+<p><code>Condition (Optional)</code> : Allows for specifying additional conditions under which the policy is applicable (e.g., time, IP address).</p>
+<hr>
+<h2 id="section-6-h2-3" class="anchored">Example IAM Policy in JSON</h2>
+<p>Here's a simple example illustrating the structure of an IAM policy in JSON:</p>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">"Version"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"2012-10-17"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"Statement"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">"Effect"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"Allow"</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">"Action"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"s3:GetObject"</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">"Resource"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"arn:aws:s3:::example-bucket/*"</span>
+    <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">"Effect"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"Deny"</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">"Action"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"s3:DeleteObject"</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">"Resource"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"arn:aws:s3:::example-bucket/confidential-file.txt"</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">"Condition"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">"IpAddress"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+          <span class="hljs-attr">"aws:SourceIp"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"192.168.1.1/32"</span>
+        <span class="hljs-punctuation">}</span>
+      <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span>
+</code></pre></div><p><code>Version</code> : Specifies the policy language version ("2012-10-17").</p>
+<p><code>Statement 1</code> : Allows “s3:GetObject” action on all objects within the “example-bucket”.</p>
+<p><code>Statement 2</code> : Denies “s3:DeleteObject” action for a specific file (confidential-file.txt) within the bucket, but only if the request doesn't originate from the specified IP address (192.168.1.1).</p>
+<hr>
+<h2 id="section-6-h2-4" class="anchored">Policy Types</h2>
+<p>In AWS IAM, there are primarily three types of policies: “Identity-Based Policies”, “Resource-Based Policies”, and “ACLs (Access Control Lists)”. Each serves a distinct purpose in managing access within the AWS environment.</p>
+<h4>1. Identity-Based Policies</h4>
+<p>These policies are attached to IAM identities—users, groups, or roles—and define what actions are allowed or denied when those identities interact with AWS resources.</p>
+<p><code>Examples</code> : Managed policies (AWS-defined or custom), inline policies (directly attached to a single user, group, or role), and customer-managed policies.</p>
+<h4>2. Resource-Based Policies</h4>
+<p>These policies are attached directly to AWS resources (e.g., S3 buckets, Lambda functions), governing access to those resources.</p>
+<p><code>Examples</code> : S3 bucket policies, Lambda resource policies, and SNS topic policies.</p>
+<h4>3. ACLs (Access Control Lists)</h4>
+<p>ACLs are legacy mechanisms for controlling access to S3 buckets and objects. They provide a simple way to manage access by defining which AWS accounts can access the resources.</p>
+<p><code>Examples</code> : S3 bucket and object ACLs which specify access permissions for individual AWS accounts.</p>
+<h4>Differences and Usage</h4>
+<p><code>Identity-Based Policies</code> : Used to control access for IAM users, groups, or roles within an account. They define what actions these entities can perform on AWS resources.</p>
+<p><code>Resource-Based Policies</code> : Applied directly to AWS resources, allowing external entities to access those resources. For instance, an S3 bucket policy can grant access to users from different accounts or public access.</p>
+<p><code>ACLs</code> : Less commonly used than resource-based policies. They manage access control for S3 buckets and objects but are less flexible compared to resource policies.</p>
+<hr>
+<h2 id="section-6-h2-5" class="anchored">Creating Policies</h2>
+<p>Let’s create a custom policy granting permissions for managing EC2 instances.</p>
+<h4>Steps to Create Custom Policies and Attach Them:</h4>
+<h4>1. IAM Console</h4>
+<ul>
+<li>
+<p>Access the IAM Management Console: <a href="https://console.aws.amazon.com/iam/" target="_blank" rel="noopener noreferrer">https://console.aws.amazon.com/iam/</a></p>
+</li>
+<li>
+<p>Select "Policies" from the left-hand menu.</p>
+</li>
+<li>
+<p>Click "Create policy."</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/8c/8cdb4e2253859335.webp" alt="" width="1445" height="806" loading="lazy" decoding="async" data-full="../../assets/media/8c/8cdb4e2253859335.webp" data-caption=""></p>
+<h4>2. Write Custom Policy</h4>
+<p>Here is the policy that we can create:</p>
+<div class="code-block"><div class="code-head"><span>json</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">"Version"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"2012-10-17"</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">"Statement"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">"Effect"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"Allow"</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">"Action"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+        <span class="hljs-string">"ec2:DescribeInstances"</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-string">"ec2:StartInstances"</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-string">"ec2:StopInstances"</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-string">"ec2:RebootInstances"</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-string">"ec2:TerminateInstances"</span>
+      <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">"Resource"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"*"</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span>
+</code></pre></div><p><code>Version</code> : Specifies the policy language version.</p>
+<p><code>Statement</code> : Contains an "Allow" statement with various EC2 actions.</p>
+<ul>
+<li>
+<p><code>Actions</code> : Permits actions such as “DescribeInstances”, “StartInstances”, “StopInstances”, “RebootInstances”, and “TerminateInstances” for EC2 instances.</p>
+</li>
+<li>
+<p><code>Resource</code> : The wildcard (*) signifies permission to perform these actions on all EC2 instances.</p>
+</li>
+</ul>
+<p>This policy grants the capability to describe instances and perform lifecycle operations (start, stop, reboot, terminate) on EC2 instances across the entire AWS account. Adjust the actions and resource constraints according to your specific requirements for managing EC2 instances within your AWS environment.</p>
+<p>Choose the "JSON" tab and paste your custom policy.</p>
+<p><img class="md-image" src="../../assets/media/9f/9f39117170ec6268.webp" alt="" width="1204" height="772" loading="lazy" decoding="async" data-full="../../assets/media/9f/9f39117170ec6268.webp" data-caption=""></p>
+<p>Copy and paste the policy into the "Policy Editor" and click on “Next”.</p>
+<p><img class="md-image" src="../../assets/media/d3/d3832ee1cd0763d5.webp" alt="" width="1017" height="576" loading="lazy" decoding="async" data-full="../../assets/media/d3/d3832ee1cd0763d5.webp" data-caption=""></p>
+<h4>3. Give a name to the policy</h4>
+<p><img class="md-image" src="../../assets/media/af/af3159e6b4b5b92f.webp" alt="" width="1262" height="773" loading="lazy" decoding="async" data-full="../../assets/media/af/af3159e6b4b5b92f.webp" data-caption=""></p>
+<p>Click on “Create policy”.</p>
+<p><img class="md-image" src="../../assets/media/2c/2ca0895207e9e15a.webp" alt="" width="1467" height="288" loading="lazy" decoding="async" data-full="../../assets/media/2c/2ca0895207e9e15a.webp" data-caption=""></p>
+<hr>
+<h2 id="section-6-h2-6" class="anchored">AWS Managed Policies</h2>
+<p>AWS Managed Policies are predefined sets of permissions created and managed by AWS. These policies are designed to provide commonly needed access permissions for various AWS services and resources, ensuring security best practices and adherence to the principle of least privilege.</p>
+<p>Key aspects of AWS-managed policies include:</p>
+<p><code>1. Managed by AWS:</code> Created, updated, and managed by AWS itself, these policies ensure alignment with AWS service updates, best practices, and security standards.</p>
+<p><code>2. Ready-to-Use:</code> Readily available within the AWS Management Console, these policies cover a wide range of permissions needed for typical scenarios.</p>
+<p><code>3. Least Privilege Principle:</code> Follow the principle of least privilege, granting only the necessary permissions required for common use cases without providing unnecessary access.</p>
+<p><code>4. Granular Permissions:</code> Offer fine-grained control over access to AWS services and resources by defining actions and resources that can be accessed.</p>
+<h4>Types of Managed Policies</h4>
+<p><code>AWS Managed Policies</code> : Policies curated and maintained by AWS.</p>
+<p><code>Customer Managed Policies</code> : Custom policies created by AWS users to meet specific organizational needs.</p>
+<p><code>Inline Policies</code> : Policies attached directly to a single IAM user, group, or role.</p>
+<h4>Examples of AWS Managed Policies</h4>
+<p><code>AmazonS3ReadOnlyAccess</code> : Provides read-only access to Amazon S3 buckets and objects.</p>
+<p><code>AmazonEC2FullAccess</code> : Grants full access to Amazon EC2 resources.</p>
+<p><code>AmazonDynamoDBReadOnlyAccess</code> : Allows read-only access to Amazon DynamoDB tables.</p>
+<p>These policies offer a convenient way to manage access control within AWS, allowing administrators to assign permissions efficiently without creating policies from scratch. By using AWS Managed Policies, users can adhere to established security best practices and easily apply permissions to IAM entities within their AWS environment.</p>
+<p>In this section, we've delved into IAM policy details. In the next section, let's explore Access Keys and Multi-factor Authentication.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Access Keys and Multi-factor Authentication (MFA)<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-7-h2-1" class="anchored">Access Keys</h2>
+<p>AWS IAM access keys serve as secure credentials for programmatically accessing AWS services through APIs, command-line tools, and SDKs. Each access key consists of an access key ID and a secret access key.</p>
+<h4>Understanding Access Keys</h4>
+<p><code>Access Key ID</code> : It's the identifier used to reference the access key and is often embedded within API requests or AWS CLI commands.</p>
+<p><code>Secret Access Key</code> : This constitutes the confidential component linked to the access key ID and should be handled with utmost secrecy. It is used to sign requests and authenticate the identity of the requester.</p>
+<h4>Rotating Access Keys</h4>
+<p>Rotating access keys regularly improves security. AWS recommends key rotation as a security best practice to reduce the risk of unauthorized access. You should generate new IAM access keys no later than 90 days after the previous ones were created.</p>
+<h4>Key Points about Access Keys</h4>
+<p><code>Programmatic Access</code> : Access keys are used primarily for programmatic access to AWS services and resources. They're commonly utilized by applications, scripts, or tools to programmatically interact with AWS.</p>
+<p><code>Access Control</code> : Access keys are linked to an IAM user and inherit the user's permissions. They determine what actions an entity can perform on AWS resources.</p>
+<p><code>Security Considerations</code> : The secret access key must be kept confidential and should not be shared or exposed. Treat access keys with the same level of security as a password.</p>
+<p><code>Rotation</code> : Regularly rotating access keys is recommended as a security best practice. It involves replacing old keys with new ones to minimize the risk in case of a compromise.</p>
+<p><code>Limited Lifespan</code> : Access keys do not expire by default. It's essential to manage their lifecycle by rotating or revoking them when they are no longer in use.</p>
+<h4>Best Practices for Access Keys</h4>
+<p><code>Regular Rotation</code> : Periodically update access keys to reduce the window of vulnerability in case of exposure.</p>
+<p><code>Unused Key Deletion</code> : Remove or deactivate unused access keys to mitigate potential security risks.</p>
+<p><code>Avoid Hardcoding Keys</code> : Instead of embedding access keys directly in code, use IAM roles or environment variables for enhanced security.</p>
+<p><code>Use IAM Roles</code> : Whenever possible, use IAM roles over access keys for AWS service access, as they provide temporary credentials with automatically rotated keys.</p>
+<p><code>Access Key Visibility</code> : Ensure access keys are securely stored and avoid sharing them unnecessarily. Consider using AWS Secrets Manager or Parameter Store for secure key storage.</p>
+<p><code>MFA for Key Management</code> : Enforce multi-factor authentication (MFA) for accessing key management operations to add an extra layer of security.</p>
+<p><code>Monitor Key Usage</code> : Implement AWS CloudTrail to monitor and log access key usage for auditing and security analysis.</p>
+<p>Regularly rotating access keys, ensuring proper key management practices, minimizing exposure, and leveraging IAM roles are crucial steps in maintaining a secure AWS environment while using access keys for programmatic access to AWS resources.</p>
+<h4>Create Access Keys</h4>
+<h4>1. Select user</h4>
+<p>Choose the user named "lets_defend" from the list under the "User" section.</p>
+<p>You can select another user as well.</p>
+<p><img class="md-image" src="../../assets/media/80/80d0b2b6781666b7.webp" alt="" width="327" height="290" loading="lazy" decoding="async" data-full="../../assets/media/80/80d0b2b6781666b7.webp" data-caption=""></p>
+<h4>2. Access Key Section</h4>
+<p>In the "Security credentials" tab, scroll down to the "Access keys" section.</p>
+<p><img class="md-image" src="../../assets/media/ee/eeaa2e47e662c840.webp" alt="" width="1052" height="293" loading="lazy" decoding="async" data-full="../../assets/media/ee/eeaa2e47e662c840.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/02/029eb84df2a73dab.webp" alt="" width="1449" height="204" loading="lazy" decoding="async" data-full="../../assets/media/02/029eb84df2a73dab.webp" data-caption=""></p>
+<h4>3. Create Access Key</h4>
+<p>Click on the "Create access key" and select the “Use Case”.</p>
+<p><img class="md-image" src="../../assets/media/f4/f4843ddf2fad267d.webp" alt="" width="1016" height="713" loading="lazy" decoding="async" data-full="../../assets/media/f4/f4843ddf2fad267d.webp" data-caption=""></p>
+<h4>4. Add tag</h4>
+<p>You can add a tag if you want.</p>
+<p><img class="md-image" src="../../assets/media/16/161c212ce972829c.webp" alt="" width="1139" height="280" loading="lazy" decoding="async" data-full="../../assets/media/16/161c212ce972829c.webp" data-caption=""></p>
+<p>Click on the “Create access key.”</p>
+<h4>5. Save Access Key Information</h4>
+<p>Once the access key is generated, note down or download the Access Key ID and Secret Access Key. These are crucial and should be stored securely.</p>
+<p><img class="md-image" src="../../assets/media/06/0696709c0aed81d4.webp" alt="" width="997" height="539" loading="lazy" decoding="async" data-full="../../assets/media/06/0696709c0aed81d4.webp" data-caption=""></p>
+<hr>
+<h2 id="section-7-h2-2" class="anchored">Multi-factor Authentication (MFA)</h2>
+<p>Multi-factor Authentication (MFA) is a security measure that adds an extra layer of protection to your AWS account by requiring users to present two or more forms of authentication before gaining access. It combines something the user knows (like a password) with something they have (like a security code from a device) to verify identity.</p>
+<h4>Implementing MFA in AWS</h4>
+<h4>1. MFA Device Options</h4>
+<p><code>Hardware MFA Device</code> : A physical device that generates authentication codes.</p>
+<p><code>Virtual MFA Device</code> : A software-based authenticator app on a smartphone or tablet.</p>
+<h4>2. Enabling MFA</h4>
+<ul>
+<li>
+<p>Sign in to the AWS Management Console.</p>
+</li>
+<li>
+<p>Go to the IAM dashboard.</p>
+</li>
+<li>
+<p>Select the IAM user for which you want to enable MFA.</p>
+</li>
+<li>
+<p>Navigate to the "Security credentials" tab.</p>
+</li>
+<li>
+<p>Under "Multi-factor authentication (MFA)," choose "Manage MFA device."</p>
+</li>
+<li>
+<p>Follow the instructions to link the user with an MFA device.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/d6/d6900d5e18265388.webp" alt="" width="1141" height="786" loading="lazy" decoding="async" data-full="../../assets/media/d6/d6900d5e18265388.webp" data-caption=""></p>
+<h4>3. MFA Authentication</h4>
+<p>After enabling MFA, whenever a user signs in, they will be prompted for their usual credentials (username and password), followed by the MFA code generated by their device.</p>
+<h4>Benefits of MFA</h4>
+<p><code>Enhanced Security</code> : Provides an additional layer of defense against unauthorized access, even if passwords are compromised.</p>
+<p><code>Regulatory Compliance</code> : Often required by industry regulations and compliance standards for secure access control.</p>
+<p><code>Reduced Risk of Unauthorized Access</code> : Helps prevent unauthorized users from gaining access to sensitive data and resources.</p>
+<p>Enabling MFA for IAM users is a recommended best practice to enhance the security of your AWS account and protect against various threats, including unauthorized access attempts and credential theft.</p>
+<p>In conclusion, understanding and implementing secure practices around AWS IAM access keys and Multi-Factor Authentication (MFA) are essential steps in maintaining a robust and resilient security posture for your AWS environment.</p>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">7 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction to AWS IAM</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>IAM Basics and Concepts</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">What is IAM?</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">IAM Workflow</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Cross-Account Authorization</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>User Management</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Create User</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">User Permissions</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">What is the principle of least privilege?</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Group and Role Management</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">What are AWS IAM User Groups?</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Creating a User Group</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Group and Role Management - 2</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">What is an AWS IAM Role?</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Common Scenarios</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Policy Management</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">What is AWS IAM Policy?</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Policy Structure Basics</a></li><li><a href="#section-6-h2-3" data-toc-link="section-6-h2-3">Example IAM Policy in JSON</a></li><li><a href="#section-6-h2-4" data-toc-link="section-6-h2-4">Policy Types</a></li><li><a href="#section-6-h2-5" data-toc-link="section-6-h2-5">Creating Policies</a></li><li><a href="#section-6-h2-6" data-toc-link="section-6-h2-6">AWS Managed Policies</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Access Keys and Multi-factor Authentication (MFA)</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">Access Keys</a></li><li><a href="#section-7-h2-2" data-toc-link="section-7-h2-2">Multi-factor Authentication (MFA)</a></li></ol></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../aws-guardduty-for-blue-team/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>AWS GuardDuty for Blue Team</strong></a>
+  <a class="module-nav-link next" href="../aws-incident-manager-system-manager/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>AWS Incident Manager - System Manager</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

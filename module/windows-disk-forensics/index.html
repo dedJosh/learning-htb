@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Windows Disk Forensics · HTB Academy Library</title>
+<meta name="description" content="Windows System Resource Usage Monitor (SRUM) was first introduced in Windows 8. SRUM tracks 30 to 60 days of system resource usage, particularly application&#39;s resource usage, energy usage, Windows push notifications and…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Windows Disk Forensics</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Windows Disk Forensics</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>Windows Disk Forensics</h1>
+    <p class="module-summary">Windows System Resource Usage Monitor (SRUM) was first introduced in Windows 8. SRUM tracks 30 to 60 days of system resource usage, particularly application&#39;s resource usage, energy usage, Windows push notifications and…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>7 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±17 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>47 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>3.846 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="windows-disk-forensics" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/windows-disk-forensics.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>SRUM Database<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Windows System Resource Usage Monitor (SRUM) was first introduced in Windows 8. SRUM tracks 30 to 60 days of system resource usage, particularly application's resource usage, energy usage, Windows push notifications and network connectivity, and data usage.</p>
+<p>SRUM is considered a gold mine of forensic information, as it contains all the activities that occur on a particular Windows system. SRUM tracks and records program executions, power consumption, network activities, and much more information that can be retrieved even if the source has been deleted. This type of information enables the examiner to gain insights into the previous activities and events on a system.</p>
+<p>SRUM artifacts are stored in a file named SRUDB.dat located at</p>
+<ul>
+<li><code>C:\Windows\System32\SRU\SRUDB.dat</code></li>
+</ul>
+<p>SRUM artifacts are stored in an Extensible Storage Engine (ESE) database format. This database file contains multiple tables recoding all the activities that occurred on a particular system.</p>
+<p>There are multiple categories of data in SRUM db.</p>
+<p>1)SRUM Application Resource Usage</p>
+<p>2)SRUM Network Usage</p>
+<p>3)SRUM Network Connections</p>
+<p>4)SRUM Energy Usage</p>
+<p>5)SRUM Push Notification Data</p>
+<p>6)SRUM Energy Usage (Long Term)</p>
+<p>We will discuss only 1 and 2 as these provides the most value. But first, we will discuss how to analyze the data stored in this db. We will be using a tool called srumEcmd by Eric Zimmerman to parse the database and get the results in a CSV.</p>
+<p>We first acquire the srum db file. We acquired using kape and placed the acquired data in a folder called srum on desktop. Then we ran SRUMEcmd . we provided the path of the srudb dat file as well as of the software registry hive which kape also acquires alongside srum db. This is because the current entries are not pushed in srum db as srum db gets updated at reboot or every hour.</p>
+<p><img class="md-image" src="../../assets/media/ac/ac841439e8543610.webp" alt="" width="1600" height="460" loading="lazy" decoding="async" data-full="../../assets/media/ac/ac841439e8543610.webp" data-caption=""></p>
+<p>Command used :</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">SrumECmd.exe -f "C:\Users\LetsDefend\Desktop\srum\C\Windows\System32\SRU\SRUDB.dat" -r "C:\Users\LetsDefend\Desktop\srum\C\Windows\System32\config\SOFTWARE" --csv "c:\users\letsdefend\desktop\results"
+</code></pre></div><p>Here switch “f” denotes path of srum db file, “r” switch denotes path to Software hive and –csv tells the tool where to save the results</p>
+<p><img class="md-image" src="../../assets/media/1c/1c9b09d2feebdf97.webp" alt="" width="977" height="329" loading="lazy" decoding="async" data-full="../../assets/media/1c/1c9b09d2feebdf97.webp" data-caption=""></p>
+<p>Here we have multiple results according to categories. Lets quickly discuss these.</p>
+<h4>Application resource usage:</h4>
+<p>This one is most important to us as it can serve as evidence of execution. We can determine if any program or malware ran and at what time. This can be chained to prove execution of an application with other artifacts like prefetch.</p>
+<p>SRUM Application Resource Usage is one of the most useful, and usually the noisiest, of the categories. That’s because it’s tracking every exe that’s executed on the system whether it still exists on disk or not. If it is executed, it <code>should</code> be logged. SRUM Application Resource Usage stores the full path that the application executed from. This can help us filter down to un-expected application paths</p>
+<p>We will use timeline explorer to open these csv files. Lets open the appresourceuse info csv.</p>
+<p><img class="md-image" src="../../assets/media/15/15bc40acf87db8f6.webp" alt="" width="1600" height="734" loading="lazy" decoding="async" data-full="../../assets/media/15/15bc40acf87db8f6.webp" data-caption=""></p>
+<p>We can find many entries in this category, but important for us would be the exe info which is full path of the executed executable, the timestamp of when it was executed, and the username who executed it. This would be very useful in cases where malware was executed on a system. We can find exe executed from odd paths, or files with odd names, the time when they ran.</p>
+<p>We also get detailed resource usage info like bytes read, written or cpu cycles used, Read-write operations, etc. These could be useful in cases of miners causing more cpu usage or infostealers which could be detected on basis of the bytes read and written.</p>
+<p>For example, we got an alert that an attacker utilized anydesk.</p>
+<p><img class="md-image" src="../../assets/media/92/92de55f7cb31748d.webp" alt="" width="1024" height="140" loading="lazy" decoding="async" data-full="../../assets/media/92/92de55f7cb31748d.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/c4/c499937fc968c97b.webp" alt="" width="1032" height="225" loading="lazy" decoding="async" data-full="../../assets/media/c4/c499937fc968c97b.webp" data-caption=""></p>
+<p>We can see lots of bytes were Received read from memory and also written down (probably for caching)</p>
+<h4>SRUM Network Usage:</h4>
+<p>This is the second most useful category after Application usage. The SRUM Network Usage tracks wired and wireless connections and the network SSID (when wireless) the asset was connected to. It also captures bandwidth usage in bytes sent and received by the application. As with other SRUM categories, these results include the full path of the application and the SID that executed it. If you suspect a data exfiltration event, you can utilize these artifacts to see what applications are responsible for the most data on the wire—either sent or received—and correlate to the user behind them.</p>
+<p>Lets analyze the artifacts of this category.</p>
+<p><img class="md-image" src="../../assets/media/7a/7ace44b29cdf45da.webp" alt="" width="1397" height="368" loading="lazy" decoding="async" data-full="../../assets/media/7a/7ace44b29cdf45da.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/0c/0c14ad8045bdcc0c.webp" alt="" width="896" height="687" loading="lazy" decoding="async" data-full="../../assets/media/0c/0c14ad8045bdcc0c.webp" data-caption=""></p>
+<p>We can see the application ID (which can be used across the SRUM data categories to track a certain application), timestamps, the exe full path, the username which executed the application, and most importantly total number of bytes received and sent over the network. These are not to be confused with bytes written and read from the previous category as those were for the Input/Output operations. Here these are the actual network bytes sent and received.</p>
+<p>These are really helpful in case of data exfiltration as we can easily spot an application transferring lots of bytes when it shouldn't. For example, if we spot an exe name notepad.exe transferring lots of bytes that is surely suspicious and it could be a case of process injection where malicious shellcode was injected into a legit notepad process.</p>
+<p>Note: You can use Timeline Explorer to analyze the artifact results CSV in this and all upcoming sections. It will be placed on the lab for convenience.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Jumplists<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>The Jump Lists feature was first introduced with Windows 7 and continued in later versions of Windows systems including Windows 11. The feature is designed to provide the user with quick access to recently accessed application files and common tasks.</p>
+<p>The records maintained by Jump Lists are considered an important source of evidentiary information during investigations. The analysis of Jump List files can provide valuable information about users’ historic activity on the system such as file creation, access, and modification. Examiners can utilize data extracted from Jump List files to construct a timeline of user activities. What makes this artifact more valuable is the fact that the information is maintained on the system long after the source file and application have ceased to exist on the system.</p>
+<p>There are 2 types of jumplists in Windows:</p>
+<p>1- Automatic destinations</p>
+<p>2- Custom destinations</p>
+<p>Each file consists of 16-digit hexadecimal number which is the AppID (Application Identifier) followed by automaticDestinations-ms or customDestinations-ms extension. Note that these files are hidden and navigating through Windows Explorer will not reveal them even if you turned on hidden items in Windows Explorer. They can be viewed by entering the full path in the Windows Explorer address bar.</p>
+<h4>AutomaticDestinations</h4>
+<p>The AutomaticDestinations Jump List files are located in the following directory:</p>
+<ul>
+<li><code>C:\%USERPROFILE%\AppData\Roaming\Microsoft\Windows\Recent\AutomaticDestinations</code></li>
+</ul>
+<p>These Jump List files are created automatically when the users open a file or an application. The files are Microsoft Compound File Binary (CFB) file format, also referred to as OLE (Object Linking and Embedding) files. These files contain streams of individual hexadecimal numbered SHLLINK streams and a DestList stream.</p>
+<h4>CustomDestinations</h4>
+<p>The CustomDestinations Jump List files are located in the following directory:</p>
+<ul>
+<li><code>C:\%UserProfile%\AppData\Roaming\Microsoft\Windows\Recent\CustomDestinations</code></li>
+</ul>
+<p>These are custom made Jump Lists, c reated when a user pins a file or an application to the Taskbar or Start Menu. The structure of these files is different from AutomaticDestinations Jump List files; it follows a structure of sequential MS-SHLLINK binary format.</p>
+<p>To summarise this artifact gives recently accessed files and applications information, recently accessed URLs from browsers, recently access documents, pdfs zips, settings all kinds of information. Detailed analysis of this artifact can give us a very good overview of all kinds of activities on the endpoint.</p>
+<p>We will be using the Jumplist explorer tool by Eric Zimmerman to analyze jumplists. But first lets do acquisition of jumplists using kape. If you want to learn more about acquisition and triage checkout the acquisition module on letsdefend.</p>
+<p><img class="md-image" src="../../assets/media/a9/a9ce3bd80f2a06a7.webp" alt="" width="1137" height="519" loading="lazy" decoding="async" data-full="../../assets/media/a9/a9ce3bd80f2a06a7.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/7b/7b86ddb8f851f3da.webp" alt="" width="285" height="170" loading="lazy" decoding="async" data-full="../../assets/media/7b/7b86ddb8f851f3da.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/ce/ceee21e8d221f391.webp" alt="" width="875" height="342" loading="lazy" decoding="async" data-full="../../assets/media/ce/ceee21e8d221f391.webp" data-caption=""></p>
+<p>We can see the jumplists files because these are acquired and triaged. These are hidden on live systems.</p>
+<p>Anyway, select all these files under automatic destinations. Then do the same with a custom destination.</p>
+<p><img class="md-image" src="../../assets/media/47/4768ecaedc149638.webp" alt="" width="997" height="478" loading="lazy" decoding="async" data-full="../../assets/media/47/4768ecaedc149638.webp" data-caption=""></p>
+<p>Note: You might encounter an error message. Simply ignore that.</p>
+<p>Let's say we want to find out which files were interacted using Notepad. We go to the notepad jumplist and we see the files accessed using notepad.</p>
+<p><img class="md-image" src="../../assets/media/48/4858b2e68880bd00.webp" alt="" width="1600" height="527" loading="lazy" decoding="async" data-full="../../assets/media/48/4858b2e68880bd00.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/7e/7e0052475f95b5a3.webp" alt="" width="1214" height="249" loading="lazy" decoding="async" data-full="../../assets/media/7e/7e0052475f95b5a3.webp" data-caption=""></p>
+<p>We get the full file path, how many times it was accessed and the timestamp of access. What's great about this artifact is that we also get a timestamp when this file was created.</p>
+<p><img class="md-image" src="../../assets/media/c6/c6c5d13cf23f59e8.webp" alt="" width="1600" height="365" loading="lazy" decoding="async" data-full="../../assets/media/c6/c6c5d13cf23f59e8.webp" data-caption=""></p>
+<p>If we get lucky we can sometimes get pinned urls from browsers or most often visited urls from the browsers. Just like our notepad example, we can get many more use cases from this artifact like how a certain application was used. For example we can find names of the word documents, their timestamps and how many times they were interacted with from the jumplist file of microsoft word program.</p>
+<p>On top of that we can also use jumplists as an artifact for finding folder access like shellbags. This can be done from the jumplist file of windows explorer program. We get all the folders accessed via file explorer, when they were created, when they were accessed, how many times they were visited/interacted.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Recycle Bin Artifacts<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Windows Recycle Bin was first introduced with Windows 95 and continued until Windows 11. A recycle bin is a temporary storage for the items that have been deleted by the user. The user then has the option to remove the items permanently or recover them in case they were deleted by mistake.</p>
+<p>Windows recycle bin is considered an essential source of evidence when conducting a forensic investigation, as any item that is deleted via File Explorer and from any recycle bin aware program will be initially placed into the recycle bin. Recycle bin artifacts retain valuable information related to the deleted item such as the name of the deleted item, the original location of the item before deletion, the size of the deleted item and the date and time when the item was deleted.</p>
+<p>This makes it a very valuable artifact during investigations as we can potentially find malware or what steps were taken by an adversary at a given time such as deleting a file or folder.</p>
+<p>Recycle bin artifacts are stored in files starting with "$I" which is located within the user's SID sub-folder under recycle bin directory. The full path is as follows</p>
+<ul>
+<li>C:$Recycle.Bin{SID}$I######</li>
+</ul>
+<p>These $I files contains metadata like file path, size, and timestamp of deletion. For each $I file there exists a $R file if the item is not permanently deleted. These $R files are the actual contents of the deleted file itself.</p>
+<p>We will use the RBcmd tool by Eric Zimmerman to parse the recycle bin data. First, we will acquire the recycle bin artifacts.</p>
+<p><img class="md-image" src="../../assets/media/2a/2a8e8f23e78dcb71.webp" alt="" width="719" height="258" loading="lazy" decoding="async" data-full="../../assets/media/2a/2a8e8f23e78dcb71.webp" data-caption=""></p>
+<p>Here we can see the acquired artifacts. Lets use RBcmd to parse these and get some data to analyze.</p>
+<p><img class="md-image" src="../../assets/media/08/088f7194ba20a7da.webp" alt="" width="1295" height="422" loading="lazy" decoding="async" data-full="../../assets/media/08/088f7194ba20a7da.webp" data-caption=""></p>
+<p>Command used:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">RBCmd.exe -d c:\Users\LetsDefend\Desktop\RecycleBinArtifacts\ --csv c:\Users\LetsDefend\Desktop\results
+</code></pre></div><p>Here “d” switch indicates the directory to recursively search for the artifacts. In our case its the folder where we stored the acquired data. “Csv” switch denotes the directory where to store the results.</p>
+<p>Lets analyze the csv in timeline explorer.</p>
+<p><img class="md-image" src="../../assets/media/c8/c8046d7ac17521fa.webp" alt="" width="1493" height="153" loading="lazy" decoding="async" data-full="../../assets/media/c8/c8046d7ac17521fa.webp" data-caption=""></p>
+<p>In our example, only 1 file was deleted for the demo so theres only 1 result.</p>
+<p>We can see the UTC time when the file was deleted, the original filename and full path, and the size of the file in bytes.</p>
+<p>From the above example, we see the file has double extension, this is a common technique used by attackers to trick users into executing malware. It seems that the attacker deleted the file used for initial access after getting persistent remote access.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Search Index<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Windows Search is a desktop search platform that was first introduced by Microsoft in Windows Vista and continued with later versions of Windows (Windows 7, 8 and 10). The service</p>
+<p>"provides content indexing, property caching, and search results for files, e-mail, and other content".</p>
+<p>In other words, Windows Search service acts as an internal dictionary running in the background, collecting and indexing the content of the system.</p>
+<p>Whenever a user searches for a document, image or any other file type, she is actually searching the Windows Search Index database rather than conducting the search in real time making the search process easier and faster. The service is enabled by default; however, the user can modify which files and folders are indexed via “Indexing Options” or even disable the feature altogether.</p>
+<p>Windows Search can be a valuable source of evidence during investigations. The database contains a large amount of data related to the files, images, videos, directories and other file types found on Windows systems. In addition, Windows Search database may also collect and index data from other sources such as Microsoft Outlook. What makes Windows Search even more valuable is that users may not be aware of it. The service is enabled by default, running in the background, collecting and indexing potential evidence without the user's knowledge.</p>
+<p>The search index database is located at</p>
+<ul>
+<li><code>C:\%USERPROFILE%\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb</code></li>
+</ul>
+<p>We can get partial contents of different files types like docx, pdf, txt etc, browser history even if the history was deleted from the browser. This artifacts makes a perfect evidence especially for insider threats cases.</p>
+<p>We will use a tool called SIDR which will parse the search index database nicely and give results in csv format. The tool is available on github here <a href="https://github.com/strozfriedberg/sidr" target="_blank" rel="noopener noreferrer">https://github.com/strozfriedberg/sidr</a></p>
+<p>Lets first acquire the search index database and then use the SIDR tool to parse it.</p>
+<p><img class="md-image" src="../../assets/media/ce/cead19e8330bb331.webp" alt="" width="1090" height="232" loading="lazy" decoding="async" data-full="../../assets/media/ce/cead19e8330bb331.webp" data-caption=""></p>
+<p>Command:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">sidr.exe "c:\Users\LetsDefend\Desktop\Search index" -f csv -o c:\Users\LetsDefend\Desktop\results
+</code></pre></div><p>The first path is the directory where we have the acquired artifacts. The path after “o” switch is the path where the results will be stored. The “f” switch specifies the output format. Default is json but we will go with csv as it's easier to analyze in our opinion.</p>
+<p><img class="md-image" src="../../assets/media/3a/3a8b70a5b7dbc058.webp" alt="" width="947" height="279" loading="lazy" decoding="async" data-full="../../assets/media/3a/3a8b70a5b7dbc058.webp" data-caption=""></p>
+<p>We are most interested in FileReport Csv and the internet history one. Lets start by File Report.</p>
+<p>In this csv we get the file name, the time it was modified,created, accessed, its size, which users its owned by , the time it was indexed by windows and added to the database , and most important of all the partial content of the file. This tab is named “System search auto summary”.</p>
+<p>Lets look at results of a single file for this demo. Lets say we are interested in a file Employee payroll.txt which was permanently deleted from the system. The file and its contents would have been indexed and we can recover the contents of it. Its important to note that search index would keep the records for deleted files for a few days and after that they would be removed from the database too.</p>
+<p><img class="md-image" src="../../assets/media/7c/7c773e298aa80d9f.webp" alt="" width="1600" height="404" loading="lazy" decoding="async" data-full="../../assets/media/7c/7c773e298aa80d9f.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/a6/a68881f9523333ff.webp" alt="" width="476" height="138" loading="lazy" decoding="async" data-full="../../assets/media/a6/a68881f9523333ff.webp" data-caption=""></p>
+<p>Lets focus on the contents of the file.</p>
+<p><img class="md-image" src="../../assets/media/35/35824ce911ad713b.webp" alt="" width="546" height="152" loading="lazy" decoding="async" data-full="../../assets/media/35/35824ce911ad713b.webp" data-caption=""></p>
+<p>If we click we can see more of the contents.</p>
+<p><img class="md-image" src="../../assets/media/3b/3b4d7bf8a844c022.webp" alt="" width="366" height="284" loading="lazy" decoding="async" data-full="../../assets/media/3b/3b4d7bf8a844c022.webp" data-caption=""></p>
+<p>We can see that its name of employees and the amount looks like their salary each month.</p>
+<p>This is how we can read the contents of any type of file. Now let's analyze the internet history report.</p>
+<p><img class="md-image" src="../../assets/media/e2/e26e6847e9a812da.webp" alt="" width="1600" height="497" loading="lazy" decoding="async" data-full="../../assets/media/e2/e26e6847e9a812da.webp" data-caption=""></p>
+<p>We can see the urls and the website titles.</p>
+<p><img class="md-image" src="../../assets/media/db/dbac2991af82df46.webp" alt="" width="1068" height="102" loading="lazy" decoding="async" data-full="../../assets/media/db/dbac2991af82df46.webp" data-caption=""></p>
+<p>For example in above image we can see that when we downloaded the SIDR tool which we used to parse search index artifact, it also got indexed into search index.</p>
+<p>And how can we forget this awesome training platform.</p>
+<p><img class="md-image" src="../../assets/media/e9/e9a537cc61d6bb31.webp" alt="" width="1008" height="73" loading="lazy" decoding="async" data-full="../../assets/media/e9/e9a537cc61d6bb31.webp" data-caption=""></p>
+<p>We also get the time of url visit under the system link date visited column.</p>
+<p><img class="md-image" src="../../assets/media/37/372d720896497d10.webp" alt="" width="1088" height="192" loading="lazy" decoding="async" data-full="../../assets/media/37/372d720896497d10.webp" data-caption=""></p>
+<p>From this we can conclude that this artifact is very informative and covers large variety of evidences in forensics investigations</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>RDP Cache<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>When a user connects to another system using RDP, small size (bitmap) images are stored in their RDP profile files, so that once the same image is to be used in the session it can be fetched/pulled quicker. And the overall RDP session experience is enhanced in case of a slow connection. This artifact can help us sometimes in identifying what the user was seeing in their RDP sessions.</p>
+<p>In the case of an investigation which consists of lateral movement using RDP, one of the most important pieces of evidence we would like to investigate is RDP bitmap Cache files.</p>
+<p>The cache is different for every user and is user specific</p>
+<p>Its located at</p>
+<ul>
+<li><code>C:\Users\&lt;username&gt;\AppData\Local\Microsoft\Terminal Server Client\Cache</code></li>
+</ul>
+<p>We can use this artifact in cases of lateral movement in internal networks and it would help us uncover attackers activities on the laterally moved victim.</p>
+<p>We will use a tool called <a href="https://github.com/ANSSI-FR/bmc-tools" target="_blank" rel="noopener noreferrer">https://github.com/ANSSI-FR/bmc-tools</a> .</p>
+<p>We will get the output of lots small images which we can either view manually or use another tool called rdp cache stitcher <a href="https://github.com/BSI-Bund/RdpCacheStitcher" target="_blank" rel="noopener noreferrer">https://github.com/BSI-Bund/RdpCacheStitcher</a> .</p>
+<p>We acquired the artifact and placed it in a folder named bitmap. Then we ran the bmc tools on the artifacts</p>
+<p><img class="md-image" src="../../assets/media/94/9477afce802780da.webp" alt="" width="959" height="140" loading="lazy" decoding="async" data-full="../../assets/media/94/9477afce802780da.webp" data-caption=""></p>
+<p>Command:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 bmc-tools.py -s "C:\Users\LetsDefend\Desktop\bitmap\C\Users\LetsDefend\AppData\Local\Microsoft\Terminal Server Client\Cache" -d c:\Users\LetsDefend\Desktop\results -b
+</code></pre></div><p>Here the switch “s” specifies the source directory a.k.a directory containing our cache files. The “d” switch specifies the directory where we want the resultant images to be stored.The “b” switch creates a collage image, which helps us get the summary and a combined collage of all other bitmap images.</p>
+<p><img class="md-image" src="../../assets/media/d4/d4d833300a9b84f9.webp" alt="" width="974" height="537" loading="lazy" decoding="async" data-full="../../assets/media/d4/d4d833300a9b84f9.webp" data-caption=""></p>
+<p>We can see there are a lot of images, around 2024.</p>
+<p>So how does this artifact provide value??. We can go through all these images as they are just like screenshots of a RDP session, just smaller in size. For example, the image below proves that there was a folder called Regshot on the victim machine where attacker logged in via RDP.</p>
+<p><img class="md-image" src="../../assets/media/ac/acabba810eae6048.webp" alt="" width="857" height="686" loading="lazy" decoding="async" data-full="../../assets/media/ac/acabba810eae6048.webp" data-caption=""></p>
+<p>Similarly, we will find many more small pictures of the whole screen. For example, if attacker ran commands on command prompt, or used the browser or performed any action. We can uncover attacker activities with this. The only downside is this that this is very time consuming especially in real cases, as there would be many images.</p>
+<p>One helpful technique is to open the folder where all files are placed and maximize the window. This way all images preview will be displayed and we can make out what each image is.</p>
+<p><img class="md-image" src="../../assets/media/f2/f26fe620e4c10b04.webp" alt="" width="1600" height="752" loading="lazy" decoding="async" data-full="../../assets/media/f2/f26fe620e4c10b04.webp" data-caption=""></p>
+<p>Its still not very easy, but more efficient.</p>
+<p><img class="md-image" src="../../assets/media/62/6228d217feb8d3c4.webp" alt="" width="359" height="145" loading="lazy" decoding="async" data-full="../../assets/media/62/6228d217feb8d3c4.webp" data-caption=""></p>
+<p>Here we can easily understand that whoami command was being ran.</p>
+<p>I opened a random image from here, and as we can see below this indicates that during this RDP session a GitHub repository was visited</p>
+<p><img class="md-image" src="../../assets/media/e0/e09ae7e319e1345e.webp" alt="" width="840" height="718" loading="lazy" decoding="async" data-full="../../assets/media/e0/e09ae7e319e1345e.webp" data-caption=""></p>
+<p>Remember that when using bmc tools we added a -b switch which creates a collage. If we search for keyword collage in the folder where all bitmaps are stored, we will get a single file</p>
+<p><img class="md-image" src="../../assets/media/ac/ac0fdc261ddba5f3.webp" alt="" width="201" height="199" loading="lazy" decoding="async" data-full="../../assets/media/ac/ac0fdc261ddba5f3.webp" data-caption=""></p>
+<p>Lets view it</p>
+<p><img class="md-image" src="../../assets/media/fb/fb01ac1562d59f21.webp" alt="" width="1600" height="849" loading="lazy" decoding="async" data-full="../../assets/media/fb/fb01ac1562d59f21.webp" data-caption=""></p>
+<p>this would give us all images combined and we can make the sense of whole RDP session just alone from this if possible. So analyzing this is important.</p>
+<p>Now we will explore RdpCacheStitcher tool, which can be more useful than manual image analysis. IT will help us reconstruct a more meaningful screenshot from all the small bitmap images.</p>
+<p>Open the tool and go to file and new case. Then browse to the directory storing all the bitmap images. Double click the directory and then click select folder</p>
+<p><img class="md-image" src="../../assets/media/fc/fcdcc06a369a29b9.webp" alt="" width="1600" height="802" loading="lazy" decoding="async" data-full="../../assets/media/fc/fcdcc06a369a29b9.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/9a/9a446e264ddc5830.webp" alt="" width="1173" height="641" loading="lazy" decoding="async" data-full="../../assets/media/9a/9a446e264ddc5830.webp" data-caption=""></p>
+<p>All the bitmap images will be loaded. Now you can play with the tool however you want. We won't discuss this tool in detail as it is out of scope for the section.</p>
+<p><img class="md-image" src="../../assets/media/03/03ce9943b8b183f0.webp" alt="" width="1512" height="1036" loading="lazy" decoding="async" data-full="../../assets/media/03/03ce9943b8b183f0.webp" data-caption=""></p>
+<p>The images are still messed up but making sense of each image is more easier than before.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Thumbnail Cache<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>ThumbCache is a feature in Windows operating systems available starting from Windows Vista, which is used to cache thumbnail images of files for Windows Explorer view. When you open Windows Explorer in thumbnail view, the files within the folder are displayed as small images that represent the contents of the files. These images are stored in a centralized Thumbnail Cache file. The purpose of this feature is to avoid strenuous disk I/O, CPU processing, and load times. Microsoft Windows stores thumbnails of many file types, some of which include: JPEG, BMP, GIF, PNG, TIFF, AVI, PDF, PPTX, DOCX, HTML, MP4 etc.</p>
+<p>Thumbnail cache files have been used by law enforcement agencies to prove that a file of interest was stored on a Windows systems hard drive even if deleted. When a user deletes a file, its thumbnail remains in the cached file. Analysis of the ThumbCache file yields information such as the metadata of the original file, its cache ID, header checksum, data offset, data type, and data size. The metadata can give investigators critical information like when the file was created, its location on the file system, when it was last accessed, when it was last modified and much more.</p>
+<p>ThumbCache Artifacts are stored in the following location:</p>
+<ul>
+<li><code>C:\Users\[Username]\AppData\Local\Microsoft\Windows\Explorer</code></li>
+</ul>
+<p>These files are named as Thumcache_xxx.db and iconcache_xxxx.db where xxx is bits/pixel/res value. Lets take a look at these files.</p>
+<p><img class="md-image" src="../../assets/media/17/17e0addcc30337c9.webp" alt="" width="898" height="760" loading="lazy" decoding="async" data-full="../../assets/media/17/17e0addcc30337c9.webp" data-caption=""></p>
+<p>We will get the thumbnail image of files, screenshots or images, size of the file, location of source cache file.</p>
+<p>We will use a tool called ThumbCache Viewer to analyze these db files. You can download the free tool from here <a href="https://thumbcacheviewer.github.io/" target="_blank" rel="noopener noreferrer">https://thumbcacheviewer.github.io/</a> . But first let's acquire the artifact using kape.</p>
+<p><img class="md-image" src="../../assets/media/70/70774682a8ad6a74.webp" alt="" width="799" height="495" loading="lazy" decoding="async" data-full="../../assets/media/70/70774682a8ad6a74.webp" data-caption=""></p>
+<p>Now lets run thumbcache viewer.</p>
+<p><img class="md-image" src="../../assets/media/df/dfb7fd0c56e70e59.webp" alt="" width="612" height="486" loading="lazy" decoding="async" data-full="../../assets/media/df/dfb7fd0c56e70e59.webp" data-caption=""></p>
+<p>Open file and click open. Then browse to the folder where acquired artifacts are stored and select all the thumbcache db files.</p>
+<p><img class="md-image" src="../../assets/media/73/7355f556b38c54c0.webp" alt="" width="1151" height="636" loading="lazy" decoding="async" data-full="../../assets/media/73/7355f556b38c54c0.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/54/54e755a75b476af2.png" alt="" width="1600" height="426" loading="lazy" decoding="async" data-full="../../assets/media/54/54e755a75b476af2.png" data-caption=""></p>
+<p>We have lots of lots of data. If we click on any filename interesting to us, it will open up the image. We have lots of bmp files in this cache. This is because in the previous section we parsed the RDP cache which resulted in 2000+ bitmap images.</p>
+<p><img class="md-image" src="../../assets/media/43/433b1387a4f82f3b.webp" alt="" width="714" height="247" loading="lazy" decoding="async" data-full="../../assets/media/43/433b1387a4f82f3b.webp" data-caption=""></p>
+<p>We also see some PNG files. This db will show PEG, BMP, GIF, PNG, TIFF, AVI, PDF, PPTX, DOCX, HTML, MP4 etc. Lets say we have a pdf document which has an interesting title page. That title page would get cached in this db and we can recover that even if the original pdf was deleted.</p>
+<p>Lets analyze the latest entry in the db</p>
+<p><img class="md-image" src="../../assets/media/72/72e647d9cb74fcd6.webp" alt="" width="704" height="51" loading="lazy" decoding="async" data-full="../../assets/media/72/72e647d9cb74fcd6.webp" data-caption=""></p>
+<p>If we double click on the b38570a01c180ac4.jpg we see the image.</p>
+<p><img class="md-image" src="../../assets/media/a6/a60e6f01db6c3307.webp" alt="" width="975" height="335" loading="lazy" decoding="async" data-full="../../assets/media/a6/a60e6f01db6c3307.webp" data-caption=""></p>
+<p>To add to context, the reason this image was cached in thumbcache data was because it was displayed as thumbnail of the image.</p>
+<p><img class="md-image" src="../../assets/media/0f/0f850f64226b892d.webp" alt="" width="676" height="407" loading="lazy" decoding="async" data-full="../../assets/media/0f/0f850f64226b892d.webp" data-caption=""></p>
+<p>In File Explorer we made the view option “Extra large icons”, hence the thumbnail saved in the db is in higher res. If we leave the file explorer view option to something else like medium or small, then the image in thumbcache db would be smaller and less clear.</p>
+<p>Overall this artifact is indeed valuable as we can find evidence of documents, and images which are long deleted from the system.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Windows Disk Forensics<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/windows-disk-forensics" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/windows-disk-forensics" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">7 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>SRUM Database</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Jumplists</span></a></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Recycle Bin Artifacts</span></a></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Search Index</span></a></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>RDP Cache</span></a></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Thumbnail Cache</span></a></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Windows Disk Forensics</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../windows-data-acquisition/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Windows Data Acquisition</strong></a>
+  <a class="module-nav-link next" href="../windows-event-logs-and-finding-evil/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Windows Event Logs &amp; Finding Evil</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

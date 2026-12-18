@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>SIEM Log Search, Analysis and Reporting · HTB Academy Library</title>
+<meta name="description" content="Security information and event management (SIEM) is an important technology that helps organizations protect complex security infrastructures and quickly detect security threats. SIEM collects, stores, analyzes and…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">SIEM Log Search, Analysis and Reporting</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>SIEM Log Search, Analysis and Reporting</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>SIEM Log Search, Analysis and Reporting</h1>
+    <p class="module-summary">Security information and event management (SIEM) is an important technology that helps organizations protect complex security infrastructures and quickly detect security threats. SIEM collects, stores, analyzes and…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>7 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±12 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>29 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>2.643 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="siem-log-search-analysis-and-reporting" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/siem-log-search-analysis-and-reporting.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction to Log Search and Reporting<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Security information and event management (SIEM) is an important technology that helps organizations protect complex security infrastructures and quickly detect security threats. SIEM collects, stores, analyzes and creates reports regarding security-related logs. This helps security teams protect their networks and systems while ensuring they meet compliance requirements.</p>
+<hr>
+<h2 id="section-1-h2-1" class="anchored">What is Log Search?</h2>
+<p>Log search is the process by which organizations query and analyze security events and event logs from different sources. Logs come from a variety of sources such as servers, network devices, security systems and applications. Log search aims to transform these logs into meaningful information by organizing, filtering and analyzing them. This helps detect potential security issues and threats.</p>
+<hr>
+<h2 id="section-1-h2-2" class="anchored">Log Analysis and Its Importance</h2>
+<p>Log analysis refers to the process of examining collected log data and extracting valuable information. Log analysis performs the following important functions:</p>
+<h4>Identifying Abnormal Activity</h4>
+<p>Logs help identify normal network and system activity. This makes it easier to detect abnormal activity.</p>
+<h4>Threat Detection</h4>
+<p>Log analysis is used to identify potential threats and vulnerabilities. This strengthens the organization's defenses against threats such as malware, attacks or unauthorized access.</p>
+<h4>Compliance Monitoring</h4>
+<p>Many organizations must meet certain compliance requirements. Log analysis helps monitor these requirements and prepares for compliance audits.</p>
+<hr>
+<h2 id="section-1-h2-3" class="anchored">Reporting and Benefits</h2>
+<p>Log analysis results are presented in reports. Reports provide the following benefits to security teams and organizational managers:</p>
+<p><code>Security Status Monitoring</code> : Reports visually represent the organization's security status. This allows the security team to understand the security situation at a glance.</p>
+<p><code>Threat Scanning</code> : Reports help the organization examine detected threats and security incidents. This allows us to better understand and respond to security issues.</p>
+<p><code>Compliance Reports</code> : SIEM is used to monitor and report compliance requirements. Reports help the organization evaluate whether it is meeting the requirements.</p>
+<p>In this part of the training, what log search is, the importance of log analysis, reporting and its benefits are mentioned. In the next part of the training, the subject of <code>Log Search</code> is explained.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Log Search with SIEM<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-2-h2-1" class="anchored">What is Log Search?</h2>
+<p>Log Search or Log Query is a SIEM feature used for organizations to review and analyze log data and detect security incidents. Log Search is used for the following purposes:</p>
+<p><code>Monitoring Events:</code> Log Search helps organizations track daily security events. This makes it easier to identify potential threats at an early stage.</p>
+<p><code>Reviewing Events:</code> Users can review events that occurred within a specific time period or a specific event type. This is necessary for detailed analysis of security incidents.</p>
+<p><code>Answering Questions:</code> Users can query log data to answer a specific question or investigate specific suspicious activity. For example, they can create queries like "Show all login attempts from a specific IP address."</p>
+<p><code>Specify Time Frames:</code> You can use Log Search to track events that occur within a specific time period. This can help determine the beginning or end of a particular security breach.</p>
+<p><code>Data Filtering:</code> Filtering log data according to certain criteria makes it easier to eliminate unnecessary information and focus. Users can use filters such as source IP address, destination IP address, event type, or time.</p>
+<p><code>Threat Detection:</code> Log Search can be used to analyze log data to detect abnormal behavior or potential security threats. Automatic alerts can be created when certain conditions are met.</p>
+<p><code>Reporting:</code> You can generate security reports based on Log Search results and meet compliance requirements.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Log Search Steps</h2>
+<p>To use SIEM Log Search, you can follow these basic steps:</p>
+<p><code>Identifying Goals:</code> Identify specific events or goals you want to examine or track. Clarify what types of security events you want to monitor or analyze.</p>
+<p><code>Creating Queries:</code> Create your log queries in the SIEM system. These queries can include a specific time period, sources, targets, and event types. Make your queries as specific as possible.</p>
+<p><code>Examine Log Data:</code> Examine log data using your queries. Review the results and try to identify abnormal activities or security events.</p>
+<p><code>Analysis and Alerts:</code> Analyze log data and create automatic alerts when necessary. Identify potential threats and take necessary actions.</p>
+<p><code>Reporting:</code> Create reports based on log search results as needed. These reports can be used to present security status to senior administrators or compliance audits.</p>
+<p>In this part of the training, the purposes for which log search is used and the steps of log search are mentioned. In the next part of the training, <code>Log Search with IBM QRadar</code> is explained.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Log Search with IBM QRadar<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Log search on IBM QRadar SIEM can be done via the IBM QRadar Console -&gt; Log Activity screen.</p>
+<p><img class="md-image" src="../../assets/media/17/177150761c7720f0.webp" alt="" width="1600" height="362" loading="lazy" decoding="async" data-full="../../assets/media/17/177150761c7720f0.webp" data-caption=""></p>
+<p><code>Search</code> : This screen contains “New Search” and “Edit Search” options and allows you to make a new search or update your existing search criteria.</p>
+<p><code>Quick Search</code> : There are many ready-made search filters on this screen. Ex. Firewall Deny activities, Firewall Permit activities, Offenses, Top Log Sources etc.</p>
+<p><img class="md-image" src="../../assets/media/6b/6b74f7370565ed4f.webp" alt="" width="1600" height="1047" loading="lazy" decoding="async" data-full="../../assets/media/6b/6b74f7370565ed4f.webp" data-caption=""></p>
+<p><code>Add Filter</code> : Allows searching by specific Parameter, Operator and Value.</p>
+<p><img class="md-image" src="../../assets/media/05/05b02f04a7898fc1.webp" alt="" width="1508" height="416" loading="lazy" decoding="async" data-full="../../assets/media/05/05b02f04a7898fc1.webp" data-caption=""></p>
+<p>There are options such as equal or not in the operator section.</p>
+<p><img class="md-image" src="../../assets/media/a2/a2cf69e7d8361954.webp" alt="" width="1286" height="404" loading="lazy" decoding="async" data-full="../../assets/media/a2/a2cf69e7d8361954.webp" data-caption=""></p>
+<p><code>Quick Filter</code> : Allows quick searching, you can search by directly typing the phrases you are looking for. You can search for phrases in plain text or with custom phrases.</p>
+<p><img class="md-image" src="../../assets/media/c1/c1c50bd99afc710b.webp" alt="" width="1600" height="742" loading="lazy" decoding="async" data-full="../../assets/media/c1/c1c50bd99afc710b.webp" data-caption=""></p>
+<p><code>Advanced Filter</code> : Ariel Query Language (AQL) search query can be created to get information about specific events and flows. For example, you can use the Advanced Filter menu to perform the following searches.</p>
+<ul>
+<li>
+<p>Build complex WHERE clauses that contain a combination of AND and OR conditions.</p>
+</li>
+<li>
+<p>Look up and include data from reference sets, tables and maps.</p>
+</li>
+<li>
+<p>Look up and include data, such as asset, user, property, and location, from the asset database in a query.</p>
+</li>
+<li>
+<p>Produce customized column headings.</p>
+</li>
+<li>
+<p>Concatenate two or more fields into a single result field.</p>
+</li>
+<li>
+<p>Use string expressions in the query to filter the query results</p>
+</li>
+<li>
+<p>Calculate complex mathematical expressions.</p>
+</li>
+<li>
+<p>Complete custom time and date formatting or expressions.</p>
+</li>
+</ul>
+<h4>Advanced Filter examples</h4>
+<p><code>Listing all events from a specific IP address</code> :</p>
+<p>SELECT * FROM events WHERE source_IP='Specific_IP_Address'</p>
+<p><code>Sorting events within a specific date range</code> :</p>
+<p>SELECT * FROM events WHERE startswith(logsourceid, 'Linux') AND starttime &gt;= 'Start_Date' AND endtime &lt;= 'End_Date'</p>
+<p><code>Listing events involving a specific attack type</code> :</p>
+<p>SELECT * FROM events WHERE QIDNAME='Specific_Attack_Type'</p>
+<p><code>Sorting logins for a specific username</code> :</p>
+<p>SELECT * FROM events WHERE username='Specific_User_Name' AND eventname='Successful Logon'</p>
+<p>Easier filters can be applied to the outputs on the Log Activity screen by right-clicking with the mouse and using options such as filter in or out in the menu that opens.</p>
+<p><img class="md-image" src="../../assets/media/75/750446d1e2671b95.webp" alt="" width="1600" height="539" loading="lazy" decoding="async" data-full="../../assets/media/75/750446d1e2671b95.webp" data-caption=""></p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">IBM QRadar Log Search Examples</h2>
+<h4>Creating a filter based on a specific log source via “Add Filter”</h4>
+<p><img class="md-image" src="../../assets/media/fa/fa196e9458f8f8e9.webp" alt="" width="1600" height="623" loading="lazy" decoding="async" data-full="../../assets/media/fa/fa196e9458f8f8e9.webp" data-caption=""></p>
+<h4>Creating a filter based on target IP address via “Add Filter”</h4>
+<p><img class="md-image" src="../../assets/media/72/72289bff1bac3c24.webp" alt="" width="1322" height="412" loading="lazy" decoding="async" data-full="../../assets/media/72/72289bff1bac3c24.webp" data-caption=""></p>
+<p><code>Creating a filter based on source IP address and target IP addresses via</code> Add Filter” (The following output can be obtained by filtering and adding separately.)</p>
+<p><img class="md-image" src="../../assets/media/84/8482990991bdc904.webp" alt="" width="1600" height="504" loading="lazy" decoding="async" data-full="../../assets/media/84/8482990991bdc904.webp" data-caption=""></p>
+<h4>Searching for an IP address directly from the Quick Filter section</h4>
+<p><img class="md-image" src="../../assets/media/b6/b6b7b21d0b82c2ce.webp" alt="" width="1600" height="718" loading="lazy" decoding="async" data-full="../../assets/media/b6/b6b7b21d0b82c2ce.webp" data-caption=""></p>
+<h4>Searching by a specific log source and username from the Advanced Search section</h4>
+<p>AQL: SELECT * FROM events WHERE logsourceid='212' and username='Administrator'</p>
+<p><img class="md-image" src="../../assets/media/e8/e8c0729cc8272b07.webp" alt="" width="1600" height="731" loading="lazy" decoding="async" data-full="../../assets/media/e8/e8c0729cc8272b07.webp" data-caption=""></p>
+<p>As a result, log searching is an integral part of modern security strategies. An effective log search process keeps organizations safer and allows them to act quickly against possible security incidents or breaches.</p>
+<p>In this part of the training, how to search logs on IBM QRadar is explained with examples. In the next part of the training, the subject of <code>Log Analysis</code> is explained.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Log Analysis with SIEM<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Log analysis is the process of organizations identifying security threats by examining log data from various sources. Logs are generated by network devices, servers, applications and other IT components and are used to record security events, user activities and system status.</p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">Importance of Log Analysis</h2>
+<p><code>Threat Detection:</code> SIEM quickly detects abnormal activities and security breaches. Identifying potential threats at an early stage increases the security level of the organization.</p>
+<p><code>Ability to Review Logs:</code> SIEM provides automation to review and analyze large amounts of log data. It performs this process, which is difficult to do manually by humans, quickly and effectively.</p>
+<p><code>Monitoring Events:</code> SIEM allows organizations to monitor security events in real time. This increases the ability to quickly respond to events and determine their origin.</p>
+<p><code>Data Integration:</code> SIEM brings together log data from different sources and provides central visibility. This makes it easier for organizations to holistically monitor security events across different components.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">SIEM Log Analysis Steps</h2>
+<p>You can follow the steps below when performing SIEM log analysis:</p>
+<p><code>Data Collection:</code> The SIEM system collects log data from different sources. These resources include security devices, servers, applications, and network devices.</p>
+<p><code>Data Normalization:</code> Collected log data is converted to a standard format. This makes logs from different sources comparable.</p>
+<p><code>Automatic Analysis:</code> SIEM examines log data using automatic analysis engines. It creates automatic alerts or triggers when certain conditions are met.</p>
+<p><code>Manual Analysis:</code> The analytics team performs further detailed analysis by reviewing automated alerts and reports. At this stage, events are verified and response plans are created.</p>
+<p><code>Incident Response:</code> When threats are detected, appropriate responses are made according to the organization's security policies. This may include isolating the incident, identifying the origin, and blocking the attack.</p>
+<p><code>Documentation and Reporting:</code> SIEM generates reports on detected threats and responses. These reports are used to present security incidents and the security status of the organization to administrators.</p>
+<p>SIEM log analysis helps organizations increase security and respond quickly to potential threats. This process is an important tool for monitoring and analyzing security events and has become a critical component for organizations.</p>
+<p>In this part of the training, the importance of log analysis and SIEM log analysis steps are mentioned. In the next part of the training, the subject of <code>Reporting</code> is explained.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>SIEM Reporting<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>SIEM is an important tool used by organizations to monitor, analyze and report security events. SIEM reporting is used to provide information about security events, assess the level of security, and meet compliance requirements.</p>
+<p>Reporting is the process by which organizations create documents that summarize security events, activities, and results over a period of time. These reports are used to manage, analyze, monitor and share security events.</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Importance of SIEM Reports</h2>
+<p>SIEM reporting provides the following key benefits:</p>
+<p><code>Visualization of Security Status:</code> SIEM reports visually present the security status of the organization. This helps us better understand security incidents and assess risks.</p>
+<p><code>Meeting Compliance Needs:</code> SIEM reports assist in ensuring compliance with various regulations and compliance requirements. For example, you can produce the necessary documentation to meet regulatory compliance requirements such as PCI DSS, HIPAA, and GDPR.</p>
+<p><code>Threat Analysis:</code> SIEM reports are used to analyze the organization's past security incidents and dangerous trends. This helps you be better prepared for future threats.</p>
+<p><code>Management and Decision-Making Support:</code> Reports provide information about security status to senior managers. This can be helpful when making decisions such as budget allocation, revising security policies, and assigning resources.</p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">SIEM Reporting Steps</h2>
+<p>You can follow the steps below when doing SIEM reporting:</p>
+<p><code>Data Collection:</code> The SIEM system collects log data from different sources and stores it in a central repository.</p>
+<p><code>Data Normalization:</code> Collected log data is converted to a standard format. This makes logs from different sources comparable.</p>
+<p><code>Data Analysis:</code> SIEM analyzes log data and identifies specific events or trends. This analysis helps you identify security incidents and risks.</p>
+<p><code>Report Generation:</code> The SIEM system generates various reports based on the analysis results. These reports may include security incidents, compliance status, and other important information.</p>
+<p><code>Report Distribution:</code> Reports are made available to specific recipients or groups. This allows relevant parties, such as the security team, administrators, and compliance auditors, to review the reports.</p>
+<p><code>Report Monitoring and Response:</code> Reports are monitored regularly and responded to if necessary. This increases your ability to quickly respond to threats.</p>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">SIEM Report Types</h2>
+<p>The SIEM system can generate various types of reports. These include:</p>
+<p><code>Security Incident Reports:</code> These reports summarize security incidents and attacks. For example, it may include information about failed login attempts, malware detections, and malicious activity.</p>
+<p><code>Compliance Reports:</code> These types of reports evaluate the organization's compliance with a particular regulation or compliance requirement. For example, there might be a report assessing PCI DSS compliance.</p>
+<p><code>Performance Reports:</code> Performance reports monitor the performance of the SIEM system and may include metrics such as network traffic, resource usage, and event processing rate.</p>
+<p><code>User Activity Reports:</code> These reports track users' logins, file access, and other activities. Useful for identifying unauthorized access attempts or suspicious activity.</p>
+<p>SIEM reporting helps organizations understand their security posture, manage security incidents, and meet compliance requirements. Creating accurate reports and monitoring these reports regularly helps the organization quickly identify and address vulnerabilities.</p>
+<p>In this part of the training, SIEM reports, their importance, reporting types and report types are mentioned. In the next part of the training, the topic <code>Reporting with IBM QRadar</code> is explained.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Reporting with IBM QRadar<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>IBM QRadar is a security information and event management (SIEM) solution that offers powerful reporting capabilities. QRadar's reporting features help security professionals and organizations extract meaningful information from large datasets.</p>
+<hr>
+<h2 id="section-6-h2-1" class="anchored">Ready Reports</h2>
+<p>QRadar offers a number of ready-made reports. These reports address various security issues and help users quickly find important information. For example, there are ready-made reports for network traffic analysis, authentication events, threat intelligence, and more.</p>
+<p>You can access the ready-made reports that come by default on QRadar via the QRadar -&gt; Reports screen.</p>
+<p><img class="md-image" src="../../assets/media/0e/0ec2fd45a92df154.webp" alt="" width="1600" height="601" loading="lazy" decoding="async" data-full="../../assets/media/0e/0ec2fd45a92df154.webp" data-caption=""></p>
+<p>By double-clicking on any report on this screen, you can view, change or manually recreate it.</p>
+<p><img class="md-image" src="../../assets/media/19/19ce463c4f9dcf38.webp" alt="" width="1086" height="612" loading="lazy" decoding="async" data-full="../../assets/media/19/19ce463c4f9dcf38.webp" data-caption=""></p>
+<p>The layout of the report is determined and Next is clicked.</p>
+<p><img class="md-image" src="../../assets/media/2c/2c15414529d21fc0.webp" alt="" width="1570" height="928" loading="lazy" decoding="async" data-full="../../assets/media/2c/2c15414529d21fc0.webp" data-caption=""></p>
+<p>It is determined which outputs will be in which section.</p>
+<p><img class="md-image" src="../../assets/media/a2/a2060a27664b5e26.webp" alt="" width="1572" height="1346" loading="lazy" decoding="async" data-full="../../assets/media/a2/a2060a27664b5e26.webp" data-caption=""></p>
+<p>Report format is selected.</p>
+<p><img class="md-image" src="../../assets/media/32/32cc72c7779726cb.webp" alt="" width="1562" height="828" loading="lazy" decoding="async" data-full="../../assets/media/32/32cc72c7779726cb.webp" data-caption=""></p>
+<p>Select options such as downloading the generated report from the Console or sending it via e-mail.</p>
+<p><img class="md-image" src="../../assets/media/19/1936d688b8847b94.webp" alt="" width="1564" height="830" loading="lazy" decoding="async" data-full="../../assets/media/19/1936d688b8847b94.webp" data-caption=""></p>
+<p>To include the report in a group, if any, and create it as soon as the definition is completed, select the relevant option “Yes - Run this report when the wizard is complete” and click Next.</p>
+<p><img class="md-image" src="../../assets/media/4a/4aaa57ae069e0259.webp" alt="" width="1568" height="1304" loading="lazy" decoding="async" data-full="../../assets/media/4a/4aaa57ae069e0259.webp" data-caption=""></p>
+<p>The information on the screen showing the report summary to be created is checked and completed by clicking the Finish button.</p>
+<p><img class="md-image" src="../../assets/media/5a/5adf0b3baaef5d07.webp" alt="" width="1566" height="992" loading="lazy" decoding="async" data-full="../../assets/media/5a/5adf0b3baaef5d07.webp" data-caption=""></p>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">Customizable Reports</h2>
+<p>QRadar allows users to create reports according to their needs. These customizable reports can be designed to meet specific requirements and analysis needs. Users can create reports on specific events, time periods, or threat types.</p>
+<p>The report creation wizard opens by selecting QRadar -&gt; Reports -&gt; Action -&gt; Create Report.</p>
+<p><img class="md-image" src="../../assets/media/d4/d4c257820edaed65.webp" alt="" width="1582" height="868" loading="lazy" decoding="async" data-full="../../assets/media/d4/d4c257820edaed65.webp" data-caption=""></p>
+<p>It is determined whether the report will be created manually or on a scheduled basis.</p>
+<p><img class="md-image" src="../../assets/media/76/76bd5781346e50b8.webp" alt="" width="1570" height="610" loading="lazy" decoding="async" data-full="../../assets/media/76/76bd5781346e50b8.webp" data-caption=""></p>
+<p>The layout of the report is determined and Next is clicked.</p>
+<p><img class="md-image" src="../../assets/media/1e/1ea46e1b27a70a8c.webp" alt="" width="1560" height="906" loading="lazy" decoding="async" data-full="../../assets/media/1e/1ea46e1b27a70a8c.webp" data-caption=""></p>
+<p>It is determined what information will be included in the layout.</p>
+<p><img class="md-image" src="../../assets/media/0e/0eb15ea5827708b7.webp" alt="" width="1596" height="1312" loading="lazy" decoding="async" data-full="../../assets/media/0e/0eb15ea5827708b7.webp" data-caption=""></p>
+<p>Details of the information to be included in the relevant section are selected. Details about Offense Detail are determined below.</p>
+<p><img class="md-image" src="../../assets/media/97/973baf8d71c194c5.webp" alt="" width="1578" height="1484" loading="lazy" decoding="async" data-full="../../assets/media/97/973baf8d71c194c5.webp" data-caption=""></p>
+<p>Report format is selected.</p>
+<p><img class="md-image" src="../../assets/media/20/20ebcb1f8e652534.webp" alt="" width="1574" height="838" loading="lazy" decoding="async" data-full="../../assets/media/20/20ebcb1f8e652534.webp" data-caption=""></p>
+<p>Select options such as downloading the generated report from the Console or sending it via e-mail.</p>
+<p><img class="md-image" src="../../assets/media/12/12b708fe3cb0fd4d.webp" alt="" width="1578" height="646" loading="lazy" decoding="async" data-full="../../assets/media/12/12b708fe3cb0fd4d.webp" data-caption=""></p>
+<p>To include the report in a group, if any, and create it as soon as the definition is completed, select the relevant option “Yes - Run this report when the wizard is complete” and click Next.</p>
+<p><img class="md-image" src="../../assets/media/e0/e026d38f6ed4f616.webp" alt="" width="1568" height="1298" loading="lazy" decoding="async" data-full="../../assets/media/e0/e026d38f6ed4f616.webp" data-caption=""></p>
+<p>The information on the screen showing the report summary to be created is checked and completed by clicking the Finish button.</p>
+<p><img class="md-image" src="../../assets/media/7d/7d4a33dbd0a1cbf0.webp" alt="" width="1588" height="910" loading="lazy" decoding="async" data-full="../../assets/media/7d/7d4a33dbd0a1cbf0.webp" data-caption=""></p>
+<p>The created report can be downloaded and checked from the Reports screen.</p>
+<p><img class="md-image" src="../../assets/media/ca/ca6175823b72bc45.webp" alt="" width="1600" height="1104" loading="lazy" decoding="async" data-full="../../assets/media/ca/ca6175823b72bc45.webp" data-caption=""></p>
+<hr>
+<h2 id="section-6-h2-3" class="anchored">Conclusion/Summary</h2>
+<p>SIEM is a key component of security information and event management so organizations can effectively monitor, analyze and report security events. In particular, leading SIEM solutions such as IBM QRadar attract attention with their broad and in-depth reporting capabilities. QRadar has the capacity to quickly visualize the security status of the organization, meet compliance requirements, recognize dangerous trends, and provide strategic information for senior management. It offers users both ready-made reports and the ability to create customizable reports according to specific reporting needs. These reports can be easily prepared thanks to QRadar's user-friendly interface and shared in different formats when necessary. In summary, QRadar's reporting features allow organizations to quickly react to security incidents and develop proactive security strategies.</p>
+<p>In this part of the training, reporting on IBM QRadar is mentioned.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>SIEM Log Search, Analysis and Reporting<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/siem-log-search-analysis-and-reporting" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/siem-log-search-analysis-and-reporting" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">7 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction to Log Search and Reporting</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">What is Log Search?</a></li><li><a href="#section-1-h2-2" data-toc-link="section-1-h2-2">Log Analysis and Its Importance</a></li><li><a href="#section-1-h2-3" data-toc-link="section-1-h2-3">Reporting and Benefits</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Log Search with SIEM</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">What is Log Search?</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Log Search Steps</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Log Search with IBM QRadar</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">IBM QRadar Log Search Examples</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Log Analysis with SIEM</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Importance of Log Analysis</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">SIEM Log Analysis Steps</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>SIEM Reporting</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Importance of SIEM Reports</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">SIEM Reporting Steps</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">SIEM Report Types</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Reporting with IBM QRadar</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Ready Reports</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Customizable Reports</a></li><li><a href="#section-6-h2-3" data-toc-link="section-6-h2-3">Conclusion/Summary</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>SIEM Log Search, Analysis and Reporting</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../siem-log-collection-and-parsing/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>SIEM Log Collection and Parsing</strong></a>
+  <a class="module-nav-link next" href="../soar-fundamentals/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>SOAR Fundamentals</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

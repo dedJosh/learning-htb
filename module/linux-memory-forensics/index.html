@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Linux Memory Forensics · HTB Academy Library</title>
+<meta name="description" content="In the ever evolving landscape of the digital age, cybersecurity and forensics have become more important than ever. In this fast paced environment, &quot;Memory Forensics&quot;, or memory forensic analysis, has emerged as an…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Linux Memory Forensics</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Linux Memory Forensics</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>Linux Memory Forensics</h1>
+    <p class="module-summary">In the ever evolving landscape of the digital age, cybersecurity and forensics have become more important than ever. In this fast paced environment, &quot;Memory Forensics&quot;, or memory forensic analysis, has emerged as an…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>28 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±27 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>31 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>5.943 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="linux-memory-forensics" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/linux-memory-forensics.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction to Linux Memory Forensics<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In the ever-evolving landscape of the digital age, cybersecurity and forensics have become more important than ever. In this fast-paced environment, "Memory Forensics", or memory forensic analysis, has emerged as an indispensable tool in the investigation of cybercrimes and security breaches. Developing memory forensics skills, especially on systems running Linux operating systems, allows professionals to more effectively identify, analyze, and mitigate these threats.</p>
+<p>Memory Forensics involves the examination of a system's physical memory (RAM). This is vital to understanding what a computer is currently doing or has done in the past. In the event of a system crash, malware infection, or other security breach, the data stored in RAM can be extremely valuable information. The Linux Memory Forensics module provides a comprehensive guide to accessing, analyzing, and reporting this valuable information.</p>
+<p><img class="md-image" src="../../assets/media/5f/5fc09b19b543d31f.webp" alt="" width="1600" height="1484" loading="lazy" decoding="async" data-full="../../assets/media/5f/5fc09b19b543d31f.webp" data-caption=""></p>
+<p>Memory forensics is primarily used for malware analysis, debugging, analyzing system performance issues, detecting data leaks, and monitoring user activity. It is also critical for root cause analysis of system crashes and understanding of attackers' actions during a security breach.</p>
+<hr>
+<h2 id="section-1-h2-1" class="anchored">Required Tools</h2>
+<p>LiME (Linux Memory Extractor) and Volatility for Linux Memory Forensics are essential tools that are widely used for memory analysis. The purpose and use of each tool is described in detail below:</p>
+<h4>LiME (Linux Memory Extractor)</h4>
+<p>LiME is a tool designed for use in Linux operating systems to create a secure copy of the system's RAM. It works as a kernel module and can export the contents of memory in various formats (e.g. raw, lime format) to a disk file.</p>
+<p>LiME is used during forensic analysis and security investigations to collect data from system memory. This includes valuable information about running system processes, network connections, user sessions, and even potentially malicious software. LiME allows retrospective analysis of events that occurred while the system was down or active by creating a complete and unaltered copy of the data.</p>
+<h4>Features of LiME:</h4>
+<ul>
+<li>
+<p>Hash of dumped memory</p>
+</li>
+<li>
+<p>Acquisition via network interface</p>
+</li>
+<li>
+<p>Minimal process footprint</p>
+</li>
+<li>
+<p>Full Android memory capture</p>
+</li>
+</ul>
+<p>LiME can be installed on Ubuntu Linux distribution as shown in the screenshot below. These commands will create the required LiME module for the system. In Linux, the module is used for memory dumping.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>The 'lime' repository is downloaded.<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">git clone https://github.com/504ensicsLabs/LiME.git
+</code></pre></div></div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>You change to the 'lime/src' directory.<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cd LiME/src/
+</code></pre></div></div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>The code is compiled with the make command.<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">make
+</code></pre></div></div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>The 'lime' is searched for within the kernel modules using the lsmod command.<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">lsmod | grep -i lime
+</code></pre></div><p><img class="md-image" src="../../assets/media/3c/3c9e6f6157c69cf7.webp" alt="" width="1540" height="1528" loading="lazy" decoding="async" data-full="../../assets/media/3c/3c9e6f6157c69cf7.webp" data-caption=""></p>
+<p>This concludes the Linux LiME installation and the Linux LiME tool is ready to use. We will explain how to use it in the next sections.</p>
+<h4>Volatility</h4>
+<p>Volatility is an open-source memory analysis framework. It is available for both Linux and Windows environments. Volatility is a powerful tool for analyzing the information contained in the RAM of operating systems. Compatible with a wide range of operating systems and memory dump formats, Volatility provides a comprehensive framework for memory analysis. It is written in Python and has an extensive library of plug-ins.</p>
+<p>Volatility is used to analyze memory dump output from tools such as LiME. It allows users to list processes in RAM, DLLs, network connections, open files, registry keys, and more. It is also used to detect malware, reveal hidden codes, and examine general user activity on the system. Volatility is one of the most widely used memory forensics tools and is essential for performing detailed memory analysis.</p>
+<p>Volatility supports several sample file formats and can convert one to another. The supported file formats are listed below:</p>
+<ul>
+<li>
+<p>Raw linear sample (dd)</p>
+</li>
+<li>
+<p>Hibernation file (from Windows 7 and earlier)</p>
+</li>
+<li>
+<p>Crash dump file</p>
+</li>
+<li>
+<p>VirtualBox ELF64 core dump</p>
+</li>
+<li>
+<p>VMware saved state and snapshot files</p>
+</li>
+<li>
+<p>EWF format (E01)</p>
+</li>
+<li>
+<p>LiME format</p>
+</li>
+<li>
+<p>Mach-O file format</p>
+</li>
+<li>
+<p>QEMU virtual machine dumps</p>
+</li>
+<li>
+<p>Firewire</p>
+</li>
+<li>
+<p>HPAK (FDPro)</p>
+</li>
+</ul>
+<p>Installing Ubuntu 22.04 Volatility3 can be done as shown below.</p>
+<p>Python3 or higher is required to use Volatility3.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>The latest version of Volatility is downloaded from the official repository.<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">git clone https://github.com/volatilityfoundation/volatility3.git
+</code></pre></div></div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>You change to the 'volatility3' directory<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cd volatility3/
+</code></pre></div></div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Run "python3 setup.py build" command<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 setup.py build
+</code></pre></div></div></section>
+<section class="lesson" id="section-9" data-section="9"><div class="lesson-kicker">Bagian 09</div><h1>Run "python3 setup.py install" command<a class="anchor" href="#section-9" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 setup.py install
+</code></pre></div></div></section>
+<section class="lesson" id="section-10" data-section="10"><div class="lesson-kicker">Bagian 10</div><h1>To install the most minimal set of dependencies use a command such as<a class="anchor" href="#section-10" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">pip3 install -r requirements-minimal.txt
+</code></pre></div><p><img class="md-image" src="../../assets/media/fb/fbbbad371b4f75b0.webp" alt="" width="1532" height="1192" loading="lazy" decoding="async" data-full="../../assets/media/fb/fbbbad371b4f75b0.webp" data-caption=""></p>
+<p>The installation of Volatility3 is now complete and the tool is ready for use. We will explain how to use Volatility3 in the next sections.</p>
+<hr>
+<h2 id="section-10-h2-1" class="anchored">Conclusion</h2>
+<p>In the digital age, cybersecurity, and forensics have become increasingly important, and memory forensics has become a fundamental tool for analyzing cybercrimes and security breaches, especially on Linux systems. At its core, LiME is a memory dump collection and analysis tool that securely retrieves valuable data from system memory, while Volatility provides detailed analysis of that data. Both tools are valuable resources for forensic analysts and are used in a variety of areas including malware detection, debugging, and user activity monitoring. Effective use of these tools allows for more detailed and accurate forensic analysis.</p>
+<p>In the next section, we will discuss creating a memory dump using the LiME tool.</p>
+</div></section>
+<section class="lesson" id="section-11" data-section="11"><div class="lesson-kicker">Bagian 11</div><h1>Capturing Memory Dumps<a class="anchor" href="#section-11" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>On Linux systems, "memory dumping", that is, taking a snapshot of system memory (RAM) and saving it to disk for later analysis, is extremely important, especially for forensics and troubleshooting.</p>
+<p>This is especially important when the system is rebooted. When the system is rebooted, the information stored in memory is lost. Thus, it is important to take a snapshot of memory and store it securely for anyone who needs to access this information later for debugging or forensic investigation.</p>
+<p>Memory data can contain critical information about the running programs, user activity, system status, and potentially malicious software. Securely storing this information in memory before it is lost is a fundamental step in maintaining its integrity and enabling future analysis.</p>
+<p><img class="md-image" src="../../assets/media/aa/aa7a8b4bfff5f8b2.webp" alt="" width="1600" height="1549" loading="lazy" decoding="async" data-full="../../assets/media/aa/aa7a8b4bfff5f8b2.webp" data-caption=""></p>
+<p>Some memory dump tools that can be used for memory forensics on Linux systems are:</p>
+<p><code>LiME (Linux Memory Extractor):</code> LiME is a kernel module designed specifically for Linux operating systems that can safely transfer the contents of memory to a disk file.</p>
+<p><code>Fmem:</code> Fmem is a simple kernel module for Linux operating systems that can export system memory in raw format.</p>
+<p><code>Avml:</code> Avml is a portable memory dump tool for Linux-based systems, designed to create Volatility-compatible memory images.</p>
+<p><code>Crash:</code> Crash is a tool for analyzing kernel crashes on Linux systems, and can also be used to get memory dumps from live systems.</p>
+<p><code>Memdump:</code> Memdump is an old process dump tool on Linux systems; it is used to dump the memory of a given process.</p>
+<p><code>Coredump:</code> Often used for debugging and system analysis, coredump is a mechanism unique to Linux systems that records the memory state of a program at the time it crashes.</p>
+<p>Memory dumping is important in forensic analysis for several reasons. Forensics is the process of collecting, preserving, analyzing, and reporting data from digital devices for use in forensic investigations. In this process, a memory dump provides a frozen snapshot of the system's current state, which contains:</p>
+<p><code>Running programs and processes:</code> A memory dump contains a detailed list of all programs and processes running on a system. This information can be used to detect the presence of malware or malicious processes on the system.</p>
+<p><code>System failures:</code> When system failures or crashes occur, the memory dump can provide critical information to understand the causes of these events. Faulty code pieces, memory leaks, or incompatible drivers can be the cause of these problems.</p>
+<p><code>Network Connections:</code> Network information such as active network connections and open ports can be extracted from the memory dump. Note that this is important to determine what external servers the system is communicating with or to identify malicious network activity.</p>
+<p><code>User activity and session information:</code> User activity such as system logins, file access, and session information can be stored in the memory dump. This can be particularly valuable for unauthorized access or insider threat analysis.</p>
+<p><code>Cryptographic keys and sensitive data:</code> In some cases, cryptographic keys, passwords, and other sensitive information can be retrieved from the memory dump and used to gain access to protected data or decrypt encrypted communications.</p>
+<p><code>Malware analysis:</code> Malware often uses various techniques to hide from detection. Memory dump provides a rich resource for analyzing the presence and behavior of such software.</p>
+<p>Memory dump is extremely valuable in digital forensic investigations to gather the above information, understand criminal activity, assess system security, and respond to potential security breaches. Thus, it can be said that memory dumps play a critical role in forensic analysis.</p>
+<hr>
+<h2 id="section-11-h2-1" class="anchored">Extracting Memory Dumps from Linux systems with LiME (Linux Memory Extractor)</h2>
+<p>LiME (Linux Memory Extractor) is a tool for the extraction of memory dumps from Linux-based systems. Memory dumps contain a copy of the system's current memory state and are essential for forensic investigations. LiME can provide valuable information about running processes, network connections, user sessions, and potential malware that may be present. For debugging, malware detection, and forensic investigations, it plays a critical role.</p>
+<p>After the installation of the LiME module, you can start the memory dump process. To obtain the memory dump, you can specify various parameters and formats. For example, you can follow the path below to dump:</p>
+</div></section>
+<section class="lesson" id="section-12" data-section="12"><div class="lesson-kicker">Bagian 12</div><h1>The disk usage status and total memory size are checked. There must be as much free space on the disk as the total memory area.<a class="anchor" href="#section-12" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">df -h
+</code></pre></div><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">free -m
+</code></pre></div></div></section>
+<section class="lesson" id="section-13" data-section="13"><div class="lesson-kicker">Bagian 13</div><h1>You switch to the Lime/src directory.<a class="anchor" href="#section-13" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cd tools/LiME/src/
+</code></pre></div></div></section>
+<section class="lesson" id="section-14" data-section="14"><div class="lesson-kicker">Bagian 14</div><h1>The name of the lime kernel module file is found.<a class="anchor" href="#section-14" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ls -l lime*.ko
+</code></pre></div></div></section>
+<section class="lesson" id="section-15" data-section="15"><div class="lesson-kicker">Bagian 15</div><h1>This command loads the LiME kernel module named 'lime-6.5.0-25-generic.ko' into the Linux kernel and initiates a memory dump<a class="anchor" href="#section-15" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">insmod lime-6.5.0-25-generic.ko "path=/var/dumps/ubuntu-memdump.lime format=lime"
+</code></pre></div></div></section>
+<section class="lesson" id="section-16" data-section="16"><div class="lesson-kicker">Bagian 16</div><h1>The created memory dump is checked.<a class="anchor" href="#section-16" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ls /var/dumps/
+</code></pre></div><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">du -sch /var/dumps/ubuntu-memdump.lime
+</code></pre></div><p><img class="md-image" src="../../assets/media/4f/4fa823e09904b8c5.webp" alt="" width="1600" height="1182" loading="lazy" decoding="async" data-full="../../assets/media/4f/4fa823e09904b8c5.webp" data-caption=""></p>
+<p>As you can see in the image above, the total size of the memory is 4 GB and the size of the image is 4 GB.</p>
+<p>Using the lime kernel module with the "insmod" command, a memory dump of the system "/var/dumps/ubuntu-memdump.lime" was created in lime format.</p>
+<hr>
+<h2 id="section-16-h2-1" class="anchored">Conclusion</h2>
+<p>Memory dumping on Linux systems is a fundamental step in forensic and technical troubleshooting. In this section’s example, the disk space and memory size were checked first, then the LiME module was loaded, and a memory dump was created in the specified format and directory. For forensics and troubleshooting, the memory dump is a valuable resource. The next section will provide information on how to analyze this memory dump.</p>
+</div></section>
+<section class="lesson" id="section-17" data-section="17"><div class="lesson-kicker">Bagian 17</div><h1>Analyzing the Memory Dump<a class="anchor" href="#section-17" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Analyzing memory dumps is a critical part of forensic investigations and gathering diagnostic information for troubleshooting. A memory dump of a system provides detailed information about running processes, active user sessions, network connections, and potentially malicious software. This section explains how to analyze a memory dump step-by-step.</p>
+<p><img class="md-image" src="../../assets/media/46/466038295fa90441.webp" alt="" width="1600" height="1577" loading="lazy" decoding="async" data-full="../../assets/media/46/466038295fa90441.webp" data-caption=""></p>
+<p>Here are the tools that can be used for memory forensics on Linux systems and their brief descriptions:</p>
+<p><code>Volatility:</code> An open-source memory analysis framework that supports a wide range of operating systems and memory dump formats. It offers various features such as malware analysis and user activity analysis.</p>
+<p><code>Rekall (or GRR):</code> Similar to Volatility, Rekall (or GRR) is a memory analysis tool primarily developed by Google with a wide range of analysis features; it is known for its timeline analysis and fast data collection features.</p>
+<p><code>Redline:</code> A tool for analyzing memory and file systems; offers a user-friendly interface and allows examination of various indicators and artifacts.</p>
+<p><code>Memoryze for Linux:</code> Another tool used for memory analysis and malware detection; it offers various memory analysis features, but can be more technical to use.</p>
+<p><code>Linux Memory Grabber:</code> A scripting tool used to take a memory dump from the system and gather the necessary tools for analysis; it can be used swiftly by forensic analysts.</p>
+<p>Before memory dump analysis can be performed, the appropriate tools must be installed and configured. Volatility, one of the most popular memory analysis tools, is generally preferred because of its compatibility with a wide range of operating systems and memory dump formats.</p>
+<hr>
+<h2 id="section-17-h2-1" class="anchored">Key Differences Between Volatility 2 &amp; 3</h2>
+<p>Volatility is a well-known open-source memory forensics tool, and there are two versions, Volatility 2 and Volatility 3, with different features. Here are some of the key differences between Volatility 2 and Volatility 3:</p>
+<h4>Software Architecture</h4>
+<p><code>Volatility 2:</code> Has a more traditional architecture based on Python 2. It uses a plugin-based structure and includes a set of scripts and modules for memory forensics analysis.</p>
+<p><code>Volatility 3:</code> Has a completely redesigned, modular, and flexible architecture. It is based on Python 3 and offers improved performance and extensibility.</p>
+<h4>Supported Operating Systems and Memory Formats</h4>
+<p><code>Volatility 2:</code> Compatible with memory dumps from various Windows, Linux, Mac OSX, and other operating systems, but has limitations in supporting newer operating systems and memory formats.</p>
+<p><code>Volatility 3:</code> Supports a wider range of operating systems and memory dump formats. Offers faster updates and support for new operating systems and memory formats.</p>
+<h4>User Interface and Usability</h4>
+<p><code>Volatility 2:</code> Has a familiar command line interface for its early users, but the learning curve for new users can be high.</p>
+<p><code>Volatility 3:</code> Offers a more intuitive user interface and improved command-line interface. It also provides better error messages and documentation to help users perform analysis more effectively.</p>
+<h4>Analytic Capabilities and Performance</h4>
+<p><code>Volatility 2:</code> Has strong analysis capabilities, but may experience performance issues when working with large memory dumps.</p>
+<p><code>Volatility 3:</code> Provides improved performance and scalability. It can work more effectively with large dumps and perform more complex analyses faster.</p>
+<h4>Development and Community Support</h4>
+<p><code>Volatility 2:</code> Due to the end of Python 2 and reduced community support, development and update support has decreased.</p>
+<p><code>Volatility 3:</code> Actively developed and supported. As an open-source project supported by a large community, it often gets new plugins, updates, and fixes.</p>
+<p>Overall, Volatility 3 is a newer, faster, and more flexible tool for modern memory forensic analysis. However, some users may still prefer Volatility 2 for specific scenarios or older systems. Both versions have their own strengths and weaknesses, and the choice should be made based on the user's needs.</p>
+<hr>
+<h2 id="section-17-h2-2" class="anchored">About Volatility 3</h2>
+<p>Volatility divides memory analysis into several components. The main ones are as follows:</p>
+<ul>
+<li>
+<p>Memory Layers</p>
+</li>
+<li>
+<p>Templates and Objects</p>
+</li>
+<li>
+<p>Symbol Tables</p>
+</li>
+</ul>
+<h4>Memory Layers:</h4>
+<p>Memory layers are one of the basic components that Volatility 3 uses for memory analysis. They represent different memory resources such as physical memory, virtual memory, file system, etc. These layers provide abstraction between different parts of the analyzed memory image, allowing the tool to access the memory image at different levels. For example, a physical memory layer provides direct access to the raw memory image, while a virtual address translation layer mimics the virtual memory layout of the operating system. This gives Volatility more flexibility to handle different types of memory structures and operating systems.</p>
+<h4>Templates and Objects:</h4>
+<p>Volatility 3 uses templates and objects to represent memory structures. Templates contain definitions of in-memory data structures, while objects are concrete examples created according to the templates. For example, the process list of an operating system can be defined using a template, and each process can be constructed as an object that conforms to that template. This structure allows Volatility to understand and present complex in-memory data structures to the user. Objects and templates provide consistency and clarity when accessing data in the memory image.</p>
+<h4>Symbol Tables:</h4>
+<p>Symbol tables contain the addresses and layouts of data structures and functions used by operating system kernels and other system components. These tables allow Volatility to recognize and interpret specific structures within the memory image. For example, the locations of syscalls, operating system objects, and other important kernel structures can be found in a Windows symbol table. Volatility 3 uses these symbol tables to determine which data structures to use in-memory image analysis and how to interpret them.</p>
+<p>Volatility 3 stores all this in a context that serves as a container for all the different layers and tables required for memory analysis.</p>
+<p>The wide range of plug-ins and commands provided by Volatility meet various memory analysis needs and allow users to perform in-depth system analysis. However, it must be noted that effective memory dump analysis requires an understanding of the operating system and the structure of the system from which the memory dump is taken.</p>
+<p>Below are some of the basic Volatility3 commands and their application to Linux memory dumps:</p>
+<p>Displays the operating system, version, and other basic information from the memory dump file:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py -f &lt;memory_dump&gt; banner
+</code></pre></div><p>Displays a list of processes running on the system:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py -f &lt;memory_dump&gt; linux.pslist
+</code></pre></div><p>Displays the tree structure of processes, showing parent and child relationships:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py -f &lt;memory_dump&gt; linux.pstree
+</code></pre></div><p>Lists all processes in memory. Unlike Pslist, it also lists processes that have been killed but still have traces in memory:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py -f &lt;memory_dump&gt; linux.psscan
+</code></pre></div><p>Displays the bash commands and history that are executed on Linux systems:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py -f &lt;memory_dump&gt; linux.bash
+</code></pre></div><p>Lists open file objects on Linux systems:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py -f &lt;memory_dump&gt; linux.lsof
+</code></pre></div><p>Lists installed Linux kernel modules:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py -f &lt;memory_dump&gt; linux.lsmod
+</code></pre></div><p>Lists all network connections for all processes:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py -f &lt;memory_dump&gt; linux.sockstat
+</code></pre></div><p>Allows you to search Linux memory dumps using YARA rules:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py -f &lt;memory_dump&gt; linux.vmayarascan --yara-rules "/path/to/yara_rules.yar"
+</code></pre></div><p>You can learn more about Volatility 3 at: <a href="https://volatility3.readthedocs.io/en/latest/basics.html" target="_blank" rel="noopener noreferrer">https://volatility3.readthedocs.io/en/latest/basics.html</a></p>
+<hr>
+<h2 id="section-17-h2-3" class="anchored">Memory Dump Analysis with Volatility 3</h2>
+<p>For memory dump analysis with Volatility, we will analyze the "ubuntu-memdump.lime" memory dump from the previous section.</p>
+<p>First, we will use Volatility to get the operating system and version information from the dump file.</p>
+<p>Banner information will be extracted from this memory dump file:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py -f /var/dumps/ubuntu-memdump.lime banner
+</code></pre></div><p>Based on this information, the appropriate Volatility symbol is determined. The analysis continues.</p>
+<p><img class="md-image" src="../../assets/media/29/290d03d7f88e9a42.webp" alt="" width="1600" height="317" loading="lazy" decoding="async" data-full="../../assets/media/29/290d03d7f88e9a42.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/5c/5cdfb790029267ec.webp" alt="" width="1388" height="346" loading="lazy" decoding="async" data-full="../../assets/media/5c/5cdfb790029267ec.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://volatility3.readthedocs.io/en/latest/basics.html#symbol-tables" target="_blank" rel="noopener noreferrer">https://volatility3.readthedocs.io/en/latest/basics.html#symbol-tables</a> )</p>
+<p>Check whether the symbol is the correct symbol for the operating system and kernel version.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ls -l volatility3/symbols/
+</code></pre></div><p><img class="md-image" src="../../assets/media/85/858fe6b9a2339793.webp" alt="" width="1274" height="310" loading="lazy" decoding="async" data-full="../../assets/media/85/858fe6b9a2339793.webp" data-caption=""></p>
+<h4>Please Note Below About Linux ISF:</h4>
+<p>Previously, Volatility 2 used the concept of a "profile". However, with the advent of Volatility 3, a "symbol table" was introduced as a new method to replace the profile. Essentially, this approach interprets the Linux kernel's symbol information based on stored tables, allowing the meaning of values in memory to be revealed. Volatility performs the analysis of the kernel's symbol table and stores the data in a unique format known as the ISF (Intermediate Symbol Format) file format. Thus, the analysis of a Linux memory dump can be performed using an "ISF" file instead of the traditional "profile".</p>
+<p>There are two ways to get an ISF file. One is to use an existing file, the other is to create one yourself.</p>
+<p>You can obtain existing ISF files from the Volatility3 Linux ISF server: <a href="https://isf-server.techanarchy.net/" target="_blank" rel="noopener noreferrer">https://isf-server.techanarchy.net/</a></p>
+<p>You can search this address for the kernel version in the banner information of the memory dump file we obtained above, or you can search for the kernel version you obtained using the "uname -r" command on the system in question.</p>
+<p>When we searched for the kernel version of the system from which we obtained our memory dump, no ISF file was found.</p>
+<p><img class="md-image" src="../../assets/media/29/2948fb62f50c3908.webp" alt="" width="1600" height="789" loading="lazy" decoding="async" data-full="../../assets/media/29/2948fb62f50c3908.webp" data-caption=""></p>
+<p>If the ISF file is found, it can be downloaded for one hour, after which it should be searched for again to obtain the download link. The downloaded file should be placed in the "/volatility3/symbols" directory within the Volatility3 directory.</p>
+<p><img class="md-image" src="../../assets/media/e7/e74c83e41157b24b.webp" alt="" width="1600" height="847" loading="lazy" decoding="async" data-full="../../assets/media/e7/e74c83e41157b24b.webp" data-caption=""></p>
+<p>If no symbol format is available, we have to create an ISF file ourselves to analyze the memory dump.</p>
+<p><code>Note:</code> If you try to analyze the corresponding memory dump without an ISF file, you will see an output like the one below:</p>
+<p><img class="md-image" src="../../assets/media/e5/e5e13f40264204a0.webp" alt="" width="1600" height="598" loading="lazy" decoding="async" data-full="../../assets/media/e5/e5e13f40264204a0.webp" data-caption=""></p>
+<p>Dwarf2json is a utility that processes files containing symbol and type information to produce Volatility3 Intermediate Symbol Format (ISF) JSON output suitable for Linux and MacOS analysis (Go 1.14 or later is required to use it).</p>
+<p>You can create a custom ISF file using the "dwarf2json" utility.</p>
+<h4>Installing dwarf2json on Ubuntu 22.04</h4>
+</div></section>
+<section class="lesson" id="section-18" data-section="18"><div class="lesson-kicker">Bagian 18</div><h1>The latest version of “Dwarf2json” is downloaded from the official repository.<a class="anchor" href="#section-18" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">git clone https://github.com/volatilityfoundation/dwarf2json.git
+</code></pre></div></div></section>
+<section class="lesson" id="section-19" data-section="19"><div class="lesson-kicker">Bagian 19</div><h1>You change to the dwarf2json directory<a class="anchor" href="#section-19" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cd dwarf2json/
+</code></pre></div></div></section>
+<section class="lesson" id="section-20" data-section="20"><div class="lesson-kicker">Bagian 20</div><h1>We use the go build command to perform the compilation process.<a class="anchor" href="#section-20" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">go build
+</code></pre></div></div></section>
+<section class="lesson" id="section-21" data-section="21"><div class="lesson-kicker">Bagian 21</div><h1>Check the command<a class="anchor" href="#section-21" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">./dwarf2json --help
+</code></pre></div><p><img class="md-image" src="../../assets/media/55/553d17e681c63579.webp" alt="" width="1518" height="982" loading="lazy" decoding="async" data-full="../../assets/media/55/553d17e681c63579.webp" data-caption=""></p>
+</div></section>
+<section class="lesson" id="section-22" data-section="22"><div class="lesson-kicker">Bagian 22</div><h1>To install debug symbols packages etc.<a class="anchor" href="#section-22" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo "deb http://ddebs.ubuntu.com $(lsb_release -cs) main restricted universe multiverse
+deb http://ddebs.ubuntu.com $(lsb_release -cs)-updates main restricted universe multiverse
+deb http://ddebs.ubuntu.com $(lsb_release -cs)-proposed main restricted universe multiverse" | \
+sudo tee -a /etc/apt/sources.list.d/ddebs.list
+</code></pre></div><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo apt install ubuntu-dbgsym-keyring
+</code></pre></div><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo apt-key adv --keyserver keyserver.ubuntu.com --recv-keys F2EDC64DC5AEE1F6B9C621F0C8CAB6595FDFF622
+</code></pre></div><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo apt-get update
+</code></pre></div><p><img class="md-image" src="../../assets/media/08/08a749140fcea8e3.webp" alt="" width="1600" height="726" loading="lazy" decoding="async" data-full="../../assets/media/08/08a749140fcea8e3.webp" data-caption=""></p>
+<p>Now you can load the dbgsym information for the kernel image version that you want to use:</p>
+</div></section>
+<section class="lesson" id="section-23" data-section="23"><div class="lesson-kicker">Bagian 23</div><h1>Check kernel version<a class="anchor" href="#section-23" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">uname -r
+</code></pre></div></div></section>
+<section class="lesson" id="section-24" data-section="24"><div class="lesson-kicker">Bagian 24</div><h1>Install dbgsym<a class="anchor" href="#section-24" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">apt install linux-image-6.5.0-25-generic-dbgsym
+</code></pre></div></div></section>
+<section class="lesson" id="section-25" data-section="25"><div class="lesson-kicker">Bagian 25</div><h1>Check vmlinux file<a class="anchor" href="#section-25" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ls -lh /usr/lib/debug/boot
+</code></pre></div><p><img class="md-image" src="../../assets/media/e3/e36f6fdeef87c63a.webp" alt="" width="1405" height="616" loading="lazy" decoding="async" data-full="../../assets/media/e3/e36f6fdeef87c63a.webp" data-caption=""></p>
+<p>As shown above, the vmlinux file containing the kernel debugging symbols is located in the '/usr/lib/debug/boot' folder. Based on the vmlinux file, you can use the dwarf2json tool to extract the ISF "output.json" file.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">./dwarf2json linux --elf /usr/lib/debug/boot/vmlinux-6.5.0-25-generic &gt; /root/tools/volatility3/volatility3/symbols/vmlinux-6.5.0-25-generic.json
+</code></pre></div><p><img class="md-image" src="../../assets/media/9d/9d93c9fac34587a6.webp" alt="" width="1600" height="169" loading="lazy" decoding="async" data-full="../../assets/media/9d/9d93c9fac34587a6.webp" data-caption=""></p>
+<p>Repeating the step we tried a few steps ago and got an error, we see that we can now analyze the memory dump file.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py -f /var/dumps/ubuntu-memdump.lime linux.pslist
+</code></pre></div><p><img class="md-image" src="../../assets/media/5d/5d6219c0a9cb1c94.webp" alt="" width="1600" height="387" loading="lazy" decoding="async" data-full="../../assets/media/5d/5d6219c0a9cb1c94.webp" data-caption=""></p>
+<p>The following is an example of some Linux memory dump analysis output.</p>
+<p>The Linux Sockstat memory dump output:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py -f /var/dumps/ubuntu-memdump.lime linux.sockstat
+</code></pre></div><p><img class="md-image" src="../../assets/media/3a/3ad9a96c07224c35.webp" alt="" width="1600" height="310" loading="lazy" decoding="async" data-full="../../assets/media/3a/3ad9a96c07224c35.webp" data-caption=""></p>
+<p>The "Linux Bash History" dump output is shown in the figure below:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py -f /var/dumps/ubuntu-memdump.lime linux.bash
+</code></pre></div><p><img class="md-image" src="../../assets/media/2a/2a5bb273b8565515.webp" alt="" width="1600" height="443" loading="lazy" decoding="async" data-full="../../assets/media/2a/2a5bb273b8565515.webp" data-caption=""></p>
+<p>At this point, you are familiar with Volatility's memory analysis capabilities. We have also shown you how to create an ISF file, which is not included with Volatility.</p>
+<hr>
+<h2 id="section-25-h2-1" class="anchored">Conclusion</h2>
+<p>This section covered the analysis of the memory dump extracted in the previous section and demonstrated how to create an ISF file in Volatility, one of the most commonly used analysis tools. Volatility 3 goes beyond traditional profile-based approaches. It provides users with flexible analysis based on the symbol information of the Linux kernel. Specifically, this new method includes the use of the Intermediate Symbol Format (ISF) and allows forensic analysts to analyze systems in detail. This advanced approach contributes to a comprehensive understanding and resolution of incidents on Linux systems by enabling a thorough examination of malware, user behavior, and network activity. Volatility 3 provides a deeper understanding and a clearer perspective on forensics through these analysis techniques.</p>
+<p>In the next section, we will discuss the basics of Memory Forensics.</p>
+</div></section>
+<section class="lesson" id="section-26" data-section="26"><div class="lesson-kicker">Bagian 26</div><h1>Basic Memory Analysis<a class="anchor" href="#section-26" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Memory Forensics Fundamentals is an essential aspect of digital forensics, providing critical information for understanding potential security breaches or system failures. Analyzing the extracted memory dump file is a fundamental part of the forensics process and is performed with advanced tools such as Volatility.</p>
+<p>Before moving on to the memory dump analysis process, let's look at the plug-ins that can be used for Linux memory forensics with the Volatility 3 tool:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py --help | grep -i linux.
+</code></pre></div><p><img class="md-image" src="../../assets/media/31/31a9f9d0dea976a8.webp" alt="" width="1323" height="1098" loading="lazy" decoding="async" data-full="../../assets/media/31/31a9f9d0dea976a8.webp" data-caption=""></p>
+<p>To get detailed information about a plugin, look at the output of the help command for that plugin.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py -f /var/dumps/ubuntu-memdump.lime linux.sockstat --help
+</code></pre></div><p><img class="md-image" src="../../assets/media/72/720d14989d787dbd.webp" alt="" width="1600" height="397" loading="lazy" decoding="async" data-full="../../assets/media/72/720d14989d787dbd.webp" data-caption=""></p>
+<hr>
+<h2 id="section-26-h2-1" class="anchored">Memory Dump Analysis</h2>
+<p>A basic "Linux memory dump analysis process" should consist of the following steps:</p>
+<ul>
+<li>
+<p>Image Identification</p>
+</li>
+<li>
+<p>Processes and Threads</p>
+</li>
+<li>
+<p>Network Connections</p>
+</li>
+<li>
+<p>Linux Bash History / User Activities</p>
+</li>
+<li>
+<p>File Analysis</p>
+</li>
+<li>
+<p>Malware Analysis</p>
+</li>
+</ul>
+<h4>Image Identification</h4>
+<p>First, verify the type and format of the memory dump. Choosing the right profile affects the reliability of the results, so this is a critical step for the accuracy of the analysis. Factors such as operating system version, architecture, and kernel version must be correctly identified.</p>
+<p>It is also necessary to take the hash information of the memory dump and check the hash on the system we are going to analyze, because usually the memory capacities of the systems are large (8-16-24-32 GB). You should take into account the possibility of corruption when transferring a file of this size between systems.</p>
+<p>Using commands that use md5sum or other hashing algorithms, you can quickly hash the memory dump file.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">md5sum /var/dumps/ubuntu-memdump.lime
+</code></pre></div><p><img class="md-image" src="../../assets/media/1c/1cf223452645655a.webp" alt="" width="1340" height="216" loading="lazy" decoding="async" data-full="../../assets/media/1c/1cf223452645655a.webp" data-caption=""></p>
+<h4>Processes and Threads</h4>
+<p>Next, obtain a comprehensive list of processes and threads running on the system. This can help identify suspicious or malicious processes and distinguish between normal and abnormal activity on the system. In addition, the process tree and parent-child process relationships can provide important clues for tracking down malware.</p>
+<p>The "linux.psaux", "linux.pstree", and "linux.psscan" plugins included in Volatility 3 allow you to view and analyze the processes running on the memory dump file. The details of the information in this output are as follows:</p>
+<p><code>PID:</code> Process Identifier is a number that uniquely identifies each process.</p>
+<p><code>PPID:</code> Parent Process Identifier refers to the identifier of the parent process of a process that was started.</p>
+<p><code>COMM:</code> The Command Name is the name of the program that the process is running.</p>
+<p><code>ARGS:</code> Arguments is the set of command line arguments used in the process startup.</p>
+<p>Based on this information, the commands executed on the system are analyzed one by one, and if there are abnormal or suspicious commands, the forensics process proceeds for those commands.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py -f /var/dumps/ubuntu-memdump.lime linux.psaux
+</code></pre></div><p><img class="md-image" src="../../assets/media/d4/d4bca6b7bc3a961b.webp" alt="" width="1600" height="510" loading="lazy" decoding="async" data-full="../../assets/media/d4/d4bca6b7bc3a961b.webp" data-caption=""></p>
+<p>The details of the "linux.psscan" plugin output are as follows:</p>
+<p><code>OFFSET (P):</code> Specifies the position (offset) of the process in memory in the physical address space.</p>
+<p><code>PID:</code> Process Identifier is a number that uniquely identifies each process.</p>
+<p><code>TID:</code> Thread Identifier identifies each thread within the process.</p>
+<p><code>PPID:</code> Parent Process Identifier is the identifier of the parent process from which a process was created.</p>
+<p><code>COMM:</code> Command Name is the name of the program that the process is executing.</p>
+<p><code>EXIT_STATE:</code> Indicates the exit state of the process, i.e. whether the process has been killed or is still running.</p>
+<p>The details of the most important EXIT_STATES are as follows:</p>
+<p><code>TASK_RUNNING:</code> The process is actively running and does not specify an exit state.</p>
+<p><code>EXIT_DEAD:</code> The process has ended and is no longer running. This indicates that the process has ended and its resources have been reclaimed by the operating system.</p>
+<p><code>EXIT_ZOMBIE:</code> The process has ended, but is still listed in the operating system logs because an exit code has not yet been received from the parent process.</p>
+<p><code>EXIT_TRACE:</code> The process has been stopped for monitoring or debugging purposes and is waiting for an exit state.</p>
+<p><code>TASK_STOPPED:</code> The process was stopped by a signal and is no longer running.</p>
+<p><code>TASK_TRACED:</code> The process is being traced by a debugging tool.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py -f /var/dumps/ubuntu-memdump.lime linux.psscan.PsScan
+</code></pre></div><p><img class="md-image" src="../../assets/media/9d/9d5662de5252a238.webp" alt="" width="1600" height="460" loading="lazy" decoding="async" data-full="../../assets/media/9d/9d5662de5252a238.webp" data-caption=""></p>
+<h4>Network Connections</h4>
+<p>Examine active and past network connections to understand which external servers the system is communicating with. This analysis is critical for identifying potential data leaks or connections to command and control (C&amp;C) servers. Open ports and network traffic can help identify external attacks or remote access attempts.</p>
+<p>The "linux.sockstat" plugin included with Volatility 3 allows you to view and analyze currently active network accesses on the memory dump file. The information in the details of this output is as follows:</p>
+<p><code>NetNS:</code> Network Namespace Number, refers to the network namespaces used for isolation, routing and management in Linux.</p>
+<p><code>Pid:</code> Process Identifier, a number used to uniquely identify each process.</p>
+<p><code>FD:</code> File Descriptor, refers to a process file descriptor associated with a socket or other file type.</p>
+<p><code>Sock Offset:</code> Specifies the physical location (offset) of the socket structure in memory.</p>
+<p><code>Family:</code> Specifies the socket family (for example, AF_INET is used for IPv4 Internet protocols).</p>
+<p><code>Type:</code> Specifies the type of socket (for example, STREAM is used for connection-oriented communication such as TCP).</p>
+<p><code>Proto:</code> Specifies the protocol used (for example, TCP).</p>
+<p><code>Source Addr:</code> Indicates the local source address, i.e. the local IP address to which the socket sends or receives data.</p>
+<p><code>Source Port:</code> Indicates the local source port, i.e. the local port number to which the socket sends or receives data.</p>
+<p><code>Destination Addr:</code> Specifies the remote destination address, i.e. the destination IP address to which the socket sends or receives data.</p>
+<p><code>Destination Port:</code> Specifies the remote destination port, i.e. the destination port number to which the socket sends or receives data.</p>
+<p><code>State:</code> Indicates the current state of the socket (e.g. ESTABLISHED indicates that the connection is established, LISTEN indicates that the socket is listening).</p>
+<p><code>FilterRAW:</code> Indicates the raw data filtering status (if any), usually including information about firewall or packet filtering rules. This column indicates whether or not a particular filter is applied.</p>
+<p>In this example, only the connections of processes with PID numbers 829 and 907 are filtered and output.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py -f /var/dumps/ubuntu-memdump.lime linux.sockstat --pids 829 907
+</code></pre></div><p><img class="md-image" src="../../assets/media/68/685f3d6d27d096c0.webp" alt="" width="1600" height="227" loading="lazy" decoding="async" data-full="../../assets/media/68/685f3d6d27d096c0.webp" data-caption=""></p>
+<h4>Linux Bash History / User Activities</h4>
+<p>In this step, examine the command line activity performed on the system. The bash history is an important resource for detecting malicious commands, suspicious activity, or changes to the system because it reveals what commands users run and what types of operations they perform on the system.</p>
+<p>With the "linux.bash" plugin included in Volatility 3, you can view and analyze the linux bash history on the memory dump file. The details of this output are as follows:</p>
+<p><code>PID:</code> Process Identifier refers to the unique identifier number of the process being analyzed.</p>
+<p><code>Process:</code> This is the name of the process with a particular PID.</p>
+<p><code>CommandTime:</code> This is the date and time when the command was executed.</p>
+<p><code>Command:</code> Displays the command that was executed.</p>
+<p><img class="md-image" src="../../assets/media/5b/5ba24128c19e67de.webp" alt="" width="1600" height="461" loading="lazy" decoding="async" data-full="../../assets/media/5b/5ba24128c19e67de.webp" data-caption=""></p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py -f /var/dumps/ubuntu-memdump.lime linux.bash
+</code></pre></div><h4>File Analysis</h4>
+<p>Analyze file and directory structures on the system. Files left behind by malware, temporary files, or files that have been deleted but still exist in memory can be critical to understanding how a security incident unfolded.</p>
+<p>With the "linux.lsof" plugin included in Volatility 3, you can see and analyze which process is associated with which file on the memory dump file.</p>
+<p>In this example, only the file activity of the nginx process with PID 838 was filtered and output. The details of this output are as follows:</p>
+<p><code>PID:</code> Process Identifier is the unique number of the analyzed process.</p>
+<p><code>Process:</code> This is the name of the process. That is, the name of the process with a particular PID.</p>
+<p><code>FD:</code> File Descriptor is a number that identifies a specific file or socket used by the process.</p>
+<p><code>Path:</code> This is the path in the system to the file or resource that the file descriptor (FD) points to.</p>
+<p><img class="md-image" src="../../assets/media/76/761bc231f0e9304b.webp" alt="" width="1600" height="596" loading="lazy" decoding="async" data-full="../../assets/media/76/761bc231f0e9304b.webp" data-caption=""></p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py -f /var/dumps/ubuntu-memdump.lime linux.lsof --pid 838
+</code></pre></div><h4>Malware Analysis</h4>
+<p>The next step is to look for malware artifacts in the memory dump. Malware often uses sophisticated techniques to disguise itself. You should perform a detailed scan for signatures, hidden processes, or malicious installation mechanisms. The presence of rootkits, backdoors, and other malware is a serious threat to system security.</p>
+<p>The "linux.vmayarascan" plugin included in Volatility 3 is an invaluable plugin for detecting potential threats or important information on a memory dump file.</p>
+<h4>Uses include:</h4>
+<p><code>Malware Analysis:</code> It can be used to detect malware samples, hidden processes, or rootkits from memory.</p>
+<p><code>Pattern Search:</code> It can be used to find specific patterns or strings (such as sensitive information or encryption keys) in system memory.</p>
+<p>As shown in the command image below, specific strings were searched in process 838 PID, and the output in HEX form was decoded with the "xxd" tool and displayed as a string.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py -f /var/dumps/ubuntu-memdump.lime linux.vmayarascan --pid 838 --yara-file /root/tools/yara-rules/custom/string_search.yar
+</code></pre></div><p><img class="md-image" src="../../assets/media/bf/bf5768b5b8c679a7.webp" alt="" width="1600" height="527" loading="lazy" decoding="async" data-full="../../assets/media/bf/bf5768b5b8c679a7.webp" data-caption=""></p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo “6572726f72” | xxd -r -p
+</code></pre></div><p>Thanks to the custom rule "string_search.yar", the expressions "error" and "access" were searched as strings in the analyzed memory dump.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cat ../yara-rules/custom/string_search.yar
+</code></pre></div><p><img class="md-image" src="../../assets/media/a3/a3b0a6191b1b6367.webp" alt="" width="1396" height="462" loading="lazy" decoding="async" data-full="../../assets/media/a3/a3b0a6191b1b6367.webp" data-caption=""></p>
+<h4>Drawing Conclusions and Writing a Report</h4>
+<p>Finally, all information gained from the analysis should be reported in an understandable and actionable format. This report should include the timeline of the incident, systems affected, threats identified, and recommended actions to be taken. Effective reporting is a key resource for further incident response and potential legal proceedings.</p>
+<h4>Conclusion</h4>
+<p>Memory dump analysis is performed using tools such as Volatility 3 and reveals potential threats, anomalous behavior, and user activity on the system. The basic Linux memory dump analysis process includes examining processes, network connections, user activity, file analysis, and malware analysis. Each step provides a detailed examination of activity on the system, helping forensic experts uncover the truth behind the incidents. The results are reported in detail to help determine the nature of the incident and the security-related issues.</p>
+</div></section>
+<section class="lesson" id="section-27" data-section="27"><div class="lesson-kicker">Bagian 27</div><h1>Case Studies and Practical Examples<a class="anchor" href="#section-27" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>This module covers real-world scenarios and practical examples related to Linux memory forensics. The focus will be on how forensics processes are implemented, how various challenges are overcome, and how results are evaluated.</p>
+<hr>
+<h2 id="section-27-h2-1" class="anchored">Example-1</h2>
+<h4>Case: Monitoring Suspicious User Activity</h4>
+<p>System administrators have a suspicion of unauthorized access to the system where they are investigating a service crash. As part of this investigation, they begin to examine the commands and user activity that were executed on the system using bash commands from the memory dump.</p>
+<p>The first step in the investigation is an examination of the bash history output in the memory dump. In such cases, since too many commands will have been executed first, it will be useful to quickly search for commands that the attackers are likely to run using the Mitre Attack Framework.</p>
+<p>Examples of these commands include:</p>
+<p><code>T1105 - Ingress Tool Transfer":</code> Uses the Linux 'wget' command. Attackers can use this command to download tools or malware to the target system.</p>
+<p><code>T1021.001 - Remote Services: SSH":</code> Uses the Linux 'ssh' command. An attacker could use the "ssh" command to remotely access the system and execute commands.</p>
+<p><code>T1070.004 - Indicator Removal on Host: File Deletion":</code> Uses the Linux 'rm' command. Attackers can use this command to cover their tracks or remove malicious files.</p>
+<p><code>T1046 - Network Service Scanning":</code> Use of the Linux 'nmap' command. Attackers can use the nmap command to discover other devices and open ports on the network.</p>
+<p><code>T1562.001 - Impair Defenses: Disable or Modify Tools":</code> Uses the Linux 'chmod' command. Attackers can use this command to modify or disable the permissions of security tools.</p>
+<p><code>T1037.004 - Boot or Logon Autostart Execution: .bashrc":</code> Modifies the Linux ".bashrc" file. Attackers can modify this file to ensure that any malware they inject into the system is executed at login.</p>
+<p><code>T1027.004 - Obfuscated Files or Information: Compile After Delivery":</code> Compiles source code using the Linux "gcc" command. Attackers can first transfer obfuscated source code that is difficult to understand and detect to the target system. They then use compilers such as gcc to convert the source code into binary files on the target system.</p>
+<p>In this case, when the activity before and after the wget command that stood out in the memory dump was filtered, it was found that the attackers gathered information about the system using commands such as "whoami" "uname -a", likely discovered a vulnerability in the kernel version and downloaded the exploit to the system using "wget".</p>
+<p>The attackers then adapted the exploit code, made it executable, and ran it.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py -f /var/dumps/test-memdump.lime linux.bash | grep wget
+</code></pre></div><p><img class="md-image" src="../../assets/media/d4/d4d9a76eee15d11c.webp" alt="" width="1600" height="444" loading="lazy" decoding="async" data-full="../../assets/media/d4/d4d9a76eee15d11c.webp" data-caption=""></p>
+<p><code>In summary:</code> You can quickly identify the security incident by examining the history output associated with suspicious situations. Just look for infrequently used commands whose use might be suspicious.</p>
+<hr>
+<h2 id="section-27-h2-2" class="anchored">Example-2</h2>
+<h4>Case: Leaked passwords and sensitive information</h4>
+<p>Based on the data leak information reported by the Cyber Threat Intelligence solution used by the organization, an investigation was initiated by taking a memory dump from the server containing the data exposed in the leak. The leak detail shows that there are "/etc/shadow", "/etc/passwd" files belonging to a server.</p>
+<p>During the investigation, the bash history, network activity, and file movements in the memory dump need to be checked.</p>
+<p>On the received memory dump, it first examines the activities related to these files from the history.</p>
+<p>Then, among these activities, the network activity of the data transfer process with "scp" is checked.</p>
+<p>Finally, the file movements are examined to ensure that the corresponding files are actually read and transferred by "scp".</p>
+<p>Below is a step-by-step view of the output of these checks. Analysis of the output shows that the files '/etc/shadow' and '/etc/passwd' were transferred from the server to the IP address '8.7.6.5'.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 vol.py -f /var/dumps/ubuntu-memdump.lime linux.bash | egrep "passwd|shadow"
+</code></pre></div><p><img class="md-image" src="../../assets/media/59/59e7643d5bcc515e.webp" alt="" width="1600" height="413" loading="lazy" decoding="async" data-full="../../assets/media/59/59e7643d5bcc515e.webp" data-caption=""></p>
+<hr>
+<h2 id="section-27-h2-3" class="anchored">Conclusion</h2>
+<p>This section presents 2 different perspectives on what and how to view a dump analysis of a suspicious event. In general, you can detect suspicious situations by examining the path taken for such situations, executed commands, network activity, and file activity.</p>
+</div></section>
+<section class="lesson" id="section-28" data-section="28"><div class="lesson-kicker">Bagian 28</div><h1>Linux Memory Forensics<a class="anchor" href="#section-28" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/linux-memory-forensics" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/linux-memory-forensics" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">28 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction to Linux Memory Forensics</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">Required Tools</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>The &#39;lime&#39; repository is downloaded.</span></a></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>You change to the &#39;lime/src&#39; directory.</span></a></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>The code is compiled with the make command.</span></a></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>The &#39;lime&#39; is searched for within the kernel modules using the lsmod command.</span></a></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>The latest version of Volatility is downloaded from the official repository.</span></a></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>You change to the &#39;volatility3&#39; directory</span></a></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Run &quot;python3 setup.py build&quot; command</span></a></li><li><a href="#section-9" data-toc-link="section-9"><span class="toc-num">09</span><span>Run &quot;python3 setup.py install&quot; command</span></a></li><li><a href="#section-10" data-toc-link="section-10"><span class="toc-num">10</span><span>To install the most minimal set of dependencies use a command such as</span></a><ol class="toc-sub"><li><a href="#section-10-h2-1" data-toc-link="section-10-h2-1">Conclusion</a></li></ol></li><li><a href="#section-11" data-toc-link="section-11"><span class="toc-num">11</span><span>Capturing Memory Dumps</span></a><ol class="toc-sub"><li><a href="#section-11-h2-1" data-toc-link="section-11-h2-1">Extracting Memory Dumps from Linux systems with LiME (Linux Memory Extractor)</a></li></ol></li><li><a href="#section-12" data-toc-link="section-12"><span class="toc-num">12</span><span>The disk usage status and total memory size are checked. There must be as much free space on the disk as the total memory area.</span></a></li><li><a href="#section-13" data-toc-link="section-13"><span class="toc-num">13</span><span>You switch to the Lime/src directory.</span></a></li><li><a href="#section-14" data-toc-link="section-14"><span class="toc-num">14</span><span>The name of the lime kernel module file is found.</span></a></li><li><a href="#section-15" data-toc-link="section-15"><span class="toc-num">15</span><span>This command loads the LiME kernel module named &#39;lime-6.5.0-25-generic.ko&#39; into the Linux kernel and initiates a memory dump</span></a></li><li><a href="#section-16" data-toc-link="section-16"><span class="toc-num">16</span><span>The created memory dump is checked.</span></a><ol class="toc-sub"><li><a href="#section-16-h2-1" data-toc-link="section-16-h2-1">Conclusion</a></li></ol></li><li><a href="#section-17" data-toc-link="section-17"><span class="toc-num">17</span><span>Analyzing the Memory Dump</span></a><ol class="toc-sub"><li><a href="#section-17-h2-1" data-toc-link="section-17-h2-1">Key Differences Between Volatility 2 &amp; 3</a></li><li><a href="#section-17-h2-2" data-toc-link="section-17-h2-2">About Volatility 3</a></li><li><a href="#section-17-h2-3" data-toc-link="section-17-h2-3">Memory Dump Analysis with Volatility 3</a></li></ol></li><li><a href="#section-18" data-toc-link="section-18"><span class="toc-num">18</span><span>The latest version of “Dwarf2json” is downloaded from the official repository.</span></a></li><li><a href="#section-19" data-toc-link="section-19"><span class="toc-num">19</span><span>You change to the dwarf2json directory</span></a></li><li><a href="#section-20" data-toc-link="section-20"><span class="toc-num">20</span><span>We use the go build command to perform the compilation process.</span></a></li><li><a href="#section-21" data-toc-link="section-21"><span class="toc-num">21</span><span>Check the command</span></a></li><li><a href="#section-22" data-toc-link="section-22"><span class="toc-num">22</span><span>To install debug symbols packages etc.</span></a></li><li><a href="#section-23" data-toc-link="section-23"><span class="toc-num">23</span><span>Check kernel version</span></a></li><li><a href="#section-24" data-toc-link="section-24"><span class="toc-num">24</span><span>Install dbgsym</span></a></li><li><a href="#section-25" data-toc-link="section-25"><span class="toc-num">25</span><span>Check vmlinux file</span></a><ol class="toc-sub"><li><a href="#section-25-h2-1" data-toc-link="section-25-h2-1">Conclusion</a></li></ol></li><li><a href="#section-26" data-toc-link="section-26"><span class="toc-num">26</span><span>Basic Memory Analysis</span></a><ol class="toc-sub"><li><a href="#section-26-h2-1" data-toc-link="section-26-h2-1">Memory Dump Analysis</a></li></ol></li><li><a href="#section-27" data-toc-link="section-27"><span class="toc-num">27</span><span>Case Studies and Practical Examples</span></a><ol class="toc-sub"><li><a href="#section-27-h2-1" data-toc-link="section-27-h2-1">Example-1</a></li><li><a href="#section-27-h2-2" data-toc-link="section-27-h2-2">Example-2</a></li><li><a href="#section-27-h2-3" data-toc-link="section-27-h2-3">Conclusion</a></li></ol></li><li><a href="#section-28" data-toc-link="section-28"><span class="toc-num">28</span><span>Linux Memory Forensics</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../linux-for-blue-team/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Linux for Blue Team</strong></a>
+  <a class="module-nav-link next" href="../linux-process-injections-and-detections/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Linux Process Injections &amp; Detections</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

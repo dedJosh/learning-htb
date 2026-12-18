@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Secure Coding 101- JavaScript · HTB Academy Library</title>
+<meta name="description" content="In Secure Coding , we start by reviewing the codebase to understand the main functionality of the code. After that, we start looking for potentially vulnerable functions that have direct/indirect user control over them…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Secure Coding 101- JavaScript</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Secure Coding 101- JavaScript</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a><a class="badge cat-path" href="../../modules/?path=crest-cct-inf-preparation">CREST CCT INF Preparation</a></div>
+    <h1>Secure Coding 101- JavaScript</h1>
+    <p class="module-summary">In Secure Coding , we start by reviewing the codebase to understand the main functionality of the code. After that, we start looking for potentially vulnerable functions that have direct/indirect user control over them…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>17 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±38 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>22 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>8.341 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="secure-coding-101-javascript" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/secure-coding-101-javascript.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In <code>Secure Coding</code>, we start by reviewing the codebase to understand the main functionality of the code. After that, we start looking for potentially vulnerable functions that have direct/indirect user control over them and analyze them to see whether they are vulnerable. Before we start, here is the general structure we will follow in the module.</p>
+<p>We will discuss two main topics: <code>Code Review</code> and <code>Secure coding</code>, as follows:</p>
+<h4><code>Code Review</code></h4>
+<ol>
+<li>Code Analysis</li>
+<li>Reverse Engineering</li>
+</ol>
+<h4><code>Secure coding</code></h4>
+<ol>
+<li>Vulnerability Identification</li>
+<li>Proof of Concept</li>
+<li>Code Evaluation</li>
+<li>Code Patching</li>
+</ol>
+<p>Such processes in which we analyze the source code and check for vulnerabilities that might often occur in Whitebox penetration tests. Our customer discloses everything necessary for the penetration test (or at least most of it). If we find such vulnerabilities during our penetration test, we have to teach our customers how to close them.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Code Review<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>We start with <code>Code Review</code>, where we will learn about basic code review techniques and obfuscated JavaScript reverse engineering.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">JavaScript basic functions and variables</h2>
+<p>At first glance, after visiting our website, we are welcomed with an empty page, as if the site has no content.</p>
+<h4>Empty Page</h4>
+<p><img class="md-image" src="../../assets/media/8f/8f70b5267eb7c7a3.webp" alt="Blank white image." width="1144" height="550" loading="lazy" decoding="async" data-full="../../assets/media/8f/8f70b5267eb7c7a3.webp" data-caption="Blank white image."></p>
+<p>We can look at the source code of the page (by clicking <code>[Ctrl + U]</code> in Firefox), and we see that there are three JavaScript within the page:</p>
+<h4>Source Code</h4>
+<div class="code-block"><div class="code-head"><span>html</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-html"><span class="hljs-meta">&lt;!DOCTYPE <span class="hljs-keyword">html</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">charset</span>=<span class="hljs-string">"utf-8"</span>/&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">html</span>&gt;</span>
+	<span class="hljs-tag">&lt;<span class="hljs-name">head</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">src</span>=<span class="hljs-string">"md5.min.js"</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span> 
+		<span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">src</span>=<span class="hljs-string">"urlParams.min.js"</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span> 
+		<span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">src</span>=<span class="hljs-string">"sendCode.js"</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+		<span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"text/javascript"</span>&gt;</span><span class="language-javascript"><span class="hljs-title function_">sendCode</span>();</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+	<span class="hljs-tag">&lt;/<span class="hljs-name">head</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span>
+</code></pre></div><p>Two JavaScript scripts appear to be minified, and a third JavaScript script <code>sendCode.js</code>. We also see a call to the <code>sendCode()</code> function, which may be linked to <code>sendCode.js</code>. So, let's check it out by clicking on it to view its content.</p>
+<h4>sendCode.js</h4>
+<p><img class="md-image" src="../../assets/media/23/2387aefa8fac3a12.webp" alt="Obfuscated JavaScript code snippet." width="587" height="128" loading="lazy" decoding="async" data-full="../../assets/media/23/2387aefa8fac3a12.webp" data-caption="Obfuscated JavaScript code snippet."></p>
+<p>We see that the script consists of a very long and obfuscated line. It seems that the <code>sendCode</code> function is obfuscated, and not much else can be told without de-obfuscating the code.</p>
+<h4>sendCode.js - Obfuscated</h4>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-built_in">eval</span>(<span class="hljs-keyword">function</span> (<span class="hljs-params">p, a, c, k, e, d</span>) { e = <span class="hljs-keyword">function</span> (<span class="hljs-params">c</span>) { <span class="hljs-keyword">return</span> ...<span class="hljs-variable constant_">SNIP</span>... gmYotfJBq<span class="hljs-string">'.split('</span>|<span class="hljs-string">'), 0, {}));
+</span></code></pre></div><p>So, in our next section, we will learn how to prettify and reverse the code, using static and dynamic analysis.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Unpacking<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>As we saw in the previous section, the <code>sendCode.js</code> script consists of a very long line of code that starts with:</p>
+<h4>sendCode.js - Obfuscated</h4>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-built_in">eval</span>(<span class="hljs-keyword">function</span> (<span class="hljs-params">p, a, c, k, e, d</span>) {
+</code></pre></div><p>So, let's understand how this function operates and what it does.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Packer</h2>
+<p>This is a very common JavaScript packing technique, where you would usually find a function with 6 parameters "<code>(p, a, c, k, e, d)</code>", and the entire function is within an "<code>eval</code>" function. This technique is usually used to hide a code's original function, and is also very commonly used with JavaScript malware.</p>
+<p>The 6 parameters can be changed to anything, for example they can be "<code>(a, b, c, d, e, f)</code>", or they can be "<code>(one, two, three, four, five, six)</code>", or any other scheme. However, we can always recognize this function from the number of its parameters.</p>
+<p>A packer function stores all of the strings that make a certain function or variable into a dictionary, and separates each word with "<code>|</code>".  Then, the function splits this variable with "<code>.split('|')</code>" in order to have all of the original strings separated, and uses another pre-defined function to restore their original order, thus fully restoring the original function.</p>
+<p>The function is usually stored within an "<code>eval</code>" function, such that it will look obfuscated, but the "<code>eval</code>" function would automatically restore it to its original state on runtime. The packer function is not a very effective way of obfuscating a code, as it can be very easily reversed to restore the original function, as we'll discuss next. There are other more advanced obfuscation techniques that need manual reverse engineering to retrieve the original function, as we'll discuss later.</p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Unpacking</h2>
+<p>A packer function usually starts with a few functions that do the code decoding and retrieval, and ends with a very long string which makes us all of the original functions strings, as discussed earlier:</p>
+<h4>Packer Function</h4>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-keyword">function</span> (<span class="hljs-params">p, a, c, k, e, d</span>) {
+    e = <span class="hljs-keyword">function</span> (<span class="hljs-params">c</span>) {
+        ...<span class="hljs-variable constant_">SNIP</span>...
+    };
+
+    <span class="hljs-keyword">if</span> (!<span class="hljs-string">""</span>.<span class="hljs-title function_">replace</span>(<span class="hljs-regexp">/^/</span>, <span class="hljs-title class_">String</span>)) {
+          ...<span class="hljs-variable constant_">SNIP</span>...
+    }
+
+    <span class="hljs-keyword">while</span> (c--) {
+        ...<span class="hljs-variable constant_">SNIP</span>...
+    }
+
+    <span class="hljs-keyword">return</span> p;
+})(
+    <span class="hljs-string">'dh dl=di'</span> ...<span class="hljs-variable constant_">SNIP</span>... <span class="hljs-string">''</span>
+)
+</code></pre></div><p>The most important part of a packer function is "<code>return p</code>", where the function would return the original function after it restores it. So, all we have to do is find that part, and replace it with a "<code>console.log(p)</code>" to print the original function:</p>
+<h4>Console</h4>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(p);
+})
+</code></pre></div><p>Once we do that, we can run the entire function, and it should print the original function.  To do that, let's copy the entire code, and go to <a href="https://prettier.io/playground/" target="_blank" rel="noopener noreferrer">Prettier</a>, in order to beautify the code and make finding the return function easier to spot:</p>
+<p><img class="md-image" src="../../assets/media/54/545da775cc0018aa.webp" alt="Prettier interface displaying formatted JavaScript code with an obfuscation function." width="1115" height="605" loading="lazy" decoding="async" data-full="../../assets/media/54/545da775cc0018aa.webp" data-caption="Prettier interface displaying formatted JavaScript code with an obfuscation function."></p>
+<p>Now, we can simply copy the beautified code, and paste it on the right side again, and replace <code>return p</code> on line <code>28</code> with <code>console.log(p)</code>.<br>
+Then, we can go to <a href="https://jsconsole.com" target="_blank" rel="noopener noreferrer">JS Console</a>, and then paste the modified function, and it should give us the original function:</p>
+<p><img class="md-image" src="../../assets/media/02/022a9aa736e3d8fd.webp" alt="Obfuscated JavaScript code with a function definition and encoded string manipulation." width="1091" height="299" loading="lazy" decoding="async" data-full="../../assets/media/02/022a9aa736e3d8fd.webp" data-caption="Obfuscated JavaScript code with a function definition and encoded string manipulation."></p>
+<p>Finally, we can copy the original function back to <a href="https://prettier.io/playground/" target="_blank" rel="noopener noreferrer">Prettier</a> to beautify it again:</p>
+<p><img class="md-image" src="../../assets/media/2b/2baf634c846657c6.webp" alt="Prettier interface displaying formatted obfuscated JavaScript code with a function and string manipulation." width="1182" height="360" loading="lazy" decoding="async" data-full="../../assets/media/2b/2baf634c846657c6.webp" data-caption="Prettier interface displaying formatted obfuscated JavaScript code with a function and string manipulation."></p>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">Recursive Packing</h2>
+<p>As we can see above, the original function we retrieved is still very much obfuscated. When we look through it, we see some more packer functions, even after unpacking the previous function.  This is called <code>recursive packing</code>, and is very commonly used with malware as well. This is done to avoid detection, as many modern anti-virus scanners can do automatic unpacking, even multiple times, but some of them fail after a few iterations, which is why malware usually packs a function several times.</p>
+<p>In order to completely unpack a code, we have to do recursive unpacking, as follows:</p>
+<ol>
+<li>Find a packer function that starts with <code>eval(function (p, a, ...SNIP...</code></li>
+<li><code>CUT</code> the function from <a href="https://prettier.io/playground/" target="_blank" rel="noopener noreferrer">Prettier</a></li>
+<li>Go to <a href="https://jsconsole.com" target="_blank" rel="noopener noreferrer">JS Console</a> and <code>console.log(p)</code></li>
+<li>Copy the output back into <a href="https://prettier.io/playground/" target="_blank" rel="noopener noreferrer">Prettier</a>, in place of the function we cut</li>
+<li>Copy the beautified code on the right side to the left</li>
+<li><code>REPEAT</code></li>
+</ol>
+<p>And we keep doing so, until we have unpacked all the packer functions.</p>
+<p>Once we completely unpack the <code>sendCode.js</code>, we are left with a JavaScript code that is around 950 lines of code! The reason the code is still very long, is because it is filled with <code>dead code</code>. In the next section, we'll learn more about dead code, and how to remove it.</p>
+<p>Now that we have completely unpacked our code, we face another technique usually used with JavaScript malware, which is filling the code with dead code. So, what is dead code, and how can we identify it and remove it?</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Dead Code<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Dead Code is usually referred to functions or variables that are stored in the middle of a JavaScript code, that are not used or referenced anywhere, and hence is not necessary to run the JavaScript code.  This technique is used to make it more difficult for a human or an anti-virus scanner to detect which functions are being used within the code.</p>
+<p>By looking at the unpacked code we have, we see that it is made of so many functions, most of which are randomly named and are obfuscated, so it is difficult to tell their purpose or usage. In order to identify dead code, we have to look at its usage.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Basically, if a function or a variable is never referenced to or used, it is dead code.</p>
+    </div>
+</div>
+<p>Sometimes a function or a variable is referenced once by another function, which is dead code in itself, which makes that function or variable dead code as well.</p>
+<p>As a starting point, we can start by identifying and removing functions and variables that are never referenced or used within the script. Other than that, we can keep any code written in the main body (i.e. not within a function or a variable), as it will always be executed, and hence should not be removed.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: When dealing with multiple JavaScript files, we have to make sure that they are not referenced or used across all files, and not only a single script.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">Code Cleanup</h2>
+<p>In order to be able to quickly identify dead functions and variables, we will have to find all of their usage and references. We will use <code>VSCode</code> to help us in this, and will keep using it across the entire module. We will start by mirroring the website and all of its JavaScript functions to <code>~/Desktop/sendCode/</code> in our PwnBox, with the following series commands:</p>
+<h4>Wget - Download Source Code</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">mkdir ~/Desktop/sendCode/ &amp;&amp; cd ~/Desktop/sendCode/
+wget -m http://SERVER_IP:PORT/
+
+Connecting to SERVER_IP:PORT... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 246 [text/html]
+Saving to: ‘index.html’
+
+index.html          100%[===================&gt;]     246  --.-KB/s    in 0s      
+...SNIP...
+Total wall clock time: 0.01s
+Downloaded: 4 files, 6.4K in 0s (207 MB/s)
+</code></pre></div><h4>Pack Everything in One Place</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">mv ./*/*.* .
+rm -r IP:PORT
+ls -la
+
+total 44
+drwxr-xr-x 3 xxx xxx  4096 xxx 22  xxx.
+drwxr-xr-x 3 xxx xxx  4096 xxx 22  xxx ..
+-rw-r--r-- 1 xxx xxx   246 xxx 27  xxx index.html
+-rw-r--r-- 1 xxx xxx  3699 xxx 12  xxx md5.min.js
+-rw-r--r-- 1 xxx xxx 22599 xxx 21  xxx sendCode.js
+-rw-r--r-- 1 xxx xxx   120 xxx 12  xxx urlParams.min.js
+
+codium sendCode.js
+</code></pre></div><p>This should open <code>sendCode.js</code> in <code>VSCode</code>. Next, we can delete the original content of <code>sendCode.js</code> and replace it with the completely unpacked version from the previous section, which should be still in <a href="https://prettier.io/playground/" target="_blank" rel="noopener noreferrer">Prettier</a>.</p>
+<p>Now, we can collapse 'or fold' all of the functions, such that we only see their headers.  We can achieve that by selecting all <code>[Ctrl + A]</code>, and then <code>[Ctrl + K]</code> and then <code>[Ctrl + 0]</code>. We should finally have something similar to this:</p>
+<p><img class="md-image" src="../../assets/media/2e/2e0404165f7433a1.webp" alt="Code editor showing a JavaScript file named sendCode.js with an obfuscated function and a sendCode function." width="716" height="293" loading="lazy" decoding="async" data-full="../../assets/media/2e/2e0404165f7433a1.webp" data-caption="Code editor showing a JavaScript file named sendCode.js with an obfuscated function and a sendCode function."></p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">References</h2>
+<p>We can see that the last function is called <code>sendCode</code>, which is the same function previously used in <code>index.html</code>. So, we can assume that this function is not dead code. However, for the remaining functions, we have to check for their usage, to determine whether to keep them or not.</p>
+<p>To do that, we can click on the name of any function or variable "<code>var ...</code>", and then click <code>[Alt + Shift + F12]</code>, or we can right click and choose <code>Find All References</code>.  If any function or variable shows references outside itself, then we can keep it. Otherwise, we can either comment out or completely delete the function.</p>
+<p>We can start with the very first function. Once we click <code>Find All References</code>, we find several references on the left pane:</p>
+<p><img class="md-image" src="../../assets/media/74/7412fb2f80d0d26e.webp" alt="Code editor displaying a JavaScript file sendCode.js with obfuscated functions and variables. The left panel shows search results for references within the file." width="991" height="547" loading="lazy" decoding="async" data-full="../../assets/media/74/7412fb2f80d0d26e.webp" data-caption="Code editor displaying a JavaScript file sendCode.js with obfuscated functions and variables. The left panel shows search results for references within the file."></p>
+<p>We click on each of them, and find out that all of these references reside within the function itself.  This probably means that this function is injected dead code. So, we can select the entire function, and delete it.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Tip: in case you were dealing with multiple JS files, it would be better to comment the function out with [Ctrl+/], as it may be referenced outside of this JS file, which may cause the code to stop working in the future, in which case we can simply un-comment the function.</p>
+    </div>
+</div>
+<p>We can continue doing the same for the remaining functions, which should eventually leave us with only 3 remaining functions and variables. These functions still look obfuscated and hard to read.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Reverse Engineering<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>As we now have our JavaScript code, it is time to start analyzing the code to understand its main functionality. This can be done in two ways: Dynamic Analysis, and Static Analysis.</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Dynamic Analysis vs Static Analysis</h2>
+<p>In a dynamic analysis of an application or a code, we would be running the code and examining its behavior by checking what functions it performs, what binaries it runs, and what other OS or Web APIs it calls.  However, in case we were analyzing a virus/malware or a malicious script (especially if it is obfuscated), it would be highly risky to run the virus and monitor its behavior, as this puts the entire system at risk of being exploited or damaged.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">So, simply put, we should never run untrusted code, especially if its obfuscated or compiled!</p>
+    </div>
+</div>
+<p>This is why we will take the long (but safer) path of statically analyzing the code by reversing it, without actually running the code. In case a specific code could not be deobfuscated or statically analyzed, we may dynamically analyze it as a last resort, but we would have to do that in a very strict environment, like a sandbox, so that in case the code does any harm, it would not affect any production machines.</p>
+<p>So, our approach would be to start by statically analyzing any part of the code. Once we are confident enough of the general purpose of any part of the code, we can perform dynamic analysis on it to confirm our static analysis.</p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Local Debugging</h2>
+<p>For basic obfuscated code, we can simply visit a deobfuscation website like <a href="http://www.jsnice.org/" target="_blank" rel="noopener noreferrer">JS Nice</a>, input our code, and click <code>deobfuscate</code>. Check out the <a href="https://academy.hackthebox.com/module/details/41" target="_blank" rel="noopener noreferrer">JavaScript Deobfuscation</a> module for an intro to JavaScript Deobfuscation.</p>
+<p>However, the obfuscation method used for this code is advanced, and so <a href="http://www.jsnice.org/" target="_blank" rel="noopener noreferrer">JS Nice</a> would not be able to deobfuscate it, so we will have manually reverse the code. We will still utilize <a href="http://www.jsnice.org/" target="_blank" rel="noopener noreferrer">JS Nice</a> to beautify our code, as it still does a good job in automatically renaming some variables and functions, even if it will not automatically deobfuscate the code.</p>
+<p>We will simply paste our code, untick the <code>Infer types</code> option to reduce comment clutter, and click <code>deobfuscate</code>:
+<img class="md-image" src="../../assets/media/37/372c399c403f3dff.webp" alt="Interface for deobfuscating JavaScript code. The left panel shows obfuscated code, and the right panel displays the deobfuscated result. Options include renaming variables and pretty printing." width="1600" height="772" loading="lazy" decoding="async" data-full="../../assets/media/37/372c399c403f3dff.webp" data-caption="Interface for deobfuscating JavaScript code. The left panel shows obfuscated code, and the right panel displays the deobfuscated result. Options include renaming variables and pretty printing."></p>
+<p>Then, we will paste the prettified code back in <code>VSCode</code>:
+<img class="md-image" src="../../assets/media/ea/eab0726571439534.webp" alt="Code editor showing a JavaScript file sendCode.js with base64 encoded strings and functions for data manipulation." width="1158" height="426" loading="lazy" decoding="async" data-full="../../assets/media/ea/eab0726571439534.webp" data-caption="Code editor showing a JavaScript file sendCode.js with base64 encoded strings and functions for data manipulation."></p>
+<p>To start our local debugging, we will locally host the code, we can do that by hitting <code>[CTRL + ']</code> (which is the key left to 1) to open up the terminal within <code>VSCode</code>, and run the following:</p>
+<h4>Python3 - Web Server</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cd ~/Desktop/sendCode/
+sudo python3 -m http.server 8080
+
+Serving HTTP on 0.0.0.0 port 8080 (http://0.0.0.0:8080/) ...
+</code></pre></div><p>Finally, to interact with our code, we can open Firefox, visit <a href="http://127.0.0.1:8080" target="_blank" rel="noopener noreferrer">http://127.0.0.1:8080</a>, and click <code>[CTRL + SHIFT + Z]</code> to open up the browser's debugging tools, and choose <code>sendCode.js</code> from the left pane:
+<img class="md-image" src="../../assets/media/5f/5f9257151f32dbe8.webp" alt="Screenshot of a browser's developer tools showing JavaScript code in the Debugger tab. The file 'sendCode.js' is open, displaying a function with encoded data and a loop for processing." width="1600" height="456" loading="lazy" decoding="async" data-full="../../assets/media/5f/5f9257151f32dbe8.webp" data-caption="Screenshot of a browser's developer tools showing JavaScript code in the Debugger tab. The file 'sendCode.js' is open, displaying a function with encoded data and a loop for processing."></p>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">Reverse Engineering</h2>
+<p>Even after prettifying the code, it is still challenging to read and understand. So, we will have to manually reverse the code, in order to be able to understand how it gets deobfuscated on run time so that we can replicate that manually and get to the original code.</p>
+<p>Very often, as we reverse a code, we will not necessarily have to reverse every function in it. Instead, we can simply start with a function or a variable of interest, and then follow its usage and flow within the code. That will help us get a general idea of the main functions we are interested in, without wasting our time on reversing functions we may not need. This is especially true in the case of JavaScript deobfuscation, since many JavaScript obfuscation tools fill the code with dead code, to make the code more difficult to reverse.</p>
+<p>Another good practice while reverse engineering is to rename randomly name functions, so that we can better track their usage, which we will get into later. Taking a quick look at the code, we see that it basically consists of three main objects:</p>
+<ol>
+<li>an array <code>_0x29f8</code></li>
+<li>a function <code>_0x54f1</code></li>
+<li>a function <code>sendCode</code></li>
+</ol>
+<p>Now that we understand our basic rules of Reverse Engineering, and have our main variables, we will next start our reverse engineering process.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Encrypted Array<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>To begin our reverse engineering, we will choose the <code>sendCode</code> function as our starting point, since it is the only function we saw used within <code>index.html</code>, as seen in the previous section. So, our main target is to understand what this function is doing, then we will trace its usage and references to reach a general understanding of the code.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Tip: Consider what we will be discussing here as one example of reverse engineering an obfuscation function. As there are many variations of obfuscation functions, try to learn the concept and methodology we are discussing rather than the specific example only. Therefore, you will be able to replicate these steps on any JavaScript code, even if it was obfuscated in a completely different method, and still be able to reverse it and understand its functionality.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-6-h2-1" class="anchored">Starting-Point</h2>
+<p>In <code>sendCode.js</code>, we can see the following <code>sendCode</code> function details:</p>
+<h4>sendCode.js - Function Calls</h4>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"> <span class="hljs-keyword">function</span> <span class="hljs-title function_">sendCode</span>(<span class="hljs-params"></span>) {
+   <span class="hljs-keyword">if</span> (<span class="hljs-title function_">md5</span>(<span class="hljs-built_in">eval</span>(<span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x15"</span>) + <span class="hljs-variable language_">document</span>[<span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x13"</span>)] + <span class="hljs-string">'"'</span>)) == <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x1c"</span>) + <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x1"</span>) + <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x19"</span>) + <span class="hljs-string">"f8"</span>) {
+     <span class="hljs-keyword">var</span> _0x2e1f41$jscomp$0 = <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0xf"</span>) + <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0xa"</span>) + <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0xe"</span>) + <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x1a"</span>) + <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x10"</span>) + <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x4"</span>) + <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x14"</span>) + <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x12"</span>) + <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x2"</span>) + <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x1b"</span>) + <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x6"</span>) + <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x8"</span>) + <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0xb"</span>) + <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0xd"</span>) + <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x5"</span>) + <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x7"</span>) + <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x16"</span>) + <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x3"</span>) + <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x9"</span>);
+     <span class="hljs-keyword">var</span> _0x36f192$jscomp$0 = <span class="hljs-keyword">new</span> <span class="hljs-title class_">XMLHttpRequest</span>;
+     <span class="hljs-keyword">var</span> _0x5a0a5d$jscomp$0 = <span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0xc"</span>) + <span class="hljs-title function_">urlParams</span>()[<span class="hljs-string">"ip"</span>] + <span class="hljs-string">":"</span> + <span class="hljs-title function_">urlParams</span>()[<span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x11"</span>)] + <span class="hljs-string">"/"</span> + _0x2e1f41$jscomp$0;
+     _0x36f192$jscomp$0[<span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x18"</span>)](<span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x17"</span>), _0x5a0a5d$jscomp$0, !![]);
+     _0x36f192$jscomp$0[<span class="hljs-title function_">_0x54f1</span>(<span class="hljs-string">"0x0"</span>)](<span class="hljs-literal">null</span>);
+   }
+ }
+</code></pre></div><p>We see that this function is very ambiguous, as it is filled with references of the <code>_0x54f1</code> function, and so it doesn't make much sense so far. So, let's take a closer look at the <code>_0x54f1</code> function, by holding <code>[CTRL]</code> within <code>VSCode</code>, and clicking on any of its references within the <code>sendCode</code> function, which should take us right to it.</p>
+<p>Its first two lines are the following:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">   k = k - <span class="hljs-number">0</span>;
+   <span class="hljs-keyword">var</span> value = _0x29f8[k];
+</code></pre></div><p>As this function starts with referencing another function <code>_0x29f8</code>, let's first understand what <code>_0x29f8</code> is. We can once again hold <code>[CTRL]</code> and click on it to jump to it.</p>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">Encrypted array</h2>
+<p>We start with the <code>_0x29f8</code> array, which consists of many blocks of <code>base64</code> text:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"> <span class="hljs-keyword">var</span> _0x29f8 = [<span class="hljs-string">"ytnsB1PxsNzLqW=="</span>, ...<span class="hljs-variable constant_">SNIP</span>...,
+<span class="hljs-string">"uvHkAMfhBdjAuW=="</span>];
+ (<span class="hljs-keyword">function</span>(<span class="hljs-params">data, i</span>) {
+   <span class="hljs-keyword">var</span> write = <span class="hljs-keyword">function</span>(<span class="hljs-params">isLE</span>) {
+     <span class="hljs-keyword">for</span> (; --isLE;) {
+       data[<span class="hljs-string">"push"</span>](data[<span class="hljs-string">"shift"</span>]());
+     }
+   };
+   <span class="hljs-title function_">write</span>(++i);
+ })(_0x29f8, <span class="hljs-number">390</span>);
+</code></pre></div><hr>
+<h2 id="section-6-h2-3" class="anchored">Indexing function</h2>
+<p>We see on line <code>02</code> that the array uses <code>(function (data, i)</code> as a custom indexing function. As we can see, the function takes two inputs: <code>data</code> and a digit <code>i</code>.</p>
+<p>It has a sub-function <code>write</code> on line <code>05</code>, which takes one argument <code>isLE</code>, which is then inputted as <code>--isLE</code> in a for loop on line <code>06</code>. When used on line <code>10</code>, we see it passes the <code>++i</code> argument, so it should become <code>--++i</code> within the for loop, and then it <code>shift</code> the <code>data</code> input at each iteration. So, what seems logical to do is simply shift the index by <code>i</code>, as <code>--</code> and <code>++</code> should cancel each other. Right?</p>
+<p>We see on line <code>11</code> that the function gets called with <code>390</code> as <code>i</code>. So, if we call the array for index <code>0</code>, it should return the item at index <code>(0 + 390)</code> folded by the number of total items. In this case, the <code>_0x29f8</code> array has 29 items, so if we ask for item 0, we should get <code>(0 + 390) % 29</code>, which should return the item at index 13, which in this case is <code>C2vUza==</code>.</p>
+<p>Let us confirm that with dynamic analysis, as now we know the <code>_0x29f8</code> array and function general purpose and it is safe to do so.</p>
+<hr>
+<h2 id="section-6-h2-4" class="anchored">Dynamic Analysis</h2>
+<p>To start our dynamic analysis, let's go back to our browser and bring up the browser's JavaScript console with <code>[Ctrl + Shift + K]</code>, and enter <code>_0x29f8[0]</code> and hit return.</p>
+<div class="card bg-light">
+    <div class="card-body">
+	  <p class="mb-0">Note: Firefox may ask you to enter <b>allow pasting</b>.</p>
+    </div>
+</div>
+<p>We see that it will return <code>"C2vUza=="</code>:
+<img class="md-image" src="../../assets/media/87/87eba51d053a90f9.webp" alt="Console output in a browser's developer tools showing a variable 0x29f8 with the value 'C2vUza=='." width="581" height="132" loading="lazy" decoding="async" data-full="../../assets/media/87/87eba51d053a90f9.webp" data-caption="Console output in a browser's developer tools showing a variable 0x29f8 with the value 'C2vUza=='."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: Arrays in JavaScript take numbers as their arguments, not strings. So, use _0x29f8[0x0] to get the array value, and not _0x29f8["0x0"].</p>
+    </div>
+</div>
+<p>Great! This confirms our static analysis, so now we can rename this <code>_0x29f8</code> array to <code>encryptedB64Array</code>, by clicking on any of its references in <code>VSCode</code>, then clicking <code>[F2]</code>, and inputting <code>encryptedB64Array</code>.</p>
+<hr>
+<h2 id="section-6-h2-5" class="anchored">Retrieving Array Values</h2>
+<p>Now that we know how the array returns items, we can try <code>base64</code> decoding some of the items to understand their content by using the following command in out PwnBox terminal:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo C2vUza== | base64 -d
+
+k��%
+</code></pre></div><p>As we can see, these blocks of code are encrypted, and hence <code>base64</code> decoding them shows us some cryptic symbols, which is not very helpful for us. Still, as this JavaScript code should be fully self-contained since it is supposed to completely run at the client-side, the decoding/decryption key must be somewhere within the script.</p>
+<p>Now that we know the purpose of <code>encryptedB64Array</code>, let's get back to the rest of the previous function <code>_0x54f1</code> and continue analyzing it.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>OtherFunction<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Now that we have deobfuscated the code and analyzed the first array variable and its index function, let's take a look at the other 'quite lengthy' function <code>_0x54f1</code>:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"> <span class="hljs-keyword">var</span> _0x54f1 = <span class="hljs-keyword">function</span>(<span class="hljs-params">k, init_using_data</span>) {
+   k = k - <span class="hljs-number">0</span>;
+   <span class="hljs-keyword">var</span> value = encryptedB64Array[k];
+   <span class="hljs-keyword">if</span> (_0x54f1[<span class="hljs-string">"FsYaOq"</span>] === <span class="hljs-literal">undefined</span>) {
+     <span class="hljs-keyword">var</span> testcase = <span class="hljs-keyword">function</span>(<span class="hljs-params">func</span>) {
+...<span class="hljs-variable constant_">SNIP</span>...
+     };
+     _0x54f1[<span class="hljs-string">"wCRybo"</span>] = <span class="hljs-keyword">function</span>(<span class="hljs-params">obj</span>) {
+...<span class="hljs-variable constant_">SNIP</span>...
+     };
+     _0x54f1[<span class="hljs-string">"jaFYdA"</span>] = {};
+     _0x54f1[<span class="hljs-string">"FsYaOq"</span>] = !![];
+   }
+   <span class="hljs-keyword">var</span> newValue = _0x54f1[<span class="hljs-string">"jaFYdA"</span>][k];
+   <span class="hljs-keyword">return</span> newValue === <span class="hljs-literal">undefined</span> ? (value = _0x54f1[<span class="hljs-string">"wCRybo"</span>](value), _0x54f1[<span class="hljs-string">"jaFYdA"</span>][k] = value) : value = newValue, value;
+ };
+</code></pre></div><div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Tip: when we are at the opening bracket of the function, we can find the closing bracket in VSCode with [Ctrl + Shift + \]. This can become quite handy when we are dealing with a long function!</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-7-h2-1" class="anchored">Within the "otherFunction"</h2>
+<p>Within this function, we see that it has one argument <code>k</code> and one main sub-functions <code>testcase</code>.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Before we continue, let's rename it a basic name for now "otherFunction", so that we properly trace it when it is referenced.</p>
+    </div>
+</div>
+<p>When we look at the instances in which this function is used (mainly within the <code>sendCode</code> function), we notice a pattern:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-title function_">otherFunction</span>(<span class="hljs-string">"0x0"</span>)
+<span class="hljs-title function_">otherFunction</span>(<span class="hljs-string">"0x13"</span>)
+<span class="hljs-title function_">otherFunction</span>(<span class="hljs-string">"0x1c"</span>)
+</code></pre></div><p>We see that whenever <code>otherFunction</code> is used, its parameter always appears in hex, which gets incremented in each use.</p>
+<p><code>If we had to guess, the parameter would be some sort of an index.</code></p>
+<p>We may be able to confirm this with dynamic analysis, but we will hold off on doing that for now, as we still do not know the main purpose of this function, and it could be malicious. So, let's continue with statically analyzing this function.</p>
+<hr>
+<h2 id="section-7-h2-2" class="anchored">Index parameter</h2>
+<p>Let's start with the <code>k</code> parameter. As we saw in the previous section, the first two lines of <code>otherFunction</code> see the only use of the <code>k</code> parameter:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">   k = k - <span class="hljs-number">0</span>;
+   <span class="hljs-keyword">var</span> value = encryptedB64Array[k];
+</code></pre></div><p>As we doubted, <code>k</code> could reference an index, as it is here referencing the index within <code>encryptedB64Array</code>, and the <code>value</code> variable would represent the returned value from <code>encryptedB64Array</code>, which we discussed in the previous section. So, in the case of <code>otherFunction("0x0")</code> in the example above, the <code>0x0</code> index would return the element at index <code>(0+390)%29 = 13</code>, which is <code>C2vUza==</code>.</p>
+<hr>
+<h2 id="section-7-h2-3" class="anchored">Dynamic Analysis</h2>
+<p>To confirm our doubts, let's go back to the Firefox debugger, to the <code>value</code> variable at line <code>14</code>, and click on the line number to add a <code>breakpoint</code>:</p>
+<p><img class="md-image" src="../../assets/media/21/214032cd85691f85.webp" alt="JavaScript code in a developer tool showing part of &quot;sendCode.js&quot; with a highlighted line 14. The code includes a function using an encrypted array." width="889" height="136" loading="lazy" decoding="async" data-full="../../assets/media/21/214032cd85691f85.webp" data-caption="JavaScript code in a developer tool showing part of &quot;sendCode.js&quot; with a highlighted line 14. The code includes a function using an encrypted array."></p>
+<p>We will also add a <code>watcher</code> for the <code>value</code> variable, such that we always know its value. We can go to the right pane, click on the <code>+</code> sign next to <code>watch expressions</code>, and write <code>value</code>:</p>
+<p><img class="md-image" src="../../assets/media/f9/f9c23d181ebd33d3.webp" alt="JavaScript code snippet with highlighted line 14 showing var value = encryptedB64Array[k]; and debug information: value: &quot;C2vUza==&quot;, k: 0, init_using_data: undefined." width="565" height="96" loading="lazy" decoding="async" data-full="../../assets/media/f9/f9c23d181ebd33d3.webp" data-caption="JavaScript code snippet with highlighted line 14 showing var value = encryptedB64Array[k]; and debug information: value: &quot;C2vUza==&quot;, k: 0, init_using_data: undefined."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">You may want to refresh the page before adding a break point, as we recently made some changes to the code.</p>
+    </div>
+</div>
+<p>Once we have our breakpoint set, let's go to our console with <code>[CTRL + SHIFT + K]</code>, and input <code>otherFunction("0x0")</code>:</p>
+<p><img class="md-image" src="../../assets/media/45/454b9265141e222f.webp" alt="Developer tools showing &quot;Watch expressions&quot; with value: (unavailable) and &quot;Breakpoints&quot; with &quot;Pause on exceptions&quot; checked." width="715" height="166" loading="lazy" decoding="async" data-full="../../assets/media/45/454b9265141e222f.webp" data-caption="Developer tools showing &quot;Watch expressions&quot; with value: (unavailable) and &quot;Breakpoints&quot; with &quot;Pause on exceptions&quot; checked."></p>
+<p>We are brought to our breakpoint, which has been hit and has stopped the execution of the rest of the script. At this point, we hit the breakpoint before <code>value</code> is assigned. So, let's click <code>Step In</code> on the right pane, or simply click <code>[F11]</code>, to execute this step only and have <code>value</code> assigned:</p>
+<p><img class="md-image" src="../../assets/media/f9/f9c23d181ebd33d3.webp" alt="JavaScript code with line 14 highlighted: var value = encryptedB64Array[k]; Debug info shows value: &quot;C2vUza==&quot;, k: 0, init_using_data: undefined." width="565" height="96" loading="lazy" decoding="async" data-full="../../assets/media/f9/f9c23d181ebd33d3.webp" data-caption="JavaScript code with line 14 highlighted: var value = encryptedB64Array[k]; Debug info shows value: &quot;C2vUza==&quot;, k: 0, init_using_data: undefined."></p>
+<p>We can always check out the current value of <code>value</code> from the <code>watcher</code> on the right pane:</p>
+<p><img class="md-image" src="../../assets/media/ce/ce5dec80a8a2fee3.webp" alt="Developer tools showing &quot;Paused while stepping&quot; and &quot;Watch expressions&quot; with value: &quot;C2vUza==&quot;." width="692" height="154" loading="lazy" decoding="async" data-full="../../assets/media/ce/ce5dec80a8a2fee3.webp" data-caption="Developer tools showing &quot;Paused while stepping&quot; and &quot;Watch expressions&quot; with value: &quot;C2vUza==&quot;."></p>
+<p>We see that <code>value</code> is indeed assigned as "<code>C2vUza==</code>". Now we know that this function starts by retrieving an index from the <code>encryptedB64Array</code> array and that <code>k</code> is the <code>index</code>. So, we can now rename the variable <code>k</code> to <code>index</code>.</p>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Custom Decoder<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Next, let's look at the other part of the <code>otherFunction</code>, which is the <code>testcase</code> function. We don't know the purpose of this function. A general look tells that it iterates over a for loop and returns a String <code>testResult</code>:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">     <span class="hljs-keyword">var</span> testcase = <span class="hljs-keyword">function</span>(<span class="hljs-params">func</span>) {
+       <span class="hljs-keyword">var</span> listeners = <span class="hljs-string">"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/="</span>;
+       <span class="hljs-keyword">var</span> str = <span class="hljs-title class_">String</span>(func)[<span class="hljs-string">"replace"</span>](<span class="hljs-regexp">/=+$/</span>, <span class="hljs-string">""</span>);
+       <span class="hljs-keyword">var</span> testResult = <span class="hljs-string">""</span>;
+       <span class="hljs-keyword">var</span> bc = <span class="hljs-number">0</span>;
+       <span class="hljs-keyword">var</span> bs;
+       <span class="hljs-keyword">var</span> buffer;
+       <span class="hljs-keyword">var</span> i = <span class="hljs-number">0</span>;
+       <span class="hljs-keyword">for</span> (; buffer = str[<span class="hljs-string">"charAt"</span>](i++); ~buffer &amp;&amp; (bs = bc % <span class="hljs-number">4</span> ? bs * <span class="hljs-number">64</span> + buffer : buffer, bc++ % <span class="hljs-number">4</span>) ? testResult = testResult + <span class="hljs-title class_">String</span>[<span class="hljs-string">"fromCharCode"</span>](<span class="hljs-number">255</span> &amp; bs &gt;&gt; (-<span class="hljs-number">2</span> * bc &amp; <span class="hljs-number">6</span>)) : <span class="hljs-number">0</span>) {
+         buffer = listeners[<span class="hljs-string">"indexOf"</span>](buffer);
+       }
+       <span class="hljs-keyword">return</span> testResult;
+     };
+</code></pre></div><hr>
+<h2 id="section-8-h2-1" class="anchored">Equal Signs</h2>
+<p>We see at line <code>18</code> that it first removes the trailing "<code>=</code>" signs, with:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">       <span class="hljs-keyword">var</span> str = <span class="hljs-title class_">String</span>(func)[<span class="hljs-string">"replace"</span>](<span class="hljs-regexp">/=+$/</span>, <span class="hljs-string">""</span>);
+</code></pre></div><p>This may indicate that it is linked to <code>base64</code> strings, since "<code>=</code>" signs are used as padding in <code>base64</code>. After that, the function initializes several variables.</p>
+<hr>
+<h2 id="section-8-h2-2" class="anchored">For-Loop</h2>
+<p>Then, the function runs a <code>for</code> loop at line <code>24</code>:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">       <span class="hljs-keyword">for</span> (; buffer = str[<span class="hljs-string">"charAt"</span>](i++); ~buffer &amp;&amp; (bs = bc % <span class="hljs-number">4</span> ? bs * <span class="hljs-number">64</span> + buffer : buffer, bc++ % <span class="hljs-number">4</span>) ? testResult = testResult + <span class="hljs-title class_">String</span>[<span class="hljs-string">"fromCharCode"</span>](<span class="hljs-number">255</span> &amp; bs &gt;&gt; (-<span class="hljs-number">2</span> * bc &amp; <span class="hljs-number">6</span>)) : <span class="hljs-number">0</span>) {
+         buffer = listeners[<span class="hljs-string">"indexOf"</span>](buffer);
+       }
+</code></pre></div><p>The <code>for</code> loop iteration function is quite complicated. We see inside the <code>for</code> loop that it iterates <code>buffer</code> over the <code>listeners</code> variable, which is the entire numeric-alphabet charset, with "<code>+</code>", "<code>/</code>", and "<code>=</code>" signs:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-keyword">var</span> listeners = <span class="hljs-string">"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/="</span>;
+</code></pre></div><p>That is another string indicator of decoding <code>base64</code> since it is iterating over the entire charset and returning a relative character from it. <code>base64</code> only uses numeric-alphabet charset, along with <code>+</code>, <code>/</code>, and <code>=</code> signs, which is exactly what is used here</p>
+<hr>
+<h2 id="section-8-h2-3" class="anchored">Iteration Function</h2>
+<p>As for the <code>for</code> loop iteration function, we see that it first sets <code>buffer</code> as the next <code>char</code>, with:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">buffer = str[<span class="hljs-string">"charAt"</span>](i++)
+</code></pre></div><p>Then, it runs the following iteration function:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">~buffer &amp;&amp; 
+(bs = bc % <span class="hljs-number">4</span> ? bs * <span class="hljs-number">64</span> + buffer : buffer, bc++ % <span class="hljs-number">4</span>)
+? testResult = testResult + <span class="hljs-title class_">String</span>[<span class="hljs-string">"fromCharCode"</span>](<span class="hljs-number">255</span> &amp; bs &gt;&gt; (-<span class="hljs-number">2</span> * bc &amp; <span class="hljs-number">6</span>))
+: <span class="hljs-number">0</span>
+</code></pre></div><p>This iteration function is quite complicated. However, if we do a quick Google search for the most unique part of the <code>testcase</code> function, which is <code>(255 &amp; bs &gt;&gt; (-2 * bc &amp; 6))</code>, we find out that it indeed is a straight copy from the JavaScript documentation for the <code>atob()</code> function (JavaScript Version 'as per JS documentation'):</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-attr">atob</span>: <span class="hljs-function">(<span class="hljs-params">input:string = <span class="hljs-string">''</span></span>) =&gt;</span> {
+    <span class="hljs-keyword">const</span> chars = <span class="hljs-string">'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/='</span>;
+    <span class="hljs-keyword">let</span> str = input.<span class="hljs-title function_">replace</span>(<span class="hljs-regexp">/=+$/</span>, <span class="hljs-string">''</span>);
+    ...<span class="hljs-variable constant_">SNIP</span>...
+    <span class="hljs-keyword">for</span> (; buffer = str.<span class="hljs-title function_">charAt</span>(i++);
+      ~buffer &amp;&amp; (bs = bc % <span class="hljs-number">4</span> ? bs * <span class="hljs-number">64</span> + buffer : buffer,
+        bc++ % <span class="hljs-number">4</span>) ? output += <span class="hljs-title class_">String</span>.<span class="hljs-title function_">fromCharCode</span>(<span class="hljs-number">255</span> &amp; bs &gt;&gt; (-<span class="hljs-number">2</span> * bc &amp; <span class="hljs-number">6</span>)) : <span class="hljs-number">0</span>) {
+      buffer = chars.<span class="hljs-title function_">indexOf</span>(buffer);
+    }
+    <span class="hljs-keyword">return</span> output;
+  }
+</code></pre></div><p>The question is, why didn't our previous attempt to <code>base64</code> decode work? And why is the <code>base64</code> decode function being rewritten?</p>
+<hr>
+<h2 id="section-8-h2-4" class="anchored">Testcase vs Atob</h2>
+<p>To find out why this function can decode the above <code>base64</code> text blocks, while our attempts failed, let's compare the above function to the original JavaScript <code>atob()</code> function, and note any differences. We see that both functions are identical, with the only different being the charset <code>listeners</code> vs <code>chars</code>, in which the lowercase and uppercase letters are inverted:</p>
+<h4>Listeners vs. Chars</h4>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-keyword">var</span> listeners = <span class="hljs-string">"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/="</span>;
+</code></pre></div><div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-keyword">const</span> chars = <span class="hljs-string">'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/='</span>;
+</code></pre></div><p>So, we can conclude that the reason the <code>atob()</code> JavaScript function was not used is that the <code>testcase</code> function inverts the lowercase and uppercase characters when decoding <code>base64</code> text. To be able to decode the <code>base64</code> Strings using the default <code>base64</code> decoder, we will have to invert the case of each character in the encoded string.</p>
+<p>In the next section, we will do dynamic analysis to confirm our theory, and then will test whether we can <code>base64</code> decode the encoded strings if we invert their cases.</p>
+</div></section>
+<section class="lesson" id="section-9" data-section="9"><div class="lesson-kicker">Bagian 09</div><h1>Decoding<a class="anchor" href="#section-9" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Before we continue with decoding, we want to confirm that the function indeed does what we think. So, let us perform more dynamic analysis.</p>
+<hr>
+<h2 id="section-9-h2-1" class="anchored">Dynamic Analysis</h2>
+<p>In order to dynamically analyze the <code>testcase</code> function, we will add a break point within the <code>for</code> loop at line <code>25</code>, and see how it changes on every iteration:
+<img class="md-image" src="../../assets/media/2d/2d51a9c0ebe80974.webp" alt="JavaScript code in &quot;sendCode.js&quot; with line 25 highlighted. It shows a for loop processing a buffer using listeners[&quot;indexOf&quot;](buffer)." width="881" height="114" loading="lazy" decoding="async" data-full="../../assets/media/2d/2d51a9c0ebe80974.webp" data-caption="JavaScript code in &quot;sendCode.js&quot; with line 25 highlighted. It shows a for loop processing a buffer using listeners[&quot;indexOf&quot;](buffer)."></p>
+<p>We will also add a <code>watcher</code> for <code>testResult</code>, to be able to always get its current value. Then, we will call <code>otherFunction("0x0")</code> once again, and see how the encoded string is decoded, once it is retrieved from <code>encryptedB64Array</code>.</p>
+<p>Now, once we hit our breakpoint, we will keep hitting <code>[F11]</code> and examining <code>testResult</code> on the right pane, which what the function will return at the end:
+<img class="md-image" src="../../assets/media/ef/efee56c8374edef1.webp" alt="Developer tools showing &quot;Watch expressions&quot; with testResult values: &quot;s&quot;, &quot;se&quot;, &quot;sen&quot;, &quot;send&quot;." width="1482" height="866" loading="lazy" decoding="async" data-full="../../assets/media/ef/efee56c8374edef1.webp" data-caption="Developer tools showing &quot;Watch expressions&quot; with testResult values: &quot;s&quot;, &quot;se&quot;, &quot;sen&quot;, &quot;send&quot;."></p>
+<p>As we can see, the <code>buffer</code> variable keeps updating to refer to a certain character within <code>listeners</code>, and this character gets appended to <code>testResult</code> until it is finally returned as <code>send</code>, which is the decoded string. Before we move on, let's temporarily change the <code>listeners</code> charset to the original one from <code>base64</code> and see how to performs. Let's comment out the <code>listeners</code> with <code>[CTRL + /]</code>, and then add the desired charset in its place, as follows:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-comment">// var listeners = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=";</span>
+<span class="hljs-keyword">var</span> listeners = <span class="hljs-string">"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/="</span>;
+</code></pre></div><p>Now, let's go back to firefox, refresh the page, add a break point at line <code>28</code>, such that we will break after the loop is done, to check out the final value of <code>testResult</code>. We see that when we send <code>otherFunction("0x0")</code> in our console, we get <code>URIError: malformed URI sequence</code>. When we checkout the value of <code>testResult</code>, we see that it is random characters:</p>
+<p><img class="md-image" src="../../assets/media/2f/2fe833c20e0f8647.webp" alt="JavaScript code in &quot;sendCode.js&quot; with line 28 highlighted. It shows a for loop processing buffer and returning testResult. Debug info includes buffer: &quot;\u000bkÓ&quot;." width="745" height="121" loading="lazy" decoding="async" data-full="../../assets/media/2f/2fe833c20e0f8647.webp" data-caption="JavaScript code in &quot;sendCode.js&quot; with line 28 highlighted. It shows a for loop processing buffer and returning testResult. Debug info includes buffer: &quot;\u000bkÓ&quot;."></p>
+<p>We can now confirm that the <code>testcase</code> function is indeed an inverted <code>base64</code> function. So, we can now rename <code>testcase</code> to <code>invertedB64</code>.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: Don't forget to restore "listeners" to its original charset.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-9-h2-2" class="anchored">Extra Exercise</h2>
+<p>That leaves only one function left within <code>otherFunction</code>, which is the following:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">     otherFunction[<span class="hljs-string">"wCRybo"</span>] = <span class="hljs-keyword">function</span>(<span class="hljs-params">obj</span>) {
+       <span class="hljs-keyword">var</span> data = <span class="hljs-title function_">invertedB64</span>(obj);
+       <span class="hljs-keyword">var</span> escapedString = [];
+       <span class="hljs-keyword">var</span> val = <span class="hljs-number">0</span>;
+       <span class="hljs-keyword">var</span> key = data[<span class="hljs-string">"length"</span>];
+       <span class="hljs-keyword">for</span> (; val &lt; key; val++) {
+         escapedString = escapedString + (<span class="hljs-string">"%"</span> + (<span class="hljs-string">"00"</span> + data[<span class="hljs-string">"charCodeAt"</span>](val)[<span class="hljs-string">"toString"</span>](<span class="hljs-number">16</span>))[<span class="hljs-string">"slice"</span>](-<span class="hljs-number">2</span>));
+       }
+       <span class="hljs-keyword">return</span> <span class="hljs-built_in">decodeURIComponent</span>(escapedString);
+     };
+</code></pre></div><p>Try to practice what you learned in reverse engineering, static analysis, and dynamic analysis on this function to understand its main purpose and how it performs its main function.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Hint: It turns '%63%6f%6f%6b%69%65%3d%22' to 'cookie="'.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-9-h2-3" class="anchored">Static Decoding</h2>
+<p>Going back to our function of interest <code>sendCode</code>, we can now piece things together, to be able to successfully reverse the function to its original code. Let's work with the following example:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-title function_">otherFunction</span>(<span class="hljs-string">"0x0"</span>)
+</code></pre></div><p>As we did before, we now know that the <code>0x0</code> index returns the item at the <code>(0+390)%29 = 13</code> index within <code>encryptedB64Array</code>. The item at index <code>13</code> is "<code>C2vUza==</code>". Now, in order to successfully decode that, we first need to invert the case of each character, and then <code>base64</code> decodes it. To manually decode the function without running the code, we can use the following <code>Bash</code> commands to do that for us:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo 'C2vUza==' | tr A-Za-z a-zA-Z | base64 -d | cut -c1-
+
+send
+</code></pre></div><p>Here's the command breakdown:</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Command</strong></th>
+<th><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tr A-Za-z a-zA-Z</code></td>
+<td>Inverts the cases</td>
+</tr>
+<tr>
+<td><code>base64 -d</code></td>
+<td>Performs a regular <code>base64</code> decode</td>
+</tr>
+<tr>
+<td><code>cut -c1-</code></td>
+<td>Remove the trailing <code>%</code> char (always trails <code>base64</code> encoded Strings in JavaScript)</td>
+</tr>
+</tbody>
+</table></div><p>We can now replace it within the line in the <code>sendCode</code> function to get it in its original form:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">_0x36f192$jscomp$0[send](<span class="hljs-literal">null</span>);
+</code></pre></div><p>The same practice can be followed to fully reverse the <code>sendCode</code> function, while also renaming variables once we understand their usage.</p>
+<hr>
+<h2 id="section-9-h2-4" class="anchored">Dynamic Decoding</h2>
+<p>As we are now fully aware of the code's functions, we can reach the same result through dynamic decoding, through using the <code>otherFunction</code> to have it decode any string we need. We simply go to our console and input <code>otherFunction("0x0")</code>, and it should print out the decoded string:
+<img class="md-image" src="../../assets/media/15/15a01556e443e7a0.webp" alt="Console output showing otherFunction(&quot;0x0&quot;) returning &quot;send&quot;." width="555" height="65" loading="lazy" decoding="async" data-full="../../assets/media/15/15a01556e443e7a0.webp" data-caption="Console output showing otherFunction(&quot;0x0&quot;) returning &quot;send&quot;."></p>
+<p>We can repeat that for each part of the <code>sendCode</code> function until we manually decode the entire <code>sendCode</code> function. Now we can confirm that <code>otherFunction</code> is used to decrypt the <code>base64</code> using a slightly modified <code>base64</code> function, in which the character cases are inverted. So, as a final step in our Reverse Engineering exercise, let's rename <code>otherFunction</code> to <code>decoderFunction</code>.</p>
+</div></section>
+<section class="lesson" id="section-10" data-section="10"><div class="lesson-kicker">Bagian 10</div><h1>SendCode Function Analysis<a class="anchor" href="#section-10" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Now that we have understood how the code can be reversed, we see that the <code>encryptedB64Array</code> array and the <code>decoderFunction</code> function are only used for run-time deobfuscation of the code, so they are not part of the original code. That leaves the <code>sendCode</code> function for us to review.</p>
+<hr>
+<h2 id="section-10-h2-1" class="anchored">Deobfuscation</h2>
+<p>Once we decode the entire <code>sendCode</code> function, it should be as follows:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-keyword">function</span> <span class="hljs-title function_">sendCode</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">if</span> (<span class="hljs-title function_">md5</span>(<span class="hljs-built_in">eval</span>(<span class="hljs-string">'cookie="'</span> + <span class="hljs-variable language_">document</span>[cookie] + <span class="hljs-string">'"'</span>)) == <span class="hljs-string">'2b...SNIP...f8'</span>) {
+    <span class="hljs-keyword">var</span> _0x2e1f41$jscomp$0 = <span class="hljs-string">"QX...SNIP...Cg=="</span>;
+    <span class="hljs-keyword">var</span> _0x36f192$jscomp$0 = <span class="hljs-keyword">new</span> <span class="hljs-title class_">XMLHttpRequest</span>;
+    <span class="hljs-keyword">var</span> _0x5a0a5d$jscomp$0 = <span class="hljs-string">"http://"</span> + <span class="hljs-title function_">urlParams</span>()[<span class="hljs-string">"ip"</span>] + <span class="hljs-string">":"</span> + <span class="hljs-title function_">urlParams</span>()[<span class="hljs-string">"port"</span>] + <span class="hljs-string">"/"</span> + _0x2e1f41$jscomp$0;
+    _0x36f192$jscomp$0[open](<span class="hljs-string">"GET"</span>, _0x5a0a5d$jscomp$0, !![]);
+    _0x36f192$jscomp$0[send](<span class="hljs-literal">null</span>);
+  }
+};
+</code></pre></div><p>We still have a few randomly named variables, so let's look for them and rename them:</p>
+<ol>
+<li>
+<p><code>_0x2e1f41$jscomp$0</code> appears to be some <code>base64</code> string. It is also used within the third variable within an <code>http://</code> url. So, let's rename it to <code>path</code>.</p>
+</li>
+<li>
+<p><code>_0x36f192$jscomp$0</code> seems to be a simple JavaScript <code>XMLHttpRequest</code>. So, let's rename it to <code>xhr</code> as per JavaScript naming conventions.</p>
+</li>
+<li>
+<p><code>_0x5a0a5d$jscomp$0</code> appears to be the full URL, so let's just rename it to <code>url</code>.</p>
+</li>
+</ol>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: "!![]" always evaluates to "true", while "![]" always evaluates to "false". We can replace them as well.</p>
+    </div>
+</div>
+<p>It should become as follows:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-keyword">function</span> <span class="hljs-title function_">sendCode</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">if</span> (<span class="hljs-title function_">md5</span>(<span class="hljs-built_in">eval</span>(<span class="hljs-string">'cookie="'</span> + <span class="hljs-variable language_">document</span>[cookie] + <span class="hljs-string">'"'</span>)) == <span class="hljs-string">'2b...SNIP...f8'</span>) {
+    <span class="hljs-keyword">var</span> path = <span class="hljs-string">"QX...SNIP...Cg=="</span>;
+    <span class="hljs-keyword">var</span> xhr = <span class="hljs-keyword">new</span> <span class="hljs-title class_">XMLHttpRequest</span>;
+    <span class="hljs-keyword">var</span> url = <span class="hljs-string">"http://"</span> + <span class="hljs-title function_">urlParams</span>()[<span class="hljs-string">"ip"</span>] + <span class="hljs-string">":"</span> + <span class="hljs-title function_">urlParams</span>()[<span class="hljs-string">"port"</span>] + <span class="hljs-string">"/"</span> + path;
+    xhr[open](<span class="hljs-string">"GET"</span>, url, <span class="hljs-literal">true</span>);
+    xhr[send](<span class="hljs-literal">null</span>);
+  }
+};
+</code></pre></div><p>Excellent! After a long process of reverse engineering, we have finally fully deobfuscated our <code>sendCode</code> function. Now, let's try to understand what it's doing.</p>
+<hr>
+<h2 id="section-10-h2-2" class="anchored">The SendCode Function</h2>
+<p>First, the function uses <code>eval</code> to initialize and set the <code>cookie</code> variable to the current cookie <code>document[cookie]</code>. After that, it calculates <code>md5</code> of the cookie (using the <code>md5</code> function from <code>md5.min.js</code>), and compares it with some <code>md5</code> hash.</p>
+<p>If both <code>md5</code>'s match, then it performs its main functionality:</p>
+<ol>
+<li>
+<p>It first sets the <code>path</code> variable.</p>
+</li>
+<li>
+<p>It creates an object of the <code>XMLHttpRequest</code> class, which is used for HTTP requests in JavaScript.</p>
+</li>
+<li>
+<p>It sets <code>url</code> variable, using the <code>urlParams</code> function, which is found within the <code>urlParams.min.js</code> script.</p>
+<ul>
+<li>This function appears to return the parameters used within the URL (which come after <code>?</code>).</li>
+<li>It gets the site's <code>IP</code> and <code>port</code> from the URL parameters, so we would have to add <code>?ip=OUR_IP&amp;port=OUR_PORT</code> to our link.</li>
+<li>After that, it appends the <code>path</code> defined earlier</li>
+</ul>
+</li>
+<li>
+<p>Finally, it opens a <code>GET</code> request with the above URL, and sends it.</p>
+</li>
+</ol>
+<p>So, the function basically calls a certain URL, with the <code>IP</code> and <code>PORT</code> used in the URL parameters in this page. Now that we have a good understanding of the main function, we have completed our <code>Code Review</code> part of the module.</p>
+</div></section>
+<section class="lesson" id="section-11" data-section="11"><div class="lesson-kicker">Bagian 11</div><h1>Vulnerability Identification<a class="anchor" href="#section-11" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Now that we know the functionality of the script, we finally reach the <code>Secure Coding</code> part, meaning how to secure against injections. So, let's see if it has any vulnerabilities present.</p>
+<hr>
+<h2 id="section-11-h2-1" class="anchored">Authentication</h2>
+<p>The very first issue we notice is with the authentication mechanism in place.  The script publicly displays the hash, which means that brute force attacks can be carried against it to break it. However, the main issue lies in having the authentication mechanism performed on the client-side, using browser-based JavaScript.</p>
+<p>This is never recommended, as a user can always manipulate the JavaScript code to skip the authentication, or they can directly call the needed function and skip authentication altogether. There are a few implementations that use client-side JavaScript authentication, but even such implementations can be reverse engineered using what we learned in this module to break their authentication and retrieve any data we need.</p>
+<hr>
+<h2 id="section-11-h2-2" class="anchored">Command Injection</h2>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: we will not get into how to exploit a Command Injection Vulnerability, but only how to identify it. Command Injection is thoroughly covered in the <a href="https://academy.hackthebox.com/module/details/48" target="_blank" rel="noopener noreferrer">Whitebox Pentesting 101: Command Injection</a> module</p>
+    </div>
+</div>
+<h4>What is an injection?</h4>
+<p>An injection occurs when an application misinterprets user input as actual code, hence potentially changing the code flow and executing this code. Common examples of injections are <code>SQL injections</code> and <code>Command Injections</code>. For example, a SQL injection occurs when user input is taken into a SQL query string, without properly sanitizing or filtering e input. Sanitization means removing any special characters to break any injection attempt.</p>
+<h4>An example of an Injection</h4>
+<p>The following example in PHP showcases a sample case of an SQL injection:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php">userId = <span class="hljs-variable">$_GET</span>[<span class="hljs-string">'userId'</span>];
+sqlCmd = <span class="hljs-string">"SELECT * FROM Users WHERE UserId = "</span> . userId;
+</code></pre></div><p>In normal cases, the user id would be inputted to complete the query, and it would return the expected outcome. However, there's nothing stopping the user from expanding the SQL query, and obtaining other results. If the <code>userId</code> is set to <code>1; DROP TABLE Users;</code>, the final query would be as follows:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php">SELECT * FROM Users WHERE UserId = <span class="hljs-number">1</span>; DROP TABLE Users;
+</code></pre></div><p>Once the query is run, the <code>Users</code> table would get deleted. Injections can occur when the user inputted directly goes into the vulnerable function, like the above example, or even when er input indirectly goes into the vulnerable function.</p>
+<h4>What is a Command Injection Vulnerability?</h4>
+<p>A Command Injection vulnerability occurs when user input goes into a function that <code>executes system commands</code> or <code>evaluates code</code>, as follows:</p>
+<ol>
+<li>
+<p>Functions that execute language code.</p>
+<ul>
+<li>The most common examples of this function are <code>eval</code> and <code>exec</code>, available in JavaScript, Python, PHP, and others.</li>
+</ul>
+</li>
+<li>
+<p>Functions that execute system commands: Directly execute shell commands on the hosting server.
+Examples of Command Execution functions are:</p>
+<ul>
+<li>JavaScript 'NodeJS': <code>child_process.exec</code>, <code>child_process.spawn</code></li>
+<li>...SNIP...</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="section-11-h2-3" class="anchored">Eval Injection</h2>
+<p>In our deobfuscated <code>sendCode</code> function, we see that in the following line, the <code>eval()</code> function is used:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">  <span class="hljs-keyword">if</span> (<span class="hljs-title function_">md5</span>(<span class="hljs-built_in">eval</span>(<span class="hljs-string">'cookie="'</span> + <span class="hljs-variable language_">document</span>[cookie] + <span class="hljs-string">'"'</span>)) == <span class="hljs-string">'2b...SNIP...f8'</span>) {
+</code></pre></div><p>The developers probably didn't want to initialize and set the <code>cookie</code> variable in a different line, and then compute its <code>md5</code> in another line. So, they simply used an <code>eval()</code> function to do the entire <code>if</code> statement in a single line. However, as we can see, a major issue is introduced because of this practice since the "<code>document.cookie</code>" parameter (which is under user control), goes directly into the <code>eval()</code> function without any sanitization or filtering applied!</p>
+<p>We see that the developers added double quotes before and after <code>document.cookie</code>, which should parse the content of <code>document.cookie</code> as a String rather than a JavaScript object.</p>
+<p><code>So, theoretically, if we add double quotes at the start and end of our cookie, any JavaScript code between them should be executed.</code></p>
+<p>In the next section, we'll confirm whether this is the case and verify whether the <code>eval</code> command injection vulnerability exists.</p>
+</div></section>
+<section class="lesson" id="section-12" data-section="12"><div class="lesson-kicker">Bagian 12</div><h1>Proof of Concept: Eval Injection<a class="anchor" href="#section-12" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Our next step is to verify that the vulnerability actually exists, which we will achieve through interacting with the browser's built-in JavaScript console.</p>
+<hr>
+<h2 id="section-12-h2-1" class="anchored">Command Injection PoC</h2>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: as this module is only focused on Secure Coding, i.e. finding vulnerabilities and patching them, and not on Penetration Testing, we will not be going into exploitation details, and will be simply providing a PoC "proof of concept" to verify the existence of vulnerability. The <a href="https://academy.hackthebox.com/module/details/48" target="_blank" rel="noopener noreferrer">Whitebox Pentesting 101</a> module will cover the topic of JavaScript/NodeJS exploitation</p>
+    </div>
+</div>
+<p>The line of code with the command injection vulnerability is:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">  <span class="hljs-keyword">if</span> (<span class="hljs-title function_">md5</span>(<span class="hljs-built_in">eval</span>(<span class="hljs-string">'cookie="'</span> + <span class="hljs-variable language_">document</span>[cookie] + <span class="hljs-string">'"'</span>)) == <span class="hljs-string">'2b...SNIP...f8'</span>) {
+</code></pre></div><p>We will be injecting the following JavaScript code into our cookie:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-string">" + alert('pwned') + "</span>
+</code></pre></div><p>First, we can bring up the JavaScript console in Firefox with the shortcut <code>[CTRL + SHIFT + K]</code>. Once we have our console, we will paste the following command into the console and hit enter:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-variable language_">document</span>.<span class="hljs-property">cookie</span> = <span class="hljs-string">'" + alert(\'pwned\') + "'</span>
+</code></pre></div><p><img class="md-image" src="../../assets/media/e1/e1c51c65e97243df.webp" alt="Console showing document.cookie = &quot;&quot; + alert('pwned') + &quot;&quot;, which triggers an alert with the message 'pwned'." width="1600" height="300" loading="lazy" decoding="async" data-full="../../assets/media/e1/e1c51c65e97243df.webp" data-caption="Console showing document.cookie = &quot;&quot; + alert('pwned') + &quot;&quot;, which triggers an alert with the message 'pwned'."></p>
+<p>Now, we refresh our browser and see <code>pwned</code> pops up in an alert box, thus verifying that we have successfully injected our own code and had it run automatically.</p>
+<p><img class="md-image" src="../../assets/media/44/449e0275f2f266e0.webp" alt="Alert box with the message &quot;pwned&quot; and an &quot;OK&quot; button." width="1219" height="530" loading="lazy" decoding="async" data-full="../../assets/media/44/449e0275f2f266e0.webp" data-caption="Alert box with the message &quot;pwned&quot; and an &quot;OK&quot; button."></p>
+<hr>
+<h2 id="section-12-h2-2" class="anchored">Extra Exercise: Are you feeling bold?</h2>
+<p>If you wanted to take it a step further (and prepare for the <a href="https://academy.hackthebox.com/module/details/48" target="_blank" rel="noopener noreferrer">Whitebox Pentesting 101</a> module at the same time), it is possible to inject a command that passes the if statement, such that the <code>sendCode</code> function would execute and send the secret message to your HTTP server on our box. To do that, you would have to inject a command that would make the if statement return <code>true</code>, such that it would go into its inner function.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: don't forget to pass the IP and PORT of your PwnBox in the URL parameters.</p>
+    </div>
+</div>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: you can listen for any incoming connections in your PwnBox using the following command 'python3 -m http.server PORT', where PORT is the one you specified in the URL above.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-12-h2-3" class="anchored">Real-world Application</h2>
+<p>Such an <code>eval</code> injection vulnerability can have severe consequences even when used with a client-side JavaScript within a browser, as it introduces an XSS vulnerability in this case. If a malicious attacker were able to control your cookie for this website (which is very common), they could use Cross-Site Request Forgery 'CSRF' to do actions on your behalf, potentially stealing your data or even entirely taking over your account. In severe cases, they can also get full control over your machine by executing a JavaScript reverse shellcode on it.</p>
+<p>More dangerously, though, is when the same vulnerability is found in a 'server-side' environment, like <code>NodeJS</code>, which can lead to executing system commands on the remote server. If you are interested in learning more about NodeJS exploitation, check out the <a href="https://academy.hackthebox.com/module/details/48" target="_blank" rel="noopener noreferrer">Whitebox Pentesting 101</a></p>
+</div></section>
+<section class="lesson" id="section-13" data-section="13"><div class="lesson-kicker">Bagian 13</div><h1>Code Evaluation<a class="anchor" href="#section-13" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Now that we have fully analyzed our code, understood its functionality, and identified its vulnerabilities, it is time to evaluate the level of the code's <code>Secure Coding</code>.</p>
+<hr>
+<h2 id="section-13-h2-1" class="anchored">Pros</h2>
+<ol>
+<li>
+<p>The <code>sendCode()</code> function is obfuscated, packed, and minified, making it difficult to simply copy the wanted output, and forces reverse the script to understand its functionality.</p>
+</li>
+<li>
+<p>It is also encoded using a non-standard <code>base64</code>, which makes it more difficult to decode and retrieve the original lines of code.</p>
+</li>
+<li>
+<p>It has some measure of Access Control, by checking for a valid cookie to perform its functionality, and thus preventing users with no access to retrieve the hidden message.</p>
+</li>
+</ol>
+<hr>
+<h2 id="section-13-h2-2" class="anchored">Cons</h2>
+<ol>
+<li>
+<p>Though encoded, the cookie's <code>md5</code> hash can be retrieved, which may jeopardize the Access Control of the code if the hash is broken.</p>
+</li>
+<li>
+<p>The <code>cookie</code> was evaluated through the use of the <code>eval()</code> function, while directly inputting a user-controlled parameter into it, thus introducing a Command Injection vulnerability.</p>
+</li>
+<li>
+<p>The user input was not sanitized, validated, or escaped, making Command Injection possible.</p>
+</li>
+<li>
+<p>The <code>ip</code> and <code>port</code> URL parameters were not validated as having a proper format of IPs or Ports, which also may introduce other types of vulnerabilities.</p>
+</li>
+<li>
+<p>The packer uses a non-standard <code>base64</code> encoding, which is not trivial to decode, but still very possible.</p>
+</li>
+</ol>
+</div></section>
+<section class="lesson" id="section-14" data-section="14"><div class="lesson-kicker">Bagian 14</div><h1>Patching Authentication<a class="anchor" href="#section-14" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Our final step is to learn how to patch any identified weaknesses within the code, to have a "<code>secure</code>" script, starting with the authentication mechanism.</p>
+<hr>
+<h2 id="section-14-h2-1" class="anchored">Strong Encryption</h2>
+<p>In order to avoid having the cookie hash out in the open, one could use advanced encryption libraries, like <code>bcrypt</code>, which can make the hash less prone to attacks than a basic <code>md5</code> hash.  So, we can create the following <code>NodeJS</code> script to generate our hash:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-keyword">const</span> bcrypt = <span class="hljs-built_in">require</span>(<span class="hljs-string">'bcrypt'</span>)
+
+<span class="hljs-keyword">const</span> password = <span class="hljs-string">'somestrongpassword!'</span>
+<span class="hljs-keyword">const</span> rounds = <span class="hljs-number">16</span>
+
+bcrypt.<span class="hljs-title function_">hash</span>(password, rounds, <span class="hljs-function">(<span class="hljs-params">err, hash</span>) =&gt;</span> {
+  <span class="hljs-keyword">if</span> (err) {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(err)
+    <span class="hljs-keyword">return</span>
+  }
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(hash)
+})
+</code></pre></div><p>Which would give us:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">node hash.js
+<span class="hljs-meta prompt_">
+$</span><span class="language-bash">2b$16<span class="hljs-variable">$jVrCKL48pzT1BFAr5W0wkuS</span>.Z/SIwmyB7oVd2e4I0CNhQXp5h1lee</span>
+</code></pre></div><p>And then we can compare the hash based on the password passed in the cookie with:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">cookie = <span class="hljs-string">'somepassword'</span> <span class="hljs-comment">//implement retrieving real request cookie value</span>
+hash = <span class="hljs-string">"$2b$16$jVrCKL48pzT1BFAr5W0wkuS.Z/SIwmyB7oVd2e4I0CNhQXp5h1lee"</span>
+bcrypt.<span class="hljs-title function_">compare</span>(cookie, hash, <span class="hljs-function">(<span class="hljs-params">err, res</span>) =&gt;</span> {
+  <span class="hljs-keyword">if</span> (err) {
+    <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(err)
+    <span class="hljs-keyword">return</span>
+  }
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(res)
+})
+</code></pre></div><p>That would return either <code>true</code> or <code>false</code>, telling us whether to call the function or not.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: Depending on how many rounds you specify, it may take longer to generate/compare hashes, but it would be much harder to break.</p>
+    </div>
+</div>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: The above example is for NodeJS. As mentioned earlier, It is not recommended to use browser-based JavaScript for authentication.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-14-h2-2" class="anchored">Safe Comparison</h2>
+<p>There is another issue that can be easily missed, but can have severe consequences that may lead to authentication bypass. We see that when the script compares between the calculated hash and the needed value, weak comparison is used <code>==</code> instead of strict comparison <code>===</code>:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-keyword">if</span> (<span class="hljs-title function_">md5</span>(<span class="hljs-built_in">eval</span>(<span class="hljs-string">'cookie="'</span> + <span class="hljs-variable language_">document</span>[cookie] + <span class="hljs-string">'"'</span>)) == <span class="hljs-string">'2b...SNIP...f8'</span>) {
+</code></pre></div><p>This may introduce a type manipulation vulnerability. Type manipulation vulnerabilities are out of the scope of this module, but will be discussed in other Secure Coding modules. So be sure to check them out. Fixing this is trivial, by simply using <code>===</code> or <code>! ==</code> when comparing, as follows:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">...<span class="hljs-variable constant_">SNIP</span>...
+<span class="hljs-keyword">if</span> (hash === <span class="hljs-string">'2b...SNIP...f8'</span>) {
+    ...<span class="hljs-variable constant_">SNIP</span>...
+}
+</code></pre></div></div></section>
+<section class="lesson" id="section-15" data-section="15"><div class="lesson-kicker">Bagian 15</div><h1>Patching Command Injection<a class="anchor" href="#section-15" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Now that we have fixed our authentication mechanism, let us start patching the main vulnerability, which is the Command Injection vulnerability.</p>
+<hr>
+<h2 id="section-15-h2-1" class="anchored">Eval Injection</h2>
+<p>The main issue with the code was having a user-controlled parameter 'cookie' going directly into an <code>eval</code> function. This should be avoided whenever possible. In this case, <code>eval</code> was completely unnecessary, as it would have been enough to initialize and set the <code>cookie</code> variable and calculate its <code>md5</code> in a separate line, instead of using an <code>eval</code> function to do it all in one line. That can be achieved as follows:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-keyword">var</span> cookie = <span class="hljs-variable language_">document</span>[cookie]
+<span class="hljs-keyword">var</span> hash = <span class="hljs-title function_">md5</span>(cookie)
+<span class="hljs-keyword">if</span> (hash == <span class="hljs-string">'2b...SNIP...f8'</span>) {
+    ...<span class="hljs-variable constant_">SNIP</span>...
+}
+</code></pre></div><p>In case an <code>eval</code> function had to be used, two things must be done:</p>
+<ol>
+<li>
+<p>The user input must be sanitized, validated, and escaped before going into the <code>eval</code> function. There are many libraries to sanitize user input, one of which is <code>DOMPurify</code>.</p>
+</li>
+<li>
+<p>A secure <code>eval</code> library must be used instead of the default one, like <code>secure-eval</code> or <code>safe-eval</code>, which implements a sand-boxing technique to avoid unintended code execution.</p>
+</li>
+</ol>
+<hr>
+<h2 id="section-15-h2-2" class="anchored">1. Input Sanitization</h2>
+<p><code>Input Sanitization</code> means removing any unwanted characters from the user input. For example, if we were sanitizing a user input meant for an IPv4 IP, we would only allow: <code>0-9</code> and <code>.</code>, and removing any other characters, as they are needed to form an IPv4 IP.</p>
+<p>There are several ways to sanitize user input from any unwanted characters. The most basic way is to use <code>regex</code> to remove any special characters, as follows:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-keyword">var</span> cookie = cookie.<span class="hljs-title function_">replace</span>(<span class="hljs-regexp">/[^a-zA-Z0-9]/g</span>, <span class="hljs-string">''</span>);
+</code></pre></div><div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: If any special characters are needed, we can allow them by adding them to the regex above.</p>
+    </div>
+</div>
+<p>Another option would be to use a sanitization library. The following example implements the usage of <code>DOMPurify</code>:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-keyword">var</span> cookie = <span class="hljs-title class_">DOMPurify</span>.<span class="hljs-title function_">sanitize</span>(<span class="hljs-variable language_">document</span>[cookie]);
+</code></pre></div><div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Tip: With input sanitization, we should clear the input from unwanted characters, and then pass it to the function or use it within the code. There is no need to stop code execution if the input has unwanted characters, but simply clean the input and pass it through.</p>
+    </div>
+</div>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: Some User input should not be sanitized, like passwords for example, which may contain special characters 'and probably should!', and if you sanitize them or remove certain characters, then they would become useless. So, in such cases, we cannot sanitize the input, and should find other means of preventing command injection.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-15-h2-3" class="anchored">2. Safe-Eval</h2>
+<p>If we were in a case where we have to use <code>eval</code>, then we can use a sandbox to evaluate the code we need. The follow shows an example of using <code>safe-eval</code> to do so:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-keyword">if</span> (<span class="hljs-title function_">md5</span>(<span class="hljs-title function_">safeEval</span>(<span class="hljs-string">'cookie="'</span> + cookie + <span class="hljs-string">'"'</span>)) == <span class="hljs-string">'2b...SNIP...f8'</span>) {
+...<span class="hljs-variable constant_">SNIP</span>...
+}
+</code></pre></div><div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: Remember, it's always best to avoid using 'eval()' altogether, and only use it when there are no other options whatsoever.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-15-h2-4" class="anchored">Parameter Validation</h2>
+<p><code>Parameter Validation</code> means ensuring that the user input matches the expected format. For example, if we were validating a user input for an IPv4 IP, then we have to ensure that it is in the <code>0.0.0.0</code> format, using regex. If we were validating a port, then we need to ensure it is a digit between <code>1</code> to <code>65535</code>. The "<code>ip</code>" and "<code>port</code>" URL parameters should be validated as being in a proper IP/PORT formats, thus avoiding injecting other values into them. That can be achieved using regex as follows:</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-keyword">function</span> <span class="hljs-title function_">validateIP</span>(<span class="hljs-params">ip</span>) {
+  <span class="hljs-keyword">if</span> (<span class="hljs-regexp">/^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/</span>.<span class="hljs-title function_">test</span>(ip)) {
+    <span class="hljs-keyword">return</span> (<span class="hljs-literal">true</span>)
+  }
+  <span class="hljs-title function_">alert</span>(<span class="hljs-string">"Invalid IP!"</span>)
+  <span class="hljs-keyword">return</span> (<span class="hljs-literal">false</span>)
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">validatePort</span>(<span class="hljs-params">port</span>) {
+  <span class="hljs-keyword">if</span> (<span class="hljs-regexp">/^[0-9]{2,5}$/</span>.<span class="hljs-title function_">test</span>(port)) {
+    <span class="hljs-keyword">return</span> (<span class="hljs-literal">true</span>)
+  }
+  <span class="hljs-title function_">alert</span>(<span class="hljs-string">"Invalid Port!"</span>)
+  <span class="hljs-keyword">return</span> (<span class="hljs-literal">false</span>)
+}
+
+<span class="hljs-keyword">if</span>(<span class="hljs-title function_">validateIP</span>(ip) &amp;&amp; <span class="hljs-title function_">validatePort</span>(port)){
+    ...<span class="hljs-variable constant_">SNIP</span>... <span class="hljs-comment">// call function</span>
+}
+</code></pre></div><div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: In case a validation fails, we should take action, like killing the process or asking for another input, and we should notify the user with a message, so that they know why the code execution stopped.</p>
+    </div>
+</div>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Tip: If we validate a user input against a certain format, then we may not need to sanitize it, since if it passes the validation it will be sanitized by definition "i.e. an IP format cannot contain an injection!". Still, it may be a good practice to sanitize user input, in case user validation has a gap we are not aware of.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-15-h2-5" class="anchored">Obfuscation</h2>
+<p>A more advanced packer can be utilized to perform a more secure obfuscation. Many libraries/websites can do that using more secure encryption techniques rather than the <code>base64</code> variation used in this case.  Check out the <a href="https://academy.hackthebox.com/module/details/41" target="_blank" rel="noopener noreferrer">JavaScript Deobfuscation</a> module for more about other obfuscation methods.</p>
+</div></section>
+<section class="lesson" id="section-16" data-section="16"><div class="lesson-kicker">Bagian 16</div><h1>Skills Assessment<a class="anchor" href="#section-16" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>You find a JavaScript code online, which you are tasked to reverse engineer to identify potential vulnerabilities within it.  This code has been obfuscated using a new obfuscation method, which you may have not seen before.</p>
+<p>Try to apply what you learned in this module to use static and dynamic analysis to reverse engineer the obfuscation method and restore the original JavaScript code.
+Once you get the code, try to identify potential vulnerabilities lying within that code. Finally, try to patch these vulnerabilities, such that the code is Securely Coded.</p>
+</div></section>
+<section class="lesson" id="section-17" data-section="17"><div class="lesson-kicker">Bagian 17</div><h1>Summary<a class="anchor" href="#section-17" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Congratulations on reaching the end of the <code>Secure Coding 101: JavaScript</code> module. We hope you are now able to reverse advanced obfuscation functions, identify major vulnerabilities in the code, and patch them.</p>
+<p>The following is a summary of what we learned:</p>
+<ul>
+<li>
+<p>JavaScript code analysis</p>
+</li>
+<li>
+<p>Unpack multiple layers of packed JavaScript code</p>
+</li>
+<li>
+<p>Detect and remove injected dead code</p>
+</li>
+<li>
+<p>Reverse engineering advanced JavaScript obfuscation methods</p>
+</li>
+<li>
+<p>JavaScript Static and Dynamic Analysis, using <code>VSCode</code> and browser <code>Developer Tools</code></p>
+</li>
+<li>
+<p>Identifying common security issues made in JavaScript code</p>
+</li>
+<li>
+<p>Identifying a command injection vulnerability in JavaScript codes</p>
+</li>
+<li>
+<p>Verifying the existence of the vulnerability</p>
+</li>
+<li>
+<p>Patching the identified errors and vulnerabilities</p>
+</li>
+</ul>
+<p>Try to repeat all of what you learned, and do all of the examples and exercise to be more capable in JavaScript Secure Coding.</p>
+<hr>
+<h2 id="section-17-h2-1" class="anchored">The Way Ahead</h2>
+<p>We have mainly covered Command Injection in this module, as this is <code>Secure Coding 101</code>. Even though Command Injection is among the most common and easiest to exploit vulnerabilities in JavaScript and NodeJS, there are many other types of vulnerabilities that can be found, like <code>Local/Remote File Inclusion</code>, <code>Type Manipulation</code>, <code>Memory Corruption</code>, <code>SQL Injection</code>, and many other types of vulnerabilities.</p>
+<p>We will discuss these vulnerabilities, and many more, in the other <code>Secure Coding</code> modules, so be sure to check them out, in order to understand how to identify and patch such vulnerabilities.</p>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">17 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Code Review</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">JavaScript basic functions and variables</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Unpacking</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Packer</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Unpacking</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">Recursive Packing</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Dead Code</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Code Cleanup</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">References</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Reverse Engineering</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Dynamic Analysis vs Static Analysis</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Local Debugging</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Reverse Engineering</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Encrypted Array</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Starting-Point</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Encrypted array</a></li><li><a href="#section-6-h2-3" data-toc-link="section-6-h2-3">Indexing function</a></li><li><a href="#section-6-h2-4" data-toc-link="section-6-h2-4">Dynamic Analysis</a></li><li><a href="#section-6-h2-5" data-toc-link="section-6-h2-5">Retrieving Array Values</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>OtherFunction</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">Within the &quot;otherFunction&quot;</a></li><li><a href="#section-7-h2-2" data-toc-link="section-7-h2-2">Index parameter</a></li><li><a href="#section-7-h2-3" data-toc-link="section-7-h2-3">Dynamic Analysis</a></li></ol></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Custom Decoder</span></a><ol class="toc-sub"><li><a href="#section-8-h2-1" data-toc-link="section-8-h2-1">Equal Signs</a></li><li><a href="#section-8-h2-2" data-toc-link="section-8-h2-2">For-Loop</a></li><li><a href="#section-8-h2-3" data-toc-link="section-8-h2-3">Iteration Function</a></li><li><a href="#section-8-h2-4" data-toc-link="section-8-h2-4">Testcase vs Atob</a></li></ol></li><li><a href="#section-9" data-toc-link="section-9"><span class="toc-num">09</span><span>Decoding</span></a><ol class="toc-sub"><li><a href="#section-9-h2-1" data-toc-link="section-9-h2-1">Dynamic Analysis</a></li><li><a href="#section-9-h2-2" data-toc-link="section-9-h2-2">Extra Exercise</a></li><li><a href="#section-9-h2-3" data-toc-link="section-9-h2-3">Static Decoding</a></li><li><a href="#section-9-h2-4" data-toc-link="section-9-h2-4">Dynamic Decoding</a></li></ol></li><li><a href="#section-10" data-toc-link="section-10"><span class="toc-num">10</span><span>SendCode Function Analysis</span></a><ol class="toc-sub"><li><a href="#section-10-h2-1" data-toc-link="section-10-h2-1">Deobfuscation</a></li><li><a href="#section-10-h2-2" data-toc-link="section-10-h2-2">The SendCode Function</a></li></ol></li><li><a href="#section-11" data-toc-link="section-11"><span class="toc-num">11</span><span>Vulnerability Identification</span></a><ol class="toc-sub"><li><a href="#section-11-h2-1" data-toc-link="section-11-h2-1">Authentication</a></li><li><a href="#section-11-h2-2" data-toc-link="section-11-h2-2">Command Injection</a></li><li><a href="#section-11-h2-3" data-toc-link="section-11-h2-3">Eval Injection</a></li></ol></li><li><a href="#section-12" data-toc-link="section-12"><span class="toc-num">12</span><span>Proof of Concept: Eval Injection</span></a><ol class="toc-sub"><li><a href="#section-12-h2-1" data-toc-link="section-12-h2-1">Command Injection PoC</a></li><li><a href="#section-12-h2-2" data-toc-link="section-12-h2-2">Extra Exercise: Are you feeling bold?</a></li><li><a href="#section-12-h2-3" data-toc-link="section-12-h2-3">Real-world Application</a></li></ol></li><li><a href="#section-13" data-toc-link="section-13"><span class="toc-num">13</span><span>Code Evaluation</span></a><ol class="toc-sub"><li><a href="#section-13-h2-1" data-toc-link="section-13-h2-1">Pros</a></li><li><a href="#section-13-h2-2" data-toc-link="section-13-h2-2">Cons</a></li></ol></li><li><a href="#section-14" data-toc-link="section-14"><span class="toc-num">14</span><span>Patching Authentication</span></a><ol class="toc-sub"><li><a href="#section-14-h2-1" data-toc-link="section-14-h2-1">Strong Encryption</a></li><li><a href="#section-14-h2-2" data-toc-link="section-14-h2-2">Safe Comparison</a></li></ol></li><li><a href="#section-15" data-toc-link="section-15"><span class="toc-num">15</span><span>Patching Command Injection</span></a><ol class="toc-sub"><li><a href="#section-15-h2-1" data-toc-link="section-15-h2-1">Eval Injection</a></li><li><a href="#section-15-h2-2" data-toc-link="section-15-h2-2">1. Input Sanitization</a></li><li><a href="#section-15-h2-3" data-toc-link="section-15-h2-3">2. Safe-Eval</a></li><li><a href="#section-15-h2-4" data-toc-link="section-15-h2-4">Parameter Validation</a></li><li><a href="#section-15-h2-5" data-toc-link="section-15-h2-5">Obfuscation</a></li></ol></li><li><a href="#section-16" data-toc-link="section-16"><span class="toc-num">16</span><span>Skills Assessment</span></a></li><li><a href="#section-17" data-toc-link="section-17"><span class="toc-num">17</span><span>Summary</span></a><ol class="toc-sub"><li><a href="#section-17-h2-1" data-toc-link="section-17-h2-1">The Way Ahead</a></li></ol></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../saml-vulnerabilities-and-detection/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>SAML Vulnerabilities and Detection</strong></a>
+  <a class="module-nav-link next" href="../secure-network-design/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Secure Network Design</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

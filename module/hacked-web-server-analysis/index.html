@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Hacked Web Server Analysis · HTB Academy Library</title>
+<meta name="description" content="When the internet is widely available in almost every home, web services have become a part of life and this has led to attackers targeting these services. Attackers can steal information from web services for the…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Hacked Web Server Analysis</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Hacked Web Server Analysis</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>Hacked Web Server Analysis</h1>
+    <p class="module-summary">When the internet is widely available in almost every home, web services have become a part of life and this has led to attackers targeting these services. Attackers can steal information from web services for the…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>9 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±25 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>73 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>5.470 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="hacked-web-server-analysis" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/hacked-web-server-analysis.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction to Hacked Web Server Analysis<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>When the internet is widely available in almost every home, web services have become a part of life and this has led to attackers targeting these services.</p>
+<p>Attackers can steal information from web services for the purpose of making them nonfunctional, gaining fame, etc. They organize attacks on web servers to perform illegal activities. During the training, various attacks on web servers and analysis methods will be examined.</p>
+<h4>Introduction to Log Analysis</h4>
+<p>Log recording is the recording of events that occur on the server. Thanks to the log records, undesired situations such as system errors and security risks can be analyzed.</p>
+<p>In log analysis, it is of great importance that the analyst knows what he/she is looking for. Considering that there are all kinds of activity records in the log files, it will be very troublesome to reach the result without filtering.</p>
+<p>Thus, it is crucial to pay attention to 3 steps during log analysis:</p>
+<ol>
+<li>Accessing the logs</li>
+<li>Determining the purpose for which log analysis will be carried out</li>
+<li>Extracting data by filtering log records for your intention</li>
+</ol>
+<p>In the following sections, UNIX tools will be used while performing log analysis. If you are not familiar with these tools, we recommend that you should complete the <a href="https://app.letsdefend.io/training/sections/linux-for-blue-team" target="_blank" rel="noopener noreferrer">"Linux for Blue Team"</a> training first to get a better understanding.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Log Analysis on Web Servers<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>While logging on web servers, requests made with the POST method may not be logged by default. In this case, the situation can be compensated by using modules such as mod_forensic or mod_security.</p>
+<p>The data sent with the POST method is not included in the logs. Network traffic needs to be examined to access data.</p>
+<p><img class="md-image" src="../../assets/media/87/87dba62c30f1d399.webp" alt="" width="686" height="61" loading="lazy" decoding="async" data-full="../../assets/media/87/87dba62c30f1d399.webp" data-caption=""></p>
+<p>A screenshot of the log record of a request sent with the POST method is given above. As can be seen, it is seen in the relevant request to which address the request was sent. Looking at the sent package itself, there is also information such as the data sent by the client to the server and the referring page. A sample POST request has been added below for clarity.</p>
+<p><img class="md-image" src="../../assets/media/17/1756df5eff5cd911.webp" alt="" width="716" height="207" loading="lazy" decoding="async" data-full="../../assets/media/17/1756df5eff5cd911.webp" data-caption=""></p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Apache Web Server</h2>
+<p>In this section, we will see how a web application hosted on an Apache server was exposed to an SQL Injection attack by examining the log records.</p>
+<h4>Log Records</h4>
+<p>In the Apache web server, log records are kept in access.log and error.log files under /var/log/apache2 folder. In the "access.log", a record of requests made to the server is kept.</p>
+<p><img class="md-image" src="../../assets/media/e9/e9c1d2cb319c7b20.webp" alt="" width="692" height="63" loading="lazy" decoding="async" data-full="../../assets/media/e9/e9c1d2cb319c7b20.webp" data-caption=""></p>
+<p>In the screenshot above, from the IP address “192.168.2.232” to the “/index.php” page, in the “GET” method in the “[18/Aug/2017:15:02:05 +0000]” time zone, “Mozilla/5.0 (X11; Linux x86_64) ) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.78 Safari/537.36” User-Agent request was sent.</p>
+<p>The "error.log" file contains errors that the server encounters while processing requests.</p>
+<p>The following screenshot shows that the client trying to navigate to the "/test" directory failed.</p>
+<p><img class="md-image" src="../../assets/media/01/0195dcb035aa5228.webp" alt="" width="686" height="49" loading="lazy" decoding="async" data-full="../../assets/media/01/0195dcb035aa5228.webp" data-caption=""></p>
+<h4>How did the SQL Injection attack happen?</h4>
+<p>To examine the logs of the server exposed to the SQL Injection attack, go to the /var/log/apache2 folder.</p>
+<h4>cat access.log</h4>
+<p>When you look at the log file with the above command, it is clear that many SQL injection attempts are made by the same IP address. If the injection attempts were not made noticeably, the most used parameters in sql attacks would be searched in the logs. These are union, select, from, or, They are parameters such as version. These parameters can be searched in log files with the grep command.</p>
+<h4>cat access.log | grep -E “%27|--|union|select|from|or|@|version|char|varchar|exec</h4>
+<p>Below is a screenshot of the SQL injection records in the "access.log" file.</p>
+<p><img class="md-image" src="../../assets/media/68/68e620df45fe1872.webp" alt="" width="1024" height="415" loading="lazy" decoding="async" data-full="../../assets/media/68/68e620df45fe1872.webp" data-caption=""></p>
+<p>In order to view the successful attempts, the responses that return 200 codes from the server must be filtered.</p>
+<h4>cat access.log | grep 200</h4>
+<p>Filtering is performed with the grep command. After the filtering, output shows the logs that has HTTP Response 200 status code were returned to the SQL query where the username and password were drawn.</p>
+<p><img class="md-image" src="../../assets/media/83/8319da7512a0c7b8.webp" alt="" width="693" height="575" loading="lazy" decoding="async" data-full="../../assets/media/83/8319da7512a0c7b8.webp" data-caption=""></p>
+<p>Let's apply the "URL Decode" operation to the URL address above.</p>
+<p><code>Decoded URL:</code> /cat.php?id=1 UNION SELECT 1,concat(login,':',password),3,4 FROM users;</p>
+<p>When the encoded URL is decoded, you can see that there is clearly a SQL Injection attack.</p>
+<p>To check if the attacker is logged into the "admin" panel, we can look at the access logs via command below:</p>
+<h4>cat access.log | grep 192.168.2.232 | grep admin/index.php</h4>
+<p>The screenshot of the records of the attacker who made a request to the admin panel is given below:</p>
+<p><img class="md-image" src="../../assets/media/af/afbc194b36511d89.webp" alt="" width="694" height="199" loading="lazy" decoding="async" data-full="../../assets/media/af/afbc194b36511d89.webp" data-caption=""></p>
+<p>In the screenshot, it is seen that the attacker sends a request to the admin panel with the POST method. When the sent POST request is examined with Wireshark, it is certain that the attacker has logged into the panel.</p>
+<p>The details of the POST request sent to the admin panel are given in the screenshot below:</p>
+<p><img class="md-image" src="../../assets/media/a7/a7cdd004ce6727a1.webp" alt="" width="571" height="147" loading="lazy" decoding="async" data-full="../../assets/media/a7/a7cdd004ce6727a1.webp" data-caption=""></p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Nginx Server</h2>
+<p>In this section, log records of "directory traversal vulnerability" attempts, which are an attack on the application running on the Nginx server, will be examined. In this attack, different files are accessed by changing the directory with dot-dot-slash ( ../ ).</p>
+<h4>Log Records</h4>
+<p>On Nginx servers, log files are kept in the /var/log/nginx directory, as in Apache servers, in access.log and error.log files.</p>
+<h4>How Did the Attack Occur?</h4>
+<p>It would be more convenient for us to filter the characters “../” or “..\” for the detection of the attack.</p>
+<p>Command: <code>cat access.log | grep ../</code></p>
+<p><img class="md-image" src="../../assets/media/9e/9e6272efb9930851.webp" alt="" width="934" height="232" loading="lazy" decoding="async" data-full="../../assets/media/9e/9e6272efb9930851.webp" data-caption=""></p>
+<p>As can be seen in the output above, the attacker tried to read the passwd file. After the third attempt, he transferred the page to himself with the wget command.</p>
+<p>When the transferred page is examined, it is seen that the information in the "passwd" file has been disclosed. The screenshot of the page copied by the attacker is given below:</p>
+<p><img class="md-image" src="../../assets/media/20/20e7d317556a017e.webp" alt="" width="740" height="411" loading="lazy" decoding="async" data-full="../../assets/media/20/20e7d317556a017e.webp" data-caption=""></p>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">IIS Web Server</h2>
+<p>Log records are kept in the C:\inetpub\logs\LogFiles\W3SVC1 folder on the IIS web server.</p>
+<p>A sample screenshot of the log records on IIS web servers is given below:</p>
+<p><img class="md-image" src="../../assets/media/21/2119cb5073a6a173.webp" alt="" width="997" height="220" loading="lazy" decoding="async" data-full="../../assets/media/21/2119cb5073a6a173.webp" data-caption=""></p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Attacks on Web Servers<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Attacks on web servers are usually caused by the vulnerability of the web server itself, the vulnerabilities of the application server, or the web application that has not taken adequate security measures.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Application Servers</h2>
+<p>In this section, we will examine the security vulnerabilities arising from application servers such as tomcat, jboss, glassfish.</p>
+<h4>Tomcat Application Server</h4>
+<p>The vulnerability is caused by the server using mod_jk and the application server allowing the URL addresses sent by the client to be decoded.</p>
+<p>The purpose here is to use the directory traversal vulnerability by encoding the ".." parameter twice.</p>
+<p>“..” → “%2e” →“%252e”</p>
+<p>The page cannot be accessed when the "/manager/html" path of the target address is accessed.</p>
+<p>However, when trying to go to the “/examples/jps/%252e%252e/%252e%252e/manager/html” path , the login panel is encountered.</p>
+<p><img class="md-image" src="../../assets/media/63/63050510ca68911f.webp" alt="" width="514" height="304" loading="lazy" decoding="async" data-full="../../assets/media/63/63050510ca68911f.webp" data-caption=""></p>
+<p>After trying the default user name and password, access to the admin panel is provided. Before the prepared webshell is loaded, “/examples/jsp/%252e%252e/%252e%252e/” is added to the beginning of the action part of the deploy button. After the process, the webshell is loaded.</p>
+<p>The screenshot of the action part of the Deploy button is given below:</p>
+<p><img class="md-image" src="../../assets/media/99/991180124383680f.webp" alt="" width="488" height="358" loading="lazy" decoding="async" data-full="../../assets/media/99/991180124383680f.webp" data-caption=""></p>
+<p>Then, the desired commands can be run by going to the "/examples/jsp/%252e%252e/%252e%252e/test" path.</p>
+<p>The screenshot of the path with Webshell is given below:</p>
+<p><img class="md-image" src="../../assets/media/a5/a50908b6817a0beb.webp" alt="" width="647" height="334" loading="lazy" decoding="async" data-full="../../assets/media/a5/a50908b6817a0beb.webp" data-caption=""></p>
+<h4>Log Records</h4>
+<p>Requests made to the login panel are listed with the command below. When the requests were examined, it was seen that the address was reached with the <a href="https://www.w3schools.com/tags/ref_urlencode.ASP" target="_blank" rel="noopener noreferrer">URL encode.</a></p>
+<p><code>Command:</code>cat access.log | grep manager/html | grep 200</p>
+<p>The relevant screenshot is given below:</p>
+<p><img class="md-image" src="../../assets/media/b0/b0795bd054296cf3.webp" alt="" width="870" height="57" loading="lazy" decoding="async" data-full="../../assets/media/b0/b0795bd054296cf3.webp" data-caption=""></p>
+<p>When filtering the logs with the IP address of the attacker reaching the panel; The requests sent by the attacker were examined. The POST request sent is noteworthy.</p>
+<p>With the following command, all 200 http response code requests of the target are listed.</p>
+<p><code>Command:</code>cat access.log | grep 192.168.68.1 | grep 200</p>
+<p><img class="md-image" src="../../assets/media/e7/e743001657a9613d.webp" alt="" width="876" height="592" loading="lazy" decoding="async" data-full="../../assets/media/e7/e743001657a9613d.webp" data-caption=""></p>
+<p>Using the Wireshark filter below, the relevant request is found and examined.</p>
+<p><code>Wireshark filter:</code>ip.src == 192.168.68.1 &amp;&amp; http.request.method == POST</p>
+<p><img class="md-image" src="../../assets/media/71/7117545de977165d.webp" alt="" width="753" height="166" loading="lazy" decoding="async" data-full="../../assets/media/71/7117545de977165d.webp" data-caption=""></p>
+<p>As seen in the screenshot above, the attacker installed the test.war file on the system.</p>
+<h4>Protection Methods</h4>
+<p>The vulnerability can be avoided by updating “mod_jk”.</p>
+<h4>GlassFish</h4>
+<p>This section will discuss <a href="https://nvd.nist.gov/vuln/detail/CVE-2011-0807" target="_blank" rel="noopener noreferrer">CVE-2011-0807</a> and the remote code execution vulnerability. You can access the vulnerability details by clicking <a href="https://nvd.nist.gov/vuln/detail/CVE-2011-0807" target="_blank" rel="noopener noreferrer">here.</a></p>
+<p>The panel is accessed using various methods such as authentication bypass, default user name, and password, and remote access is provided by uploading a malicious file to the system. The target system has Sun GlassFish Enterprise Server 2.1 and Java System Application Server 9.1. In this case, the target system is exploited using the "exploit/multi/http/glassfish_deployer" exploit in the Metasploit Framework.</p>
+<p>First of all, the target is scanned with nmap and it is tried to determine the open ports on the system and what the ports are used for.</p>
+<p><img class="md-image" src="../../assets/media/f0/f01e2906c7af4074.webp" alt="" width="638" height="327" loading="lazy" decoding="async" data-full="../../assets/media/f0/f01e2906c7af4074.webp" data-caption=""></p>
+<p>As seen in the image above, GlassFish 2.1 is running on the target system. Exploits created for GlassFish are searched with the help of msfconsole.</p>
+<p><img class="md-image" src="../../assets/media/fe/fe53a92b408f8050.webp" alt="" width="734" height="490" loading="lazy" decoding="async" data-full="../../assets/media/fe/fe53a92b408f8050.webp" data-caption=""></p>
+<p>The exploit is selected with the “use” command and necessary adjustments are made. The settings for the exploit are given in the screenshot below:</p>
+<p><img class="md-image" src="../../assets/media/ac/ace97a52920ac049.webp" alt="" width="721" height="526" loading="lazy" decoding="async" data-full="../../assets/media/ac/ace97a52920ac049.webp" data-caption=""></p>
+<p>The exploit is run by issuing the "run" command.</p>
+<p><img class="md-image" src="../../assets/media/8e/8e444e431b10de86.webp" alt="" width="665" height="287" loading="lazy" decoding="async" data-full="../../assets/media/8e/8e444e431b10de86.webp" data-caption=""></p>
+<p>After the exploit is run, our meterpreter session is prepared and we can run commands on the target.</p>
+<p>Below is a screenshot showing that the Meterpreter session is active and the command is executable on the target.</p>
+<p><img class="md-image" src="../../assets/media/b0/b0000d97ab9f9dce.webp" alt="" width="538" height="172" loading="lazy" decoding="async" data-full="../../assets/media/b0/b0000d97ab9f9dce.webp" data-caption=""></p>
+<h4>Log Records</h4>
+<p>With the "netstat -an" command, the addresses that the system communicates with are displayed and it is seen that it is communicating with an unrecognized address on port 4444.</p>
+<p><img class="md-image" src="../../assets/media/5b/5be20af7a254b6ba.webp" alt="" width="557" height="330" loading="lazy" decoding="async" data-full="../../assets/media/5b/5be20af7a254b6ba.webp" data-caption=""></p>
+<p>When the network traffic is examined, it is seen that the attacker sent three different GET requests. Relevant requests are given in the screenshot below:</p>
+<p><img class="md-image" src="../../assets/media/3e/3ef967da1f4d5da5.webp" alt="" width="1024" height="52" loading="lazy" decoding="async" data-full="../../assets/media/3e/3ef967da1f4d5da5.webp" data-caption=""></p>
+<p>After GET requests, lots of TCP traffic occurs over 4444 ports. However, since Metasploit encrypts the data with AES, we cannot learn which commands the attacker executed over the network traffic.</p>
+<h4>Protection Methods</h4>
+<ul>
+<li>
+<p>Not leaving the username and password as default.</p>
+</li>
+<li>
+<p>Installing updates.</p>
+</li>
+</ul>
+<h4>Jboss</h4>
+<p>In this section, the remote code execution vulnerability running in Jboss AS versions 3,4,5, and 6 will be examined. The target system is running Jboss 6 on Ubuntu 14.04. Exploit ID number 36575 in exploit-db;</p>
+<ul>
+<li><a href="https://www.exploit-db.com/exploits/36575/" target="_blank" rel="noopener noreferrer">https://www.exploit-db.com/exploits/36575/</a></li>
+</ul>
+<p>The vulnerability will be exploited.</p>
+<p>After the exploit is downloaded, the target address and port number are specified and the attack is started with command below.</p>
+<h4>python 36575.py <a href="http://192.168.2.105:8080" target="_blank" rel="noopener noreferrer">http://192.168.2.105:8080</a></h4>
+<p><img class="md-image" src="../../assets/media/e3/e3ed57b2cda9488a.webp" alt="" width="811" height="460" loading="lazy" decoding="async" data-full="../../assets/media/e3/e3ed57b2cda9488a.webp" data-caption=""></p>
+<p>Then the exploit is performed and the shell appears on the screen. "Whoami" and "uname -a" commands are run on this screen.</p>
+<p><img class="md-image" src="../../assets/media/57/57c94d5729682f28.webp" alt="" width="807" height="462" loading="lazy" decoding="async" data-full="../../assets/media/57/57c94d5729682f28.webp" data-caption=""></p>
+<h4>Log Records</h4>
+<p>When the HTTP requests to the server are examined, parameters such as id, whoami, uname -a draw attention.</p>
+<p><img class="md-image" src="../../assets/media/49/49ce515a82642297.webp" alt="" width="642" height="81" loading="lazy" decoding="async" data-full="../../assets/media/49/49ce515a82642297.webp" data-caption=""></p>
+<p>When the details of the relevant packets are examined, the response returned by the server and the address of the request is seen.</p>
+<p><img class="md-image" src="../../assets/media/f9/f95fca021ab39a8f.webp" alt="" width="1024" height="290" loading="lazy" decoding="async" data-full="../../assets/media/f9/f95fca021ab39a8f.webp" data-caption=""></p>
+<p>As seen in the records, requests are made to "/jbossass/jbossass.jps" path.</p>
+<p>The file where the request is made is searched on the server with the command below:</p>
+<h4>find /opt/jboss-6.0.0.Final/ -type f -name "jbossass.jsp"</h4>
+<p><img class="md-image" src="../../assets/media/0e/0ecc59a3a2351c93.webp" alt="" width="721" height="87" loading="lazy" decoding="async" data-full="../../assets/media/0e/0ecc59a3a2351c93.webp" data-caption=""></p>
+<p>Below is a screenshot of the source code of the "jbossass.jsp" file. When the related file is examined, as seen that it is a webshell.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Attacks Against Web Applications<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-4-h2-1" class="anchored">Injection</h2>
+<p>Injection is manipulation by adding various parameters to the query sent to the server.</p>
+<p>SQL Injection is sending the desired query to the database by manipulating SQL queries. This article is described as assuming a basic knowledge of SQL injection attacks. For detailed information about SQL injection, you can look at our section.</p>
+<ul>
+<li><a href="https://app.letsdefend.io/training/lesson_detail/detecting-sql-injection-attacks-web-attacks-101" target="_blank" rel="noopener noreferrer">Detecting SQL Injection Attacks</a></li>
+</ul>
+<p>Here, we will briefly touch on which steps a person should try to detect a SQL injection attack. Our main purpose in the detection stages is to receive error messages. Database information used in the error messages we receive, etc. We will get the details.</p>
+<p>For this;</p>
+<ul>
+<li>
+<p>The most basic payload used is the ' (single quote) character.</p>
+</li>
+<li>
+<p>The number of columns can be determined. For this, the payload given below can be used.</p>
+</li>
+</ul>
+<h4>?id=6 ORDER BY 6--</h4>
+<ul>
+<li>All data in a column must have the same data type. For this, the column type can be determined using the payload below.</li>
+</ul>
+<p>?id=6 UNION SELECT 1,null,null--</p>
+<p>&lt;.p&gt;</p>
+<ul>
+<li>The following payloads can be used to detect logic-based SQL injection vulnerability.</li>
+</ul>
+<p><code>test.php?id=6</code></p>
+<p><code>test.php?id=7-1</code></p>
+<p><code>test.php?id=6 OR 1=1</code></p>
+<p><code>test.php?id=6 OR 11-5=6</code></p>
+<ul>
+<li>The following payloads can be used to detect time-based SQL injection vulnerability.</li>
+</ul>
+<p><code>SLEEP(25)--</code></p>
+<p><code>SELECT BENCHMARK(1000000,MD5('A')); userID=1 OR SLEEP(25)=0 LIMIT 1-- userID=1) OR SLEEP(25)=0 LIMIT 1-- userID=1' OR SLEEP(25)=0 LIMIT 1-- userID=1') OR SLEEP(25)=0 LIMIT 1-- userID=1)) OR SLEEP(25)=0 LIMIT 1-- userID=SELECT SLEEP(25)--</code></p>
+<h4>Example of SQL Injection Attack</h4>
+<p>In this example, we will consider a web application that simply asks the user for the user id number.</p>
+<p>When the ID number is entered, the name and surname information of the user of the entered number is returned.</p>
+<p>Details of the information of the user whose ID is 2 are given in the screenshot below:</p>
+<p>However, if a manipulated query is sent that the application does not expect, the unsecured web application will be exposed to an injection attack.</p>
+<p>For example, the database version is drawn with the query <code>' or 0=0 union select null, version() #</code> below. While the previous query is completed with quotation marks in this query, the result is always correct with the expression “or 0=0”.” union select null , version()”, version information is also retrieved. Lastly, the "#" sign ensures that the rest of the query remains as a comment line.</p>
+<p>As above, it was manipulated by a sql injection attack with a sql query, which was waiting for id information, and caused data leakage.</p>
+<p>The following image shows the response returned by the query run.</p>
+<h4>Log Records</h4>
+<p>It has been determined that the most used characters and words in SQL Injection attacks are ' , -- , union , select , from , or , @ , version , char , varchar , exec .</p>
+<p>When the relevant characters are encoded in the URL, a Linux command as follows is generated for attack detection.</p>
+<h4>cat access.log | grep -E “%27|--|union|select|from|or|@|version|char|varchar|exec</h4>
+<p>As a result of the search made in the "access.log" file with the relevant command, the following result is obtained.</p>
+<p>It appears that the query <code>' or 0=0 union select null, version() #</code> is sent when the record URL in the acces.log file is decoded.</p>
+<h4>Protection Methods</h4>
+<ul>
+<li>
+<p>Using prepared query statements</p>
+</li>
+<li>
+<p>Checking the sent data</p>
+</li>
+<li>
+<p>Filtering the sent data</p>
+</li>
+<li>
+<p>Restricting user privileges</p>
+</li>
+</ul>
+<p>measures that can be taken.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Broken Authentication and Session Management</h2>
+<p>It is a security weakness caused by not providing full session security.</p>
+<h4>Attack Sample</h4>
+<p>The purpose of this attack will be to change the cookie information and switch to the desired user account without any authentication mechanism.</p>
+<p>Login to the system as "user1".</p>
+<p>Then the cookie value is checked. The screenshot of the cookie value of the user "user1" is given below:</p>
+<p>As you can see, the cookie value is the same as the username. When the cookie value is changed to admin, if there is an admin user in the system, it will be switched to the admin user.</p>
+<p>The screenshot of changing the cookie data is given below:</p>
+<p>The screenshot showing the switch to the admin user is given below:</p>
+<p>As a result, without using any password, only the cookie value was changed and the admin user was switched.</p>
+<h4>Log Records</h4>
+<p>When the log records are examined, it is seen that there is no remarkable situation.</p>
+<p>The screenshot showing that the user "user1" is logged in the analyzed log records is given below:</p>
+<p>However, when the details of the requests sent with the network traffic were examined, it was seen that there was an abnormality in the cookie values.</p>
+<p>A screenshot of the cookie value of the user entering the system from the 192.168.68.1 IP address is given below:</p>
+<p>The screenshot of the cookie value in the second request sent to the system from the same IP address is given below:</p>
+<p>As seen in the screenshots, the person connecting to the system from the same IP address has changed the cookie values ​​and switched to the "admin" user.</p>
+<h4>Protection Methods</h4>
+<ul>
+<li>
+<p>Providing strong authentication and session management</p>
+</li>
+<li>
+<p>Preventing XSS attacks so that cookie information is not stolen</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">Cross-Site Scripting (XSS)</h2>
+<p>XSS is a type of attack that allows the client to run code on a site with the help of HTML and JavaScript. In addition, attacks such as cookie stealing and page redirection can also be organized.</p>
+<p>XSS is usually found in sections where GET and POST methods are used. It is found in fields that take input such as search boxes, galleries, messages, and memberships. The payload used for detection is usually in the form of given below. Of course, this payload is a very classic example. Different event handlers (onclick, onload, onmouseover, etc.) can be used depending on the filtering situation. For detailed information about XSS and for examples, you can visit the website.</p>
+<p><code>Example Payload:</code>&gt;</p>
+<ul>
+<li><a href="https://app.letsdefend.io/training/lesson_detail/detecting-cross-site-scripting-xss-attacks-web-att" target="_blank" rel="noopener noreferrer">Detecting Cross Site Scripting (XSS) Attacks</a></li>
+</ul>
+<h4>Attack Sample</h4>
+<p>In this sample attack, the vulnerability will be exploited by adding JavaScript code to the section where a message should be written for the guestbook.</p>
+<p>For this, the appropriate JavaScript code is written and sent to the message section first. If the vulnerability is exploited with the code written as an example, "1" will be written on the screen as a pop-up message.</p>
+<p>The application is tried to be exploited by writing JS code outside of the expected message in the guestbook.</p>
+<p>Users who visit the page after the message is sent are affected by the code written.</p>
+<p>Below is a screenshot showing that the user visiting the page is affected by the JavaScript code.</p>
+<p>Looking at the source code of the page, it is seen that the javascript code has been added.</p>
+<h4>Log Records</h4>
+<p>When the log records are examined, it is seen that data is sent to the page related to the POST method.</p>
+<p>Network traffic is inspected to see the details.</p>
+<p>As can be seen in the records of the examined traffic, JavaScript code was injected into the attacker message section.</p>
+<p>In order to detect XSS attacks performed with the GET method, it is necessary to filter some keywords in the log files. The most used characters and words in XSS attacks are &lt;, &gt;, alert, script, src, cookie, onerror, document. While filtering the search with the grep command, it is necessary to search for the URL encoded version of the '&lt;' and '&gt;' characters.</p>
+<p>As a result;</p>
+<h4>cat access.log | grep -E "%3C|%3E|alert|script|src|cookie|onerror|document"</h4>
+<p>A command appears.</p>
+<p>A screenshot of an example XSS attack detection is given below:</p>
+<h4>Protection Methods</h4>
+<ul>
+<li>
+<p>Verifying the input (checking that the data entered is indeed the requested type).</p>
+</li>
+<li>
+<p>Using whitelist instead of blacklist.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-4" class="anchored">Security Misconfiguration</h2>
+<p>This vulnerability is due to security configurations being left incorrect, weak, or default.</p>
+<h4>Attack Sample</h4>
+<p>In this sample attack, as a result of not changing the password of the "admin" user automatically created by the system, the attacker can log into the system with the default user name and password.</p>
+<h4>Protection Methods</h4>
+<ul>
+<li>
+<p>Editing the default configurations.</p>
+</li>
+<li>
+<p>Keeping software up to date.</p>
+</li>
+<li>
+<p>Disable unused services and ports.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-5" class="anchored">Cross-Site Request Forgery (CSRF)</h2>
+<p>CSRF stands for cross-site request forgery. It is a type of attack that is carried out by making the user take action against his will by the attackers.</p>
+<h4>Attack Sample</h4>
+<p>In this sample attack, our goal will be to change the victim's password by sending a request to the target application with a fake web page.</p>
+<p>There is only a "click" button on the fake web page. The screenshot of the relevant button is given below:</p>
+<p>A screenshot of the source code of the fake page is given below:</p>
+<p>The following action will be taken on our fake page; If the victim clicks the "click" button, they will send a request to the target application that they want to change their password to 123456.</p>
+<p>And the password of the user who clicked the button will be changed. The relevant screenshot is given below:</p>
+<h4>Log Records</h4>
+<p>When the log records are examined after the attack, it is seen that the victim requested a password to the application and the user's password was changed.</p>
+<h4>Protection Methods</h4>
+<ul>
+<li>
+<p>Using the CSRF protection mechanisms offered by the frameworks.</p>
+</li>
+<li>
+<p>Using token and session.</p>
+</li>
+</ul>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Vulnerabilities on Servers<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In this section, the vulnerabilities on the server itself will be reviewed. For further information on the vulnerabilities, you can visit the below site:</p>
+<ul>
+<li><a href="http://www.cvedetails.com" target="_blank" rel="noopener noreferrer">http://www.cvedetails.com</a></li>
+</ul>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Apache Web Server</h2>
+<p>The vulnerability with the code CVE-2014-6271, which is called "Shellshock" for the Apache web server and is used to run commands remotely, will be discussed. Systems using mod_cgi and mod_cgid modules on Apache servers are affected by the vulnerability and bash versions 1.14 to 4.3 are affected.</p>
+<p>The vulnerability can be exploited by modifying the HTTP_USER_AGENT environment variable to be malicious and targeting it to CGI scripts.</p>
+<h4>Attack Sample</h4>
+<p>For the sample attack to be carried out, the script runs on the target that pulls the "uptime" and "kernel" information from the server.</p>
+<p>With the following command, it is desired to read the "passwd" file of the destination address.</p>
+<h4>echo -e "HEAD /cgi-bin/status HTTP/1.1\r\nUser-Agent: () { :;}; echo $(&lt;/etc/passwd)\r\nHost: TARGET_ADDRESS\r\nConnection: close\r\n\r\n" | nc TARGET_ADDRESS 80</h4>
+<p>When the HTTP header of the response is examined, the content of the "passwd" file is displayed.</p>
+<p>The screenshot below shows that the user-agent header information has been changed and the request has been sent to the target.</p>
+<p><img class="md-image" src="../../assets/media/d6/d65630f60b3e1fc8.webp" alt="" width="773" height="286" loading="lazy" decoding="async" data-full="../../assets/media/d6/d65630f60b3e1fc8.webp" data-caption=""></p>
+<h4>Log Records</h4>
+<p>When the log records are examined, it is noteworthy that a HEAD request is sent to /cgi-bin/status.</p>
+<p><img class="md-image" src="../../assets/media/57/57d3a2b803bb0938.webp" alt="" width="772" height="39" loading="lazy" decoding="async" data-full="../../assets/media/57/57d3a2b803bb0938.webp" data-caption=""></p>
+<p>At the same time, the /etc/passwd section, which is sent with various parameters, stands out. Network traffic is inspected to display the returned response.</p>
+<p>The request sent to the “cgi-bin/status” file is given in the screenshot below.</p>
+<p><img class="md-image" src="../../assets/media/2f/2f6a085d8cf606f2.webp" alt="" width="666" height="222" loading="lazy" decoding="async" data-full="../../assets/media/2f/2f6a085d8cf606f2.webp" data-caption=""></p>
+<p>Below is a screenshot of the response returned by the server to the requested request.</p>
+<p><img class="md-image" src="../../assets/media/cb/cbe6fc2a67d11292.webp" alt="" width="592" height="298" loading="lazy" decoding="async" data-full="../../assets/media/cb/cbe6fc2a67d11292.webp" data-caption=""></p>
+<p>When the response is examined, it is seen that the server information has been disclosed.</p>
+<h4>Protection Methods</h4>
+<ul>
+<li>Upgrade Bash to the current version.</li>
+</ul>
+<p>The command to be used for this is;</p>
+<h4>sudo apt-get update &amp;&amp; sudo apt-get install --only-upgrade bash</h4>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Nginx Web Server</h2>
+<p>Looking at the security vulnerabilities found for the Nginx server, there is no critical vulnerability in 2010-2017.</p>
+<p><img class="md-image" src="../../assets/media/be/be892f30b330b7a3.webp" alt="" width="750" height="874" loading="lazy" decoding="async" data-full="../../assets/media/be/be892f30b330b7a3.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/4d/4d4223b8d48e5f2e.webp" alt="" width="588" height="232" loading="lazy" decoding="async" data-full="../../assets/media/4d/4d4223b8d48e5f2e.webp" data-caption=""></p>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">IIS Web Server</h2>
+<p>In this section, two vulnerabilities will be mentioned. These are CVE-2017-7269 and MS15-034.</p>
+<h4>MS15-034 Vulnerability</h4>
+<p>This vulnerability allows remote code execution when a specially crafted HTTP request is sent to the windows system.</p>
+<p>Vulnerable versions: Machines with any version of IIS using HTTP.sys on Windows 7, Windows Server 2008 R2, Windows 8, Windows Server 2012, Windows 8.1, and Windows Server 2012 R2 operating systems.</p>
+<p>When the target is scanned with <a href="https://nmap.org/" target="_blank" rel="noopener noreferrer">nmap</a>, it is seen that it is using Windows Vista, 2000 or 7 and also IIS 7.5 is active.</p>
+<p><img class="md-image" src="../../assets/media/f0/f00b1728d975339e.webp" alt="" width="746" height="252" loading="lazy" decoding="async" data-full="../../assets/media/f0/f00b1728d975339e.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/05/05e1614853f0950b.webp" alt="" width="803" height="96" loading="lazy" decoding="async" data-full="../../assets/media/05/05e1614853f0950b.webp" data-caption=""></p>
+<p>In order to understand whether the related vulnerability is valid for the target, HTTP request with the "Range" header is sent to the target. The added range will be processed by the server.</p>
+<h4>wget --header="Range: bytes=0-18446744073709551615" <a href="http://192.168.10.169/welcome.png" target="_blank" rel="noopener noreferrer">http://192.168.10.169/welcome.png</a></h4>
+<p>The above command is entered and it is understood that the vulnerability exists due to the "416 Requested Range Not Satisfiable" output.</p>
+<p>Then it is sent again by changing the Range and is under overload.</p>
+<h4>wget --header="Range: bytes=18-18446744073709551615" <a href="http://192.168.10.169/welcome.png" target="_blank" rel="noopener noreferrer">http://192.168.10.169/welcome.png</a></h4>
+<p><img class="md-image" src="../../assets/media/2d/2d480707f461654f.webp" alt="" width="807" height="212" loading="lazy" decoding="async" data-full="../../assets/media/2d/2d480707f461654f.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/15/15cff78e0e5ae11c.webp" alt="" width="645" height="478" loading="lazy" decoding="async" data-full="../../assets/media/15/15cff78e0e5ae11c.webp" data-caption=""></p>
+<p>It is possible to get rid of the vulnerability associated with installing Windows updates.</p>
+<h4>CVE-2017-7269 Vulnerability</h4>
+<p>CVE-2017-7269 vulnerability found on a machine running IIS 6.0 on Windows Server 2003 R2 will be discussed. The vulnerability is due to the buffer overflow attack of the ScStoragePathFromUrl function in the WebDAV service in IIS 6.0.</p>
+<p>The vulnerability can be exploited by using the “iis_webdav_scstoragepathfromurl” exploit in Metasploit.</p>
+<p>The screenshot of the settings made for the exploit is given below:</p>
+<p><img class="md-image" src="../../assets/media/46/464e1618c2f23f83.webp" alt="" width="604" height="440" loading="lazy" decoding="async" data-full="../../assets/media/46/464e1618c2f23f83.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/10/1044f4b26e98cd14.webp" alt="" width="600" height="457" loading="lazy" decoding="async" data-full="../../assets/media/10/1044f4b26e98cd14.webp" data-caption=""></p>
+<p>The screenshot of the meterpreter session obtained as a result of exploiting the vulnerability is given above.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Vulnerabilities in Programming Language<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-6-h2-1" class="anchored">PHP</h2>
+<p>The mail() function of PHP and the "Phpmailer" library that uses it is used by millions of people. Remote code execution vulnerability occurs due to the use of the "mail()" function without fully checking the extra parameter sending feature. The code for the relevant vulnerability is “CVE-2016-10033”.</p>
+<h4>CVE-2016-10033 Vulnerability Attack Sample</h4>
+<p>As an example, an application with a security vulnerability is installed.</p>
+<p><img class="md-image" src="../../assets/media/77/775c67c36c45a444.webp" alt="" width="423" height="342" loading="lazy" decoding="async" data-full="../../assets/media/77/775c67c36c45a444.webp" data-caption=""></p>
+<p>Then the exploit prepared for this vulnerability is run. The relevant exploit can be downloaded from the link given below:</p>
+<ul>
+<li><a href="https://github.com/opsxcq/exploit-CVE-2016-10033" target="_blank" rel="noopener noreferrer">https://github.com/opsxcq/exploit-CVE-2016-10033</a></li>
+</ul>
+<p>The screenshot of the exploit process performed at the target address is given below:</p>
+<p><img class="md-image" src="../../assets/media/d6/d654b1a876b922e0.webp" alt="" width="746" height="60" loading="lazy" decoding="async" data-full="../../assets/media/d6/d654b1a876b922e0.webp" data-caption=""></p>
+<p>After the exploit is performed, the system is waiting for the remote command to be executed.</p>
+<p>Below is a screenshot of the vulnerability being exploited and running a remote command.</p>
+<p><img class="md-image" src="../../assets/media/e6/e64c5cb89ca4b233.webp" alt="" width="764" height="256" loading="lazy" decoding="async" data-full="../../assets/media/e6/e64c5cb89ca4b233.webp" data-caption=""></p>
+<h4>Log Records</h4>
+<p>When the network traffic of the vulnerability is examined, it is noticed that GET requests are sent to the “backdoor.php” path.</p>
+<p><img class="md-image" src="../../assets/media/24/2421a7938ecdb283.webp" alt="" width="548" height="176" loading="lazy" decoding="async" data-full="../../assets/media/24/2421a7938ecdb283.webp" data-caption=""></p>
+<p>When the sent commands are decoded with base64, the commands executed by the attacker are exposed. To access detailed information about <a href="https://app.letsdefend.io/training/lesson_detail/base64-encodingdecoding" target="_blank" rel="noopener noreferrer">base64</a>, you can click <a href="https://app.letsdefend.io/training/lesson_detail/base64-encodingdecoding" target="_blank" rel="noopener noreferrer">here.</a></p>
+<p><img class="md-image" src="../../assets/media/b0/b0cd6e75617fce96.webp" alt="" width="567" height="107" loading="lazy" decoding="async" data-full="../../assets/media/b0/b0cd6e75617fce96.webp" data-caption=""></p>
+<h4>Protection Methods</h4>
+<ul>
+<li>The vulnerability affects versions 5.2.18 and below. The vulnerability can be avoided by updating.</li>
+</ul>
+<h4>Java</h4>
+<p>Under this title, the "Session Injection" vulnerability that occurs in the Java Play Framework will be discussed. The vulnerability is due to session encode.</p>
+<h4>Attack Sample</h4>
+<p>The target application tells the screen whether the user has admin rights. Here, the attacker's goal will be to gain admin rights.</p>
+<p><img class="md-image" src="../../assets/media/b8/b8f9ddb02b5d16b2.webp" alt="" width="314" height="148" loading="lazy" decoding="async" data-full="../../assets/media/b8/b8f9ddb02b5d16b2.webp" data-caption=""></p>
+<p>First, registration is made under the user name in a normal way and the submitted requests are examined using <a href="https://portswigger.net/burp" target="_blank" rel="noopener noreferrer">Burp Suite</a> software.</p>
+<p><img class="md-image" src="../../assets/media/e9/e95f799b130a1b59.webp" alt="" width="947" height="229" loading="lazy" decoding="async" data-full="../../assets/media/e9/e95f799b130a1b59.webp" data-caption=""></p>
+<p>Here, assuming the admin user exists, null bytes are used to switch to the admin user.</p>
+<p>A new record is created and the <code>%00%00admin%3a1%00</code> parameter is added after the user name and the injection is completed. The new session to be created here is misinterpreted by the server with the <code>admin:1</code> parameter and access to admin rights. By using empty characters, the <code>admin:1</code> parameter is set to the previous parameter. separated from the username.</p>
+<p>The user interface of the registration screen is given below:</p>
+<p><img class="md-image" src="../../assets/media/ac/ac0fd491508ea8d4.webp" alt="" width="403" height="351" loading="lazy" decoding="async" data-full="../../assets/media/ac/ac0fd491508ea8d4.webp" data-caption=""></p>
+<p>The parameter 00%00admin%3a1%00 is added to the end of the username on the sent request.</p>
+<p><img class="md-image" src="../../assets/media/c3/c3e1e50d7aefefea.webp" alt="" width="736" height="62" loading="lazy" decoding="async" data-full="../../assets/media/c3/c3e1e50d7aefefea.webp" data-caption=""></p>
+<p>The screenshot showing access to admin rights on the application after the request is made is given below:</p>
+<p><img class="md-image" src="../../assets/media/f8/f83e377bea01a65f.webp" alt="" width="327" height="156" loading="lazy" decoding="async" data-full="../../assets/media/f8/f83e377bea01a65f.webp" data-caption=""></p>
+<h4>Log Records</h4>
+<p>When the log records are examined, it is seen that the "test" user seems to have registered normally, but when the cookie value is examined, an injection attack occurs.</p>
+<p>The screenshot of the POST request sent to the Register page is given below:</p>
+<p><img class="md-image" src="../../assets/media/46/46cf6b2f955e5cfd.webp" alt="" width="729" height="87" loading="lazy" decoding="async" data-full="../../assets/media/46/46cf6b2f955e5cfd.webp" data-caption=""></p>
+<p>The screenshot of the post-registration request and the server's response are given below:</p>
+<p><img class="md-image" src="../../assets/media/37/37c4f126333ba633.webp" alt="" width="1024" height="434" loading="lazy" decoding="async" data-full="../../assets/media/37/37c4f126333ba633.webp" data-caption=""></p>
+<h4>Protection Methods</h4>
+<ul>
+<li>This vulnerability has been fixed with the update. The vulnerability can be mitigated by updating.</li>
+</ul>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Discovering the Web Shell<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-7-h2-1" class="anchored">Finding the Shell Installed on the Server</h2>
+<p>Shell is a script that transfers the rights to the installer on the server it is installed on. <code>c99</code>,<code>r57</code> is one of the most popular shells known. In this section, we will talk about PHP shells.</p>
+<p>If we take a look at the shell example, which allows running a simple command, it is seen that it runs the system() function outside of ordinary commands.</p>
+<p>Below is a screenshot of a simple PHP shell.</p>
+<p><img class="md-image" src="../../assets/media/1b/1bdf01d1e0f0c45b.webp" alt="" width="314" height="165" loading="lazy" decoding="async" data-full="../../assets/media/1b/1bdf01d1e0f0c45b.webp" data-caption=""></p>
+<p>In this case, if the files that call the system() function in the server are extracted, the malicious file can be found more easily among hundreds of files.</p>
+<p>With the command below, all files that call the system function under the /var/www directory are scanned.</p>
+<p><code>Command:</code> grep -Rn "system *(" /var/www</p>
+<p><img class="md-image" src="../../assets/media/df/df3f4ceda57c39c8.webp" alt="" width="460" height="63" loading="lazy" decoding="async" data-full="../../assets/media/df/df3f4ceda57c39c8.webp" data-caption=""></p>
+<p>When a different PHP shell is examined, it is seen that the shell_exec() function is preferred instead of the system function.</p>
+<p><img class="md-image" src="../../assets/media/d0/d0b54d302da54fd8.webp" alt="" width="842" height="182" loading="lazy" decoding="async" data-full="../../assets/media/d0/d0b54d302da54fd8.webp" data-caption=""></p>
+<p>As mentioned before, <code>shell_exec()</code> and <code>eval()</code> functions also stand out when paying attention to the different functions used.</p>
+<p>In other words, the shell_exec and eval functions should also be scanned while searching for the shell.</p>
+<p><img class="md-image" src="../../assets/media/9c/9cad4e11d5653fff.webp" alt="" width="846" height="138" loading="lazy" decoding="async" data-full="../../assets/media/9c/9cad4e11d5653fff.webp" data-caption=""></p>
+<p>When PHP shells are examined, it is observed that they generally contain parameters such as <code>passthru</code>, <code>shell_exec</code>, <code>system</code>, <code>phpinfo</code>, <code>base64_decode</code>, <code>edoced_46esab</code>, <code>chmod</code>, <code>mkdir</code>, <code>fopen</code>, <code>fclose</code>, <code>readfile</code>, <code>php_uname</code>, and <code>eval</code>. For this, it is possible to find the shells in the server in a scan performed with the command given below.</p>
+<h4>grep -RPn "(passthru|shell_exec|system|phpinfo|base64_decode|chmod|mkdir|fopen|fclose|readfile|php_uname|eval) *(" /var/www</h4>
+<p><img class="md-image" src="../../assets/media/b1/b1044edbf988aa6f.webp" alt="" width="847" height="234" loading="lazy" decoding="async" data-full="../../assets/media/b1/b1044edbf988aa6f.webp" data-caption=""></p>
+<hr>
+<h2 id="section-7-h2-2" class="anchored">Shell Hide Methods</h2>
+<p>In order not to be caught in the firewall by the system administrator or while uploading files, attackers apply some shell hiding methods. In this section, we will discuss these methods.</p>
+<h4>Remote Summoning</h4>
+<p>In this method, the shell is not actually hosted on the target server. The codes belonging to the shell from another address are pulled and run on the target server.</p>
+<p><img class="md-image" src="../../assets/media/23/2355b271758ea937.webp" alt="" width="595" height="131" loading="lazy" decoding="async" data-full="../../assets/media/23/2355b271758ea937.webp" data-caption=""></p>
+<h4>Encrypted Code</h4>
+<p>By encrypting the code of the shell, the firewall, if any, is tried to be bypassed it.</p>
+<p><img class="md-image" src="../../assets/media/75/754c59e54e9ec8a6.webp" alt="" width="842" height="59" loading="lazy" decoding="async" data-full="../../assets/media/75/754c59e54e9ec8a6.webp" data-caption=""></p>
+<h4>Hiding in Picture</h4>
+<p>Here, the malicious code is placed in the exif information of any image, and the code is run by reading the exif information of the image with PHP.</p>
+<p>First, the desired codes are placed in the exif information of the image with the help of exiftool. The screenshot of the image whose "exif" information has been changed is given below:</p>
+<p><img class="md-image" src="../../assets/media/43/43256fabd68d002d.webp" alt="" width="765" height="116" loading="lazy" decoding="async" data-full="../../assets/media/43/43256fabd68d002d.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/c4/c4e4481325f8fc7b.webp" alt="" width="764" height="307" loading="lazy" decoding="async" data-full="../../assets/media/c4/c4e4481325f8fc7b.webp" data-caption=""></p>
+<p>Then PHP code is written to read the exif information from the image.</p>
+<p><img class="md-image" src="../../assets/media/2d/2dbb815cd61b48dc.webp" alt="" width="705" height="69" loading="lazy" decoding="async" data-full="../../assets/media/2d/2dbb815cd61b48dc.webp" data-caption=""></p>
+<p>Firewalls can be bypassed with such hiding methods. When it comes to finding the shell, it is not very difficult by searching the files on the server one by one with the help of grep. But apart from the functions mentioned earlier, it will be necessary to scan the <code>exif_read_data()</code> and <code>preg_replace()</code> functions.</p>
+<p><span class="img-fallback" role="note"><span class="img-fallback-icon">▧</span><span><strong>Gambar tidak dimuat</strong><small>https://cdn.services-k8s.prod.aws.htb.systems/content/sections/hacked-web-server-analysis-discovering-the-web-shell-11.png%22</small></span></span></p>
+<p>As can be seen above, the encrypted shell, the hidden shell in the picture, and the remotely called shells have all been located.</p>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Hacked Web Server Analysis Example<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In this section, we will be examining a fully compromised web server running Wordpress by post-attack analysis.</p>
+<p>First, understanding whether the attacker has access to the admin panel can be discovered by entering this command below:</p>
+<h4>cat access.log | grep POST | grep wp-login</h4>
+<p><img class="md-image" src="../../assets/media/5d/5ded82f3aa80539d.webp" alt="" width="959" height="574" loading="lazy" decoding="async" data-full="../../assets/media/5d/5ded82f3aa80539d.webp" data-caption=""></p>
+<p>As can be seen in the output in the screenshot above, many POST requests have been sent to the admin panel login page over the same IP address. Network traffic is examined to check the data sent with the request. For this, in Wireshark;</p>
+<p><a href="https://www.wireshark.org/" target="_blank" rel="noopener noreferrer">Wireshark</a> is the world's foremost and widely-used network protocol analyzer.</p>
+<p><code>Query:</code> ip.src == 192.168.2.232 &amp;&amp; ip.dst == 192.168.2.31 &amp;&amp; http.request.method == POST</p>
+<p>POST requests to the web server through the attacker are listed using the filter.</p>
+<p><img class="md-image" src="../../assets/media/f2/f2833e4f6d31bb6e.webp" alt="" width="951" height="344" loading="lazy" decoding="async" data-full="../../assets/media/f2/f2833e4f6d31bb6e.webp" data-caption=""></p>
+<p>When the requests were examined, it was determined that a brute force attack was carried out on the "wp-login" page.</p>
+<p><img class="md-image" src="../../assets/media/50/509f3df114f4b569.webp" alt="" width="540" height="106" loading="lazy" decoding="async" data-full="../../assets/media/50/509f3df114f4b569.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/58/5882512b886f0d4a.webp" alt="" width="542" height="103" loading="lazy" decoding="async" data-full="../../assets/media/58/5882512b886f0d4a.webp" data-caption=""></p>
+<p>As a result of the attack, the correct username and password were found as admin: admin.</p>
+<p>When the “error.log” file is examined, it is seen that the fscockopen() function is intended to be activated. Thus, it can be predicted what the attacker did in the admin panel. The <code>cat error.log</code> command reads the error.log page.</p>
+<p><img class="md-image" src="../../assets/media/10/1088f6f5123dbb2b.webp" alt="" width="950" height="59" loading="lazy" decoding="async" data-full="../../assets/media/10/1088f6f5123dbb2b.webp" data-caption=""></p>
+<p>Looking at the file details, it was determined that it sent a request to the /words/test123123 path. The relevant screenshot is given below:</p>
+<p><img class="md-image" src="../../assets/media/94/9490eb6f50449445.webp" alt="" width="953" height="79" loading="lazy" decoding="async" data-full="../../assets/media/94/9490eb6f50449445.webp" data-caption=""></p>
+<p>The attacker wanted to go to an inaccessible page and get a 404 Not Found. Thus, instead of the classic 404 Not Found error page, it is thought that the code he has placed will work. We can look at the change by examining the network traffic or logging into the admin panel.</p>
+<p>Looking at the changes, it was determined that the content of the 404 Not Found error page was changed by the attacker.</p>
+<p><img class="md-image" src="../../assets/media/b2/b21ea8ef3f9e9e8e.webp" alt="" width="985" height="378" loading="lazy" decoding="async" data-full="../../assets/media/b2/b21ea8ef3f9e9e8e.webp" data-caption=""></p>
+<p>The piece of code used by the attacker for the error page is shown in the screenshot below:</p>
+<p><img class="md-image" src="../../assets/media/9b/9b2be12e2b48feac.webp" alt="" width="592" height="467" loading="lazy" decoding="async" data-full="../../assets/media/9b/9b2be12e2b48feac.webp" data-caption=""></p>
+<p>When the code used by the attacker for the 404 error code page is examined, it is seen that he opened access to his own address on port 1234.</p>
+<p>The attacker will have access to the server with www-data user rights with this door opened for himself. In this case, the commands run by the "www-data" user on the server are examined.</p>
+<p>Below is a screenshot of the commands the attacker ran on the server.</p>
+<p><img class="md-image" src="../../assets/media/ff/ffbc248dbff8464b.webp" alt="" width="250" height="233" loading="lazy" decoding="async" data-full="../../assets/media/ff/ffbc248dbff8464b.webp" data-caption=""></p>
+<p>The attacker, who read the "wp-config.php" file, switched to the root user. When looking at the wp-config.php file, the database password is the same as the root user's password.</p>
+<p>A screenshot of the contents of the wp-config.php file is given below:</p>
+<p><img class="md-image" src="../../assets/media/5b/5be60da1cd3237ff.webp" alt="" width="407" height="100" loading="lazy" decoding="async" data-full="../../assets/media/5b/5be60da1cd3237ff.webp" data-caption=""></p>
+<p>With the above password, the attacker gained root authority and took over the entire server.</p>
+<hr>
+<h2 id="section-8-h2-1" class="anchored">Conclusion</h2>
+<p>As discussed in the tutorial, attackers can attack the web server in various ways to take over. In order to detect attacks, <a href="https://app.letsdefend.io/training/sections/network-log-analysis" target="_blank" rel="noopener noreferrer">log analysis</a> and good control of network traffic are required. For this, it is necessary to know and understand the attack vectors for effective analysis.</p>
+<p>Sometimes a security vulnerability can be caused by the server or programming language you are using. Therefore, it is necessary to keep the components on the server constantly updated.</p>
+</div></section>
+<section class="lesson" id="section-9" data-section="9"><div class="lesson-kicker">Bagian 09</div><h1>Hacked Web Server Analysis<a class="anchor" href="#section-9" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/hacked-web-server-analysis-quiz" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/hacked-web-server-analysis-quiz" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">9 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction to Hacked Web Server Analysis</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Log Analysis on Web Servers</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Apache Web Server</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Nginx Server</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">IIS Web Server</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Attacks on Web Servers</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Application Servers</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Attacks Against Web Applications</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Injection</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Broken Authentication and Session Management</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">Cross-Site Scripting (XSS)</a></li><li><a href="#section-4-h2-4" data-toc-link="section-4-h2-4">Security Misconfiguration</a></li><li><a href="#section-4-h2-5" data-toc-link="section-4-h2-5">Cross-Site Request Forgery (CSRF)</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Vulnerabilities on Servers</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Apache Web Server</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Nginx Web Server</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">IIS Web Server</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Vulnerabilities in Programming Language</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">PHP</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Discovering the Web Shell</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">Finding the Shell Installed on the Server</a></li><li><a href="#section-7-h2-2" data-toc-link="section-7-h2-2">Shell Hide Methods</a></li></ol></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Hacked Web Server Analysis Example</span></a><ol class="toc-sub"><li><a href="#section-8-h2-1" data-toc-link="section-8-h2-1">Conclusion</a></li></ol></li><li><a href="#section-9" data-toc-link="section-9"><span class="toc-num">09</span><span>Hacked Web Server Analysis</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../gtfobins/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>GTFOBins</strong></a>
+  <a class="module-nav-link next" href="../hardening-strategies-for-security-plus/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Hardening Strategies for Security+</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

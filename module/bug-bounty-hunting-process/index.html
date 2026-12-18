@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Bug Bounty Hunting Process · HTB Academy Library</title>
+<meta name="description" content="As mentioned in this module&#39;s summary, we usually consider a bug bounty program as a crowdsourcing initiative through which individuals can receive recognition and compensation for discovering and reporting software…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Bug Bounty Hunting Process</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=general">General</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Bug Bounty Hunting Process</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-general" href="../../modules/?category=general">General</a><a class="badge cat-path" href="../../modules/?path=web-penetration-tester">Web Penetration Tester</a></div>
+    <h1>Bug Bounty Hunting Process</h1>
+    <p class="module-summary">As mentioned in this module&#39;s summary, we usually consider a bug bounty program as a crowdsourcing initiative through which individuals can receive recognition and compensation for discovering and reporting software…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>6 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±18 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>12 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>4.006 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="bug-bounty-hunting-process" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/bug-bounty-hunting-process.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Bug Bounty Programs<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>As mentioned in this module's summary, we usually consider a bug bounty program as a crowdsourcing initiative through which individuals can receive recognition and compensation for discovering and reporting software bugs.</p>
+<p>Bug bounty programs are more than that, though. A bug bounty program (also called a vulnerability rewards program - VRP) is continuous and proactive security testing that supplements internal code audits and penetration tests and completes an organization's vulnerability management strategy.</p>
+<p><a href="https://www.hackerone.com" target="_blank" rel="noopener noreferrer">HackerOne</a> aptly describes their bug bounty platform (that can host bug bounty programs) as "Continuous testing, constant protection" and as something that can be integrated seamlessly into an organization's existing development life cycle.</p>
+<hr>
+<h2 id="section-1-h2-1" class="anchored">Bug Bounty Program Types</h2>
+<p>A bug bounty program can be <code>private</code> or <code>public</code>.</p>
+<ul>
+<li>
+<p><code>Private bug bounty programs</code> are not publicly available. Bug bounty hunters can only participate in a private bug bounty program upon receiving specific invitations. The vast majority of bug bounty programs start as private ones and become public after getting the hang of receiving and triaging vulnerability reports.</p>
+<ul>
+<li>Most of the time, bug bounty hunters receive invitations to private bug bounty programs based on their track record, valid finding consistency, and violation record. A representative example of this is how <code>HackerOne</code> deals with <a href="https://docs.hackerone.com/hackers/invitations.html" target="_blank" rel="noopener noreferrer">invitations</a> based on specific criteria. Please note that certain bug bounty programs may even require a background check.</li>
+</ul>
+</li>
+<li>
+<p><code>Public bug bounty programs</code> are accessible by the entire hacking community.</p>
+</li>
+<li>
+<p><a href="https://docs.hackerone.com/en/articles/8368957-parent-child-programs" target="_blank" rel="noopener noreferrer">Parent/Child Programs</a> also exist where a bounty pool and a single cyber security team are shared between a parent company and its subsidiaries. If a subsidiary launches a bug bounty program (child program), this program will be linked to the parent one.</p>
+</li>
+</ul>
+<p>Something important to note is that the terms <code>Bug Bounty Program (BBP)</code> and <code>Vulnerability Disclosure Program (VDP)</code> should not be used interchangeably.</p>
+<p>A vulnerability disclosure program only provides guidance on how an organization prefers receiving information on identified vulnerabilities by third parties. A bug bounty program incentivizes third parties to discover and report software bugs, and bug bounty hunters receive monetary rewards in return.</p>
+<p>If you want to study the anatomy of a vulnerability disclosure program, refer to the following resource. <a href="https://docs.hackerone.com/organizations/vdp-vs-bbp.html#gatsby-focus-wrapper" target="_blank" rel="noopener noreferrer">VDP vs. BBP</a></p>
+<hr>
+<h2 id="section-1-h2-2" class="anchored">Bug Bounty Program Code of Conduct</h2>
+<p>The violation record of a bug bounty hunter is always taken into consideration. For this reason, it is of paramount importance to adhere to the code of conduct/policy of each bug bounty program or bug bounty platform. Spend considerable time reading the code of conduct as it does not just establish expectations for behavior but also makes bug bounty hunters more effective and successful during their bug report submissions.</p>
+<p>If you want to become an established bug bounty hunter, you will have to strike a balance between professionalism and technical capability.</p>
+<p>We strongly suggest that you go over <a href="https://www.hacker101.com/resources/articles/code_of_conduct" target="_blank" rel="noopener noreferrer">HackerOne's Code of Conduct</a> to familiarize yourself with such documents.</p>
+<hr>
+<h2 id="section-1-h2-3" class="anchored">Bug Bounty Program Structure</h2>
+<p>It is about time we see what a bug bounty program looks like. Navigate to <a href="https://hackerone.com/bug-bounty-programs" target="_blank" rel="noopener noreferrer">HackerOne's bug bounty program list</a> to go over some bug bounty programs. Take <a href="https://hackerone.com/alibaba?type=team" target="_blank" rel="noopener noreferrer">Alibaba BBP</a> and <a href="https://hackerone.com/amazonvrp?type=team" target="_blank" rel="noopener noreferrer">Amazon Vulnerability Research Program</a> as examples and go through their "Policy."</p>
+<p>According to HackerOne: The <a href="https://web.archive.org/web/20230128203334/https://docs.hackerone.com/programs/policy-and-scope.html" target="_blank" rel="noopener noreferrer">policy section</a> enables organizations to publish information about their program to communicate the specifics about their program to hackers. Organizations typically publish a vulnerability disclosure policy with guidance on how they want to receive information related to potential vulnerabilities in their products or online services.
+The policy also includes the program’s <a href="https://web.archive.org/web/20230128202952/https://docs.hackerone.com/programs/defining-scope.html" target="_blank" rel="noopener noreferrer">scope</a>, which lists items hackers can test and send reports in for. It is often defined by the domain name for web applications or by the specific App Store / Play store mobile apps that a company builds.</p>
+<p>A bug bounty program usually consists of the following elements:</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Vendor Response SLAs</code></td>
+<td>Defines when and how the vendor will reply</td>
+</tr>
+<tr>
+<td><code>Access</code></td>
+<td>Defines how to create or obtain accounts for research purposes</td>
+</tr>
+<tr>
+<td><code>Eligibility Criteria</code></td>
+<td>For example, be the first reporter of a vulnerability to be eligible, etc.</td>
+</tr>
+<tr>
+<td><code>Responsible Disclosure Policy</code></td>
+<td>Defines disclosure timelines, coordination actions to safely disclose a vulnerability, increase user safety, etc.</td>
+</tr>
+<tr>
+<td><code>Rules of Engagement</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>Scope</code></td>
+<td>In-scope IP Ranges, domains, vulnerabilities, etc.</td>
+</tr>
+<tr>
+<td><code>Out of Scope</code></td>
+<td>Out-of-scope IP Ranges, domains, vulnerabilities, etc.</td>
+</tr>
+<tr>
+<td><code>Reporting Format</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>Rewards</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>Safe Harbor</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>Legal Terms and Conditions</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>Contact Information</code></td>
+<td></td>
+</tr>
+</tbody>
+</table></div><p>In <a href="https://www.hackerone.com" target="_blank" rel="noopener noreferrer">HackerOne's</a> case, the above are usually included inside the <code>Policy</code> part of each program.</p>
+<p>Please go over a bug bounty program's description/policy meticulously. The same goes for any "code of conduct" documents they may include. By doing so, you can meet expectations and avoid unnecessary back and forth that could cause significant time loss. In bug bounty hunting, time is of the essence!</p>
+<hr>
+<h2 id="section-1-h2-4" class="anchored">Finding Bug Bounty Programs</h2>
+<p>One of the best online resources to identify bug bounty programs of your liking is <a href="https://hackerone.com/directory/programs" target="_blank" rel="noopener noreferrer">HackerOne's Directory</a>. HackerOne's directory can be used for identifying both organizations that have a bug bounty program and contact information to report vulnerabilities you have ethically found.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Writing a Good Report<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>By documenting our findings clearly and concisely, we get straight to our point in a way that the security or triage team can comprehend. Most importantly, bug reports should include information on how exploitation of each vulnerability can be reproduced step-by-step.</p>
+<p>Please note that when reporting to less mature companies, we may have to translate technical security issues into more understandable/business terms for them to understand the actual impact of each vulnerability.</p>
+<p>The essential elements of a good bug report are (the element order can vary):</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Vulnerability Title</code></td>
+<td>Including vulnerability type, affected domain/parameter/endpoint, impact etc.</td>
+</tr>
+<tr>
+<td><code>CWE &amp; CVSS score</code></td>
+<td>For communicating the characteristics and severity of the vulnerability.</td>
+</tr>
+<tr>
+<td><code>Vulnerability Description</code></td>
+<td>Better understanding of the vulnerability cause.</td>
+</tr>
+<tr>
+<td><code>Proof of Concept (POC)</code></td>
+<td>Steps to reproduce exploiting the identified vulnerability clearly and concisely.</td>
+</tr>
+<tr>
+<td><code>Impact</code></td>
+<td>Elaborate more on what an attacker can achieve by fully exploiting the vulnerability. Business impact and maximum damage should be included in the impact statement.</td>
+</tr>
+<tr>
+<td><code>Remediation</code></td>
+<td>Optional in bug bounty programs, but good to have.</td>
+</tr>
+</tbody>
+</table></div><p>Readable and well-formatted bug reports can drastically minimize both vulnerability reproduction time and time to triage.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Why CWE &amp; CVSS?</h2>
+<p>MITRE describes <a href="https://cwe.mitre.org/" target="_blank" rel="noopener noreferrer">Common Weaknesses Enumeration (CWE)</a> as a community-developed list of software and hardware weakness types. It serves as a common language, a measuring stick for security tools, and as a baseline for weakness identification, mitigation, and prevention efforts. In the case of a vulnerability chain, choose a CWE related to the initial vulnerability.</p>
+<p>When it comes to communicating the severity of an identified vulnerability, then <a href="https://www.first.org/cvss/" target="_blank" rel="noopener noreferrer">Common Vulnerability Scoring System (CVSS)</a> should be used, as it is a published standard used by organizations worldwide.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Using CVSS Calculator</h2>
+<p>Let us now see how we can use the <a href="https://www.first.org/cvss/calculator/3.1" target="_blank" rel="noopener noreferrer">CVSS v3.1 Calculator</a> identify the severity of an identified vulnerability.</p>
+<p>We will focus on the <code>Base Score</code> area only.</p>
+<p><img class="md-image" src="../../assets/media/f0/f0200253adf0e8e5.webp" alt="CVSS calculator interface showing sections for Base, Temporal, and Environmental scores with options for attack vector, complexity, privileges, and more." width="1555" height="1907" loading="lazy" decoding="async" data-full="../../assets/media/f0/f0200253adf0e8e5.webp" data-caption="CVSS calculator interface showing sections for Base, Temporal, and Environmental scores with options for attack vector, complexity, privileges, and more."></p>
+<h4>Attack Vector</h4>
+<p>Shows how the vulnerability can be exploited.</p>
+<ul>
+<li>
+<p><code>Network (N):</code>  Attackers can only exploit this vulnerability through the network layer (remotely exploitable).</p>
+</li>
+<li>
+<p><code>Adjacent (A):</code>  Attackers can exploit this vulnerability only if they reside in the same physical or logical network (secure VPN included).</p>
+</li>
+<li>
+<p><code>Local (L):</code>  Attackers can exploit this vulnerability only by accessing the target system locally (e.g., keyboard, terminal, etc.) or remotely (e.g., SSH) or through user interaction.</p>
+</li>
+<li>
+<p><code>Physical (P):</code>  Attackers can exploit this vulnerability through physical interaction/manipulation.</p>
+</li>
+</ul>
+<h4>Attack Complexity</h4>
+<p>Depicts the conditions beyond the attackers' control and must be present to exploit the vulnerability successfully.</p>
+<ul>
+<li>
+<p><code>Low (L):</code> No special preparations should take place to exploit the vulnerability successfully. The attackers can exploit the vulnerability repeatedly without any issue.</p>
+</li>
+<li>
+<p><code>High (H):</code> Special preparations and information gathering should take place to exploit the vulnerability successfully.</p>
+</li>
+</ul>
+<h4>Privileges Required</h4>
+<p>Show the level of privileges the attacker must have to exploit the vulnerability successfully.</p>
+<ul>
+<li>
+<p><code>None (N):</code> No special access related to settings or files is required to exploit the vulnerability successfully. The vulnerability can be exploited from an unauthorized perspective.</p>
+</li>
+<li>
+<p><code>Low (L):</code>  Attackers should possess standard user privileges to exploit the vulnerability successfully. The exploitation in this case usually affects files and settings owned by a user or non-sensitive assets.</p>
+</li>
+<li>
+<p><code>High (H):</code>   Attackers should possess admin-level privileges to exploit the vulnerability successfully. The exploitation in this case usually affects the entire vulnerable system.</p>
+</li>
+</ul>
+<h4>User Interaction</h4>
+<p>Shows if attackers can successfully exploit the vulnerability on their own or user interaction is required.</p>
+<ul>
+<li>
+<p><code>None (N):</code>  Attackers can successfully exploit the vulnerability independently.</p>
+</li>
+<li>
+<p><code>Required (R):</code>  A user should take some action before the attackers can successfully exploit the vulnerability.</p>
+</li>
+</ul>
+<h4>Scope</h4>
+<p>Shows if successful exploitation of the vulnerability can affect components other than the affected one.</p>
+<ul>
+<li>
+<p><code>Unchanged (U):</code>  Successful exploitation of the vulnerability affects the vulnerable component or affects resources managed by the same security authority.</p>
+</li>
+<li>
+<p><code>Changed (C):</code>  Successful exploitation of the vulnerability can affect components other than the affected one or resources beyond the scope of the affected component's security authority.</p>
+</li>
+</ul>
+<h4>Confidentiality</h4>
+<p>Shows how much the vulnerable component's confidentiality is affected upon successfully exploiting the vulnerability. Confidentiality limits information access and disclosure to authorized users only and prevents unauthorized users from accessing information.</p>
+<ul>
+<li>
+<p><code>None (N):</code>  The confidentiality of the vulnerable component does not get impacted.</p>
+</li>
+<li>
+<p><code>Low (L):</code>  The vulnerable component will experience some loss of confidentiality upon successful exploitation of the vulnerability. In this case, the attackers do not have control over what information is obtained.</p>
+</li>
+<li>
+<p><code>High (H):</code>  The vulnerable component will experience total (or serious) loss of confidentiality upon successfully exploiting the vulnerability. In this case, the attackers have total (or some) control over what information is obtained.</p>
+</li>
+</ul>
+<h4>Integrity</h4>
+<p>Shows how much the vulnerable component's integrity is affected upon successfully exploiting the vulnerability. Integrity refers to the trustworthiness and veracity of information.</p>
+<ul>
+<li>
+<p><code>None (N):</code>   The integrity of the vulnerable component does not get impacted.</p>
+</li>
+<li>
+<p><code>Low (L):</code>  Attackers can modify data in a limited manner on the vulnerable component upon successfully exploiting the vulnerability. Attackers do not have control over the consequence of a modification, and the vulnerable component does not get seriously affected in this case.</p>
+</li>
+<li>
+<p><code>High (H):</code>  Attackers can modify all or critical data on the vulnerable component upon successfully exploiting the vulnerability. Attackers have control over the consequence of a modification, and the vulnerable component will experience a total loss of integrity.</p>
+</li>
+</ul>
+<h4>Availability</h4>
+<p>Shows how much the vulnerable component's availability is affected upon successfully exploiting the vulnerability. Availability refers to the accessibility of information resources in terms of network bandwidth, disk space, processor cycles, etc.</p>
+<ul>
+<li>
+<p><code>None (N):</code>  The availability of the vulnerable component does not get impacted.</p>
+</li>
+<li>
+<p><code>Low (L):</code>  The vulnerable component will experience some loss of availability upon successfully exploiting the vulnerability. The attacker does not have complete control over the vulnerable component's availability and cannot deny the service to users, and performance is just reduced.</p>
+</li>
+<li>
+<p><code>High (H):</code>  The vulnerable component will experience total (or severe) availability loss upon successfully exploiting the vulnerability. The attacker has complete (or significant) control over the vulnerable component's availability and can deny the service to users. Performance is significantly reduced.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Examples</h2>
+<p>Find below some examples of using CVSS 3.1 to communicate the severity of vulnerabilities.</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Title:</code></td>
+<td>Cisco ASA Software IKEv1 and IKEv2 Buffer Overflow Vulnerability (CVE-2016-1287)</td>
+</tr>
+<tr>
+<td><code>CVSS 3.1 Score:</code></td>
+<td>9.8 (Critical)</td>
+</tr>
+<tr>
+<td><code>Attack Vector:</code></td>
+<td>Network - The Cisco ASA device was exposed to the internet since it was used to facilitate connections to the internal network through VPN.</td>
+</tr>
+<tr>
+<td><code>Attack Complexity:</code></td>
+<td>Low - All the attacker has to do is execute the available exploit against the device</td>
+</tr>
+<tr>
+<td><code>Privileges Required:</code></td>
+<td>None - The attack could be executed from an unauthenticated/unauthorized perspective</td>
+</tr>
+<tr>
+<td><code>User Interaction:</code></td>
+<td>None - No user interaction is required</td>
+</tr>
+<tr>
+<td><code>Scope:</code></td>
+<td>Unchanged - Although you can use the exploited device as a pivot, you cannot affect other components by exploiting the buffer overflow vulnerability.</td>
+</tr>
+<tr>
+<td><code>Confidentiality:</code></td>
+<td>High - Successful exploitation of the vulnerability results in unrestricted access in the form of a reverse shell. Attackers have total control over what information is obtained.</td>
+</tr>
+<tr>
+<td><code>Integrity:</code></td>
+<td>High - Successful exploitation of the vulnerability results in unrestricted access in the form of a reverse shell. Attackers can modify all or critical data on the vulnerable component.</td>
+</tr>
+<tr>
+<td><code>Availability:</code></td>
+<td>High - Successful exploitation of the vulnerability results in unrestricted access in the form of a reverse shell. Attackers can deny the service to users by powering the device off</td>
+</tr>
+</tbody>
+</table></div><hr>
+<div class="table-wrap"><table><thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Title:</code></td>
+<td>Stored XSS in an admin panel (Malicious Admin -&gt; Admin)</td>
+</tr>
+<tr>
+<td><code>CVSS 3.1 Score:</code></td>
+<td>5.5 (Medium)</td>
+</tr>
+<tr>
+<td><code>Attack Vector:</code></td>
+<td>Network - The attack can be mounted over the internet.</td>
+</tr>
+<tr>
+<td><code>Attack Complexity:</code></td>
+<td>Low - All the attacker (malicious admin) has to do is specify the XSS payload that is eventually stored in the database.</td>
+</tr>
+<tr>
+<td><code>Privileges Required:</code></td>
+<td>High - Only someone with admin-level privileges can access the admin panel.</td>
+</tr>
+<tr>
+<td><code>User Interaction:</code></td>
+<td>None - Other admins will be affected simply by browsing a specific (but regularly visited) page within the admin panel.</td>
+</tr>
+<tr>
+<td><code>Scope:</code></td>
+<td>Changed - Since the vulnerable component is the webserver and the impacted component is the browser</td>
+</tr>
+<tr>
+<td><code>Confidentiality:</code></td>
+<td>Low - Access to DOM was possible</td>
+</tr>
+<tr>
+<td><code>Integrity:</code></td>
+<td>Low - Through XSS, we can slightly affect the integrity of an application</td>
+</tr>
+<tr>
+<td><code>Availability:</code></td>
+<td>None - We cannot deny the service through XSS</td>
+</tr>
+</tbody>
+</table></div><hr>
+<h2 id="section-2-h2-4" class="anchored">Good Report Examples</h2>
+<p>Find below some good report examples selected by HackerOne:</p>
+<ul>
+<li><a href="https://hackerone.com/reports/341876" target="_blank" rel="noopener noreferrer">SSRF in Exchange leads to ROOT access in all instances</a></li>
+<li><a href="https://hackerone.com/reports/783877" target="_blank" rel="noopener noreferrer">Remote Code Execution in Slack desktop apps + bonus</a></li>
+<li><a href="https://hackerone.com/reports/520518" target="_blank" rel="noopener noreferrer">Full name of other accounts exposed through NR API Explorer (another workaround of #476958)</a></li>
+<li><a href="https://hackerone.com/reports/980511" target="_blank" rel="noopener noreferrer">A staff member with no permissions can edit Store Customer Email</a></li>
+<li><a href="https://hackerone.com/reports/691611" target="_blank" rel="noopener noreferrer">XSS while logging in using Google</a></li>
+<li><a href="https://hackerone.com/reports/474656" target="_blank" rel="noopener noreferrer">Cross-site Scripting (XSS) on HackerOne careers page</a></li>
+</ul>
+<p>Please refer to the <a href="https://docs.hackerone.com/hackers/submitting-reports.html" target="_blank" rel="noopener noreferrer">Submitting Reports</a> section of HackerOne's docs portal for the actual process a bug bounty hunter has to follow to submit a bug report.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Interacting with Organizations/BBP Hosts<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Suppose that you have submitted a bug report. How should you interact with the security/triage team after that?</p>
+<p>Well, to begin with, do not interact with them. Allow the security/triage team some time to process your report, validate your finding, and maybe ask questions. Some bug bounty programs/platforms include vendor response SLAs or response efficiency metrics, which can give you an idea of how long it can take for them to get back to a submission. Also, make sure that you do not spam the security/triage team within a short period of time.</p>
+<p>If the security/triage team does not get back to you in a reasonable amount of time, then if the submission was through a bug bounty platform, you can contact <a href="https://docs.hackerone.com/hackers/hacker-mediation.html" target="_blank" rel="noopener noreferrer">Mediation</a>.</p>
+<p>Once the security/triage team gets back to you, note the team member's username and tag them in any future communications since they will probably be dealing with your submission. Do not interact with the security/triage team through any unofficial communication channel (social media etc.)!</p>
+<p>A professional bug report should be accompanied by professional communication. Remain calm and interact with the security/triage team as a security professional would.</p>
+<p>During your interaction with the security/triage team, there could be disagreements about the severity of the bug or the bounty. A bug's impact and severity play a significant role during the bounty amount assignment. In the case of such a disagreement, proceed as follows.</p>
+<ul>
+<li>Explain your rationale for choosing this severity score and guide the security/triage team through each metric value you specified in the CVSS calculator. Eventually, you will come to an agreement.</li>
+<li>Go over the bug bounty program's policy and scope and ensure that your submission complies with both. Also, make sure that the bounty amount resembles the policy of the bug bounty program.</li>
+<li>If none of the above was fruitful, contact mediation or a similar platform service.</li>
+</ul>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Example 1: Reporting Stored XSS<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p><code>Title</code>: Stored Cross-Site Scripting (XSS) in X Admin Panel</p>
+<p><code>CWE</code>: <a href="https://cwe.mitre.org/data/definitions/79.html" target="_blank" rel="noopener noreferrer">CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')</a></p>
+<p><code>CVSS 3.1 Score</code>: 5.5 (Medium)</p>
+<p><code>Description</code>: During our testing activities, we identified that the "X for administrators" web application is vulnerable to stored cross-site scripting (XSS) attacks due to inadequate sanitization of user-supplied data.
+Specifically, the file uploading mechanism at "Admin Info" -&gt; "Secure Data Transfer" -&gt; "Load of Data" utilizes a value obtained from user input, specifically the uploaded file's filename, which is not only directly reflected back to the user’s browser but is also stored into the web application’s database. However, this value does not appear to be adequately sanitized. It, therefore, results in the application being vulnerable to reflected and stored cross-site scripting (XSS) attacks since JavaScript code can be entered in the filename field.</p>
+<p><code>Impact</code>: Cross-Site Scripting issues occur when an application uses untrusted data supplied by offensive users in a web browser without sufficient prior validation or escaping. A potential attacker can embed untrusted code within a client-side script to be executed by the browser while interpreting the page.
+Attackers utilize XSS vulnerabilities to execute scripts in a legitimate user's browser leading to user credentials theft, session hijacking, website defacement, or redirection to malicious sites. Anyone that can send data to the system, including administrators, are possible candidates for performing XSS attacks against the vulnerable application.
+This issue introduces a significant risk since the vulnerability resides in the "X for administrators” web application, and the uploaded files are visible and accessible by every administrator. Consequently, any administrator can be a possible target of a Cross-Site Scripting attack.</p>
+<p><code>POC</code>:</p>
+<p>Step 1: A malicious administrator could leverage the fact that the filename value is reflected back to the browser and stored in the web application’s database to perform cross-site scripting attacks against other administrators by uploading a file containing malicious JavaScript code into its filename. The attack is feasible because administrators can view all uploaded files regardless of the uploader. Specifically, we named the file, as follows, using a Linux machine.</p>
+<div class="code-block"><div class="code-head"><span>javascript</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-javascript"><span class="hljs-string">"&gt;&lt;svg onload = alert(document.cookie)&gt;.docx
+</span></code></pre></div><p><img class="md-image" src="../../assets/media/21/215b44751f848fec.webp" alt="File upload interface showing a potentially malicious file." width="1600" height="711" loading="lazy" decoding="async" data-full="../../assets/media/21/215b44751f848fec.webp" data-caption="File upload interface showing a potentially malicious file."></p>
+<p>Step 2: When another administrator clicks the view button to open the abovementioned file, the malicious JavaScript code in the file’s filename will be executed on the browser.</p>
+<p><img class="md-image" src="../../assets/media/04/04b7ff74a5b90b56.webp" alt="Admin interface showing uploaded files, including a highlighted file named 'malicious_filename' uploaded by Pentest Admin01." width="1600" height="537" loading="lazy" decoding="async" data-full="../../assets/media/04/04b7ff74a5b90b56.webp" data-caption="Admin interface showing uploaded files, including a highlighted file named 'malicious_filename' uploaded by Pentest Admin01.">
+<img class="md-image" src="../../assets/media/60/60be6faff8388d3c.webp" alt="Admin interface with a session alert popup displaying session details for Pentest Admin02." width="1600" height="502" loading="lazy" decoding="async" data-full="../../assets/media/60/60be6faff8388d3c.webp" data-caption="Admin interface with a session alert popup displaying session details for Pentest Admin02."></p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">CVSS Score Breakdown</h2>
+<div class="table-wrap"><table><thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Attack Vector:</code></td>
+<td>Network - The attack can be mounted over the internet.</td>
+</tr>
+<tr>
+<td><code>Attack Complexity:</code></td>
+<td>Low - All the attacker (malicious admin) has to do is specify the XSS payload eventually stored in the database.</td>
+</tr>
+<tr>
+<td><code>Privileges Required:</code></td>
+<td>High - Only someone with admin-level privileges can access the admin panel.</td>
+</tr>
+<tr>
+<td><code>User Interaction:</code></td>
+<td>None - Other admins will be affected simply by browsing a specific (but regularly visited) page within the admin panel.</td>
+</tr>
+<tr>
+<td><code>Scope:</code></td>
+<td>Changed - Since the vulnerable component is the webserver and the impacted component is the browser</td>
+</tr>
+<tr>
+<td><code>Confidentiality:</code></td>
+<td>Low - Access to DOM was possible</td>
+</tr>
+<tr>
+<td><code>Integrity:</code></td>
+<td>Low - Through XSS, we can slightly affect the integrity of an application</td>
+</tr>
+<tr>
+<td><code>Availability:</code></td>
+<td>None - We cannot deny the service through XSS</td>
+</tr>
+</tbody>
+</table></div></div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Example 2: Reporting CSRF<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p><code>Title</code>: Cross-Site Request Forgery (CSRF) in Consumer Registration</p>
+<p><code>CWE</code>: <a href="https://cwe.mitre.org/data/definitions/352.html" target="_blank" rel="noopener noreferrer">CWE-352: Cross-Site Request Forgery (CSRF)</a></p>
+<p><code>CVSS 3.1 Score</code>: 5.4 (Medium)</p>
+<p><code>Description</code>: During our testing activities, we identified that the web page responsible for consumer registration is vulnerable to Cross-Site Request Forgery (CSRF) attacks.
+Cross-Site Request Forgery (CSRF) is an attack where an attacker tricks the victim into loading a page that contains a malicious request. It is malicious in the sense that it inherits the identity and privileges of the victim to perform an undesired function on the victim's behalf, like change the victim's e-mail address, home address, or password, or purchase something. CSRF attacks generally target functions that cause a state change on the server but can also be used to access sensitive data.</p>
+<p><code>Impact</code>: The impact of a CSRF flaw varies depending on the nature of the vulnerable functionality. An attacker could effectively perform any operations as the victim. Because the attacker has the victim's identity, the scope of CSRF is limited only by the victim's privileges.
+Specifically, an attacker can register a fintech application and create an API key as the victim in this case.</p>
+<p><code>POC</code>:</p>
+<p>Step 1: Using an intercepting proxy, we looked into the request to create a new fintech application. We noticed no anti-CSRF protections being in place.</p>
+<p><img class="md-image" src="../../assets/media/e4/e4700f5ed35cab1c.webp" alt="Application registration form with fields for application type, name, description, and developer email." width="1600" height="834" loading="lazy" decoding="async" data-full="../../assets/media/e4/e4700f5ed35cab1c.webp" data-caption="Application registration form with fields for application type, name, description, and developer email.">
+<img class="md-image" src="../../assets/media/4a/4a28427eb0d5d01c.webp" alt="HTTP POST request to /consumer-registration with parameters for app type, name, developer email, and description." width="1600" height="431" loading="lazy" decoding="async" data-full="../../assets/media/4a/4a28427eb0d5d01c.webp" data-caption="HTTP POST request to /consumer-registration with parameters for app type, name, developer email, and description."></p>
+<p>Step 2: We used the abovementioned request to craft a malicious HTML page that, if visited by a victim with an active session, a cross-site request will be performed, resulting in the advertent creation of an attacker-specific fintech application.</p>
+<p><img class="md-image" src="../../assets/media/86/86cb76e4612f255d.webp" alt="HTTP request with CSRF HTML form showing POST to /consumer-registration with parameters for app type, name, developer email, and description." width="1111" height="592" loading="lazy" decoding="async" data-full="../../assets/media/86/86cb76e4612f255d.webp" data-caption="HTTP request with CSRF HTML form showing POST to /consumer-registration with parameters for app type, name, developer email, and description."></p>
+<p>Step 3: To complete the attack, we would have to send our malicious web page to a victim having an open session. The following image displays the actual cross-site request that would be issued if the victim visited our malicious web page.</p>
+<p><img class="md-image" src="../../assets/media/fe/fef2cc0cb3b225cb.webp" alt="HTTP POST request to /consumer-registration with parameters for app type, name, developer email, and description." width="1535" height="497" loading="lazy" decoding="async" data-full="../../assets/media/fe/fef2cc0cb3b225cb.webp" data-caption="HTTP POST request to /consumer-registration with parameters for app type, name, developer email, and description."></p>
+<p>Step 4: The result would be the inadvertent creation of a new fintech application by the victim. It should be noted that this attack could have taken place in the background if combined with finding 6.1.1. &lt;-- 6.1.1 was an XSS vulnerability.</p>
+<p><img class="md-image" src="../../assets/media/3e/3ee6877caa0f03e0.webp" alt="API registration confirmation showing application type 'Web', name 'Unwanted_FinTech App', developer email 'j_irons@gmail.com', and consumer keys." width="1600" height="1164" loading="lazy" decoding="async" data-full="../../assets/media/3e/3ee6877caa0f03e0.webp" data-caption="API registration confirmation showing application type 'Web', name 'Unwanted_FinTech App', developer email 'j_irons@gmail.com', and consumer keys."></p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">CVSS Score Breakdown</h2>
+<div class="table-wrap"><table><thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Attack Vector:</code></td>
+<td>Network - The attack can be mounted over the internet.</td>
+</tr>
+<tr>
+<td><code>Attack Complexity:</code></td>
+<td>Low - All the attacker has to do is trick a user that has an open session into visiting a malicious website.</td>
+</tr>
+<tr>
+<td><code>Privileges Required:</code></td>
+<td>None - The attacker needs no privileges to mount the attack.</td>
+</tr>
+<tr>
+<td><code>User Interaction:</code></td>
+<td>Required - The victim must click a crafted link provided by the attacker.</td>
+</tr>
+<tr>
+<td><code>Scope:</code></td>
+<td>Unchanged - Since the vulnerable component is the webserver and the impacted component is again the webserver.</td>
+</tr>
+<tr>
+<td><code>Confidentiality:</code></td>
+<td>Low - The attacker can create a fintech application and obtain limited information.</td>
+</tr>
+<tr>
+<td><code>Integrity:</code></td>
+<td>Low - The attacker can modify data (create an application) but limitedly and without seriously affecting the vulnerable component's integrity.</td>
+</tr>
+<tr>
+<td><code>Availability:</code></td>
+<td>None - The attacker cannot perform a denial-of-service through this CSRF attack.</td>
+</tr>
+</tbody>
+</table></div></div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Example 3: Reporting RCE<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p><code>Title</code>: IBM WebSphere Java Object Deserialization RCE</p>
+<p><code>CWE</code>: <a href="https://cwe.mitre.org/data/definitions/502.html" target="_blank" rel="noopener noreferrer">CWE-502: Deserialization of Untrusted Data</a></p>
+<p><code>CVSS 3.1 Score</code>: 9.8 (Critical)</p>
+<p><code>Description</code>: During our testing activities, we identified that the remote WebSphere application server is affected by a vulnerability related to insecure Java object deserialization allowing remote attackers to execute arbitrary commands. By issuing a request to the remote WebSphere application server over HTTPS on port 8880, we identified the existence of raw, serialized Java objects that were base64-encoded. It is possible to identify base64 encoded serialized Java objects by the "rO0" header. We were able to craft a SOAP request containing a serialized Java object that can exploit the aforementioned vulnerability in the Apache Commons Collections (ACC) library used by the WebSphere application server. The crafted Java object contained a <code>ping</code> command to be executed by the affected system.</p>
+<p><code>Impact</code>: Command injection vulnerabilities typically occur when data enters the application from an untrusted source, such as a terminal or a network socket, without authenticating the source, or the data is part of a string that is executed as a command by the application, again without validating the input against a predefined list of allowed commands, such as a whitelist.
+The application executes the provided command under the current user's security context. If the application is executed as a privileged user, administrative or driver interface, such as the SYSTEM account, it can potentially allow the complete takeover of the affected system.</p>
+<p><code>POC</code>:</p>
+<p>Step 1: We identified that the application uses serialized data objects by capturing and decoding a request to port 8880 of the server. The following images display the original request and the remote server's response, along with its decoded content.</p>
+<p><img class="md-image" src="../../assets/media/43/4320261c061812fa.webp" alt="HTTP GET request to 192.168.44.63:8880 with XML error response showing SOAP fault details." width="1600" height="1283" loading="lazy" decoding="async" data-full="../../assets/media/43/4320261c061812fa.webp" data-caption="HTTP GET request to 192.168.44.63:8880 with XML error response showing SOAP fault details."></p>
+<p>Step 2: We crafted a SOAP request containing a command to be executed by the remote server. The command would send <code>ping</code> messages from the affected server to our host. The image below displays the crafted request and its decoded payload.</p>
+<p><img class="md-image" src="../../assets/media/ff/ff37736185c313ae.webp" alt="Burp Suite Decoder showing a base64 encoded string and its decoded Java object content." width="1600" height="445" loading="lazy" decoding="async" data-full="../../assets/media/ff/ff37736185c313ae.webp" data-caption="Burp Suite Decoder showing a base64 encoded string and its decoded Java object content."></p>
+<p>Step 3: The following image displays the crafted SOAP request allowing to remotely execute a <code>ping</code> command from the affected system. Capturing traffic via Wireshark, we observed the <code>ping</code> request from the Websphere application server to our machine.</p>
+<p><img class="md-image" src="../../assets/media/65/6531ac54f7fbd574.webp" alt="Burp Suite and Wireshark interface showing a SOAP request with XML content and ICMP traffic indicating a ping command to 10.95.220.105." width="1600" height="823" loading="lazy" decoding="async" data-full="../../assets/media/65/6531ac54f7fbd574.webp" data-caption="Burp Suite and Wireshark interface showing a SOAP request with XML content and ICMP traffic indicating a ping command to 10.95.220.105."></p>
+<hr>
+<h2 id="section-6-h2-1" class="anchored">CVSS Score Breakdown</h2>
+<hr>
+<div class="table-wrap"><table><thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Attack Vector:</code></td>
+<td>Network - The attack can be mounted over the internet.</td>
+</tr>
+<tr>
+<td><code>Attack Complexity:</code></td>
+<td>Low - All the attacker has to do is send a crafted request against the vulnerable application.</td>
+</tr>
+<tr>
+<td><code>Privileges Required:</code></td>
+<td>None - The attack can be mounted from an unauthenticated perspective.</td>
+</tr>
+<tr>
+<td><code>User Interaction:</code></td>
+<td>None - No user interaction is required to exploit this vulnerability successfully.</td>
+</tr>
+<tr>
+<td><code>Scope:</code></td>
+<td>Unchanged - Since the vulnerable component is the webserver and the impacted component is again the webserver.</td>
+</tr>
+<tr>
+<td><code>Confidentiality:</code></td>
+<td>High -  Successful exploitation of the vulnerability results in remote code execution, and attackers have total control over what information is obtained.</td>
+</tr>
+<tr>
+<td><code>Integrity:</code></td>
+<td>High - Successful exploitation of the vulnerability results in remote code execution. Attackers can modify all or critical data on the vulnerable component.</td>
+</tr>
+<tr>
+<td><code>Availability:</code></td>
+<td>High - Successful exploitation of the vulnerability results in remote code execution. Attackers can deny the service to users by powering the webserver off.</td>
+</tr>
+</tbody>
+</table></div></div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">6 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Bug Bounty Programs</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">Bug Bounty Program Types</a></li><li><a href="#section-1-h2-2" data-toc-link="section-1-h2-2">Bug Bounty Program Code of Conduct</a></li><li><a href="#section-1-h2-3" data-toc-link="section-1-h2-3">Bug Bounty Program Structure</a></li><li><a href="#section-1-h2-4" data-toc-link="section-1-h2-4">Finding Bug Bounty Programs</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Writing a Good Report</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Why CWE &amp; CVSS?</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Using CVSS Calculator</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Examples</a></li><li><a href="#section-2-h2-4" data-toc-link="section-2-h2-4">Good Report Examples</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Interacting with Organizations/BBP Hosts</span></a></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Example 1: Reporting Stored XSS</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">CVSS Score Breakdown</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Example 2: Reporting CSRF</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">CVSS Score Breakdown</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Example 3: Reporting RCE</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">CVSS Score Breakdown</a></li></ol></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../brief-intro-to-hardware-attacks/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Brief Intro to Hardware Attacks</strong></a>
+  <a class="module-nav-link next" href="../cabling-and-connectors/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Cabling and Connectors</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

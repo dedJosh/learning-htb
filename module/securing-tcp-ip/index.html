@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Securing TCP-IP · HTB Academy Library</title>
+<meta name="description" content="In the world of networking, security is at the top of the priority list for organizations and individuals alike. As society becomes increasingly dependent on digital communication, building secure services becomes…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Securing TCP-IP</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Securing TCP-IP</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>Securing TCP-IP</h1>
+    <p class="module-summary">In the world of networking, security is at the top of the priority list for organizations and individuals alike. As society becomes increasingly dependent on digital communication, building secure services becomes…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>6 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±17 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>10 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>3.649 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="securing-tcp-ip" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/securing-tcp-ip.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In the world of networking, security is at the top of the priority list for organizations and individuals alike.</p>
+<p>As society becomes increasingly dependent on digital communication, building secure services becomes crucial. This module will cover the most important authentication and authorization methods, how these are implemented into TCP/IP security standards, and the necessary encryption protocols that provide further security for communication over the internet. Industry-standard frameworks like AAA, major protocols like RADIUS, TACACS+, SSH, SSL/TLS, and IPsec will be included.</p>
+<p>﻿The next section will cover <code>Authentication and Authorization</code>.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Authentication and Authorization<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-2-h2-1" class="anchored">Authentication</h2>
+<p>Authentication refers to the process of verifying the identity of users attempting to access data. Most users first encounter authentication through local login screens, where they are prompted to enter a username and password to access a Windows or macOS system. However, authentication extends far beyond that, especially in networked environments. Network technicians should be well-versed in the various authentication methods used to manage usernames and passwords, as well as the authentication standards used in modern TCP/IP networks.</p>
+<p>Although passwords are a common form of authentication, they present challenges regarding secure storage, transmission, and verification. Due to these vulnerabilities, passwords are often compromised. Consequently, many systems now require a second form of authentication to enhance security. This secondary authentication can take the form of something the user possesses, such as a smart card, or a physical trait that uniquely identifies the user, such as retinal patterns or fingerprints, which are categorized as biometrics.</p>
+<p>Multifactor authentication (MFA) involves using two or more distinct methods of authentication. When only two methods are used, it is referred to as two-factor authentication (2FA). While not explicitly listed in the CompTIA Network+ N10-008 exam objectives, these authentication methods fall into three primary categories that are crucial to understand:</p>
+<ul>
+<li>
+<p><code>Something You Know:</code> Includes credentials such as usernames, passwords, passphrases, or personal identification numbers (PINs).</p>
+</li>
+<li>
+<p><code>Something You Have:</code> Refers to physical objects used for authentication, such as key fobs, smart cards, or security tokens.</p>
+</li>
+<li>
+<p><code>Something You Are:</code> Encompasses unique biometric characteristics, such as fingerprints, facial features, voice patterns, or retinal scans.</p>
+</li>
+</ul>
+<p>In addition to these factors, authentication protocols can leverage other attributes for enhanced security. These include:</p>
+<ul>
+<li>
+<p><code>Somewhere You Are (Location Attribute):</code> This requires the user to be in a specific location, such as a designated office, to authenticate.</p>
+</li>
+<li>
+<p><code>Something You Do (Action Attribute):</code> Though somewhat vague, this could include actions like using a specific pattern to unlock a smartphone or your unique way of walking or signing your name.</p>
+</li>
+<li>
+<p><code>Some When You Are (Temporal Attribute):</code> This restricts authentication to predefined time windows, such as only permitting access during business hours or within scheduled sessions.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/d9/d9e45d061a033c98.webp" alt="" width="870" height="400" loading="lazy" decoding="async" data-full="../../assets/media/d9/d9e45d061a033c98.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://www.ssl2buy.com/wiki/authentication-vs-authorization-whats-the-difference" target="_blank" rel="noopener noreferrer">https://www.ssl2buy.com/wiki/authentication-vs-authorization-whats-the-difference</a> )</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Authorization</h2>
+<p><img class="md-image" src="../../assets/media/41/4101f82844f2743b.webp" alt="" width="612" height="316" loading="lazy" decoding="async" data-full="../../assets/media/41/4101f82844f2743b.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://www.educba.com/authentication-vs-authorization/" target="_blank" rel="noopener noreferrer">https://www.educba.com/authentication-vs-authorization/</a> )</p>
+<p>At its core, networking enables one computer to make a request to another. For instance, a web client might request a webpage, or a remote computer might seek access to a private network. In all cases, it's important to carefully assign appropriate levels of access to resources. This process is called authorization and is a key part of network hardening techniques. These levels of access are managed using an access control list (ACL).</p>
+<p>Network access control (NAC) is a modern suite of security tools that integrates functions traditionally handled by separate applications. Although there is no single, universally accepted definition of NAC, it generally performs key tasks such as preventing computers without proper anti-malware protection or patches from accessing the network. NAC systems also establish policies independent of Windows policies to control what individual systems can do within the network. These policies include defining network access and segmenting parts of the network.</p>
+<p>An access control list (ACL) is a structured list of permissions that outlines what actions an authenticated user can perform on a shared resource. The approach to assigning access to resources has evolved significantly over the years. To clarify these changes, the security industry uses three primary ACL access models: mandatory, discretionary, and role-based.</p>
+<ul>
+<li>
+<p><code>Mandatory Access Control (MAC):</code> In this model, each resource is assigned a label that indicates its security level. Users can only access a resource if their security clearance matches or exceeds the required level. This is the oldest and least commonly used access control model.</p>
+</li>
+<li>
+<p><code>Discretionary Access Control (DAC):</code> This model gives resource owners the authority to decide who can access their resources. DAC is much more flexible compared to MAC, as it allows owners to grant or revoke access at their discretion.</p>
+</li>
+<li>
+<p><code>Role-Based Access Control (RBAC):</code> This is the most widely used model for file sharing. It grants access to resources based on the roles assigned to users within a network. In most networks, roles are organized into groups with clearly defined permissions. User accounts are then placed into these groups, which determine the resources they can access.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/b6/b60ddbfffc8b49a9.webp" alt="" width="1178" height="857" loading="lazy" decoding="async" data-full="../../assets/media/b6/b60ddbfffc8b49a9.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://www.cloudauditcontrols.com/2014/09/mac-vs-dac-vs-rbac.html" target="_blank" rel="noopener noreferrer">https://www.cloudauditcontrols.com/2014/09/mac-vs-dac-vs-rbac.html</a> )</p>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Conclusion</h2>
+<p>It's crucial to keep in mind that these three types of access control are merely hypothetical frameworks. In practice, every TCP/IP application and operating system has its own set of rules that may or may not follow one of these models exactly. However, a solid understanding of these models is essential for passing the CompTIA Network+ exam. The next section will cover TCP/IP Security standards.</p>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/puobukamwoyh/quiz/authentication-and-authorization" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/puobukamwoyh/quiz/authentication-and-authorization" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>TCP/IP Security Standards<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Now that you have a solid grasp on authentication and authorization, it's time to delve into how TCP/IP incorporates these notions into security standards. TCP/IP security standards can be confusing, as some focus on authentication, some on encryption, and some are specific to certain applications. TCP/IP wasn’t originally designed with security in mind. As we go through these standards, it will become clear that many predate the Internet itself, while others were hastily assembled and have notable flaws. In fact, some newer standards are attempts to combine and streamline older ones.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">User Authentication Standards</h2>
+<p>Authentication standards are among the oldest used in TCP/IP, with many predating the Internet. Before fiber-optic, cable, or DSL connections became prevalent, users connected to the internet via dial-up from computer centers or their homes. Despite using telephone lines, there was still a need to secure these connections. To prevent unauthorized access, developers created robust authentication methods that TCP/IP eventually adopted.</p>
+<p>One of the first authentication protocols was the Point-to-Point Protocol (PPP), which enables two devices to connect and authenticate using usernames and passwords. The devices then negotiate which network protocol to use, typically TCP/IP. PPP includes two main user authentication methods.</p>
+<ul>
+<li>
+<p><code>Password Authentication Protocol (PAP):</code> With PAP, usernames and passwords are sent in plain text, which makes them vulnerable to interception. Anyone who taps the connection can easily retrieve the credentials.</p>
+</li>
+<li>
+<p><code>Challenge Handshake Authentication Protocol (CHAP):</code> A more secure option, CHAP uses hashes instead of sending the password in plaintext. Both sides of the connection share a secret (usually the password). When a connection request is made, the server (authenticator) sends a challenge message. The client (initiator) responds by creating a hash using the shared secret and sending it back to the server. The server then compares this with its own hash of the shared secret. If they match, the connection is authenticated.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/9e/9e70c055e0d2e1dc.webp" alt="" width="1200" height="558" loading="lazy" decoding="async" data-full="../../assets/media/9e/9e70c055e0d2e1dc.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://www.techtarget.com/searchsecurity/definition/CHAP-Challenge-Handshake-Authentication-Protocol" target="_blank" rel="noopener noreferrer">https://www.techtarget.com/searchsecurity/definition/CHAP-Challenge-Handshake-Authentication-Protocol</a> )</p>
+<p>CHAP provides an added layer of protection by periodically re-authenticating throughout the session. These periodic checks help prevent man-in-the-middle attacks, in which an attacker intercepts and potentially alters communication between two parties. Since CHAP never transmits the actual password, it is much more secure than PAP.</p>
+<p>However, CHAP still leaves certain aspects undefined, such as what to do when the hash values don’t match. In response to the growing number of dial-up connections in the 1990s, Microsoft introduced a more comprehensive version called MS-CHAP, which was later updated to MS-CHAPv2. This version is still widely used for dial-up connections today, and modern operating systems continue to support it.</p>
+<p>For the CompTIA Network+ exam, remember that MS-CHAPv2 offers the highest level of security compared to PAP and CHAP.</p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Authentication, Authorization, and Accounting (AAA)</h2>
+<p>Although the Point-to-Point Protocol (PPP) is effective for handling authentication in one-to-one connections, it is limited when dealing with more complex network scenarios. A major issue arises when multiple points of entry are involved. PPP assumes that the authenticator at the endpoint has access to all the necessary username and password information. However, this isn’t always practical in cases like traditional modem communication with ISPs. ISPs, for example, typically use large banks of modems to accommodate numerous users. When a user dials in, they are connected to the first available modem, thus requiring every modem to be able to authenticate any user. Storing the entire database of usernames and passwords on each modem isn’t feasible.</p>
+<p>The solution is to use a central database to store usernames and passwords. However, this approach introduces another challenge: once the data is on the network, it’s vulnerable unless it is protected and encrypted. Although PPP secures the data at the endpoints, it does not encrypt the data while it travels across the network.</p>
+<p>To address these issues, network administrators developed the Authentication, Authorization, and Accounting (AAA) framework. AAA was created for port authentication, which allows remote users to authenticate when entering a specific point (or port) on a network. AAA breaks down into three core functions:</p>
+<ul>
+<li>
+<p><code>Authentication</code> : A computer attempting to connect to the network must provide credentials, usually in the form of a username and password, which are verified against a credentials database. If the credentials match, the user is authenticated and granted access. Authentication can also involve other security tokens, such as smart cards, fingerprints, or digital certificates. In some cases, a combination of these methods may be required. Successful authentication grants the computer access to the network.</p>
+</li>
+<li>
+<p><code>Authorization</code> : After authentication, the system determines what the user or computer is allowed to do on the network. This might include restrictions on bandwidth usage, access to specific applications, or limitations based on the time of day.</p>
+</li>
+<li>
+<p><code>Accounting</code> : The system logs various user activities, such as login times, session details, and bandwidth usage. These logs help track user behavior and resource consumption on the network.</p>
+</li>
+</ul>
+<p>With the AAA model in place, two major standards were developed to implement these principles: RADIUS and TACACS+. Both of these standards support authentication, authorization, and accounting functions to ensure secure and efficient access management across networks.</p>
+<p><img class="md-image" src="../../assets/media/b4/b4831285d4a7268c.webp" alt="" width="891" height="235" loading="lazy" decoding="async" data-full="../../assets/media/b4/b4831285d4a7268c.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://community.bmc.com/s/news/aA33n000000Cj95CAC/authentication-authorization-and-accounting-aaa" target="_blank" rel="noopener noreferrer">https://community.bmc.com/s/news/aA33n000000Cj95CAC/authentication-authorization-and-accounting-aaa</a> )</p>
+<p>This section covered early security standards for TCP/IP. The next section will continue with updated standards: RADIUS, TACACS, and Kerberos.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>RADIUS, TACACS and Kerberos<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-4-h2-1" class="anchored">RADIUS</h2>
+<p>Remote Authentication Dial-In User Service (RADIUS) is one of the most well-known AAA standards. As its name suggests, it was originally designed to help Internet Service Providers (ISPs) manage the authentication of hundreds or even thousands of users dialing in through modems. Although RADIUS was initially built for dial-up networks, it has evolved and is now widely used across various wired and wireless networks. In fact, you may find a few old dial-up networks still in operation today that use RADIUS.</p>
+<p>RADIUS involves three key components:</p>
+<ul>
+<li>
+<p><code>RADIUS Server</code> : This server holds the database of usernames and passwords.</p>
+</li>
+<li>
+<p><code>Network Access Servers (NASs)</code> : These servers control modems and wireless access points, as well as manage connections to the RADIUS server.</p>
+</li>
+<li>
+<p><code>Client Systems</code> : These are the devices or systems trying to connect to the network.</p>
+</li>
+</ul>
+<p>NAS can stand for either Network Access Server or Network Attached Storage. The latter is a type of dedicated file server commonly used in networks. Make sure you verify the context in exam questions to determine which NAS is being mentioned.</p>
+<p>In order to use RADIUS, a RADIUS server is required. For Microsoft environments, Internet Authentication Service (IAS), which is built into most versions of Windows Server, is a popular choice. In UNIX/Linux environments, FreeRADIUS is the preferred option, though it can be difficult to set up.</p>
+<p>A single RADIUS server can support multiple NASs and can manage a full PPP connection from the requesting system through the NAS to the RADIUS server. RADIUS supports authentication protocols such as PAP, CHAP, and MS-CHAP. Even when using PAP, RADIUS ensures security by hashing the password so that usernames and passwords are not exposed during transmission. Newer versions of RADIUS also support additional authentication methods.</p>
+<p>RADIUS typically operates on UDP ports 1812 or 1645 for authentication. For accounting, it uses ports 1813 or 1646.</p>
+<p><img class="md-image" src="../../assets/media/f1/f17e4bcbe7ba33a6.webp" alt="" width="900" height="700" loading="lazy" decoding="async" data-full="../../assets/media/f1/f17e4bcbe7ba33a6.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://jumpcloud.com/blog/what-is-the-radius-protocol" target="_blank" rel="noopener noreferrer">https://jumpcloud.com/blog/what-is-the-radius-protocol</a> )</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">TACACS+</h2>
+<p>Routers and switches are essential components of a network and require ongoing administration. In a small network, each device can be accessed and managed by logging in with a username and password. However, managing each device individually can become overwhelming in larger, more complex networks. To simplify this process, it's best to centralize the access control list (ACL) for all devices on a single server that follows the AAA principles for security.</p>
+<p>Terminal Access Controller Access Control System Plus (TACACS+) is a Cisco-developed protocol that implements AAA in networks with numerous routers and switches. Although TACACS+ is similar to RADIUS in its basic function, there are some key differences.</p>
+<ul>
+<li>
+<p>First, TACACS+ uses TCP port 49 by default.</p>
+</li>
+<li>
+<p>It also separates authorization, authentication, and accounting into distinct components.</p>
+</li>
+<li>
+<p>Like RADIUS, TACACS+ supports PAP, CHAP, and MD5 hashes. However, TACACS+ can also utilize Kerberos for authentication, offering additional flexibility and security.</p>
+</li>
+</ul>
+<p>TACACS+ centralizes the management of network devices, enabling network administrators to streamline the process of securing and managing large, complex networks.</p>
+<p><img class="md-image" src="../../assets/media/f4/f435dc3d4ed1eaba.webp" alt="" width="1600" height="900" loading="lazy" decoding="async" data-full="../../assets/media/f4/f435dc3d4ed1eaba.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://krontech.com/what-is-tacacs-radius-access-management-how-does-it-work" target="_blank" rel="noopener noreferrer">https://krontech.com/what-is-tacacs-radius-access-management-how-does-it-work</a> )</p>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">Kerberos</h2>
+<p>Kerberos is an authentication protocol designed for TCP/IP networks, especially those with numerous clients connected to a single authenticating server. Unlike previous authentication schemes based on the Point-to-Point Protocol (PPP), Kerberos does not require point-to-point connections. Instead, it provides secure authentication in larger network environments. Due to its robustness, Microsoft adopted Kerberos as the default authentication protocol for Windows networks that use a domain controller.</p>
+<h4>Key Concepts of Kerberos</h4>
+<ul>
+<li>
+<p><code>Windows Domains and Kerberos:</code> Windows Domains and Kerberos: A Windows domain is a network environment in which a central domain controller manages user authentication. The domain controller stores user credentials, specifically the hashed usernames and passwords, in Active Directory. When a user logs into a computer within the domain, their username and password are validated through Kerberos, which operates over UDP or TCP port 88 by default.</p>
+</li>
+<li>
+<p><code>Key Distribution Center (KDC):</code> In a Kerberos-based system, the Key Distribution Center (KDC) is responsible for issuing both session tickets and session keys to authenticated users. In Microsoft Windows Server environments, the KDC runs on the domain controller.</p>
+</li>
+</ul>
+<p>The KDC comprises two essential services: Authentication Server (AS) and Ticket-Granting Service (TGS).</p>
+<ul>
+<li>
+<p><code>Authentication Server (AS)</code> : Validates the user’s credentials and issues a Ticket-Granting Ticket (TGT).</p>
+</li>
+<li>
+<p><code>Ticket-Granting Service (TGS)</code> : Provides access tokens (also known as service tickets) based on the TGT, authorizing users to access network resources.</p>
+</li>
+</ul>
+<h4>How Kerberos Works</h4>
+<h4>Authentication</h4>
+<ul>
+<li>
+<p>When a client logs into the domain, it sends a request containing a hash of the user’s credentials (username and password) to the Authentication Server (AS).</p>
+</li>
+<li>
+<p>The AS compares this hash with its own hash in Active Directory. If they match, the AS sends back a Ticket-Granting Ticket (TGT) along with a timestamp.</p>
+</li>
+<li>
+<p>This TGT typically has a lifespan of 10 hours in Windows environments.</p>
+</li>
+</ul>
+<h4>Authorization</h4>
+<ul>
+<li>
+<p>The client sends the timestamped TGT to the Ticket-Granting Service (TGS) to request access to network resources.</p>
+</li>
+<li>
+<p>The TGS issues a service ticket (also known as an access token), which contains the user's security identifier (SID), as well as the SIDs of any groups the user belongs to.</p>
+</li>
+<li>
+<p>This token allows the user to access various network resources without needing to reauthenticate.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/b9/b96b30f251a5be41.webp" alt="" width="1440" height="810" loading="lazy" decoding="async" data-full="../../assets/media/b9/b96b30f251a5be41.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://www.quora.com/How-does-kerberos-authentication-work" target="_blank" rel="noopener noreferrer">https://www.quora.com/How-does-kerberos-authentication-work</a> )</p>
+<h4>Single Sign-On (SSO)</h4>
+<p>One of Kerberos's most notable features is Single Sign-On (SSO). After authenticating, clients can use the service ticket (access token) to access any network resource without logging in again. Users only need to authenticate once to access resources such as file servers, printers, and email services (like Microsoft Exchange) without re-entering their credentials. This simplifies the user experience and enhances productivity in large networks.</p>
+<p>Timestamping plays a critical role in Kerberos because it mitigates security risks. Kerberos requires clients to renew their tokens every eight hours. If a third party intercepts a token, they have less than eight hours to crack it, making Kerberos highly resistant to interception attacks.</p>
+<p>Although Kerberos is widely used and offers many benefits, it has a few notable vulnerabilities:</p>
+<ul>
+<li>
+<p><code>Single Point of Failure</code> : If the Key Distribution Center (KDC) goes down, no users can access network resources. This is why it’s crucial to maintain backup KDCs. In Windows environments, it is standard practice to have at least two domain controllers.</p>
+</li>
+<li>
+<p><code>Synchronization Issues</code> : Kerberos relies heavily on timestamping, so all clients and servers must be synchronized, usually within two minutes. This is relatively easy to manage in a wired network, but it can be more challenging in some environments.</p>
+</li>
+</ul>
+<p>In this section, we examined some popular AAA standards in TCP/IP. The next section will cover encryption standards, such as SSL/TLS.</p>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/puobukamwoyh/quiz/radius-tacacs-and-kerberos" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/puobukamwoyh/quiz/radius-tacacs-and-kerberos" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Secure Networking Protocols<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In today's world, ensuring secure communication between devices is crucial. Whether you're sending an email, managing a server remotely, or browsing a website, encryption and secure protocols are essential. This section breaks down the key encryption standards and secure communication protocols that you need to know, especially if you are preparing for the CompTIA Network+ certification.</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Encryption Standards</h2>
+<p>When the internet first emerged, security was an afterthought. Early communication protocols like HTTP, FTP, and SMTP were designed without encryption, leaving data vulnerable. In response, encryption standards were developed to secure communications and transform the internet into the secure space it is today.</p>
+<h4>What is Encryption?</h4>
+<p>Encryption transforms data into a coded format that can only be read by those with the decryption key. This ensures confidentiality and integrity during transmission.</p>
+<p>Common examples:</p>
+<ul>
+<li>
+<p><code>Symmetric Encryption</code> : The same key for encryption and decryption (e.g., AES).</p>
+</li>
+<li>
+<p><code>Asymmetric Encryption</code> : Uses public and private keys for secure communication (e.g., RSA).</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/f9/f927faab6dac144d.webp" alt="" width="1600" height="1600" loading="lazy" decoding="async" data-full="../../assets/media/f9/f927faab6dac144d.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://x.com/sahnlam/status/1760194784885625099" target="_blank" rel="noopener noreferrer">https://x.com/sahnlam/status/1760194784885625099</a> )</p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">SSH: Secure Shell for Remote Access</h2>
+<p>SSH (Secure Shell) is the preferred protocol for secure remote access and data transfers. SSH replaced the insecure Telnet protocol, which transmitted data in plaintext and made it easy for attackers to intercept.</p>
+<h4>How SSH Works</h4>
+<p>When a client connects to an SSH server, the server sends its public key. The client then uses this key to encrypt a session ID, forming the basis of a secure, encrypted connection. After authenticating, users can securely execute commands or transfer files.</p>
+<h4>Key Features</h4>
+<ul>
+<li>
+<p>Securely encrypts all data transfers.</p>
+</li>
+<li>
+<p>Supports passwordless login using public/private keys.</p>
+</li>
+<li>
+<p>Can be used to create encrypted tunnels for any TCP/IP traffic.</p>
+</li>
+<li>
+<p><code>Ports</code> : Operates on TCP port 22.</p>
+</li>
+</ul>
+<p><code>CompTIA Network+ Exam Tip</code> : Remember that SSH is essential for securing remote access, and you will see it referenced multiple times on the exam.</p>
+<h4>SSH Tunneling</h4>
+<p>SSH tunneling is a technique that allows users to redirect and encrypt any TCP/IP traffic through an SSH connection. This makes it a versatile tool for securely transmitting unencrypted data over unsecured networks.</p>
+<ul>
+<li><code>Real-Life Use Case</code> : Let’s say you need to securely access a remote database over an insecure network. By creating an SSH tunnel, you can encrypt all the traffic between your local machine and the remote server, preventing any interception.</li>
+</ul>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">SSL/TLS</h2>
+<p>SSL (Secure Sockets Layer) and its successor TLS (Transport Layer Security) are protocols that secure web communications and form the backbone of HTTPS, the secure version of HTTP.</p>
+<h4>How SSL/TLS Works</h4>
+<p>A client (i.e., a web browser) connects to a server (i.e., a website), and the server presents a certificate that the client verifies. After the certificate is verified, the client and server exchange encryption keys to create a secure tunnel.</p>
+<h4>Common Uses</h4>
+<ul>
+<li>
+<p>Securing websites (HTTPS).</p>
+</li>
+<li>
+<p>Encrypting email communication (SMTP, IMAP).</p>
+</li>
+<li>
+<p>Used in VPNs and Voice over IP (VoIP) services.</p>
+</li>
+</ul>
+<p><code>CompTIA Network+ Exam Tip:</code> Always associate SSL/TLS with HTTPS and secure communications. For the exam, familiarize yourself with the certificate validation and key exchange processes.</p>
+<p><img class="md-image" src="../../assets/media/88/887128f8267d2e07.webp" alt="" width="1258" height="938" loading="lazy" decoding="async" data-full="../../assets/media/88/887128f8267d2e07.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://medium.com/@jayampathiadhikari/ssl-tls-simplified-c3c1f08051b2" target="_blank" rel="noopener noreferrer">https://medium.com/@jayampathiadhikari/ssl-tls-simplified-c3c1f08051b2</a> )</p>
+<hr>
+<h2 id="section-5-h2-4" class="anchored">IPsec</h2>
+<p>IPsec (Internet Protocol Security) is a set of protocols that secures Internet Protocol (IP) communications by authenticating and encrypting each packet of data in a session.</p>
+<h4>Modes</h4>
+<ul>
+<li>
+<p><code>Transport Mode</code> : Encrypts only the data portion of each packet.</p>
+</li>
+<li>
+<p><code>Tunnel Mode</code> : Encrypts the entire IP packet and encapsulates it in a new IP packet.</p>
+</li>
+</ul>
+<p>IPsec is often used in virtual private networks (VPNs) to create secure connections between networks over the Internet.</p>
+<hr>
+<h2 id="section-5-h2-5" class="anchored">Secure TCP/IP Applications</h2>
+<p>Now that we’ve covered the basics of encryption and tunneling, let’s look at some specific secure applications that use these protocols:</p>
+<ul>
+<li>
+<p><code>HTTPS (Hypertext Transfer Protocol Secure)</code> : HTTPS ensures secure communication between your browser and a website by using SSL/TLS to encrypt data. Look for the “https://” prefix or the lock icon in your browser to ensure a secure connection.</p>
+</li>
+<li>
+<p><code>SMTP/S (Simple Mail Transfer Protocol Secure)</code> : SMTPS secures email transmissions using TLS on TCP port 587. It’s essential for protecting sensitive information in emails.</p>
+</li>
+<li>
+<p><code>SFTP (SSH File Transfer Protocol)</code> : Often confused with FTPS (which uses SSL), SFTP is an extension of SSH that enables secure file transfers. It uses TCP port 22 and provides a full-featured alternative to traditional FTP.</p>
+</li>
+</ul>
+<p><code>CompTIA Network+ Exam Tip</code> : Know the difference between SFTP (over SSH) and FTPS (over TLS). Both are secure but they function in different ways.</p>
+<hr>
+<h2 id="section-5-h2-6" class="anchored">SNMP, LDAP, and NTP</h2>
+<ul>
+<li>
+<p><code>SNMP (Simple Network Management Protocol)</code> : SNMP is used for network management and monitoring. The latest version, SNMPv3, includes encryption and authentication features that previous versions lacked.</p>
+</li>
+<li>
+<p><code>LDAP (Lightweight Directory Access Protocol)</code> : LDAP allows applications to query and modify directory services, such as Microsoft Active Directory. LDAP is essential for managing user authentication and network resources.</p>
+</li>
+<li>
+<p><code>NTP (Network Time Protocol)</code> : This lesser-known yet essential protocol ensures that all devices on a network are synchronized in time. This is particularly important for timestamping protocols, such as Kerberos.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-5-h2-7" class="anchored">Conclusion</h2>
+<p>It's crucial to understand these concepts, whether you're preparing for the Network+ exam or using them in your professional life. Protocols such as SSH, SSL/TLS, IPsec, and HTTPS are integral to modern network security. If you're preparing for the CompTIA Network+ certification, make sure you're familiar with these protocols, how they work, and their real-world applications.</p>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/puobukamwoyh/quiz/secure-networking-protocols" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/puobukamwoyh/quiz/secure-networking-protocols" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Securing TCP/IP<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/securing-tcp-ip" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/securing-tcp-ip" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">6 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Authentication and Authorization</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Authentication</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Authorization</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Conclusion</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>TCP/IP Security Standards</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">User Authentication Standards</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Authentication, Authorization, and Accounting (AAA)</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>RADIUS, TACACS and Kerberos</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">RADIUS</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">TACACS+</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">Kerberos</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Secure Networking Protocols</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Encryption Standards</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">SSH: Secure Shell for Remote Access</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">SSL/TLS</a></li><li><a href="#section-5-h2-4" data-toc-link="section-5-h2-4">IPsec</a></li><li><a href="#section-5-h2-5" data-toc-link="section-5-h2-5">Secure TCP/IP Applications</a></li><li><a href="#section-5-h2-6" data-toc-link="section-5-h2-6">SNMP, LDAP, and NTP</a></li><li><a href="#section-5-h2-7" data-toc-link="section-5-h2-7">Conclusion</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Securing TCP/IP</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../secure-network-design/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Secure Network Design</strong></a>
+  <a class="module-nav-link next" href="../security-audit-and-testing/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Security Audit and Testing</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

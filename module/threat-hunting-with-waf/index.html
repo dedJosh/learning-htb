@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Threat Hunting with WAF · HTB Academy Library</title>
+<meta name="description" content="A Web Application Firewall (WAF) is a security layer used to protect web applications. Unlike traditional firewalls, WAFs specifically target threats aimed at web applications. These threats include SQL injections, XSS…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Threat Hunting with WAF</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Threat Hunting with WAF</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>Threat Hunting with WAF</h1>
+    <p class="module-summary">A Web Application Firewall (WAF) is a security layer used to protect web applications. Unlike traditional firewalls, WAFs specifically target threats aimed at web applications. These threats include SQL injections, XSS…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>6 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±11 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>10 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>2.456 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="threat-hunting-with-waf" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/threat-hunting-with-waf.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>A Web Application Firewall (WAF) is a security layer used to protect web applications. Unlike traditional firewalls, WAFs specifically target threats aimed at web applications. These threats include SQL injections, XSS (Cross-Site Scripting) attacks, file upload attacks, and other web-based threats.</p>
+<p>WAF-based threat hunting is a proactive security approach aimed at protecting web applications. This process is carried out using logs, alerts, and analyses provided by WAFs. Threat hunters examine WAF data to identify potential threats, analyze the source of these threats, and develop strategies to prevent similar attacks in the future.</p>
+<p><img class="md-image" src="../../assets/media/b2/b2722271e9623e04.webp" alt="" width="790" height="297" loading="lazy" decoding="async" data-full="../../assets/media/b2/b2722271e9623e04.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://www.linkedin.com/pulse/what-waf-web-application-firewall-ronen-taieb/" target="_blank" rel="noopener noreferrer">https://www.linkedin.com/pulse/what-waf-web-application-firewall-ronen-taieb/</a> )</p>
+<p>This section has provided an introduction to the topic. The next section will cover the <code>Role of WAF in Threat Hunting</code>.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Role of WAF in Threat Hunting<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>WAF (Web Application Firewall) plays a critical role in the threat hunting process. The contributions provided by WAF are highly valuable for threat hunting. Below, the key contributions of WAF to threat hunting are summarized.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Real-Time Traffic Monitoring and Attack Detection</h2>
+<p>A Web Application Firewall (WAF) continuously monitors inbound and outbound traffic to web applications. WAFs can detect potential attacks in their early stages, which is critical for threat hunting.</p>
+<ul>
+<li>
+<p><code>Continuous Monitoring:</code> The WAF monitors all requests to web applications and analyzes every incoming packet. It ensures that threats to the application are detected immediately. Traffic monitoring includes parameters such as IP addresses, protocols used, data volumes and request types.</p>
+</li>
+<li>
+<p><code>Attack Detection:</code> The WAF continuously scans traffic for specific attack patterns and signatures. For example, requests that contain common web attacks such as SQL injection or XSS (Cross-Site Scripting) are immediately detected and blocked by the WAF. This allows attackers to be stopped before they reach their target.</p>
+</li>
+<li>
+<p><code>Real-time Intervention:</code> The WAF's instant monitoring capability allows for rapid response when an attack is detected. Threat hunters can then identify the source of the attack and take immediate security action.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/4f/4f941595e6c21765.webp" alt="" width="1600" height="833" loading="lazy" decoding="async" data-full="../../assets/media/4f/4f941595e6c21765.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://www.radware.com/cyberpedia/application-security/what-is-waf/" target="_blank" rel="noopener noreferrer">https://www.radware.com/cyberpedia/application-security/what-is-waf/</a> )</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Signature and Behavior-Based Detection</h2>
+<p>WAF uses two main methods to detect threats: signature-based detection and behavior-based detection. These methods provide comprehensive protection during the threat hunting process.</p>
+<h4>Signature-Based Detection</h4>
+<ul>
+<li>
+<p><code>Protection Against Known Attacks:</code> Signature-based detection is based on characteristic traces of known attack types. Using these signatures, WAF detects the traces that attacks leave in web traffic. For example, the WAF detects a known SQL injection attack pattern and blocks the attack.</p>
+</li>
+<li>
+<p><code>Constant Updates:</code> The signature databases of WAFs are constantly updated against cybersecurity threats. This enables rapid detection of newly discovered threats.</p>
+</li>
+</ul>
+<h4>Behavior-Based Detection</h4>
+<ul>
+<li>
+<p><code>Anomaly Detection:</code> Behavior-based detection monitors deviations from the normal operation of the system. For detecting previously unseen or unknown attacks, this method is very effective. For example, a user uploading or downloading large amounts of data at unusual times could be a sign of an attack.</p>
+</li>
+<li>
+<p><code>Machine Learning Support:</code> Behavior-based systems are often supported by machine learning algorithms. This allows the WAF to better differentiate between normal and anomalous behavior over time, and to more accurately detect attacks.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/7e/7eb9544f7ce16036.webp" alt="" width="1600" height="846" loading="lazy" decoding="async" data-full="../../assets/media/7e/7eb9544f7ce16036.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://my.f5.com/manage/s/article/K28426659" target="_blank" rel="noopener noreferrer">https://my.f5.com/manage/s/article/K28426659</a> )</p>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Detailed Logging and Reporting</h2>
+<p>One of the biggest advantages of WAF in the threat hunting process is its comprehensive logging and reporting capabilities. These features play a crucial role in monitoring and analyzing threats.</p>
+<h4>Comprehensive Logging</h4>
+<ul>
+<li>
+<p><code>Data Monitoring:</code> The WAF records every request made to web applications and the responses to those requests. This includes detailed information such as user activity, IP addresses, timestamps, and protocols used.</p>
+</li>
+<li>
+<p><code>Record Suspicious Activity:</code> The WAF logs all suspicious activity and blocked attacks it detects. These logs help threat hunters understand the source and nature of attacks.</p>
+</li>
+</ul>
+<h4>Reporting</h4>
+<ul>
+<li>
+<p><code>Customized Reports:</code> The WAF can generate detailed reports on attack activity over a specified time period. Attack types, frequency, and source are included in these reports.</p>
+</li>
+<li>
+<p><code>Visualization and Analysis:</code> WAF reports provide visualized data for threat hunters to better understand attacks. Graphs and tables show the distribution and impact of attacks over time.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/b0/b01798bf0ace65d0.webp" alt="" width="1224" height="651" loading="lazy" decoding="async" data-full="../../assets/media/b0/b01798bf0ace65d0.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://splunkbase.splunk.com/app/2873" target="_blank" rel="noopener noreferrer">https://splunkbase.splunk.com/app/2873</a> )</p>
+<hr>
+<h2 id="section-2-h2-4" class="anchored">Root Cause Analysis</h2>
+<p>In the threat hunting process, understanding the root cause of attacks is critical to preventing similar attacks in the future. For this type of analysis, the WAF is an essential tool.</p>
+<h4>Identification of the Root Cause</h4>
+<ul>
+<li>
+<p><code>Source of the Attack:</code> WAF logs show what IP addresses the attacks came from and what user-agents were used. This is the first step in identifying the source of the attack.</p>
+</li>
+<li>
+<p><code>Method of Attack:</code> WAF helps identify the techniques used by attackers and how these techniques work. For example, WAF logs can be used to understand how an SQL injection attack was executed and what commands were used.</p>
+</li>
+</ul>
+<h4>Attack Propagation Analysis</h4>
+<ul>
+<li>
+<p><code>Timeline:</code> A WAF can help identify when an attack started and how it progressed, as well as the steps taken by the attacker.</p>
+</li>
+<li>
+<p><code>Affected Systems:</code> WAF logs show which systems and applications were affected by the attack. This is important for stopping the spread of the attack and minimizing the damage.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-2-h2-5" class="anchored">Real-time and Retrospective Analysis</h2>
+<p>WAF is used both to detect immediate threats and to analyze past attacks in the threat hunting process.</p>
+<h4>Real Time Analysis</h4>
+<ul>
+<li>
+<p><code>Prompt Threat Detection:</code> The WAF instantly monitors incoming traffic and responds immediately when it detects threats, ensuring attackers are quickly stopped.</p>
+</li>
+<li>
+<p><code>Automatic Response:</code> When a specific attack is detected, the WAF can automatically apply the specified rules, ensuring that attacks are contained before they spread.</p>
+</li>
+</ul>
+<h4>Retrospective Analysis</h4>
+<ul>
+<li>
+<p><code>Analysis of the Archived Logs:</code> The WAF archives logs to analyze attacks that have occurred in the past. This helps to understand how the attacks occurred and what methods were used.</p>
+</li>
+<li>
+<p><code>Correlation Analysis:</code> Old logs can be used to determine if attacks are related to each other. This helps to understand large and complex attacks.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-2-h2-6" class="anchored">Post-Attack Remediation and Strategy Development</h2>
+<p>WAF-based threat hunting is not limited to detecting attacks; it also plays a critical role in improving post-attack processes and developing strategies against future threats.</p>
+<h4>Post-Attack Analysis</h4>
+<ul>
+<li>
+<p><code>Incident Damage Evaluation:</code> WAF helps identify affected systems and applications after an attack. This is used to understand what data has been compromised and what areas need remediation.</p>
+</li>
+<li>
+<p><code>Vulnerability Identification:</code> After the attack, WAF logs are analyzed to identify security vulnerabilities in the system. These vulnerabilities must be addressed to prevent similar attacks in the future.</p>
+</li>
+</ul>
+<h4>Strategy Development</h4>
+<ul>
+<li>
+<p><code>Updating Security Policies:</code> WAF-based analysis is used to evaluate the effectiveness of existing security policies and make necessary updates to build a stronger line of defense.</p>
+</li>
+<li>
+<p><code>Training and Awareness:</code> WAF insights can be used to train and raise awareness among security teams, enabling them to identify threats earlier and respond more effectively.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-2-h2-7" class="anchored">Conclusion</h2>
+<p>WAF-based threat hunting provides a proactive defense mechanism against web application threats. Features such as instant traffic monitoring, signature- and behavior-based detection, detailed logging, and attack analysis enable threat hunters to identify attacks early and develop more effective security measures. This process is a critical tool not only for managing existing threats, but also for preventing potential future threats.</p>
+<p>This section has discussed the importance of WAF in the threat hunting process. The next section will cover <code>Using WAF in the Threat Hunting Process</code>.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Using WAF in the Threat Hunting Process<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Web Application Firewall (WAF) plays a critical role in protecting web applications against various threats. Furthermore, during the threat hunting process, the data provided by WAF significantly supports the testing of hypotheses created by threat hunters. WAF helps threat hunters trace web-based attacks and understand the actions of attackers.</p>
+<h4>WAF and Threat Hunting</h4>
+<p>WAF assists threat hunters in detecting potential attacks targeting web applications. Threat hunters can identify the sources and targets of attacks through logs and alerts generated by WAF. For complex attacks targeting web applications, this process is critical.</p>
+<h4>Using WAF for Hypothesis Testing</h4>
+<p>During the threat hunting process, threat hunters create hypotheses to test specific attack vectors or the motives of attackers. WAF provides data that can be used to test these hypotheses. For example, repeated attack attempts from a specific IP address or unusual traffic spikes can help threat hunters validate their hypotheses.</p>
+<h4>Early Alerts and Detection of Anomalies</h4>
+<p>WAF enables threat hunters to detect web application attacks early, allowing them to analyze attacks from a broader perspective and assess the overall impact of the attack on the network.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Data Collection and Log Analysis</h2>
+<p>Collecting data and analyzing logs is one of the key functions of WAF in the threat hunting process. WAF monitors all traffic directed to web applications and generates logs for this traffic. These logs provide valuable information for threat hunters.</p>
+<h4>Collecting WAF Logs</h4>
+<p>WAF collects various types of data, such as HTTP/HTTPS requests, user agents, IP addresses, protocols used, and response codes. These logs serve as a starting point for threat hunters and are analyzed to trace potential threats.</p>
+<h4>Log Analysis</h4>
+<p>Analyzing WAF logs helps threat hunters understand the source, type, and scope of attacks. Logs can reveal how an attack was executed and the techniques used by the attacker. For example, repeated suspicious requests from a certain user agent can point to the presence of a bot or automated attack tool.</p>
+<h4>Correlation and Anomaly Detection</h4>
+<p>For more comprehensive analysis, WAF logs can be correlated with logs from other security systems. This can help threat hunters detect larger-scale attacks. In addition, log anomalies can help identify deviations from normal behavior and uncover unknown threats.</p>
+<p><img class="md-image" src="../../assets/media/36/36026793ec5256f9.webp" alt="" width="1600" height="1714" loading="lazy" decoding="async" data-full="../../assets/media/36/36026793ec5256f9.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://www.techmatrix.de/app-protect-dashboard/" target="_blank" rel="noopener noreferrer">https://www.techmatrix.de/app-protect-dashboard/</a> )</p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Detection and Analysis of Web Attacks</h2>
+<p>Attacks that target web applications are often detected by a WAF in the first stage of the attack. In order to identify different types of attacks and analyze their impact on web applications, WAF is an important tool.</p>
+<h4>Identifying Attack Types</h4>
+<p>WAF detects attack types such as SQL injection, XSS (Cross-Site Scripting), file inclusion, and other web-based attacks. WAF logs can reveal how these attacks were carried out and the methods used by attackers, allowing threat hunters to understand attack vectors and conduct broader analysis.</p>
+<h4>Analyzing Attacks</h4>
+<p>WAF logs detail detected attacks by providing information about the source, target, methods used, and results of the attack. Threat hunters can analyze this data to understand the impact of the attack and the motivations of the attacker. For example, repeated SQL injection attacks from a single IP address may indicate that the attacker is attempting to gain access to databases.</p>
+<h4>Evaluating the Impact of Attacks</h4>
+<p>WAF logs are also used to evaluate the impact of attacks on web applications. They are critical for determining whether the attack was successful, what data was accessed, and how the attack affected other components of the application.</p>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">Real-Time and Retrospective Web Traffic Analysis</h2>
+<p>WAF allows threat hunters to analyze web traffic both in real-time and retrospectively. These two methods provide different perspectives during the threat hunting process.</p>
+<h4>Real-Time Analysis</h4>
+<p>Real-time traffic monitoring allows WAF to instantly detect threats targeting web applications. Threat hunters can use this data to intervene immediately and prevent the attack from spreading. Threat hunting while attackers are still active is possible through real-time analysis.</p>
+<h4>Retrospective Analysis</h4>
+<p>The WAF archives logs to analyze historical web traffic. Retrospective analysis is used to track previous attacks, identify repeated attack attempts, and understand the evolution of attacks over time. It helps threat hunters understand attackers' long-term strategies and predict future attacks.</p>
+<h4>Correlation and Trend Analysis</h4>
+<p>Logs can be used to identify trends related to web attacks. These trends can then be correlated with data from other security systems. As a result, large-scale and complex attacks can be understood, and future threats can be detected earlier.</p>
+<hr>
+<h2 id="section-3-h2-4" class="anchored">Conclusion</h2>
+<p>In summary, WAF-based threat hunting plays a critical role in detecting and analyzing threats that target web applications. WAF provides threat hunters with valuable insights into monitoring web traffic, detecting attacks, and understanding their impact. Threat hunters can test their hypotheses and identify the source of threats through data collection, log analysis, in-depth investigation of web attacks, and both real-time and retrospective traffic analysis. This process is an essential approach to improving the security of web applications. It also makes web applications more resilient to future threats.</p>
+<p>This section has discussed the use of WAF in the threat hunting process. In the next section, <code>Web-based Brute Force Attack Hypothesis</code> will be covered.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Web-based Brute Force Attack Hypothesis<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-4-h2-1" class="anchored">Hypothesis</h2>
+<p>A threat actor may be targeting login forms on a web application using brute force methods to gain unauthorized access and steal credentials.</p>
+<p><img class="md-image" src="../../assets/media/90/9083e97c701560c6.webp" alt="" width="742" height="357" loading="lazy" decoding="async" data-full="../../assets/media/90/9083e97c701560c6.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://www.thesslstore.com/blog/brute-force-attack-definition-how-brute-force-works/" target="_blank" rel="noopener noreferrer">https://www.thesslstore.com/blog/brute-force-attack-definition-how-brute-force-works/</a> )</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Data Sources</h2>
+<ul>
+<li>
+<p><code>WAF Logs:</code> Repeated login attempts and failed authentication requests targeting login forms.</p>
+</li>
+<li>
+<p><code>Web Server Logs:</code> Suspicious IP addresses making repeated requests and unusual data uploads/downloads.</p>
+</li>
+<li>
+<p><code>IPS/IDS Logs:</code> Abnormal traffic spikes and attack activities targeting the web application.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">Analysis Steps</h2>
+<ul>
+<li>
+<p><code>Login Attempts:</code> Monitor WAF logs for multiple failed login attempts originating from specific IP addresses. These attempts may involve repeated tries using the same username.</p>
+</li>
+<li>
+<p><code>IP Address Analysis:</code> Use web server logs to identify IP addresses involved in repeated login attempts and investigate other activities associated with these addresses.</p>
+</li>
+<li>
+<p><code>Login Timestamps:</code> Analyze the timeframes during which login attempts are concentrated. Unusual login attempts during off-hours may indicate a brute force attack.</p>
+</li>
+<li>
+<p><code>WAF and IPS/IDS Alerts:</code> Correlate brute force attack alerts triggered by WAF with IPS/IDS logs to identify the attacker’s activities across other network components.</p>
+</li>
+<li>
+<p><code>User-Agents:</code> Examine user-agents used during suspicious login attempts. Repeated login attempts with the same user-agent but different usernames may indicate the use of automated tools.</p>
+</li>
+<li>
+<p><code>Credential Theft:</code> After successful login attempts, check for suspicious activities in user accounts. Pay attention to unexpected data access or attempts to exfiltrate data.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-4" class="anchored">Expected Outcomes</h2>
+<ul>
+<li>
+<p>Intense brute force attempts from specific IP addresses in WAF logs.</p>
+</li>
+<li>
+<p>Failed login attempts followed by a successful login from the same IP address.</p>
+</li>
+<li>
+<p>Abnormal traffic spikes and attack activities targeting the web application in IPS/IDS logs.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-5" class="anchored">Summary</h2>
+<p>WAF plays a critical role in detecting brute force attacks and protecting against them. Threat hunters can analyze WAF and IPS/IDS logs to determine the source, target, and techniques used by attackers. Analysis with WAF is vital for preventing serious security breaches, such as credential theft, and enhancing the security of web applications.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Practical Lab<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-5-h2-1" class="anchored">Hypothesis</h2>
+<p><code>Note</code>: The questions in this section are prepared for Threat Hunting based on the following hypothesis.</p>
+<p><code>Hypothesis</code>: Attackers might be trying to exploit the Directory Traversal vulnerability in the organization's web applications to gain unauthorized access to sensitive files and configuration information on the server.</p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Threat Hunting Lab Environment</h2>
+<ul>
+<li>
+<p>WAF Events (FortiWeb)</p>
+</li>
+<li>
+<p>SIEM (Wazuh)</p>
+</li>
+<li>
+<p>Firewall Traffic Events</p>
+</li>
+<li>
+<p>CTI Events (<a href="https://app.letsdefend.io/threat-intelligence-feed" target="_blank" rel="noopener noreferrer">Threat Intel LetsDefend Platform</a>)</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">Lab Notes</h2>
+<ul>
+<li>
+<p>Analyze the logs between "Aug 8, 2024 00:00 - Aug 13, 2024 00:00" to answer the questions below.</p>
+</li>
+<li>
+<p>Subsequent questions require correct answers from previous ones. Answer all questions strictly in the order they appear.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-5-h2-4" class="anchored">How to Connect to the Wazuh Lab?</h2>
+<p>1- Click the connect button and wait for the deployment (About 3-4 minutes)</p>
+<p>2- After the button appears, click it</p>
+<p><img class="md-image" src="../../assets/media/3c/3c6780bf24fa0603.webp" alt="" width="1600" height="370" loading="lazy" decoding="async" data-full="../../assets/media/3c/3c6780bf24fa0603.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/19/193cbac015d156b1.webp" alt="" width="1600" height="338" loading="lazy" decoding="async" data-full="../../assets/media/19/193cbac015d156b1.webp" data-caption=""></p>
+<p>3- Go to http<code>s</code>://IP-Address on your browser</p>
+<p>4- Put the credentials (letsdefend:letsdefend123)</p>
+<p><img class="md-image" src="../../assets/media/03/035e7c329135dc1e.webp" alt="" width="816" height="639" loading="lazy" decoding="async" data-full="../../assets/media/03/035e7c329135dc1e.webp" data-caption=""></p>
+<p>5- Open the 'Discover' page</p>
+<p><img class="md-image" src="../../assets/media/26/269025e436ff0a4e.webp" alt="" width="977" height="572" loading="lazy" decoding="async" data-full="../../assets/media/26/269025e436ff0a4e.webp" data-caption=""></p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Threat Hunting with WAF<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/threat-hunting-with-waf" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/threat-hunting-with-waf" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">6 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Role of WAF in Threat Hunting</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Real-Time Traffic Monitoring and Attack Detection</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Signature and Behavior-Based Detection</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Detailed Logging and Reporting</a></li><li><a href="#section-2-h2-4" data-toc-link="section-2-h2-4">Root Cause Analysis</a></li><li><a href="#section-2-h2-5" data-toc-link="section-2-h2-5">Real-time and Retrospective Analysis</a></li><li><a href="#section-2-h2-6" data-toc-link="section-2-h2-6">Post-Attack Remediation and Strategy Development</a></li><li><a href="#section-2-h2-7" data-toc-link="section-2-h2-7">Conclusion</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Using WAF in the Threat Hunting Process</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Data Collection and Log Analysis</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Detection and Analysis of Web Attacks</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">Real-Time and Retrospective Web Traffic Analysis</a></li><li><a href="#section-3-h2-4" data-toc-link="section-3-h2-4">Conclusion</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Web-based Brute Force Attack Hypothesis</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Hypothesis</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Data Sources</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">Analysis Steps</a></li><li><a href="#section-4-h2-4" data-toc-link="section-4-h2-4">Expected Outcomes</a></li><li><a href="#section-4-h2-5" data-toc-link="section-4-h2-5">Summary</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Practical Lab</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Hypothesis</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Threat Hunting Lab Environment</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Lab Notes</a></li><li><a href="#section-5-h2-4" data-toc-link="section-5-h2-4">How to Connect to the Wazuh Lab?</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Threat Hunting with WAF</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../threat-hunting-with-sysmon/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Threat Hunting with Sysmon</strong></a>
+  <a class="module-nav-link next" href="../understanding-log-sources-and-investigating-with-splunk/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Understanding Log Sources &amp; Investigating with Splunk</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

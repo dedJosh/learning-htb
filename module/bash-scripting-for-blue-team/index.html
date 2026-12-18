@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Bash Scripting for Blue Team · HTB Academy Library</title>
+<meta name="description" content="The topic of our module is Bash Scripting for Security. But in order not to be hunted on the go, we must first be able to write safe scripts. For this, it is the right way to progress first by learning how to write…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Bash Scripting for Blue Team</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Bash Scripting for Blue Team</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a><a class="badge cat-path" href="../../modules/?path=google-cybersecurity-certificate-preparation">Google Cybersecurity Certificate Preparation</a><a class="badge cat-path" href="../../modules/?path=programming-for-cybersecurity">Programming for Cybersecurity</a></div>
+    <h1>Bash Scripting for Blue Team</h1>
+    <p class="module-summary">The topic of our module is Bash Scripting for Security. But in order not to be hunted on the go, we must first be able to write safe scripts. For this, it is the right way to progress first by learning how to write…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>7 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±36 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>11 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>7.953 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="bash-scripting-for-blue-team" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/bash-scripting-for-blue-team.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Security of the Bash Scripts - 1<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>The topic of our module is Bash Scripting for Security. But in order not to be hunted on the go, we must first be able to write safe scripts. For this, it is the right way to progress first by learning how to write secure scripts and then starting to do great work with these scripts in security.</p>
+<p>Just like a burglar finds a window to break into a house, an attacker can infiltrate your system when they find a security flaw. In this case, the attacker may have the power to steal, replace or even delete your data. This could mean the loss of personal information, customer data, or important business-related data, which can be a huge disaster.</p>
+<p>Also, a security bug can affect the performance of your system. An attacker can slow down or completely stop your system by consuming your system's resources or installing malicious software. This can disrupt your business continuity and be very costly.</p>
+<hr>
+<h2 id="section-1-h2-1" class="anchored">Common Mistakes</h2>
+<p>Bash is in advanced interaction with the operating system due to its structure and design. While this is a serious advantage when used carefully, but otherwise, in case of its use carelessly, it can lead to disasters. Without further do, let's review what we should do and how to implement them to be considered using the Bash carefully as well as what we should not do and why we should not do.</p>
+<hr>
+<h2 id="section-1-h2-2" class="anchored">Escaping Errors</h2>
+<p>When adding values of variables directly to commands, there is always a risk that these values are manipulated and may cause a command to run differently than expected.</p>
+<p>The simplest way to avoid this error is to use double quotes when using the variable ("$variable" instead of $variable). Let's examine this with an example.</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+directory_name=<span class="hljs-string">"lets defend"</span>
+<span class="hljs-built_in">cd</span> <span class="hljs-variable">$directory_name</span>
+</code></pre></div><p>In this example, we do not use double quotes when using our variable. Therefore, the “cd” command is misinterpreted and gives the error message you see below.</p>
+<p><img class="md-image" src="../../assets/media/fe/fed7842150e2a2b1.webp" alt="" width="1134" height="322" loading="lazy" decoding="async" data-full="../../assets/media/fe/fed7842150e2a2b1.webp" data-caption=""></p>
+<p>So why too many arguments? Because we called the directory name variable without quotes and executed a command just like the one below.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cd lets defend
+</code></pre></div><p>The cd command read the word "defend" as an argument, but, because it did not expect such an argument, it could not understand it and gave an error. So, what would happen if we used it in the following way?</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+directory_name=<span class="hljs-string">"lets defend"</span>
+<span class="hljs-built_in">cd</span> <span class="hljs-string">"<span class="hljs-variable">$directory_name</span>"</span>
+</code></pre></div><p>In this case, when the script runs, the command we actually run would be as follows:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cd 'lets defend'
+</code></pre></div><p>And (if the 'lets defend' directory actually exists) the script would run just fine.</p>
+<p>Here, we have tried to explain the subject as simply as possible. What you should not forget is that we create the values of the variables programmatically and we cannot predict which values may come during the execution of the script most of the time. It would be a great starting point to call our variable names in double quotes to be prepared for any situation for safe bash scripts.</p>
+<hr>
+<h2 id="section-1-h2-3" class="anchored">Untrusted Inputs</h2>
+<p>Having your bash scripts accept untrusted input allows attackers to execute malicious code. To prevent this type of attack, we must always verify and sanitize user inputs.</p>
+<p>In the example code below, we ask the user for a file name and print the contents of the file with that name to the console.</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"Input file name:"</span>
+<span class="hljs-built_in">read</span> file
+<span class="hljs-built_in">cat</span> <span class="hljs-variable">$file</span>
+</code></pre></div><p>However, this is an untrusted script because the user input is not checked and it was used directly in the “cat” command. A malicious user may attempt to wipe the entire file system by entering a malicious command like “rm -rf /” to the file variable. (This result may vary depending on the bash version the script is running)</p>
+<p>Therefore, when receiving an input from the user, we must always filter the values that the input can take and accept only what we need. Let's rearrange the above example as follows:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"input file name:"</span>
+<span class="hljs-built_in">read</span> file
+<span class="hljs-keyword">if</span> [[ <span class="hljs-attr">-f</span> <span class="hljs-variable">$file</span> &amp;&amp; <span class="hljs-variable">$file</span> == *.txt ]]; <span class="hljs-keyword">then</span>
+    <span class="hljs-built_in">cat</span> <span class="hljs-string">"<span class="hljs-variable">$file</span>"</span>
+<span class="hljs-keyword">else</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"Please input .txt file name"</span>
+<span class="hljs-keyword">fi</span>
+</code></pre></div><p>In this example, the variable file checks for a file (-f $file) and checks if it has a .txt extension ($file == *.txt). If these conditions are not met, an error message is given to the user. This ensures that the user input is as expected and prevents potentially malicious logins.</p>
+<p>Let's do another example:</p>
+<p>In this example, the user-input variable filename is used directly in the cp command. A malicious user can change the target filename, causing unexpected results.</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"input file name:"</span>
+<span class="hljs-built_in">read</span> filename
+<span class="hljs-built_in">cp</span> <span class="hljs-variable">$filename</span> /tmp/backup
+</code></pre></div><p>The correct approach is to check and sanitize the user's input:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"input file name:"</span>
+<span class="hljs-built_in">read</span> filename
+<span class="hljs-keyword">if</span> [[ <span class="hljs-variable">$filename</span> =~ ^[a-zA-Z0-9_-]+$ ]]; <span class="hljs-keyword">then</span>
+    <span class="hljs-built_in">cp</span> <span class="hljs-string">"<span class="hljs-variable">$filename</span>"</span> /tmp/backup
+<span class="hljs-keyword">else</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"invalid file name."</span>
+<span class="hljs-keyword">fi</span>
+</code></pre></div><p>In this example, we are checking that only alphanumeric characters, hyphen (-) and underscore (_) characters are accepted using a regular expression for the filename variable. In this way, we take an important step to prevent the user from modifying the target file with malicious input.</p>
+<p>Now, let's do a final example:</p>
+<p>When working with bash scripts, we often run some system commands from within the script. The correct functioning of our script depends on the smooth operation of these system commands. The outputs of these commands are actually inputs for our script and we need to check these inputs as well.</p>
+<p>A very common mistake is to continue the execution of the script without verifying whether these commands are successfully executed or not. If not, our script may start producing unpredictable results.</p>
+<p>In our example, we <code>scp</code> a file to a remote server and then delete the local file. Although everything seems working fine, we actually have a faulty code because we have not checked whether the required connection for <code>scp</code> is available or not, whether the <code>scp</code> suns successfully or not.</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+remote_host=<span class="hljs-string">"192.168.0.100"</span>
+remote_user=<span class="hljs-string">"user"</span>
+filename=<span class="hljs-string">"important.txt"</span>
+
+scp <span class="hljs-variable">$remote_user</span>@<span class="hljs-variable">$remote_host</span>:<span class="hljs-variable">$filename</span> /tmp/backup &gt;/dev/null 2&gt;&amp;1
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"File copied successfully."</span>
+<span class="hljs-built_in">rm</span> <span class="hljs-attr">-rf</span> filename
+</code></pre></div><p>So how could we have we done it?</p>
+<p>First, we could have tested the remote connection, and continued if the remote connection was healthy. We delete the local file after checking the status of the <code>scp</code> command to make sure everything is fine. In fact, we could have taken this check one step further and compared the hash of the local file with the hash of the file on the remote system to make sure that the file transmitted without errors.</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+remote_host=<span class="hljs-string">"192.168.0.100"</span>
+remote_user=<span class="hljs-string">"user"</span>
+filename=<span class="hljs-string">"important.txt"</span>
+
+ssh <span class="hljs-variable">$remote_user</span>@<span class="hljs-variable">$remote_host</span> <span class="hljs-string">"ls -l <span class="hljs-variable">$filename</span>"</span> &gt;/dev/null 2&gt;&amp;1
+<span class="hljs-keyword">if</span> [ $? <span class="hljs-attr">-eq</span> 0 ]; <span class="hljs-keyword">then</span>
+
+    scp <span class="hljs-variable">$remote_user</span>@<span class="hljs-variable">$remote_host</span>:<span class="hljs-variable">$filename</span> /tmp/backup
+    <span class="hljs-keyword">if</span> [ $? <span class="hljs-attr">-eq</span> 0 ]; <span class="hljs-keyword">then</span>
+        <span class="hljs-built_in">echo</span> <span class="hljs-string">"File copied, deleting orginal"</span>
+        <span class="hljs-built_in">rm</span> <span class="hljs-attr">-rf</span> filename
+    <span class="hljs-keyword">else</span>
+        <span class="hljs-built_in">echo</span> “file not send”
+<span class="hljs-keyword">else</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"Connection problem"</span>
+<span class="hljs-keyword">fi</span>
+</code></pre></div><p>In these examples the use of <code>[ $? The use of -eq 0 ]</code> must have caught your attention. This usage in the bash script gives us the exit code returned by the operating system of the last command executed. The “0” code means that the command has run successfully and its lifecycle has ended normally.</p>
+<p>When writing bash scripts, other exit codes that might work for our scenario are as follows:</p>
+<p><img class="md-image" src="../../assets/media/1b/1b850d10d9459b37.webp" alt="" width="627" height="261" loading="lazy" decoding="async" data-full="../../assets/media/1b/1b850d10d9459b37.webp" data-caption=""></p>
+<p>When we use these exit codes in the right place and in the right way, we can ensure that the script we write is resistant to all possible errors. For example: we can check for possible argument errors during scp command execution by using the expression as [ $? eq 2 ] instead of [ $? -eq 0 ].</p>
+<hr>
+<h2 id="section-1-h2-4" class="anchored">Command Injection</h2>
+<p>When writing bash scripts, built-in bash commands such as <code>eval</code> , <code>system</code> , <code>exec</code> can be exploited by a malicious user if not used carefully. For this reason, we should avoid using these commands in the script as much as possible, and in cases where we have to use them, we need to pass the inputs we provide to these commands through very strict filters.</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"Enter a command:"</span>
+<span class="hljs-built_in">read</span> user_command
+<span class="hljs-built_in">eval</span> <span class="hljs-variable">$user_command</span>
+</code></pre></div><p>In this script, the file name is taken from the user and requested to list this file with the <code> </code>ls<code> </code> command. However, if a malicious user inputs this as: <code> </code>my_file; rm -rf <code>` the `rm -rf</code> command is also run after the <code>ls</code> command and all files in the current directory are deleted. We should still note that this may vary depending on the bash version running on the system.</p>
+<p>To prevent such malicious command injections, you must ensure that the input received from the user is safe. One way to achieve this is to filter the input. For example:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"Input Command:"</span>
+<span class="hljs-built_in">read</span> user_command
+
+<span class="hljs-keyword">case</span> <span class="hljs-variable">$user_command</span> <span class="hljs-keyword">in</span>
+  <span class="hljs-string">"ls"</span>)
+    <span class="hljs-built_in">ls</span>
+    ;;
+  <span class="hljs-string">"pwd"</span>)
+    <span class="hljs-built_in">pwd</span>
+    ;;
+  *)
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"Not Allowed"</span>
+    ;;
+<span class="hljs-keyword">esac</span>
+</code></pre></div><p>This script limits the commands the user can enter to “ls” and “pwd”. This prevents the user from running unexpected or potentially harmful commands. Although this example is fairly simple, it is quite common to use this type of approach to determine what kind of commands to run in a controlled environment.</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"Input Command"</span>
+<span class="hljs-built_in">read</span> user_command
+user_command=$(<span class="hljs-built_in">echo</span> <span class="hljs-variable">$file_name</span> | <span class="hljs-built_in">tr</span> <span class="hljs-attr">-dc</span> <span class="hljs-string">'[:alnum:]\n\r'</span> | <span class="hljs-built_in">tr</span> <span class="hljs-string">'[:upper:]'</span> <span class="hljs-string">'[:lower:]'</span>)
+<span class="hljs-built_in">eval</span> <span class="hljs-variable">$user_command</span>
+</code></pre></div><p>In this example, the <code>tr</code> command is used to ensure that the filename contains only alphanumeric characters. This prevents command injection because special characters and spaces are not included.</p>
+<p>We should still remind that these are only basic examples and do not provide complete security. We may need to do more complex filtering or validation in cases where we need certain characters or special characters when processing. Ideally, it is recommended to test your own solutions for input validation, error checking, debugging, and other security practices and make sure everything is fine before you deploy your scripts.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Security of the Bash Scripts - 2<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-2-h2-1" class="anchored">Path Traversal Errors</h2>
+<p>If you accept file paths as user input, you risk allowing an attacker to read or overwrite an unwanted file. Using relative file path instead of absolute file path may generate errors. In the example below, we will review the drawbacks of running commands without checking the input adequately:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"Please enter the name of the file you want to read:"</span>
+<span class="hljs-built_in">read</span> file
+<span class="hljs-built_in">cat</span> <span class="hljs-variable">$file</span>
+</code></pre></div><p>This script looks simple and innocent, which takes a filename from the user and prints the contents of that file to the screen with the “cat” command. However, if an attacker runs this script and enters “../../etc/passwd” as the filename, this allows the attacker to be able to read the passwd file on the system. It is also possible that this error was used to delete a file or change the content of an existing file.</p>
+<p>As you can see, these errors, which resulted by just not validating and filtering the user input correctly, can cause quite a headache. In order to prevent this situation, we may restrict the incoming file path requests and allow read operations of files under a certain directory. Also, checking if the incoming file path contains ".." and rejecting such entries can be another method of protection.</p>
+<p>Now let's make our script equipped with tighter controls that will eliminate these risks:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"Please enter the name of the file you want to read:"</span>
+<span class="hljs-built_in">read</span> file
+
+<span class="hljs-comment"># Let's check if the filename is trying to change the root directory</span>
+<span class="hljs-keyword">if</span> [[ <span class="hljs-string">"<span class="hljs-variable">$file</span>"</span> == *..* ]]; <span class="hljs-keyword">then</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"Unwanted input."</span>
+    <span class="hljs-built_in">exit</span> 1
+<span class="hljs-keyword">fi</span>
+
+<span class="hljs-comment"># Let's check if the filename starts with “/”.</span>
+<span class="hljs-keyword">if</span> [[ <span class="hljs-string">"<span class="hljs-variable">$file</span>"</span> == /* ]]; <span class="hljs-keyword">then</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"Unwanted input."</span>
+    <span class="hljs-built_in">exit</span> 1
+<span class="hljs-keyword">fi</span>
+
+<span class="hljs-comment"># Let's check if the filename is under a certain directory</span>
+base_directory=<span class="hljs-string">"/var/myapp"</span>
+full_path=<span class="hljs-string">"<span class="hljs-variable">$base_directory</span>/<span class="hljs-variable">$file</span>"</span>
+<span class="hljs-keyword">if</span> [[ <span class="hljs-string">"<span class="hljs-variable">$full_path</span>"</span> != <span class="hljs-string">"<span class="hljs-variable">$base_directory</span>/"</span>* ]]; <span class="hljs-keyword">then</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"The file must be under a specific directory."</span>
+    <span class="hljs-built_in">exit</span> 1
+<span class="hljs-keyword">fi</span>
+
+<span class="hljs-comment"># If all checks are passed we can print the file to the screen</span>
+<span class="hljs-built_in">cat</span> <span class="hljs-string">"<span class="hljs-variable">$full_path</span>"</span>
+</code></pre></div><p>We recommend that you pay attention to the comment lines for easier understanding. Undoubtedly, this is just an example and you can use different techniques that can serve this purpose. What we need to focus on here is to add controls to our script that will restrict this input to only serve the purpose when receiving an input.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Faulty Control Structures</h2>
+<p>Incorrect use of control structures such as “if-else”, “switch-case”, “for” and “while” may cause the script to malfunction. These types of errors can often be avoided by understanding the logic of the code and the control flow. Let's look at our example:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"Input Number: "</span>
+<span class="hljs-built_in">read</span> number
+
+<span class="hljs-keyword">while</span> [ <span class="hljs-variable">$number</span> <span class="hljs-attr">-gt</span> 0 ]
+<span class="hljs-keyword">do</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-variable">$number</span>
+    number=$((number-<span class="hljs-number">1</span>))
+<span class="hljs-keyword">done</span>
+</code></pre></div><p>This script takes the number entered by the user and counts down from that number. However, this script will throw an error if the user enters a string instead of a number because the size of the string cannot be compared to a number.</p>
+<p>To fix this error, we need to make sure that the user's input is a number. This can be done using "if" and "else" constructs:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"Enter a number: "</span>
+<span class="hljs-built_in">read</span> number
+
+<span class="hljs-comment"># Checks if the input is a number.</span>
+<span class="hljs-keyword">if</span> ! [[ <span class="hljs-variable">$number</span> =~ ^[0-9]+$ ]]
+<span class="hljs-keyword">then</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"Incorrect entry: You must enter a number."</span>
+<span class="hljs-keyword">else</span>
+    <span class="hljs-keyword">while</span> [ <span class="hljs-variable">$number</span> <span class="hljs-attr">-gt</span> 0 ]
+    <span class="hljs-keyword">do</span>
+        <span class="hljs-built_in">echo</span> <span class="hljs-variable">$number</span>
+        number=$((number-<span class="hljs-number">1</span>))
+    <span class="hljs-keyword">done</span>
+<span class="hljs-keyword">fi</span>
+</code></pre></div><p>With this fix, the script checks if the user's input is a number. If it's not a number, it returns an error message and terminates the script. Although the error in this example seems very simple, it can cause unexpected results in a script that does a lot of work and makes decisions by outputting the previous command. Therefore, we should always be extremely careful when using control structures.</p>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Race Condition Errors</h2>
+<p>These errors occur when two or more processes or threads are trying to access the same resource and that resource's state changes unexpectedly. Let's take an example to understand better:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+file=<span class="hljs-string">"/tmp/testfile"</span>
+<span class="hljs-keyword">if</span> [ ! <span class="hljs-attr">-e</span> <span class="hljs-variable">$file</span> ]
+<span class="hljs-keyword">then</span>
+    <span class="hljs-built_in">touch</span> <span class="hljs-variable">$file</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"File created."</span>
+<span class="hljs-keyword">else</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"The file already exists."</span>
+<span class="hljs-keyword">fi</span>
+</code></pre></div><p>This script checks if a particular file exists. If the file does not exist, it creates the file. However, this script is open to "race condition" errors. If two copies are run at the same time, both check if the file exists. If the file does not exist, both try to create the file. In this case, while the first script creates the file, the second script still thinks that the file does not exist and tries to create the file.</p>
+<p>To resolve this error, we need to minimize the time interval between creating the file and checking the existence of the file:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+file=<span class="hljs-string">"/tmp/testfile"</span>
+<span class="hljs-keyword">if</span> ! <span class="hljs-built_in">touch</span> <span class="hljs-variable">$file</span> 2&gt;/dev/null
+<span class="hljs-keyword">then</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"The file could not be created."</span>
+<span class="hljs-keyword">else</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"File created."</span>
+<span class="hljs-keyword">fi</span>
+</code></pre></div><p>With this fix, the script tries to create the file directly instead of checking if the file exists. If the file already exists or cannot be created, the “touch” command returns an error and the script catches it.</p>
+<p>As we can see from the examples, when writing a script on any subject, you should anticipate the operations with the possibility of "race condition" and do this.</p>
+<p>As we can see from the examples, when writing a script on any subject, we should anticipate the operations with the possibility of "race condition" and write our script in a structure that will manage this possibility correctly.</p>
+<hr>
+<h2 id="section-2-h2-4" class="anchored">Faulty Error Management</h2>
+<p>One of the most important issues that are not focused much while writing Bash scripts is possible errors because it's easy to get the code that works flawlessly in our development/test environment. The script that works fine in our test environment may encounter incompatibilities when moved to production environment. We may encounter problems if we haven't been able to predict them while writing our script. Let's explain with an example:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+<span class="hljs-built_in">read</span> <span class="hljs-attr">-p</span> <span class="hljs-string">"Which file would you like to copy? "</span> file
+
+<span class="hljs-built_in">cp</span> <span class="hljs-variable">$file</span> /tmp/
+
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"File successfully copied."</span>
+</code></pre></div><p>This script takes the filename entered by the user and copies it to the “/tmp/” directory. However, if the file does not exist, the “cp” command returns an error message. This script will not catch this error and still prints the message that says "File copied successfully." to the screen. This is an example of faulty error handling.</p>
+<p>To resolve this error, we have to check if the “cp” command was successful:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+
+<span class="hljs-built_in">read</span> <span class="hljs-attr">-p</span> <span class="hljs-string">"Which file would you like to copy? "</span> file
+
+
+<span class="hljs-keyword">if</span> <span class="hljs-built_in">cp</span> <span class="hljs-variable">$file</span> /tmp/
+<span class="hljs-keyword">then</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"File successfully copied."</span>
+<span class="hljs-keyword">else</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"File not copied."</span>
+<span class="hljs-keyword">fi</span>
+</code></pre></div><p>With this fix, the script checks if the “cp” command was successful. If it is successful, "File copied successfully." message is displayed on the screen. If it is not successful, "Failed to copy file." message will be displayed.</p>
+<hr>
+<h2 id="section-2-h2-5" class="anchored">Signal and Exception Management Errors</h2>
+<p>A well-written script should also check for signals and requests from the operating system and manage them correctly.</p>
+<p>Let's say we have a script that performs long-running operations, or certain operations unless terminated. Under normal conditions, our script will stop instantly when the user presses the <code>CTRL+C</code> keys. Although this is not a problem most of the time, in some cases it can produce results such as unfinished tasks. In order to prevent such situations, it is the best way to catch the situations where the operating system wants the script to stop and to terminate the work of our script in a controlled way.</p>
+<p>Our first code is our faulty example. It checks if a file has changed for 60 seconds, but does not listen for signals from the operating system:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+<span class="hljs-comment"># Let's set the file and time limit to watch.</span>
+file_to_watch=<span class="hljs-string">"/path/to/file"</span>
+<span class="hljs-built_in">limit</span>=60
+
+<span class="hljs-comment"># Get original modified time</span>
+initial_time=$(<span class="hljs-built_in">stat</span> <span class="hljs-attr">-c</span> %Y <span class="hljs-string">"<span class="hljs-variable">$file_to_watch</span>"</span>)
+
+<span class="hljs-comment"># Let's get the initial modification time of the file</span>
+<span class="hljs-keyword">while</span> <span class="hljs-literal">true</span>
+<span class="hljs-keyword">do</span>
+    current_time=$(<span class="hljs-built_in">stat</span> <span class="hljs-attr">-c</span> %Y <span class="hljs-string">"<span class="hljs-variable">$file_to_watch</span>"</span>)
+    <span class="hljs-keyword">if</span> [ <span class="hljs-string">"<span class="hljs-variable">$current_time</span>"</span> != <span class="hljs-string">"<span class="hljs-variable">$initial_time</span>"</span> ]
+    <span class="hljs-keyword">then</span>
+        <span class="hljs-built_in">echo</span> <span class="hljs-string">"File changed."</span>
+        initial_time=<span class="hljs-variable">$current_time</span>
+    <span class="hljs-keyword">else</span>
+        elapsed_time=$(($(date +%s) - <span class="hljs-variable">$initial_time</span>))
+        <span class="hljs-keyword">if</span> [ <span class="hljs-variable">$elapsed_time</span> <span class="hljs-attr">-gt</span> <span class="hljs-variable">$limit</span> ]
+        <span class="hljs-keyword">then</span>
+            <span class="hljs-built_in">echo</span> <span class="hljs-string">"File not changed for <span class="hljs-variable">$limit</span> seconds, terminating script."</span>
+            <span class="hljs-built_in">exit</span> 1
+        <span class="hljs-keyword">fi</span>
+    <span class="hljs-keyword">fi</span>
+    <span class="hljs-built_in">sleep</span> 1
+<span class="hljs-keyword">done</span>
+</code></pre></div><p>This script does not catch SIGINT (Ctrl+C) and SIGTERM (like kill command). Therefore, when these signals arrive, the script is abruptly terminated and no cleanup is performed.</p>
+<p>To resolve this issue here, we can set up a trap that catches these signals with the “trap” command.</p>
+<p>With this change, the script catches the SIGINT and SIGTERM signals and executes the specified commands. In this case, "Script terminated, cleaning operations in progress." message is displayed on the screen and terminates the script (In our example, no action is taken, only a message is displayed).</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+<span class="hljs-comment"># Let's set the file and time limit to watch.</span>
+file_to_watch=<span class="hljs-string">"/path/to/file"</span>
+<span class="hljs-built_in">limit</span>=60
+
+<span class="hljs-comment"># Get original modified time</span>
+initial_time=$(<span class="hljs-built_in">stat</span> <span class="hljs-attr">-c</span> %Y <span class="hljs-string">"<span class="hljs-variable">$file_to_watch</span>"</span>)
+
+<span class="hljs-comment"># Captures SIGINT and SIGTERM signals.</span>
+<span class="hljs-built_in">trap</span> <span class="hljs-string">'echo "Script terminated, cleaning operations are in progress."; exit 1'</span> SIGINT SIGTERM
+
+<span class="hljs-comment"># Let's get the initial modification time of the file</span>
+<span class="hljs-keyword">while</span> <span class="hljs-literal">true</span>
+<span class="hljs-keyword">do</span>
+    current_time=$(<span class="hljs-built_in">stat</span> <span class="hljs-attr">-c</span> %Y <span class="hljs-string">"<span class="hljs-variable">$file_to_watch</span>"</span>)
+    <span class="hljs-keyword">if</span> [ <span class="hljs-string">"<span class="hljs-variable">$current_time</span>"</span> != <span class="hljs-string">"<span class="hljs-variable">$initial_time</span>"</span> ]
+    <span class="hljs-keyword">then</span>
+        <span class="hljs-built_in">echo</span> <span class="hljs-string">"File changed."</span>
+        initial_time=<span class="hljs-variable">$current_time</span>
+    <span class="hljs-keyword">else</span>
+        elapsed_time=$(($(date +%s) - <span class="hljs-variable">$initial_time</span>))
+        <span class="hljs-keyword">if</span> [ <span class="hljs-variable">$elapsed_time</span> <span class="hljs-attr">-gt</span> <span class="hljs-variable">$limit</span> ]
+        <span class="hljs-keyword">then</span>
+            <span class="hljs-built_in">echo</span> <span class="hljs-string">"File not changed for <span class="hljs-variable">$limit</span> seconds, terminating script."</span>
+            <span class="hljs-built_in">exit</span> 1
+        <span class="hljs-keyword">fi</span>
+    <span class="hljs-keyword">fi</span>
+    <span class="hljs-built_in">sleep</span> 1
+<span class="hljs-keyword">done</span>
+</code></pre></div></div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Security and Monitoring with Bash<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p><img class="md-image" src="../../assets/media/48/4830ebe17e76e87a.webp" alt="" width="1600" height="896" loading="lazy" decoding="async" data-full="../../assets/media/48/4830ebe17e76e87a.webp" data-caption=""></p>
+<p>In this section, we will try to give you an idea of how you can incorporate Bash scripts into your security operations, with some examples on how to analyze and report security events on the operating system with bash scripts.</p>
+<p>As with all business processes, there are many advantages to using bash scripts in security processes, but the most obvious ones are speed and automation capability. Instead of manually typing a script each time, we can automate this process by creating a bash script. This capability is a huge time saver, especially for repetitive and time-consuming operations.</p>
+<p>Now, let's talk about how we can use bash scripts in security operations.</p>
+<p>First, let's look at the system logs. System logs provide valuable information about a system's status and activities. However, manually reviewing these logs can be a time-consuming and error-prone process. Using bash scripts, we can detect certain events or behaviors automatically and even take action on these detections.</p>
+<p>For example, if you detect too many attempts from a particular IP address, you can block that IP address automatically using a bash script. Or, if you see a specific error message, you can use a script to detect that error automatically and implement an automated solution.</p>
+<p>Secondly, we can use bash scripts to check the security status of our systems and run security scans of them regularly. These scans can help us identify outdated software, open ports, and other potential vulnerabilities.</p>
+<p>A bash script can automatically run these scans at a specified time intervals and provide us with a report. This allows us to monitor our security posture constantly and take quick action against potential threats.</p>
+<p>Third, we can use bash scripts to automate responses to security events. For example, when we detect an attack, we can generate an automatic response using a bash script. This response can secure our systems, collect traces of the attack, and even block the attacker.</p>
+<p>We can also use bash scripts for more complex tasks such as network monitoring and traffic analysis. A script can be used to detect a specific network traffic pattern, or it can be used to monitor traffic from a specific IP address or port. This can help us do complex network analyses faster and more effectively.</p>
+<p>Finally, we can also use bash scripts to run security tests and analyze the results of these tests automatically. For example, during a penetration test, we can perform various attacks automatically on target systems using a bash script. This script can also collect and analyze the results of these attacks, thus provide us valuable information.</p>
+<p>As a result, there are many ways bash scripts can be used in security operations. However, remember that although bash scripting is a powerful tool, we need to be careful when using it. Bash scripts can cause serious damage to our systems if misused. So, always be careful before running a bash script and make sure you fully understand what the scripts are able to do.</p>
+<p>We will also cover advanced usage examples of commands such as “awk”, “grep” and etc. in this section. Since these are not our subjects in this module, we will not go into details, but we recommend that you research and learn them in cases where you do not understand the way and purpose of use.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Analyzing Log Files</h2>
+<p>In a standard Linux system, hundreds of thousands of lines of log can occur in dozens of log files, and it can be really difficult, sometimes even impossible, for us to check them one by one. Bash scripts can come to our rescue in such situations and save us from this burden. Let's look at our example:</p>
+<p>We scan the <code>/var/log/auth.log</code> file for <code>Failed password for invalid user</code> statements and if this statement is found, we send an email to <a href="mailto:security@letsdefend.io">security@letsdefend.io</a> . We should pay attention to the fact that this pattern exists, that means, at least 1 "Failed password for invalid user" has occurred.</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+LOGFILE=<span class="hljs-string">"/var/log/auth.log"</span>
+PATTERN=<span class="hljs-string">"Failed password for invalid user"</span>
+RECIPIENT=<span class="hljs-string">"security@letsdefend.io"</span>
+SUBJECT=<span class="hljs-string">"Failed Login Attempts For Invalid Users"</span>
+
+<span class="hljs-keyword">if</span> grep <span class="hljs-attr">-q</span> <span class="hljs-string">"<span class="hljs-variable">$PATTERN</span>"</span> <span class="hljs-variable">$LOGFILE</span>
+<span class="hljs-keyword">then</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"Error message found: <span class="hljs-variable">$PATTERN</span>"</span> | mail <span class="hljs-attr">-s</span> <span class="hljs-string">"<span class="hljs-variable">$SUBJECT</span>"</span> <span class="hljs-variable">$RECIPIENT</span>
+<span class="hljs-keyword">fi</span>
+</code></pre></div><p>Now let's make this script run at a certain time every day. To do this, let's first save our script, for example, under the <code>/security</code> directory with the name <code>failed_login_check.sh</code> .</p>
+<p>Next, let's make our script executable with the following command:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">chmod +x /security/failed_login_check.sh
+</code></pre></div><p>Now we can make this script run without our intervention by adding a cronjob.</p>
+<p>For this, first, we open the cron file with the <code>crontab -e</code> command and add the following line in it:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">1 0 * * * /security/failed_login_check.sh
+</code></pre></div><p>We save and exit the cron editor with <code>ESC+:wq.</code></p>
+<p>From now on, our script will run at 00:01 every night, and we will receive a notification email if it finds <code>Failed password for invalid user</code> in the <code>auth.log</code> file.</p>
+<p>It doesn't look bad, but I wonder if it would be easier for us to write which user made this attempt from which IP address?</p>
+<p>So, let's improve our script a little more:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+LOGFILE=<span class="hljs-string">"/var/log/auth.log"</span>
+PATTERN=<span class="hljs-string">"Failed password for invalid user"</span>
+RECIPIENT=<span class="hljs-string">"email@address.com"</span>
+SUBJECT=<span class="hljs-string">"Invalid Login Attempts Detected"</span>
+
+<span class="hljs-keyword">while</span> IFS= <span class="hljs-built_in">read</span> <span class="hljs-attr">-r</span> line; <span class="hljs-keyword">do</span>
+    <span class="hljs-keyword">if</span> [[ <span class="hljs-variable">$line</span> =~ <span class="hljs-variable">$PATTERN</span> ]]; <span class="hljs-keyword">then</span>
+        rhost=$(<span class="hljs-built_in">echo</span> <span class="hljs-string">"<span class="hljs-variable">$line</span>"</span> | awk <span class="hljs-attr">-F</span><span class="hljs-string">'[= ]'</span> <span class="hljs-string">'{print $(NF-4)}'</span>)
+        user=$(<span class="hljs-built_in">echo</span> <span class="hljs-string">"<span class="hljs-variable">$line</span>"</span> | awk <span class="hljs-attr">-F</span><span class="hljs-string">'[= ]'</span> <span class="hljs-string">'{print $(NF-5)}'</span>)
+        message+=<span class="hljs-string">"rhost: <span class="hljs-variable">$rhost</span>, user: <span class="hljs-variable">$user</span>"</span>$<span class="hljs-string">'\n'</span>
+    <span class="hljs-keyword">fi</span>
+<span class="hljs-keyword">done</span> &lt; <span class="hljs-string">"<span class="hljs-variable">$LOGFILE</span>"</span>
+
+<span class="hljs-keyword">if</span> [[ <span class="hljs-attr">-n</span> <span class="hljs-variable">$message</span> ]]; <span class="hljs-keyword">then</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-attr">-e</span> <span class="hljs-string">"Invalid User Login Attempts detected:\n<span class="hljs-variable">$message</span>"</span> | mail <span class="hljs-attr">-s</span> <span class="hljs-string">"<span class="hljs-variable">$SUBJECT</span>"</span> <span class="hljs-variable">$RECIPIENT</span>
+<span class="hljs-keyword">fi</span>
+</code></pre></div><p>When this script runs at 00:01 every night, it will send us an e-mail similar to the following content:</p>
+<div class="code-block"><div class="code-head"><span>yaml</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-yaml"><span class="hljs-attr">SUBJECT:</span> <span class="hljs-string">Invalid</span> <span class="hljs-string">Login</span> <span class="hljs-string">Attempts</span> <span class="hljs-string">Detected</span>
+
+<span class="hljs-attr">Invalid User Login Attempts detected:</span>
+<span class="hljs-attr">rhost:</span> <span class="hljs-number">192.168</span><span class="hljs-number">.207</span><span class="hljs-number">.1</span><span class="hljs-string">,</span> <span class="hljs-attr">user:</span> <span class="hljs-string">letsadefenda</span>
+<span class="hljs-attr">rhost:</span> <span class="hljs-number">192.168</span><span class="hljs-number">.207</span><span class="hljs-number">.1</span><span class="hljs-string">,</span> <span class="hljs-attr">user:</span> <span class="hljs-string">letsadefenda</span>
+<span class="hljs-attr">rhost:</span> <span class="hljs-number">192.168</span><span class="hljs-number">.207</span><span class="hljs-number">.1</span><span class="hljs-string">,</span> <span class="hljs-attr">user:</span> <span class="hljs-string">letsadefenda</span>
+<span class="hljs-attr">rhost:</span> <span class="hljs-number">192.168</span><span class="hljs-number">.207</span><span class="hljs-number">.1</span><span class="hljs-string">,</span> <span class="hljs-attr">user:</span> <span class="hljs-string">letsbdefendb</span>
+<span class="hljs-attr">rhost:</span> <span class="hljs-number">192.168</span><span class="hljs-number">.207</span><span class="hljs-number">.1</span><span class="hljs-string">,</span> <span class="hljs-attr">user:</span> <span class="hljs-string">letsbdefendb</span>
+<span class="hljs-attr">rhost:</span> <span class="hljs-number">192.168</span><span class="hljs-number">.207</span><span class="hljs-number">.1</span><span class="hljs-string">,</span> <span class="hljs-attr">user:</span> <span class="hljs-string">letsbdefendb</span>
+</code></pre></div><p>And, that means we will be aware of each login attempts made with a user name that does not exist in the system throughout the day. Have you noticed how important content we can follow in a short time?</p>
+<p>But we have a powerful tool like bash, we can't stop here, now let's block the IP addresses that get <code>Failed password for invalid user</code> error more than 3 times in a row.</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+LOGFILE=<span class="hljs-string">"/var/log/auth.log"</span>
+PATTERN=<span class="hljs-string">"Failed password for invalid user"</span>
+RECIPIENT=<span class="hljs-string">"email@address.com"</span>
+SUBJECT=<span class="hljs-string">"Invalid Login Attempts Detected"</span>
+BLOCK_THRESHOLD=3
+<span class="hljs-built_in">declare</span> <span class="hljs-attr">-A</span> failed_attempts
+
+<span class="hljs-keyword">while</span> IFS= <span class="hljs-built_in">read</span> <span class="hljs-attr">-r</span> line; <span class="hljs-keyword">do</span>
+    <span class="hljs-keyword">if</span> [[ <span class="hljs-variable">$line</span> =~ <span class="hljs-variable">$PATTERN</span> ]]; <span class="hljs-keyword">then</span>
+        rhost=$(<span class="hljs-built_in">echo</span> <span class="hljs-string">"<span class="hljs-variable">$line</span>"</span> | awk <span class="hljs-attr">-F</span><span class="hljs-string">'[= ]'</span> <span class="hljs-string">'{print $(NF-4)}'</span>)
+        user=$(<span class="hljs-built_in">echo</span> <span class="hljs-string">"<span class="hljs-variable">$line</span>"</span> | awk <span class="hljs-attr">-F</span><span class="hljs-string">'[= ]'</span> <span class="hljs-string">'{print $(NF-5)}'</span>)
+        message+=<span class="hljs-string">"rhost: <span class="hljs-variable">$rhost</span>, user: <span class="hljs-variable">$user</span>"</span>$<span class="hljs-string">'\n'</span>
+        
+        <span class="hljs-keyword">if</span> [[ <span class="hljs-attr">-n</span> <span class="hljs-variable">${failed_attempts[$rhost]}</span> ]]; <span class="hljs-keyword">then</span>
+            ((failed_attempts[<span class="hljs-variable">$rhost</span>]++))
+        <span class="hljs-keyword">else</span>
+            failed_attempts[<span class="hljs-variable">$rhost</span>]=1
+        <span class="hljs-keyword">fi</span>
+       <span class="hljs-keyword">if</span> (( failed_attempts[<span class="hljs-variable">$rhost</span>] &gt; BLOCK_THRESHOLD )); <span class="hljs-keyword">then</span>
+            ufw insert 1 deny from <span class="hljs-variable">$rhost</span> to any
+        <span class="hljs-keyword">fi</span>
+    <span class="hljs-keyword">fi</span>
+<span class="hljs-keyword">done</span> &lt; <span class="hljs-string">"<span class="hljs-variable">$LOGFILE</span>"</span>
+
+<span class="hljs-keyword">if</span> [[ <span class="hljs-attr">-n</span> <span class="hljs-variable">$message</span> ]]; <span class="hljs-keyword">then</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-attr">-e</span> <span class="hljs-string">"Invalid User Login Attempts detected:\n<span class="hljs-variable">$message</span>"</span> | mail <span class="hljs-attr">-s</span> <span class="hljs-string">"<span class="hljs-variable">$SUBJECT</span>"</span> <span class="hljs-variable">$RECIPIENT</span>
+<span class="hljs-keyword">fi</span>
+</code></pre></div><p>Of course, there are aspects that are still open to development, but our script is now ready to serve us. We were not aware of what was going on in our system just until about an hour ago, but now, we are able to receive daily reports as well as take active action automatically. We feel more secure now.</p>
+<p>Let's do another example about the system logs. In some cases, the applications in our system may exhibit unexpected/erroneous behavior, and we may not notice this situation for hours, sometimes for days, until these errors affect our critical processes. The example below analyzes the system logs and looks for “ERROR” statements and reports to us the applications that have generated more alarms than the threshold we have given.</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+LOGFILE=<span class="hljs-string">"/var/log/syslog"</span>
+ERROR_THRESHOLD=5
+
+<span class="hljs-built_in">declare</span> <span class="hljs-attr">-A</span> app_errors
+
+<span class="hljs-keyword">while</span> IFS= <span class="hljs-built_in">read</span> <span class="hljs-attr">-r</span> line; <span class="hljs-keyword">do</span>
+    <span class="hljs-keyword">if</span> [[ <span class="hljs-variable">$line</span> =~ <span class="hljs-string">"ERROR"</span> ]]; <span class="hljs-keyword">then</span>
+        app=$(<span class="hljs-built_in">echo</span> <span class="hljs-string">"<span class="hljs-variable">$line</span>"</span> | awk <span class="hljs-attr">-F</span><span class="hljs-string">' '</span> <span class="hljs-string">'{print $5}'</span>)
+        <span class="hljs-keyword">if</span> [[ <span class="hljs-attr">-n</span> <span class="hljs-variable">${app_errors[$app]}</span> ]]; <span class="hljs-keyword">then</span>
+            ((app_errors[<span class="hljs-variable">$app</span>]++))
+        <span class="hljs-keyword">else</span>
+            app_errors[<span class="hljs-variable">$app</span>]=1
+        <span class="hljs-keyword">fi</span>
+    <span class="hljs-keyword">fi</span>
+<span class="hljs-keyword">done</span> &lt; <span class="hljs-string">"<span class="hljs-variable">$LOGFILE</span>"</span>
+
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"Faulty Apps:"</span>
+
+<span class="hljs-keyword">for</span> app <span class="hljs-keyword">in</span> <span class="hljs-string">"<span class="hljs-variable">${!app_errors[@]}</span>"</span>; <span class="hljs-keyword">do</span>
+    <span class="hljs-keyword">if</span> (( app_errors[<span class="hljs-variable">$app</span>] &gt; ERROR_THRESHOLD )); <span class="hljs-keyword">then</span>
+        <span class="hljs-built_in">echo</span> <span class="hljs-string">"<span class="hljs-variable">$app</span>: <span class="hljs-variable">${app_errors[$app]}</span> Errors"</span>
+    <span class="hljs-keyword">fi</span>
+<span class="hljs-keyword">done</span>
+</code></pre></div><p>Our example currently reports to the console only, but if we want an email sent to us, we can simply do it as in the previous example.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Network Monitoring with Bash<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>With bash scripts, we can automate network monitoring and develop tools to analyze and report network traffic data. Let's do a few examples of this in this section.</p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">Network Monitoring</h2>
+<p>In our first example, let's create a tool that instantly monitors our communication with the IP addresses we specify, over the ping times, with a bash script:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+IP_ADDRESSES=(<span class="hljs-string">"8.8.8.8"</span> <span class="hljs-string">"1.1.1.1"</span> <span class="hljs-string">"192.168.1.3"</span>)
+PING_INTERVAL=3
+
+<span class="hljs-built_in">declare</span> <span class="hljs-attr">-A</span> ping_results
+
+<span class="hljs-keyword">while</span> <span class="hljs-literal">true</span>; <span class="hljs-keyword">do</span>
+    <span class="hljs-keyword">for</span> ip <span class="hljs-keyword">in</span> <span class="hljs-string">"<span class="hljs-variable">${IP_ADDRESSES[@]}</span>"</span>; <span class="hljs-keyword">do</span>
+        ping_result=$(ping <span class="hljs-attr">-c</span> 1 <span class="hljs-attr">-W</span> 1 <span class="hljs-variable">$ip</span> | grep <span class="hljs-string">'icmp_seq=1'</span> | awk <span class="hljs-attr">-F</span><span class="hljs-string">' '</span> <span class="hljs-string">'{print $7,$8}'</span>)
+        current_time=$(<span class="hljs-built_in">date</span> +<span class="hljs-string">"%Y-%m-%d %H:%M:%S"</span>)
+        <span class="hljs-keyword">if</span> [[ <span class="hljs-attr">-n</span> <span class="hljs-variable">$ping_result</span> ]]; <span class="hljs-keyword">then</span>
+            ping_time=$(<span class="hljs-built_in">echo</span> <span class="hljs-variable">$ping_result</span> | awk <span class="hljs-attr">-F</span><span class="hljs-string">'='</span> <span class="hljs-string">'{print $2}'</span>)
+            ping_results[<span class="hljs-variable">$ip</span>]=<span class="hljs-string">"<span class="hljs-variable">$current_time</span> <span class="hljs-variable">$ping_time</span> ms"</span>
+        <span class="hljs-keyword">else</span>
+            ping_results[<span class="hljs-variable">$ip</span>]=<span class="hljs-string">"<span class="hljs-variable">$current_time</span> Timeout"</span>
+        <span class="hljs-keyword">fi</span>
+    Done
+
+    clear
+    <span class="hljs-built_in">printf</span> <span class="hljs-string">"%-15s \e[1;36m%-55s\e[0m\n"</span> <span class="hljs-string">"Target IP"</span> <span class="hljs-string">"Last Ping Time      Last Reply Duration"</span>
+    <span class="hljs-built_in">printf</span> <span class="hljs-string">"=====================================================================\n"</span>
+
+    <span class="hljs-keyword">for</span> ip <span class="hljs-keyword">in</span> <span class="hljs-string">"<span class="hljs-variable">${IP_ADDRESSES[@]}</span>"</span>; <span class="hljs-keyword">do</span>
+        result=<span class="hljs-string">"<span class="hljs-variable">${ping_results[$ip]}</span>"</span>
+        <span class="hljs-built_in">printf</span> <span class="hljs-string">"%-15s "</span> <span class="hljs-string">"<span class="hljs-variable">$ip</span>"</span>
+        <span class="hljs-keyword">if</span> [[ <span class="hljs-variable">$result</span> == *Timeout* ]]; <span class="hljs-keyword">then</span>
+            <span class="hljs-built_in">printf</span> <span class="hljs-string">"\e[1;31m%-55s\e[0m\n"</span> <span class="hljs-string">"<span class="hljs-variable">${result% }</span>"</span>
+        <span class="hljs-keyword">else</span>
+            <span class="hljs-built_in">printf</span> <span class="hljs-string">"\e[1;32m%-55s\e[0m\n"</span> <span class="hljs-string">"<span class="hljs-variable">${result% }</span>"</span>
+        <span class="hljs-keyword">fi</span>
+    <span class="hljs-keyword">done</span>
+
+    <span class="hljs-built_in">sleep</span> <span class="hljs-variable">$PING_INTERVAL</span>
+<span class="hljs-keyword">done</span>
+</code></pre></div><p>Let's look at the output first, and then examine our script line by line to see what happens.</p>
+<p><img class="md-image" src="../../assets/media/d2/d2152535ea5943f1.webp" alt="" width="1018" height="210" loading="lazy" decoding="async" data-full="../../assets/media/d2/d2152535ea5943f1.webp" data-caption=""></p>
+<p>In the first step, a string named IP_ADDRESSES is defined and contains the IP addresses to be tracked. The PING_INTERVAL variable determines each ping interval.</p>
+<p>An associative array named “ping_results” is defined. This array is used to store the last ping time and ping response time for each IP address.</p>
+<p>An endless loop is started. This loop is used to monitor results by periodically pinging IP addresses.</p>
+<p>In each loop step, separate operations are performed for each IP address in the IP_ADDRESSES array with the “for” loop.</p>
+<p>A ping is performed using the ping command for each IP address. <code>ping -c 1 -W 1 $ip</code> sends an ICMP ping packet to the specified IP address. The <code>grep 'icmp_seq=1'</code> statement filters only the first response in the ping result. <code>awk -F' ' '{print $7,$8}'</code> gets the response time in the ping result.</p>
+<p><code>The current_time variable</code> contains the current date and time.</p>
+<p>If a ping response is received (checked by the -n $ping_result statement), the ping time is retrieved and recorded in the ping_results array along with the IP address. If no response is received, Timeout information is added.</p>
+<p>The clear command is used to clear the information on the screen.</p>
+<p>Output in the form of a table is created using printf commands. Includes the IP address, last ping time, and ping response time columns.</p>
+<p>With the if condition, the ping result is displayed in red if timeout is displayed, otherwise it will be displayed in green.</p>
+<p>The sleep command moves to the next loop step, waiting for the specified time. This ensures that it is pinged at specific intervals.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Service Monitoring</h2>
+<p>Now, let's turn our example into an example that shows the status of the ports we've identified on the target systems:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+IP_ADDRESSES=(<span class="hljs-string">"192.168.1.1"</span> <span class="hljs-string">"192.168.1.2"</span> <span class="hljs-string">"192.168.1.3"</span>)
+PORTS=(<span class="hljs-string">"80"</span> <span class="hljs-string">"443"</span> <span class="hljs-string">"22"</span>)
+PING_TIMEOUT=1
+
+<span class="hljs-built_in">declare</span> <span class="hljs-attr">-A</span> port_results
+
+<span class="hljs-keyword">while</span> <span class="hljs-literal">true</span>; <span class="hljs-keyword">do</span>
+    <span class="hljs-keyword">for</span> ip <span class="hljs-keyword">in</span> <span class="hljs-string">"<span class="hljs-variable">${IP_ADDRESSES[@]}</span>"</span>; <span class="hljs-keyword">do</span>
+        <span class="hljs-keyword">for</span> port <span class="hljs-keyword">in</span> <span class="hljs-string">"<span class="hljs-variable">${PORTS[@]}</span>"</span>; <span class="hljs-keyword">do</span>
+            <span class="hljs-keyword">if</span> nc <span class="hljs-attr">-z</span> <span class="hljs-attr">-w</span> <span class="hljs-variable">$PING_TIMEOUT</span> <span class="hljs-variable">$ip</span> <span class="hljs-variable">$port</span> &gt;/dev/null 2&gt;&amp;1; <span class="hljs-keyword">then</span>
+                port_results[<span class="hljs-string">"<span class="hljs-variable">$ip</span>:<span class="hljs-variable">$port</span>"</span>]=<span class="hljs-string">"Open"</span>
+            <span class="hljs-keyword">else</span>
+                port_results[<span class="hljs-string">"<span class="hljs-variable">$ip</span>:<span class="hljs-variable">$port</span>"</span>]=<span class="hljs-string">"Closed"</span>
+            <span class="hljs-keyword">fi</span>
+        <span class="hljs-keyword">done</span>
+    Done
+
+   clear
+    <span class="hljs-built_in">printf</span> <span class="hljs-string">"%-15s %-10s %-10s %-10s\n"</span> <span class="hljs-string">"IP Address"</span> <span class="hljs-string">"<span class="hljs-variable">${PORTS[0]}</span>"</span> <span class="hljs-string">"<span class="hljs-variable">${PORTS[1]}</span>"</span> <span class="hljs-string">"<span class="hljs-variable">${PORTS[2]}</span>"</span>
+    <span class="hljs-built_in">printf</span> <span class="hljs-string">"============================================================\n"</span>
+
+    <span class="hljs-keyword">for</span> ip <span class="hljs-keyword">in</span> <span class="hljs-string">"<span class="hljs-variable">${IP_ADDRESSES[@]}</span>"</span>; <span class="hljs-keyword">do</span>
+        <span class="hljs-built_in">printf</span> <span class="hljs-string">"%-15s "</span> <span class="hljs-string">"<span class="hljs-variable">$ip</span>"</span>
+        <span class="hljs-keyword">for</span> port <span class="hljs-keyword">in</span> <span class="hljs-string">"<span class="hljs-variable">${PORTS[@]}</span>"</span>; <span class="hljs-keyword">do</span>
+            result=<span class="hljs-string">"<span class="hljs-variable">${port_results["$ip:$port"]}</span>"</span>
+            <span class="hljs-keyword">if</span> [[ <span class="hljs-variable">$result</span> == <span class="hljs-string">"Open"</span> ]]; <span class="hljs-keyword">then</span>
+                <span class="hljs-built_in">printf</span> <span class="hljs-string">"\e[1;32m%-10s\e[0m"</span> <span class="hljs-string">"<span class="hljs-variable">$result</span>"</span>
+            <span class="hljs-keyword">else</span>
+                <span class="hljs-built_in">printf</span> <span class="hljs-string">"\e[1;31m%-10s\e[0m"</span> <span class="hljs-string">"<span class="hljs-variable">$result</span>"</span>
+            <span class="hljs-keyword">fi</span>
+        <span class="hljs-keyword">done</span>
+        <span class="hljs-built_in">printf</span> <span class="hljs-string">"\n"</span>
+    <span class="hljs-keyword">done</span>
+
+    <span class="hljs-built_in">sleep</span> <span class="hljs-variable">$PING_TIMEOUT</span>
+<span class="hljs-keyword">done</span>
+</code></pre></div><p><img class="md-image" src="../../assets/media/27/27e65dbd6dd03091.webp" alt="" width="802" height="210" loading="lazy" decoding="async" data-full="../../assets/media/27/27e65dbd6dd03091.webp" data-caption=""></p>
+<p>This script uses two arrays IP_ADDRESSES and PORTS. You can add the IP addresses you want to monitor to the IP_ADDRESSES array. You can add the port numbers you want to control to the PORTS array.</p>
+<p>The script runs in an infinite loop and performs port checks on the IP addresses and port numbers specified in each loop step. Connection attempts are made to the specified IP address and port number using the <code>nc</code> command. If the connection is successful, the port is marked <code>Open</code>, if unsuccessful, it is marked <code>Closed</code>.</p>
+<p>The results are displayed on the screen in a tabular form. The status of the respective ports ("Open" or "Closed") is displayed in color for each IP address. Open ports are shown in green and closed ports are displayed in red.</p>
+<p>When you run the script, it regularly checks the status of the ports at the specified IP addresses and displays the results in a tabular form. Port statuses are updated periodically.</p>
+<h4>Bandwidth Monitoring</h4>
+<p>Let's do one last example. In this example, let's instantly monitor the bandwidth of a selected network interface and send notification by email when a certain value is exceeded:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+INTERFACE=<span class="hljs-string">"eth0"</span>
+INTERVAL=5
+THRESHOLD=1000000  <span class="hljs-comment"># An example threshold value (in bytes)</span>
+
+<span class="hljs-built_in">declare</span> <span class="hljs-attr">-A</span> bandwidth_results
+
+<span class="hljs-function"><span class="hljs-title">send_email</span></span>() {
+    recipient=<span class="hljs-string">"noc@letsdefend.io"</span>  <span class="hljs-comment"># Recipient email address</span>
+    subject=<span class="hljs-string">"Bandwidth Threshold Exceeded"</span>
+    body=<span class="hljs-string">"Interface: <span class="hljs-variable">$INTERFACE</span>, RX: <span class="hljs-variable">$rx_speed</span> bytes/s, TX: <span class="hljs-variable">$tx_speed</span> bytes/s"</span>
+    
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"<span class="hljs-variable">$body</span>"</span> | mail <span class="hljs-attr">-s</span> <span class="hljs-string">"<span class="hljs-variable">$subject</span>"</span> <span class="hljs-string">"<span class="hljs-variable">$recipient</span>"</span>
+}
+
+<span class="hljs-keyword">while</span> <span class="hljs-literal">true</span>; <span class="hljs-keyword">do</span>
+    rx_old=$(<span class="hljs-built_in">cat</span> <span class="hljs-string">"/sys/class/net/<span class="hljs-variable">$INTERFACE</span>/statistics/rx_bytes"</span>)
+    tx_old=$(<span class="hljs-built_in">cat</span> <span class="hljs-string">"/sys/class/net/<span class="hljs-variable">$INTERFACE</span>/statistics/tx_bytes"</span>)
+    <span class="hljs-built_in">sleep</span> <span class="hljs-variable">$INTERVAL</span>
+    rx_new=$(<span class="hljs-built_in">cat</span> <span class="hljs-string">"/sys/class/net/<span class="hljs-variable">$INTERFACE</span>/statistics/rx_bytes"</span>)
+    tx_new=$(<span class="hljs-built_in">cat</span> <span class="hljs-string">"/sys/class/net/<span class="hljs-variable">$INTERFACE</span>/statistics/tx_bytes"</span>)
+
+    rx_speed=$(( (<span class="hljs-variable">$rx_new</span> - <span class="hljs-variable">$rx_old</span>) / <span class="hljs-variable">$INTERVAL</span> ))
+    tx_speed=$(( (<span class="hljs-variable">$tx_new</span> - <span class="hljs-variable">$tx_old</span>) / <span class="hljs-variable">$INTERVAL</span> ))
+
+    current_time=$(<span class="hljs-built_in">date</span> +<span class="hljs-string">"%Y-%m-%d %H:%M:%S"</span>)
+    bandwidth_results[<span class="hljs-string">"<span class="hljs-variable">$INTERFACE</span>"</span>]=<span class="hljs-string">"<span class="hljs-variable">$current_time</span>: RX: <span class="hljs-variable">$rx_speed</span> bytes/s, TX: <span class="hljs-variable">$tx_speed</span> bytes/s"</span>
+
+    clear
+    <span class="hljs-built_in">printf</span> <span class="hljs-string">"%-15s %-30s\n"</span> <span class="hljs-string">"Interface"</span> <span class="hljs-string">"Bandwidth"</span>
+    <span class="hljs-built_in">printf</span> <span class="hljs-string">"========================================\n"</span>
+
+    <span class="hljs-keyword">for</span> interface <span class="hljs-keyword">in</span> <span class="hljs-string">"<span class="hljs-variable">${!bandwidth_results[@]}</span>"</span>; <span class="hljs-keyword">do</span>
+        result=<span class="hljs-string">"<span class="hljs-variable">${bandwidth_results[$interface]}</span>"</span>
+        <span class="hljs-built_in">printf</span> <span class="hljs-string">"%-15s %-30s\n"</span> <span class="hljs-string">"<span class="hljs-variable">$interface</span>"</span> <span class="hljs-string">"<span class="hljs-variable">$result</span>"</span>
+    <span class="hljs-keyword">done</span>
+
+    <span class="hljs-keyword">if</span> [[ <span class="hljs-variable">$rx_speed</span> <span class="hljs-attr">-gt</span> <span class="hljs-variable">$THRESHOLD</span> || <span class="hljs-variable">$tx_speed</span> <span class="hljs-attr">-gt</span> <span class="hljs-variable">$THRESHOLD</span> ]]; <span class="hljs-keyword">then</span>
+        send_email
+    <span class="hljs-keyword">fi</span>
+<span class="hljs-keyword">done</span>
+</code></pre></div><p>This script specifies the network interface to be monitored using the INTERFACE variable. The variable INTERVAL determines each measuring range. With the THRESHOLD variable, we define the traffic limit we allow in KB.</p>
+<p>Sure, here's a step-by-step explanation of the bandwidth monitoring script:</p>
+<p>In the first step, the variable <code>INTERFACE</code> represents a specific network interface. Here you can specify the network interface you want to monitor.</p>
+<p>The variable INTERVAL determines each measuring range. During this time, the bandwidth speed is calculated.</p>
+<p>The <code>THRESHOLD</code> variable represents the threshold value set to notify if the RX or TX speed exceeds.</p>
+<p>An associative array named <code>bandwidth_results</code> is defined. This array is used to store the bandwidth results for each network interface.</p>
+<ol start="5">
+<li>An endless loop is started. This loop is used to measure bandwidth at specific intervals.</li>
+</ol>
+<p>In each loop step, the incoming and outgoing data amounts are read from the following files: /sys/class/net/$INTERFACE/statistics/rx_bytes</p>
+<p>/sys/class/net/$INTERFACE/statistics/tx_bytes</p>
+<p>This is used to get the amount of RX and TX bytes on the network interface.</p>
+<p>The <code>sleep</code> command switches to the next measurement step, waiting for the specified interval.</p>
+<p>After the new RX and TX values are obtained, the difference from the previous values is calculated to find the bandwidth speed (in bytes/second).</p>
+<p>The <code>current_time</code> variable contains the current date and time.</p>
+<p>The final bandwidth speed results are recorded in the bandwidth_results array. The keys of the array represent the network interface and their values include the timestamp at the time of measurement and the bandwidth speed.</p>
+<p>The clear command is used to clear the information on the screen.</p>
+<p>Output in the form of a table is created using <code>printf</code> commands that includes Interface and Bandwidth speed columns.</p>
+<p>The if condition checks whether the RX or TX speed exceeds the specified threshold. If exceeded, the <code>send_email</code> function is called and a notification email is sent.</p>
+<p>By returning to the <code>while</code> loop, a new measurement is made and the process is repeated.</p>
+<p>We now have proper tools to monitor the traffic status on our network, as well as our services and bandwidth. Now, let's take a look at the controls we can do on the system.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>System Security Audit with Bash<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>System security audit is a process to detect potential security vulnerabilities in the system and take necessary precautions. Bash scripts can be used to automate these checks. Here are some steps to consider when performing a system security check with bash scripts:</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Monitoring Security Violations</h2>
+<p>Previously, we wrote a script in the <code>analyzing log files</code> topic that reports login attempts for users that do not exist in the system. Of course, we can do much more with bash. This time, let's query the IP addresses of the users who have successfully logged into the system in the AbuseIP database, and write a script that generates an alarm if the reputation of the IP address is high:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+API_KEY=<span class="hljs-string">"YOUR_ABUSEIP_API_KEY"</span>
+
+<span class="hljs-function"><span class="hljs-title">get_abuse_report</span></span>() {
+    <span class="hljs-built_in">local</span> ip=<span class="hljs-variable">$1</span>
+    <span class="hljs-built_in">local</span> result=$(curl <span class="hljs-attr">-s</span> <span class="hljs-string">"https://api.abuseipdb.com/api/v2/check?ipAddress=<span class="hljs-variable">$ip</span>&amp;maxAgeInDays=90"</span> \
+        <span class="hljs-attr">-H</span> <span class="hljs-string">"Key: <span class="hljs-variable">$API_KEY</span>"</span> \
+        <span class="hljs-attr">-H</span> <span class="hljs-string">"Accept: application/json"</span>)
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"<span class="hljs-variable">$result</span>"</span>
+}
+
+<span class="hljs-function"><span class="hljs-title">analyze_report</span></span>() {
+    <span class="hljs-built_in">local</span> report=<span class="hljs-variable">$1</span>
+    <span class="hljs-built_in">local</span> ip=$(<span class="hljs-built_in">echo</span> <span class="hljs-string">"<span class="hljs-variable">$report</span>"</span> | jq <span class="hljs-attr">-r</span> <span class="hljs-string">'.data.ipAddress'</span>)
+    <span class="hljs-built_in">local</span> abuse_confidence_score=$(<span class="hljs-built_in">echo</span> <span class="hljs-string">"<span class="hljs-variable">$report</span>"</span> | jq <span class="hljs-attr">-r</span> <span class="hljs-string">'.data.abuseConfidenceScore'</span>)
+    <span class="hljs-built_in">local</span> is_suspicious=<span class="hljs-literal">false</span>
+
+    <span class="hljs-keyword">if</span> [[ <span class="hljs-variable">$abuse_confidence_score</span> <span class="hljs-attr">-gt</span> 50 ]]; <span class="hljs-keyword">then</span>
+        is_suspicious=<span class="hljs-literal">true</span>
+    <span class="hljs-keyword">fi</span>
+
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"IP: <span class="hljs-variable">$ip</span>"</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"Abuse Confidence Score: <span class="hljs-variable">$abuse_confidence_score</span>"</span>
+    <span class="hljs-keyword">if</span> <span class="hljs-variable">$is_suspicious</span>; <span class="hljs-keyword">then</span>
+        <span class="hljs-built_in">echo</span> <span class="hljs-string">"Suspicious IP address detected: <span class="hljs-variable">$ip</span>"</span>
+        <span class="hljs-comment"># You can add alarms or other actions here</span>
+    <span class="hljs-keyword">fi</span>
+}
+
+last_logins=$(last | awk <span class="hljs-string">'!/wtmp/ &amp;&amp; !/tty/ &amp;&amp; !/boot/  {print $3}'</span>)
+<span class="hljs-keyword">for</span> ip <span class="hljs-keyword">in</span> <span class="hljs-variable">$last_logins</span>; <span class="hljs-keyword">do</span>
+    report=$(get_abuse_report <span class="hljs-string">"<span class="hljs-variable">$ip</span>"</span>)
+    analyze_report <span class="hljs-string">"<span class="hljs-variable">$report</span>"</span>
+<span class="hljs-keyword">done</span>
+</code></pre></div><p>In order for this script to work, you need to obtain an api key from Abuseip.com and define it in <code>API_KEY="YOUR_ABUSEIP_API_KEY</code>.</p>
+<p>Then, every time you run the script, you get a script that takes the IP addresses of the users who have logged into your system last, queries them on the AbuseIP service, and reports the reputations of these IP addresses to you.</p>
+<p>In this example, we got the IP addresses of the logged in users, but you can also get different IP addresses in different logs. Or you can integrate it with a different intelligence source instead of AbuseIP.</p>
+<p>Finally, let's share the screenshot after the script is run:</p>
+<p><img class="md-image" src="../../assets/media/2c/2cda722c8ceba404.webp" alt="" width="1448" height="412" loading="lazy" decoding="async" data-full="../../assets/media/2c/2cda722c8ceba404.webp" data-caption=""></p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Checking for Security Updates</h2>
+<p>It is important to follow the security updates of the software installed on the system. Bash scripts can check software on the system and detect software that is not updated or associated with vulnerabilities.</p>
+<p>In the example below, we check for unapplied security updates on an Ubuntu system and, if available, send a message to the Slack channel where you enter the webhook url:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+HOSTNAME=$(hostname)
+SLACK_WEBHOOK_URL=<span class="hljs-string">"YOUR_SLACK_WEBHOOK_URL"</span>
+
+<span class="hljs-function"><span class="hljs-title">check_security_updates</span></span>() {
+    security_updates=$(apt list <span class="hljs-attr">--upgradable</span> 2&gt;/dev/null | grep <span class="hljs-attr">-i</span> security)
+    <span class="hljs-keyword">if</span> [[ <span class="hljs-attr">-n</span> <span class="hljs-variable">$security_updates</span> ]]; <span class="hljs-keyword">then</span>
+        message=<span class="hljs-string">"Pending security updates detected:\n<span class="hljs-variable">$security_updates</span>"</span>
+        send_slack_message <span class="hljs-string">"<span class="hljs-variable">$message</span>"</span>
+     <span class="hljs-keyword">fi</span>
+}
+
+<span class="hljs-function"><span class="hljs-title">send_slack_message</span></span>() {
+    <span class="hljs-built_in">local</span> message=<span class="hljs-string">"<span class="hljs-variable">$1</span>"</span>
+    curl <span class="hljs-attr">-X</span> POST <span class="hljs-attr">-H</span> <span class="hljs-string">"Content-type: application/json"</span> <span class="hljs-attr">--data</span> <span class="hljs-string">"{\"text\":\"[<span class="hljs-variable">$HOSTNAME</span>] <span class="hljs-variable">$message</span>\"}"</span> <span class="hljs-string">"<span class="hljs-variable">$SLACK_WEBHOOK_URL</span>"</span> &gt;/dev/null 2&gt;&amp;1
+}
+
+check_security_updates
+</code></pre></div><p>This script checks for security updates in the update list using the apt package manager. If there are any unapplied security updates, it reports them to the Slack channel.</p>
+<p>When you run the script, it checks for security updates in the update list and sends them as a message to the specified channel via the Slack Webhook URL, if any. The apt command gets the update list with the <code>--upgradable</code> option. It filters only security updates with the <code>grep -i security</code> command. If unapplied security updates are found, it reports them to the Slack channel.</p>
+<p>Before using the script, you need to update the SLACK_WEBHOOK_URL variables with your own information.</p>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">Strong Password and User Management</h2>
+<p>Bash scripts can audit user accounts and password policies. It can detect weak passwords, shared or disabled accounts, or accounts that do not comply with security policies.</p>
+<p>With a simple example, let's write a script that detects accounts that are set to "never expire" which has actually no password change policy, on the system where the script is running:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+<span class="hljs-function"><span class="hljs-title">check_never_expire_passwords</span></span>() {
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"Users with Never Expire Password:"</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"======================================"</span>
+    awk <span class="hljs-attr">-F</span>: <span class="hljs-string">'($2=="*" || $2=="!" || $2=="!!") {print $1}'</span> /etc/shadow
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">""</span>
+}
+
+check_never_expire_passwords
+</code></pre></div><p>This script detects users with "never expire" password using the <code>/etc/shadow</code> file. Using <code>awk</code> command, <code>$2</code> field (password field) <code>*</code>, <code>!</code> or <code>!!</code> filters the users that are set to "never expire" password policy are displayed on the screen.</p>
+<p>When you run the script, it will list such users under the heading <code>Users with Never Expire Password</code>.</p>
+<p>Please note that the <code>/etc/shadow</code> file contains sensitive information on the system and should only be accessed by authorized users. Use your script safely and make sure you have the necessary permissions.</p>
+<hr>
+<h2 id="section-5-h2-4" class="anchored">Network Security Audit</h2>
+<p>Network security is another critical component to system security. Bash scripts can identify network security issues by monitoring network interfaces, network traffic, and open ports.</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+<span class="hljs-function"><span class="hljs-title">get_listening_ports</span></span>() {
+    ss <span class="hljs-attr">-tuln</span> | awk <span class="hljs-string">'NR&gt;1 &amp;&amp; $5 ~ /^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+:/ {split($5, a, ":"); print a[2]}'</span> | <span class="hljs-built_in">sort</span> <span class="hljs-attr">-nu</span>
+}
+
+<span class="hljs-function"><span class="hljs-title">get_process_for_port</span></span>() {
+    <span class="hljs-built_in">local</span> port=<span class="hljs-variable">$1</span>
+    <span class="hljs-built_in">local</span> pid=$(lsof <span class="hljs-attr">-i</span> :<span class="hljs-variable">$port</span> | awk <span class="hljs-string">'NR==2 {print $2}'</span>)
+    <span class="hljs-built_in">local</span> process=$(ps <span class="hljs-attr">-p</span> <span class="hljs-variable">$pid</span> <span class="hljs-attr">-o</span> <span class="hljs-built_in">comm</span>=)
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"Port: <span class="hljs-variable">$port</span>, Process: <span class="hljs-variable">$process</span>"</span>
+}
+
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"Open Ports on <span class="hljs-subst">$(hostname)</span>:"</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"======================"</span>
+
+listening_ports=$(get_listening_ports)
+
+<span class="hljs-keyword">for</span> port <span class="hljs-keyword">in</span> <span class="hljs-variable">$listening_ports</span>; <span class="hljs-keyword">do</span>
+    get_process_for_port <span class="hljs-variable">$port</span>
+<span class="hljs-keyword">done</span>
+</code></pre></div><p><img class="md-image" src="../../assets/media/e9/e9ecc95be1a8940c.webp" alt="" width="1448" height="504" loading="lazy" decoding="async" data-full="../../assets/media/e9/e9ecc95be1a8940c.webp" data-caption=""></p>
+<p>Now, let's examine what this script does:</p>
+<p>The <code>get_listening_ports</code> function obtains the ports that are being listened to on the system using the <code>ss</code> command.</p>
+<p>The <code>ss -tuln</code> command lists <code>TCP (-t)</code> connections and <code>UDP (-u)</code> connections. It also shows the ports that are being listened <code>(-l)</code> and numeric <code>(-n)</code> port numbers.</p>
+<p>The <code>awk</code> command processes the rows in the output and filters the rows in column 5 <code>($5)</code> that match a certain pattern.</p>
+<p>Filtering checks the pattern <code>(^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+:)</code> between the IP address and the port number.</p>
+<p><code>The split($5, a, ":")</code> command parses the IP address and port number and assigns it to array a.</p>
+<p><code>The print a[2]</code> command prints the port number.</p>
+<p>The <code>sort -nu</code> command sorts port numbers uniquely.</p>
+<p><code>The get_process_for_port</code> function detects the process belonging to a particular port.</p>
+<p>The process uses the <code>lsof</code> and <code>ps</code> commands.</p>
+<p>The <code>lsof -i :$port</code> command finds the process listening on a particular port.</p>
+<p>The <code>awk</code> command processes the second line <code>(NR==2)</code> in the output and gets the process ID <code>($2)</code> .</p>
+<p>The command <code>ps -p $pid -o comm=</code> gets the name of the process with a specific process ID.</p>
+<p>Finally, the ‘ <code>echo</code> ’ commands print the header and information messages.</p>
+<p>Listening ports are obtained by calling the <code>get_listening_ports</code> function.</p>
+<p>With the <code>for</code> loop, the <code>get_process_for_port function</code> is called for each port and the process information is printed with the port number.</p>
+<p>Let us remind you that this script must be run with root privileges to get the process information.</p>
+<hr>
+<h2 id="section-5-h2-5" class="anchored">Checking File and Directory Permissions</h2>
+<p>File and directory permissions must be configured correctly. Bash scripts can check permissions of files and directories and detect settings that allow unauthorized access or lead to security vulnerabilities.</p>
+<p>Let's write a script that takes the uid and home directory fields from the passwd file, then checks the permissions of the files and folders in each user's home directory and reports the problematic ones:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+PASSWD_FILE=<span class="hljs-string">"/etc/passwd"</span>
+
+<span class="hljs-function"><span class="hljs-title">check_directory_permissions</span></span>() {
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"Auditing Home Directories:"</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"=============================="</span>
+
+    <span class="hljs-keyword">while</span> IFS=: <span class="hljs-built_in">read</span> <span class="hljs-attr">-r</span> username _ uid _ _ home _; <span class="hljs-keyword">do</span>
+        <span class="hljs-built_in">echo</span> <span class="hljs-string">"User: <span class="hljs-variable">$username</span>"</span>
+        <span class="hljs-built_in">echo</span> <span class="hljs-string">"----------------"</span>
+
+        user_directory=<span class="hljs-string">"<span class="hljs-variable">$home</span>"</span>
+
+        find <span class="hljs-string">"<span class="hljs-variable">$user_directory</span>"</span> \( <span class="hljs-attr">-type</span> d <span class="hljs-attr">-not</span> <span class="hljs-attr">-perm</span> 755 \) <span class="hljs-attr">-print</span>
+        find <span class="hljs-string">"<span class="hljs-variable">$user_directory</span>"</span> \( <span class="hljs-attr">-type</span> f <span class="hljs-attr">-uid</span> <span class="hljs-string">"+<span class="hljs-variable">$uid</span>"</span> <span class="hljs-attr">-perm</span> /u=s \) <span class="hljs-attr">-print</span>
+        <span class="hljs-built_in">echo</span> <span class="hljs-string">""</span>
+    <span class="hljs-keyword">done</span> &lt; <span class="hljs-string">"<span class="hljs-variable">$PASSWD_FILE</span>"</span>
+}
+
+check_directory_permissions
+</code></pre></div></div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Forensic and Incident Response with Bash<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Forensic and incident response processes often require analyzing large amounts of data and identifying specific patterns, evidence, or specific situations. For example, following a security incident, system logs, network traffic, file changes, and many other data points should be examined. This is where bash scripting would provide a great help.</p>
+<p>A bash script can automate such analysis and speed things up. For example, we can use bash scripts for tasks such as searching for network traffic from specific IP addresses, monitoring changes to a specific file, or looking for a specific error message in the system logs. Besides, we can use bash scripts for much more complex analyses. For example, to timeline an attacker's activities or to combine and analyze data collected from multiple systems, and etc.</p>
+<p>Of course, bash scripting is just a tool and success depends on how you use it. The strength of Bash scripting lies in its flexibility and customizability. You can create a customized scripts according to your needs and get the most effective and efficient solution for a particular situation.</p>
+<p>Also, bash scripting has a learning curve, so you should invest time and effort in improving your bash scripting skills. However, you will reap the rewards of this effort with faster and more effective forensic analysis.</p>
+<p>As a result, bash scripting provides the ability to analyze large amounts of data quickly and effectively when used as part of forensic processes. This can help resolve cases faster, find more evidence, and achieve a more successful outcome overall. Above all, bash scripting can help information security professionals do their jobs more effectively and efficiently, especially on large and complex systems.</p>
+<p>Now, let's take a look at how we can use bash scripts in these processes, with a few examples:</p>
+<p>In our first example, let's write a script to analyze a web server access logs. We will write a simple script that examines the access.log file of the apache2 web server and finds out how many requests are received from which IP addresses and which http methods.</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+LOG_FILE=<span class="hljs-string">"/var/log/apache2/access.log"</span>
+
+<span class="hljs-keyword">if</span> [ ! <span class="hljs-attr">-f</span> <span class="hljs-string">"<span class="hljs-variable">$LOG_FILE</span>"</span> ]
+<span class="hljs-keyword">then</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">"<span class="hljs-variable">$LOG_FILE</span> not found!"</span>
+    <span class="hljs-built_in">exit</span> 1
+<span class="hljs-keyword">fi</span>
+awk <span class="hljs-string">'{
+    split($7,method," ")
+    count[method[1]" "$1]++
+}
+END {
+    for (i in count)
+        print i, count[i]
+}'</span> <span class="hljs-variable">$LOG_FILE</span>
+</code></pre></div><p>As you can see from the output below, there are requests from the IP addresses 192.168.207.1 and 192.168.207.130 with the most incoming request being 34 POST requests from 192.168.207.130 IP address.</p>
+<p><img class="md-image" src="../../assets/media/3f/3f73485802dd552a.webp" alt="" width="1442" height="528" loading="lazy" decoding="async" data-full="../../assets/media/3f/3f73485802dd552a.webp" data-caption=""></p>
+<p>Let's assume that we have experienced a security incident and a vulnerability has been exploited in our web application via our "payment" URL, and let's extract the IP addresses that made requests to this URL and how many times each one made a request.</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"GET requests to /payment:"</span>
+awk <span class="hljs-string">'$7 ~ "/payment" &amp;&amp; $6 ~ /GET/ {print $1}'</span> /var/log/apache2/access.log | <span class="hljs-built_in">sort</span> | <span class="hljs-built_in">uniq</span> <span class="hljs-attr">-c</span> | <span class="hljs-built_in">sort</span> <span class="hljs-attr">-nr</span>
+
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"POST requests to /payment:"</span>
+awk <span class="hljs-string">'$7 ~ "/payment" &amp;&amp; $6 ~ /POST/ {print $1}'</span> /var/log/apache2/access.log | <span class="hljs-built_in">sort</span> | <span class="hljs-built_in">uniq</span> <span class="hljs-attr">-c</span> | <span class="hljs-built_in">sort</span> <span class="hljs-attr">-nr</span>
+</code></pre></div><p>When we run the script, we get an output like this:</p>
+<p><img class="md-image" src="../../assets/media/f9/f996810fc7257bcf.webp" alt="" width="1442" height="360" loading="lazy" decoding="async" data-full="../../assets/media/f9/f996810fc7257bcf.webp" data-caption=""></p>
+<p><code>Previously, we made an example of querying the IP addresses with success login records through AbuseIP's API Service and reporting their reputations. It would be a great practice if you try to add the same feature to this script.</code></p>
+<p>Yes, as we can see in the output, the IP address of 192.168.207.130 appeared here with 29 GET Requests. Now let's write a script that checks if there is a failed or success login to our system from this IP address:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+
+IP_ADDRESS=<span class="hljs-string">'192.168.207.130'</span>
+
+<span class="hljs-comment"># Check for successful logins</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"Successful logins from <span class="hljs-variable">$IP_ADDRESS</span>:"</span>
+grep <span class="hljs-string">"<span class="hljs-variable">$IP_ADDRESS</span>"</span> /var/log/auth.log | grep <span class="hljs-string">'Accepted'</span> | awk <span class="hljs-string">'{print $1,$2,$3}'</span>
+
+<span class="hljs-comment"># Check for failed logins</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"Failed logins from <span class="hljs-variable">$IP_ADDRESS</span>:"</span>
+grep <span class="hljs-string">"<span class="hljs-variable">$IP_ADDRESS</span>"</span> /var/log/auth.log | grep <span class="hljs-string">'Failed'</span> | awk <span class="hljs-string">'{print $1,$2,$3}'</span>
+</code></pre></div><p>When we run the script and examine the results, we see that there is a successful login record from a suspicious IP address.</p>
+<p><img class="md-image" src="../../assets/media/62/62c68722e4d6039a.webp" alt="" width="1442" height="370" loading="lazy" decoding="async" data-full="../../assets/media/62/62c68722e4d6039a.webp" data-caption=""></p>
+<p>Now let's try to list the active connections between this IP address and our system.</p>
+<p>We don't need a script to do this, rather we can run our command directly in the bash shell:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">lsof -i -n | grep "192.168.207.130"
+</code></pre></div><p><img class="md-image" src="../../assets/media/a2/a2cf66d7c8068f3c.webp" alt="" width="1600" height="211" loading="lazy" decoding="async" data-full="../../assets/media/a2/a2cf66d7c8068f3c.webp" data-caption=""></p>
+<p>We can use the following command to check how long the nc process, which is the process that established this connection, has been active. This command will give us an output in the format day:hour:minute:second.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ps -p 68724 -o etime=
+</code></pre></div><p>In our example, let this output be 1:15:23, so 1 hour 15 minutes and 23 seconds. A script like the following will help us with this:</p>
+<div class="code-block"><div class="code-head"><span>bash</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+
+<span class="hljs-comment"># Define the duration</span>
+DAYS=0
+HOURS=2
+MINUTES=30
+
+<span class="hljs-comment"># Prepare the date modifier string based on the provided days, hours, and minutes</span>
+DATE_MODIFIER=<span class="hljs-string">""</span>
+<span class="hljs-keyword">if</span> [ <span class="hljs-variable">$DAYS</span> <span class="hljs-attr">-ne</span> 0 ]
+<span class="hljs-keyword">then</span>
+  DATE_MODIFIER=<span class="hljs-string">"<span class="hljs-variable">${DATE_MODIFIER}</span>-<span class="hljs-variable">${DAYS}</span> days "</span>
+<span class="hljs-keyword">fi</span>
+
+<span class="hljs-keyword">if</span> [ <span class="hljs-variable">$HOURS</span> <span class="hljs-attr">-ne</span> 0 ]
+<span class="hljs-keyword">then</span>
+  DATE_MODIFIER=<span class="hljs-string">"<span class="hljs-variable">${DATE_MODIFIER}</span>-<span class="hljs-variable">${HOURS}</span> hours "</span>
+<span class="hljs-keyword">fi</span>
+
+<span class="hljs-keyword">if</span> [ <span class="hljs-variable">$MINUTES</span> <span class="hljs-attr">-ne</span> 0 ]
+<span class="hljs-keyword">then</span>
+  DATE_MODIFIER=<span class="hljs-string">"<span class="hljs-variable">${DATE_MODIFIER}</span>-<span class="hljs-variable">${MINUTES}</span> minutes"</span>
+<span class="hljs-keyword">fi</span>
+
+<span class="hljs-comment"># Calculate the date-time string for the given duration before now</span>
+PAST_DATE=$(<span class="hljs-built_in">date</span> <span class="hljs-attr">-d</span><span class="hljs-string">"<span class="hljs-variable">$DATE_MODIFIER</span>"</span> <span class="hljs-attr">--iso-8601</span>=minutes)
+
+<span class="hljs-comment"># Find files and directories created after the past date</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"Files and directories created after <span class="hljs-variable">$PAST_DATE</span>:"</span>
+find / <span class="hljs-attr">-type</span> f <span class="hljs-attr">-newermt</span> <span class="hljs-variable">$PAST_DATE</span>
+
+<span class="hljs-comment"># Find processes started after the past date</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"Processes started after <span class="hljs-variable">$PAST_DATE</span>:"</span>
+ps <span class="hljs-attr">-eo</span> pid,lstart,cmd <span class="hljs-attr">--sort</span>=start_time | grep <span class="hljs-attr">-v</span> <span class="hljs-string">"grep"</span> | awk <span class="hljs-string">'BEGIN { command="date -d\""$5" "$4" "$3" "$2" "$6"\" +%Y%m%d%H%M.%S"; command | getline d; close(command); } $1 != "PID" &amp;&amp; d &gt; "'</span><span class="hljs-variable">$PAST_DATE</span><span class="hljs-string">'"'</span>
+</code></pre></div><p>Yes, as you can see, bash offers a highly competent and flexible scripting environment that provides fast and effective solutions to every need. While it does have a bit of a learning curve, it's a great tool that will save you a lot of time during your investigations once you learn it.</p>
+<p>Happy coding ;)</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Bash Scripting for Blue Team<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/bash-scripting-for-blue-team" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/bash-scripting-for-blue-team" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">7 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Security of the Bash Scripts - 1</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">Common Mistakes</a></li><li><a href="#section-1-h2-2" data-toc-link="section-1-h2-2">Escaping Errors</a></li><li><a href="#section-1-h2-3" data-toc-link="section-1-h2-3">Untrusted Inputs</a></li><li><a href="#section-1-h2-4" data-toc-link="section-1-h2-4">Command Injection</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Security of the Bash Scripts - 2</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Path Traversal Errors</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Faulty Control Structures</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Race Condition Errors</a></li><li><a href="#section-2-h2-4" data-toc-link="section-2-h2-4">Faulty Error Management</a></li><li><a href="#section-2-h2-5" data-toc-link="section-2-h2-5">Signal and Exception Management Errors</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Security and Monitoring with Bash</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Analyzing Log Files</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Network Monitoring with Bash</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Network Monitoring</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Service Monitoring</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>System Security Audit with Bash</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Monitoring Security Violations</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Checking for Security Updates</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Strong Password and User Management</a></li><li><a href="#section-5-h2-4" data-toc-link="section-5-h2-4">Network Security Audit</a></li><li><a href="#section-5-h2-5" data-toc-link="section-5-h2-5">Checking File and Directory Permissions</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Forensic and Incident Response with Bash</span></a></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Bash Scripting for Blue Team</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../azure-forensics/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Azure Forensics</strong></a>
+  <a class="module-nav-link next" href="../before-the-dfir/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Before the DFIR</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

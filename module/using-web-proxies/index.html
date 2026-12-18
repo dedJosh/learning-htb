@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Using Web Proxies · HTB Academy Library</title>
+<meta name="description" content="Today, most modern web and mobile applications work by continuously connecting to back end servers to send and receive data and then processing this data on the user&#39;s device, like their web browsers or mobile phones.…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Using Web Proxies</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=offensive">Offensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Using Web Proxies</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-path" href="../../modules/?path=penetration-tester">Penetration Tester</a><a class="badge cat-path" href="../../modules/?path=web-penetration-tester">Web Penetration Tester</a><a class="badge cat-path" href="../../modules/?path=basic-toolset">Basic Toolset</a></div>
+    <h1>Using Web Proxies</h1>
+    <p class="module-summary">Today, most modern web and mobile applications work by continuously connecting to back end servers to send and receive data and then processing this data on the user&#39;s device, like their web browsers or mobile phones.…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>15 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±59 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>100 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>12.962 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="using-web-proxies" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/using-web-proxies.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Intro to Web Proxies<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Today, most modern web and mobile applications work by continuously connecting to back-end servers to send and receive data and then processing this data on the user's device, like their web browsers or mobile phones. With most applications heavily relying on back-end servers to process data, testing and securing the back-end servers is quickly becoming more important.</p>
+<p>Testing web requests to back-end servers makes up the bulk of Web Application Penetration Testing, which includes concepts that apply to both web and mobile applications. To capture the requests and traffic passing between applications and back-end servers and manipulate these types of requests for testing purposes, we need to use <code>Web Proxies</code>.</p>
+<hr>
+<h2 id="section-1-h2-1" class="anchored">What Are Web Proxies?</h2>
+<p>Web proxies are specialized tools that can be set up between a browser/mobile application and a back-end server to capture and view all the web requests being sent between both ends, essentially acting as man-in-the-middle (MITM) tools. While other <code>Network Sniffing</code> applications, like Wireshark, operate by analyzing all local traffic to see what is passing through a network, Web Proxies mainly work with web ports such as, but not limited to, <code>HTTP/80</code> and <code>HTTPS/443</code>.</p>
+<p>Web proxies are considered among the most essential tools for any web pentester. They significantly simplify the process of capturing and replaying web requests compared to earlier CLI-based tools. Once a web proxy is set up, we can see all HTTP requests made by an application and all of the responses sent by the back-end server. Furthermore, we can intercept a specific request to modify its data and see how the back-end server handles them, which is an essential part of any web penetration test.</p>
+<hr>
+<h2 id="section-1-h2-2" class="anchored">Uses of Web Proxies</h2>
+<p>While the primary use of web proxies is to capture and replay HTTP requests, they have many other features that enable different uses for web proxies. The following list shows some of the other tasks we may use web proxies for:</p>
+<ul>
+<li>Web application vulnerability scanning</li>
+<li>Web fuzzing</li>
+<li>Web crawling</li>
+<li>Web application mapping</li>
+<li>Web request analysis</li>
+<li>Web configuration testing</li>
+<li>Code reviews</li>
+</ul>
+<p>In this module, we will not discuss any specific web attacks, as other HTB Academy web modules cover various web attacks. However, we will thoroughly cover how to use web proxies and their various features and mention which type of web attacks require which feature. We will be covering the two most common web proxy tools: <code>Burp Suite</code> and <code>ZAP</code>.</p>
+<hr>
+<h2 id="section-1-h2-3" class="anchored">Burp Suite</h2>
+<p><a href="https://portswigger.net/burp" target="_blank" rel="noopener noreferrer">Burp Suite (Burp)</a> -pronounced Burp Sweet- is the most common web proxy for web penetration testing. It has an excellent user interface for its various features and even provides a built-in Chromium browser to test web applications. Certain Burp features are only available in the commercial version <code>Burp Pro/Enterprise</code>, but even the free version is an extremely powerful testing tool to keep in our arsenal.</p>
+<p>Some of the <code>paid-only</code> features are:</p>
+<ul>
+<li>Active web app scanner</li>
+<li>Fast Burp Intruder</li>
+<li>The ability to load certain Burp Extensions</li>
+</ul>
+<p>The community <code>free</code> version of Burp Suite should be enough for most penetration testers. Once we start more advanced web application penetration testing, the <code>pro</code> features may become handy. Most of the features we will cover in this module are available in the community <code>free</code> version of Burp Suite, but we will also touch upon some of the <code>pro</code> features, like the Active Web App Scanner.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Tip:</b> If you have an educational or business email address, then you can apply for a free trial of Burp Pro at this <a href="https://portswigger.net/burp/pro/trial" target="_blank" rel="noopener noreferrer">link</a> to be able to follow along with some of the Burp Pro only features showcased later in this module.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-1-h2-4" class="anchored">OWASP Zed Attack Proxy (ZAP)</h2>
+<p><a href="https://www.zaproxy.org/" target="_blank" rel="noopener noreferrer">OWASP Zed Attack Proxy (ZAP)</a> is another common web proxy tool for web penetration testing. ZAP is a free and open-source project initiated by the <a href="https://owasp.org" target="_blank" rel="noopener noreferrer">Open Web Application Security Project (OWASP)</a> and maintained by the community, so it has no paid-only features as Burp does. It has grown significantly over the past few years and is quickly gaining market recognition as the leading open-source web proxy tool.</p>
+<p>Just like Burp, ZAP provides various basic and advanced features that can be utilized for web pentesting. ZAP also has certain strengths over Burp, which we will cover throughout this module. The main advantage of ZAP over Burp is being a free, open-source project, which means that we will not face any throttling or limitations in our scans that are only lifted with a paid subscription. Furthermore, with a growing community of contributors, ZAP is gaining many of the paid-only Burp features for free.</p>
+<p>In the end, learning both tools can be quite similar and will provide us with options for every situation through a web pentest, and we can choose to use whichever one we find more suitable for our needs. In some instances, we may not see enough value to justify a paid Burp subscription, and we may switch to ZAP to have a completely open and free experience. In other situations where we want a more mature solution for advanced pentests or corporate pentesting, we may find the value provided by Burp Pro to be justified and may switch to Burp for these features.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Setting Up<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Both Burp and ZAP are available for Windows, macOS, and any Linux distribution. Both are already installed on your PwnBox instance and can be accessed from the bottom dock or top bar menu. Both tools are pre-installed on common Penetration Testing Linux distributions like Parrot or Kali. We will cover the installation and setup process for Burp and Zap in this section which will be helpful if we want to install the tools on our own VM.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Burp Suite</h2>
+<p>If Burp is not pre-installed in our VM, we can start by downloading it from <a href="https://portswigger.net/burp/releases/" target="_blank" rel="noopener noreferrer">Burp's Download Page</a>. Once downloaded, we can run the installer and follow the instructions, which vary from one operating system to another, but should be pretty straightforward. There are installers for Windows, Linux, and macOS.</p>
+<p>Once installed, Burp can either be launched from the terminal by typing <code>burpsuite</code>, or from the application menu as previously mentioned. Another option is to download the <code>JAR</code> file (which can be used on all operating systems with a Java Runtime Environment (JRE) installed) from the above downloads page. We can run it with the following command line or by double-clicking it:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">java -jar &lt;/path/to/burpsuite.jar&gt;
+</code></pre></div><div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: Both Burp and ZAP rely on Java Runtime Environment to run, but this package should be included in the installer by default. If not, we can follow the instructions found on this <a href="https://docs.oracle.com/goldengate/1212/gg-winux/GDRAD/java.htm" target="_blank" rel="noopener noreferrer">page</a>.</p>
+    </div>
+</div>
+<p>Once we start up Burp, we are prompted to create a new project. If we are running the community version, we would only be able to use temporary projects without the ability to save our progress and carry on later:</p>
+<p><img class="md-image" src="../../assets/media/1d/1d2a78f71edb50c2.webp" alt="Burp Suite Community Edition project setup screen. Options for temporary project, new project on disk, or open existing project. Note: Disk-based projects supported only in Professional version. Buttons for &quot;Cancel&quot; and &quot;Next.&quot;" width="1077" height="631" loading="lazy" decoding="async" data-full="../../assets/media/1d/1d2a78f71edb50c2.webp" data-caption="Burp Suite Community Edition project setup screen. Options for temporary project, new project on disk, or open existing project. Note: Disk-based projects supported only in Professional version. Buttons for &quot;Cancel&quot; and &quot;Next.&quot;"></p>
+<p>If we are using the pro/enterprise version, we will have the option to either start a new project or open an existing project.</p>
+<p><img class="md-image" src="../../assets/media/0f/0fd3f30fe6350d33.webp" alt="Burp Suite Professional project setup screen. Options for temporary project, new project on disk, or open existing project. Fields for name and file selection. Buttons for &quot;Cancel&quot; and &quot;Next.&quot;" width="831" height="489" loading="lazy" decoding="async" data-full="../../assets/media/0f/0fd3f30fe6350d33.webp" data-caption="Burp Suite Professional project setup screen. Options for temporary project, new project on disk, or open existing project. Fields for name and file selection. Buttons for &quot;Cancel&quot; and &quot;Next.&quot;"></p>
+<p>We may need to save our progress if we were pentesting huge web applications or running an <code>Active Web Scan</code>. However, we may not need to save our progress and, in many cases, can start a <code>temporary</code> project every time.</p>
+<p>So, let's select <code>temporary project</code>, and click continue. Once we do, we will be prompted to either use <code>Burp Default Configurations</code>, or to <code>Load a Configuration File</code>, and we'll choose the first option:</p>
+<p><img class="md-image" src="../../assets/media/bc/bcbcb90fedd1f469.webp" alt="Burp Suite Community Edition configuration screen. Options to use Burp defaults, use project options, or load from configuration file. File selection available. Checkboxes for default settings and disabling extensions. Buttons for &quot;Cancel,&quot; &quot;Back,&quot; and &quot;Start Burp.&quot;" width="1076" height="630" loading="lazy" decoding="async" data-full="../../assets/media/bc/bcbcb90fedd1f469.webp" data-caption="Burp Suite Community Edition configuration screen. Options to use Burp defaults, use project options, or load from configuration file. File selection available. Checkboxes for default settings and disabling extensions. Buttons for &quot;Cancel,&quot; &quot;Back,&quot; and &quot;Start Burp.&quot;"></p>
+<p>Once we start heavily utilizing Burp's features, we may want to customize our configurations and load them when starting Burp. For now, we can keep <code>Use Burp Defaults</code>, and <code>Start Burp</code>.  Once all of this is done, we should be ready to start using Burp.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">ZAP</h2>
+<p>We can download ZAP from its <a href="https://www.zaproxy.org/download/" target="_blank" rel="noopener noreferrer">download page</a>, choose the installer that fits our operating system, and follow the basic installation instructions to get it installed. ZAP can also be downloaded as a cross-platform JAR file and launched with the <code>java -jar</code> command or by double-clicking on it, similarly to Burp.</p>
+<p>To get started with ZAP, we can launch it from the terminal with the <code>zaproxy</code> command or access it from the application menu like Burp. Once ZAP starts up, unlike the free version of Burp, we will be prompted to either create a new project or a temporary project. Let's use a temporary project by choosing <code>no</code>, as we will not be working on a big project that we will need to persist for several days:</p>
+<p><img class="md-image" src="../../assets/media/e2/e2c8116e71a34cf7.webp" alt="ZAP Session persistence options. Choices: persist with timestamp, specify name and location, or not persist. Checkbox to remember choice. Buttons for &quot;Help&quot; and &quot;Start.&quot;" width="516" height="192" loading="lazy" decoding="async" data-full="../../assets/media/e2/e2c8116e71a34cf7.webp" data-caption="ZAP Session persistence options. Choices: persist with timestamp, specify name and location, or not persist. Checkbox to remember choice. Buttons for &quot;Help&quot; and &quot;Start.&quot;"></p>
+<p>After that, we will have ZAP running, and we can continue the proxy setup process, as we will discuss in the next section.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Tip: If you prefer to use to a dark theme, you may do so in Burp by going to (<code>Burp&gt;Settings&gt;User interface&gt;Display</code>) and selecting "dark" under (<code>theme</code>), and in ZAP by going to (<code>Tools&gt;Options&gt;Display</code>) and selecting "Flat Dark" in (<code>Look and Feel</code>).</p>
+    </div>
+</div>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Proxy Setup<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Now that we have installed and started both tools, we'll learn how to use the most commonly used feature: <code>Web Proxy</code>.</p>
+<p>We can set up these tools as a proxy for any application, such that all web requests would be routed through them so that we can manually examine what web requests an application is sending and receiving. This will enable us to understand better what the application is doing in the background and allows us to intercept and change these requests or reuse them with various changes to see how the application responds.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Pre-Configured Browser</h2>
+<p>To use the tools as web proxies, we must configure our browser proxy settings to use them as the proxy or use the pre-configured browser. Both tools have a pre-configured browser that comes with pre-configured proxy settings and the CA certificates pre-installed, making starting a web penetration test very quick and easy.</p>
+<p>In Burp's (<code>Proxy&gt;Intercept</code>), we can click on <code>Open Browser</code>, which will open Burp's pre-configured browser, and automatically route all web traffic through Burp:
+<img class="md-image" src="../../assets/media/35/3594c18138fc3a70.webp" alt="Burp Suite Proxy tab with Intercept off. Option to use Burp's embedded browser. Button to &quot;Open browser.&quot; Navigation includes Dashboard, Target, Proxy, and more." width="1089" height="286" loading="lazy" decoding="async" data-full="../../assets/media/35/3594c18138fc3a70.webp" data-caption="Burp Suite Proxy tab with Intercept off. Option to use Burp's embedded browser. Button to &quot;Open browser.&quot; Navigation includes Dashboard, Target, Proxy, and more."></p>
+<p>In ZAP, we can click on the Firefox browser icon at the end of the top bar, and it will open the pre-configured browser:</p>
+<p><img class="md-image" src="../../assets/media/a9/a9f3e974564870a9.webp" alt="Toolbar with various icons. Tooltip: &quot;Open the browser you've chosen in the Quick Start tab pre-configured to proxy through ZAP.&quot;" width="1484" height="94" loading="lazy" decoding="async" data-full="../../assets/media/a9/a9f3e974564870a9.webp" data-caption="Toolbar with various icons. Tooltip: &quot;Open the browser you've chosen in the Quick Start tab pre-configured to proxy through ZAP.&quot;"></p>
+<p>For our uses in this module, using the pre-configured browser should be enough.</p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Proxy Setup</h2>
+<p>In many cases, we may want to use a real browser for pentesting, like Firefox. To use Firefox with our web proxy tools, we must first configure it to use them as the proxy. We can manually go to Firefox preferences and set up the proxy to use the web proxy listening port. Both Burp and ZAP use port <code>8080</code> by default, but we can use any available port. If we choose a port that is in use, the proxy will fail to start, and we will receive an error message.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Note:</b> In case we wanted to serve the web proxy on a different port, we can do that in Burp under (<code>Proxy&gt;Proxy settings&gt;Proxy listeners</code>), or in ZAP under (<code>Tools&gt;Options&gt;Network&gt;Local Servers/Proxies</code>). In both cases, we must ensure that the proxy configured in Firefox uses the same port.</p>
+    </div>
+</div>
+<p>Instead of manually switching the proxy, we can utilize the Firefox extension <a href="https://addons.mozilla.org/en-US/firefox/addon/foxyproxy-standard/" target="_blank" rel="noopener noreferrer">Foxy Proxy</a> to easily and quickly change the Firefox proxy. This extension is pre-installed in your PwnBox instance and can be installed on your own Firefox browser by visiting the <a href="https://addons.mozilla.org/en-US/firefox/addon/foxyproxy-standard/" target="_blank" rel="noopener noreferrer">Firefox Extensions Page</a> and clicking <code>Add to Firefox</code> to install it.</p>
+<p>Once we have the extension added, we can configure the web proxy on it by clicking on its icon in Firefox's top bar and then choosing <code>Options</code>:</p>
+<p><img class="md-image" src="../../assets/media/e0/e0ea801f0eeaf12f.webp" alt="FoxyProxy menu with options for &quot;Options,&quot; &quot;What's My IP?&quot; and &quot;Log.&quot;" width="724" height="450" loading="lazy" decoding="async" data-full="../../assets/media/e0/e0ea801f0eeaf12f.webp" data-caption="FoxyProxy menu with options for &quot;Options,&quot; &quot;What's My IP?&quot; and &quot;Log.&quot;"></p>
+<p>Once we're on the <code>Options</code> page, we can click on <code>Add</code> on the left pane, and then use <code>127.0.0.1</code> as the IP, <code>8080</code> as the port, name it <code>Burp</code> or <code>ZAP</code>, and click <code>Save</code>:</p>
+<p><img class="md-image" src="../../assets/media/46/4662ec03a0df55d2.webp" alt="Edit Proxy Burp/ZAP settings. Fields for title, color, proxy type, IP address, port, username, and password. Buttons for &quot;Cancel,&quot; &quot;Save &amp; Add Another,&quot; &quot;Save &amp; Edit Patterns,&quot; and &quot;Save.&quot;" width="1204" height="492" loading="lazy" decoding="async" data-full="../../assets/media/46/4662ec03a0df55d2.webp" data-caption="Edit Proxy Burp/ZAP settings. Fields for title, color, proxy type, IP address, port, username, and password. Buttons for &quot;Cancel,&quot; &quot;Save &amp; Add Another,&quot; &quot;Save &amp; Edit Patterns,&quot; and &quot;Save.&quot;"></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: This configuration is already added to FoxyProxy in PwnBox, so you don't have to do this step if you are using PwnBox.</p>
+    </div>
+</div>
+<p>Finally, we can click on the <code>FoxyProxy</code> icon and select <code>Burp</code>/<code>ZAP</code>.
+<img class="md-image" src="../../assets/media/46/463def5aea74c913.webp" alt="FoxyProxy menu with Burp/ZAP enabled. Options for &quot;Options,&quot; &quot;What's My IP?&quot; and &quot;Log.&quot;" width="703" height="446" loading="lazy" decoding="async" data-full="../../assets/media/46/463def5aea74c913.webp" data-caption="FoxyProxy menu with Burp/ZAP enabled. Options for &quot;Options,&quot; &quot;What's My IP?&quot; and &quot;Log.&quot;"></p>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">Installing CA Certificate</h2>
+<p>Another important step when using Burp Proxy/ZAP with our browser is installing the web proxy's CA Certificates. If we don't do this step, some HTTPS traffic may not get properly routed, or we may need to click <code>accept</code> every time Firefox needs to send an HTTPS request.</p>
+<p>We can install Burp's certificate once we select Burp as our proxy in <code>Foxy Proxy</code>, by browsing to <code>http://burp</code>, and downloading the certificate from there by clicking on <code>CA Certificate</code>:</p>
+<p><img class="md-image" src="../../assets/media/ad/ad1a098ec4f3a80c.webp" alt="Burp Suite Community Edition header with 'CA Certificate' button." width="755" height="122" loading="lazy" decoding="async" data-full="../../assets/media/ad/ad1a098ec4f3a80c.webp" data-caption="Burp Suite Community Edition header with 'CA Certificate' button."></p>
+<p>To get ZAP's certificate, we can go to (<code>Tools&gt;Options&gt;Network&gt;Server Certificates</code>), then click on <code>Save</code>:</p>
+<p><img class="md-image" src="../../assets/media/c4/c4daa118f75462ed.webp" alt="Dynamic SSL Certificates window with options list, certificate text, and 'Generate', 'Import', 'View', 'Save' buttons." width="737" height="544" loading="lazy" decoding="async" data-full="../../assets/media/c4/c4daa118f75462ed.webp" data-caption="Dynamic SSL Certificates window with options list, certificate text, and 'Generate', 'Import', 'View', 'Save' buttons."></p>
+<p>We can also change our certificate by generating a new one with the <code>Generate</code> button.</p>
+<p>Once we have our certificates, we can install them within Firefox by browsing to <a>about:preferences#privacy</a>, scrolling to the bottom, and clicking <code>View Certificates</code>:</p>
+<p><img class="md-image" src="../../assets/media/f2/f2dba54f9ce116c7.webp" alt="Certificate settings with options for automatic selection, asking every time, OCSP query, and buttons for 'View Certificates' and 'Security Devices'." width="705" height="192" loading="lazy" decoding="async" data-full="../../assets/media/f2/f2dba54f9ce116c7.webp" data-caption="Certificate settings with options for automatic selection, asking every time, OCSP query, and buttons for 'View Certificates' and 'Security Devices'."></p>
+<p>After that, we can select the <code>Authorities</code> tab, and then click on <code>import</code>, and select the downloaded CA certificate:</p>
+<p><img class="md-image" src="../../assets/media/42/429fb725c8229392.webp" alt="Certificate Manager window showing Authorities tab with certificate list and options to View, Edit Trust, Import, Export, and Delete." width="667" height="459" loading="lazy" decoding="async" data-full="../../assets/media/42/429fb725c8229392.webp" data-caption="Certificate Manager window showing Authorities tab with certificate list and options to View, Edit Trust, Import, Export, and Delete."></p>
+<p>Finally, we must select <code>Trust this CA to identify websites</code> and <code>Trust this CA to identify email users</code>, and then click OK:
+<img class="md-image" src="../../assets/media/04/043289526a0e1900.webp" alt="Downloading Certificate dialog asking to trust 'PortSwigger CA' for websites and email, with options to View, Examine, Cancel, and OK." width="671" height="294" loading="lazy" decoding="async" data-full="../../assets/media/04/043289526a0e1900.webp" data-caption="Downloading Certificate dialog asking to trust 'PortSwigger CA' for websites and email, with options to View, Examine, Cancel, and OK."></p>
+<p>Once we install the certificate and configure the Firefox proxy, all Firefox web traffic will start routing through our web proxy.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Intercepting Web Requests<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Now that we have set up our proxy, we can use it to intercept and manipulate various HTTP requests sent by the web application we are testing. We'll start by learning how to intercept web requests, change them, and then send them through to their intended destination.</p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">Intercepting Requests</h2>
+<h4>Burp</h4>
+<p>In Burp, we can navigate to the <code>Proxy</code> tab, and request interception should be on by default. If we want to turn request interception on or off, we may go to the <code>Intercept</code> sub-tab and click on <code>Intercept is on/off</code> button to do so:</p>
+<p><img class="md-image" src="../../assets/media/a5/a5395dd74491cb31.webp" alt="Proxy tab with Intercept, HTTP history, WebSockets history, and Options. Buttons: Forward, Drop, Intercept is on, Action, Open Browser." width="989" height="99" loading="lazy" decoding="async" data-full="../../assets/media/a5/a5395dd74491cb31.webp" data-caption="Proxy tab with Intercept, HTTP history, WebSockets history, and Options. Buttons: Forward, Drop, Intercept is on, Action, Open Browser."></p>
+<p>Once we turn request interception on, we can start up the pre-configured browser and then visit our target website after spawning it from the exercise at the end of this section. Then, once we go back to Burp, we will see the intercepted request awaiting our action, and we can click on <code>forward</code> to forward the request:</p>
+<p><img class="md-image" src="../../assets/media/2b/2b781b0afbe8d609.webp" alt="Proxy tab showing HTTP request details with buttons: Forward, Drop, Intercept is on, Action, Open Browser." width="1060" height="430" loading="lazy" decoding="async" data-full="../../assets/media/2b/2b781b0afbe8d609.webp" data-caption="Proxy tab showing HTTP request details with buttons: Forward, Drop, Intercept is on, Action, Open Browser."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: as all Firefox traffic will be intercepted in this case, we may see another request has been intercepted before this one. If this happens, click 'Forward', until we get the request to our target IP, as shown above.</p>
+    </div>
+</div>
+<h4>ZAP</h4>
+<p>In ZAP, interception is off by default, as shown by the green button on the top bar (green indicates that requests can pass and not be intercepted). We can click on this button to turn the Request Interception on or off, or we can use the shortcut [<code>CTRL+B</code>] to toggle it on or off:</p>
+<p><img class="md-image" src="../../assets/media/82/8214753ed66d614e.webp" alt="Toolbar with various icons and 'Standard Mode' dropdown, 'Sites' section with a plus icon." width="734" height="59" loading="lazy" decoding="async" data-full="../../assets/media/82/8214753ed66d614e.webp" data-caption="Toolbar with various icons and 'Standard Mode' dropdown, 'Sites' section with a plus icon."></p>
+<p>Then, we can start the pre-configured browser and revisit the exercise webpage. We will see the intercepted request in the top-right pane, and we can click on the step (right to the red <code>break</code> button) to forward the request:</p>
+<p><img class="md-image" src="../../assets/media/df/dfc17dbd236c3280.webp" alt="HTTP request details with 'Request' and 'Break' buttons, method, header, and body dropdowns." width="768" height="295" loading="lazy" decoding="async" data-full="../../assets/media/df/dfc17dbd236c3280.webp" data-caption="HTTP request details with 'Request' and 'Break' buttons, method, header, and body dropdowns."></p>
+<p>ZAP also has a powerful feature called <code>Heads Up Display (HUD)</code>, which allows us to control most of the main ZAP features from right within the pre-configured browser. We can enable the <code>HUD</code> by clicking its button at the end of the top menu bar:</p>
+<p><img class="md-image" src="../../assets/media/3d/3dc470486067ac3a.webp" alt="Toolbar with icons, 'Standard Mode' dropdown, and 'Sites' section with a plus icon." width="920" height="59" loading="lazy" decoding="async" data-full="../../assets/media/3d/3dc470486067ac3a.webp" data-caption="Toolbar with icons, 'Standard Mode' dropdown, and 'Sites' section with a plus icon."></p>
+<p>The HUD has many features that we will cover as we go through the module. For intercepting requests, we can click on the second button from the top on the left pane to turn request interception on:</p>
+<p><img class="md-image" src="../../assets/media/11/11444fe0ea7f45ab.webp" alt="Ping interface with IP input '127.0.0.0', Ping button, and side controls for sites, start, and status indicators." width="1600" height="529" loading="lazy" decoding="async" data-full="../../assets/media/11/11444fe0ea7f45ab.webp" data-caption="Ping interface with IP input '127.0.0.0', Ping button, and side controls for sites, start, and status indicators."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: In some versions of browsers, the ZAP's HUD might not work as intended.</p>
+    </div>
+</div>
+<p>Now, once we refresh the page or send another request, the HUD will intercept the request and  present it to us for action:</p>
+<p><img class="md-image" src="../../assets/media/ac/aca738955ad4a104.webp" alt="HTTP Message dialog showing request details with buttons: Step, Continue, Drop." width="1280" height="575" loading="lazy" decoding="async" data-full="../../assets/media/ac/aca738955ad4a104.webp" data-caption="HTTP Message dialog showing request details with buttons: Step, Continue, Drop."></p>
+<p>We can choose to <code>step</code> to send the request and examine its response and break any further requests, or we can choose to <code>continue</code> and let the page send the remaining requests. The <code>step</code> button is helpful when we want to examine every step of the page's functionality, while <code>continue</code> is useful when we are only interested in a single request and can forward the remaining requests once we reach our target request.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0"><b>Tip:</b> The first time you use the pre-configured ZAP browser you will be presented with the HUD tutorial. You may consider taking this tutorial after this section, as it will teach you the basics of the HUD. Even if you do not grasp everything, the upcoming sections should cover whatever you missed. If you do not get the tutorial, you can click on the configuration button on the bottom right and choose "Take the HUD tutorial".</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Manipulating Intercepted Requests</h2>
+<p>Once we intercept the request, it will remain hanging until we forward it, as we did above. We can examine the request, manipulate it to make any changes we want, and then send it to its destination. This helps us better understand what information a particular web application is sending in its web requests and how it may respond to any changes we make in that request.</p>
+<p>There are numerous applications for this in Web Penetration Testing, such as testing for:</p>
+<ol>
+<li>SQL injections</li>
+<li>Command injections</li>
+<li>Upload bypass</li>
+<li>Authentication bypass</li>
+<li>XSS</li>
+<li>XXE</li>
+<li>Error handling</li>
+<li>Deserialization</li>
+</ol>
+<p>And many other potential web vulnerabilities, as we will see in other web modules in HTB Academy. So, let's show this with a basic example to demonstrate intercepting and manipulating web requests.</p>
+<p>Let us turn request interception back on in the tool of our choosing, set the <code>IP</code> value on the page, then click on the <code>Ping</code> button. Once our request is intercepted, we should get a similar HTTP request to the following :</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">POST</span> <span class="hljs-string">/ping</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>94.237.62.138:32306
+<span class="hljs-attribute">Content-Length</span><span class="hljs-punctuation">: </span>4
+<span class="hljs-attribute">Cache-Control</span><span class="hljs-punctuation">: </span>max-age=0
+<span class="hljs-attribute">Accept-Language</span><span class="hljs-punctuation">: </span>en-US,en;q=0.9
+<span class="hljs-attribute">Origin</span><span class="hljs-punctuation">: </span>http://94.237.62.138:32306
+<span class="hljs-attribute">Content-Type</span><span class="hljs-punctuation">: </span>application/x-www-form-urlencoded
+<span class="hljs-attribute">Upgrade-Insecure-Requests</span><span class="hljs-punctuation">: </span>1
+<span class="hljs-attribute">User-Agent</span><span class="hljs-punctuation">: </span>Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36
+<span class="hljs-attribute">Accept</span><span class="hljs-punctuation">: </span>text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+<span class="hljs-attribute">Referer</span><span class="hljs-punctuation">: </span>http://94.237.62.138:32306/
+<span class="hljs-attribute">Accept-Encoding</span><span class="hljs-punctuation">: </span>gzip, deflate, br
+<span class="hljs-attribute">Connection</span><span class="hljs-punctuation">: </span>keep-alive
+
+<span class="language-abnf"><span class="hljs-attribute">ip</span><span class="hljs-operator">=</span><span class="hljs-number">1</span>
+</span></code></pre></div><p>Typically, we can only specify numbers in the <code>IP</code> field using the browser, as the web page prevents us from sending any non-numeric characters using front-end JavaScript. However, with the power of intercepting and manipulating HTTP requests, we can try using other characters to "break" the application ("breaking" the request/response flow by manipulating the target parameter, not damaging the target web application).  If the web application does not verify and validate the HTTP requests on the back-end, we may be able to manipulate it and exploit it.</p>
+<p>So, let us change the <code>ip</code> parameter's value from <code>1</code> to <code>;ls;</code> and see how the web application handles our input:</p>
+<p><img class="md-image" src="../../assets/media/3d/3d6db686a9e86394.webp" alt="HTTP Message dialog showing POST request details with buttons: Step, Continue, Drop." width="1280" height="572" loading="lazy" decoding="async" data-full="../../assets/media/3d/3d6db686a9e86394.webp" data-caption="HTTP Message dialog showing POST request details with buttons: Step, Continue, Drop."></p>
+<p>Once we click continue/forward, we will see that the response changed from the default ping output to the <code>ls</code> output, meaning that we successfully manipulated the request to inject our command:</p>
+<p><img class="md-image" src="../../assets/media/3f/3f0ee80b07d660c1.webp" alt="List of files: flag.txt, index.html, node_modules, package-lock.json, public, server.js." width="1041" height="219" loading="lazy" decoding="async" data-full="../../assets/media/3f/3f0ee80b07d660c1.webp" data-caption="List of files: flag.txt, index.html, node_modules, package-lock.json, public, server.js."></p>
+<p>This demonstrates a basic example of how request interception and manipulation can help with testing web applications for various vulnerabilities, which is considered an essential tool to be able to test different web applications effectively.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: As previously mentioned, we will not be covering specific web attacks in this module, but rather how Web Proxies can facilitate various types of attacks. Other web modules in HTB Academy cover these types of attacks in depth.</p>
+    </div>
+</div>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Intercepting Responses<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In some instances, we may need to intercept the HTTP responses from the server before they reach the browser. This can be useful when we want to change how a specific web page looks, like enabling certain disabled fields or showing certain hidden fields, which may help us in our penetration testing activities.</p>
+<p>So, let's see how we can achieve that with the exercise we tested in the previous section.</p>
+<p>In our previous exercise, the <code>IP</code> field only allowed us to input numeric values. If we intercept the response before it reaches our browser, we can edit it to accept any value, which would enable us to input the payload we used last time directly.</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Burp</h2>
+<p>In Burp, we can enable response interception by going to (<code>Proxy&gt;Proxy settings</code>) and enabling&nbsp;<code>Intercept Response</code>&nbsp;under&nbsp;<code>Response interception rules</code>:</p>
+<p><img class="md-image" src="../../assets/media/e2/e2f78e44fb5851c4.webp" alt="Intercept Server Responses settings with rules table and buttons: Add, Edit, Remove, Up, Down. Options to intercept responses and update Content-Length header." width="804" height="303" loading="lazy" decoding="async" data-full="../../assets/media/e2/e2f78e44fb5851c4.webp" data-caption="Intercept Server Responses settings with rules table and buttons: Add, Edit, Remove, Up, Down. Options to intercept responses and update Content-Length header."></p>
+<p>After that, we can enable request interception once more and refresh the page with [<code>CTRL+SHIFT+R</code>] in our browser (to force a full refresh). When we go back to Burp, we should see the intercepted request, and we can click on <code>forward</code>. Once we forward the request, we'll see our intercepted response:</p>
+<p><img class="md-image" src="../../assets/media/08/08c002c184785cc9.webp" alt="HTML form code for 'Ping Your IP' with input field for IP address, type number, min 1, max 255, maxlength 3." width="1012" height="183" loading="lazy" decoding="async" data-full="../../assets/media/08/08c002c184785cc9.webp" data-caption="HTML form code for 'Ping Your IP' with input field for IP address, type number, min 1, max 255, maxlength 3."></p>
+<p>Let's try changing the <code>type="number"</code> on line 27 to <code>type="text"</code>, which should enable us to write any value we want. We will also change the <code>maxlength="3"</code> to <code>maxlength="100"</code> so we can enter longer input:</p>
+<div class="code-block"><div class="code-head"><span>html</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-html"><span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"text"</span> <span class="hljs-attr">id</span>=<span class="hljs-string">"ip"</span> <span class="hljs-attr">name</span>=<span class="hljs-string">"ip"</span> <span class="hljs-attr">min</span>=<span class="hljs-string">"1"</span> <span class="hljs-attr">max</span>=<span class="hljs-string">"255"</span> <span class="hljs-attr">maxlength</span>=<span class="hljs-string">"100"</span>
+    <span class="hljs-attr">oninput</span>=<span class="hljs-string">"javascript: if (this.value.length &gt; this.maxLength) this.value = this.value.slice(0, this.maxLength);"</span>
+    <span class="hljs-attr">required</span>&gt;</span>
+</code></pre></div><p>Now, once we click on <code>forward</code> again, we can go back to Firefox to examine the edited response:</p>
+<p><img class="md-image" src="../../assets/media/f2/f25e5be3f8266680.webp" alt="Ping interface with IP input '127.0.0.0' and 'Ping' button." width="1600" height="359" loading="lazy" decoding="async" data-full="../../assets/media/f2/f25e5be3f8266680.webp" data-caption="Ping interface with IP input '127.0.0.0' and 'Ping' button."></p>
+<p>As we can see, we could change the way the page is rendered by the browser and can now input any value we want. We may use the same technique to persistently enable any disabled HTML buttons by modifying their HTML code.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Exercise: Try using the payload we used last time directly within the browser, to test how intercepting responses can make web application penetration testing easier.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">ZAP</h2>
+<p>Let's try to see how we can do the same with ZAP. As we saw in the previous section, when our requests are intercepted by ZAP, we can click on <code>Step</code>, and it will send the request and automatically intercept the response:</p>
+<p><img class="md-image" src="../../assets/media/be/be2137ac9d74da34.webp" alt="HTTP Message dialog showing response headers and HTML form code with buttons: Step, Continue, Drop." width="1600" height="665" loading="lazy" decoding="async" data-full="../../assets/media/be/be2137ac9d74da34.webp" data-caption="HTTP Message dialog showing response headers and HTML form code with buttons: Step, Continue, Drop."></p>
+<p>Once we make the same changes we previously did and click on <code>Continue</code>, we will see that we can also use any input value:</p>
+<p><img class="md-image" src="../../assets/media/08/08f153b3c74bf544.webp" alt="Ping interface with IP input '127.0.0.0' and 'Ping' button, side controls for sites and status." width="1600" height="544" loading="lazy" decoding="async" data-full="../../assets/media/08/08f153b3c74bf544.webp" data-caption="Ping interface with IP input '127.0.0.0' and 'Ping' button, side controls for sites and status."></p>
+<p>However, ZAP HUD also has another powerful feature that can help us in cases like this. While in many instances we may need to intercept the response to make custom changes, if all we wanted was to enable disabled input fields or show hidden input fields, then we can click on the third button on the left (the light bulb icon), and it will enable/show these fields without us having to intercept the response or refresh the page.</p>
+<p>For example, the below web application has the <code>IP</code> input field disabled:</p>
+<p><img class="md-image" src="../../assets/media/f3/f379c06ac0cfb144.webp" alt="Ping interface with IP input '127.0.0.0' and 'Ping' button, side controls for sites and status." width="1600" height="535" loading="lazy" decoding="async" data-full="../../assets/media/f3/f379c06ac0cfb144.webp" data-caption="Ping interface with IP input '127.0.0.0' and 'Ping' button, side controls for sites and status."></p>
+<p>In these cases, we can click on the <code>Show/Enable</code> button, and it will enable the button for us, and we can interact with it to add our input:</p>
+<p><img class="md-image" src="../../assets/media/55/55b5cf3e25e259af.webp" alt="Ping interface with IP input '127.0.0.0' and 'Ping' button, side controls for sites and status." width="1600" height="560" loading="lazy" decoding="async" data-full="../../assets/media/55/55b5cf3e25e259af.webp" data-caption="Ping interface with IP input '127.0.0.0' and 'Ping' button, side controls for sites and status."></p>
+<p>We can similarly use this feature to show all hidden fields or buttons.&nbsp;<code>Burp</code>&nbsp;also has a similar feature, which we can enable under&nbsp;<code>Proxy&gt;Proxy settings&gt;Response modification rules</code>, then select one of the options, like&nbsp;<code>Unhide hidden form fields</code>.</p>
+<p>Another similar feature is the <code>Comments</code> button, which will indicate the positions where there are HTML comments that are usually only visible in the source code. We can click on the <code>+</code> button on the left pane and select <code>Comments</code> to add the <code>Comments</code> button, and once we click on it, the <code>Comments</code> indicators should be shown. For example, the below screenshot shows an indicator for a position that has a comment, and hovering over it with our cursor shows the comment's content:</p>
+<p><img class="md-image" src="../../assets/media/50/50189528835f17c9.webp" alt="Ping interface with IP input '127.0.0.0' and 'Ping' button, side controls for sites, status, and comments." width="1600" height="544" loading="lazy" decoding="async" data-full="../../assets/media/50/50189528835f17c9.webp" data-caption="Ping interface with IP input '127.0.0.0' and 'Ping' button, side controls for sites, status, and comments."></p>
+<p>Being able to modify how the web page looks makes it much easier for us to perform web application penetration testing in certain scenarios instead of having to send our input through an intercepted request. Next, we will see how we can automate this process to modify our changes in the response automatically so we don't have to keep intercepting and manually changing the responses.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Automatic Modification<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>We may want to apply certain modifications to all outgoing HTTP requests or all incoming HTTP responses in certain situations. In these cases, we can utilize automatic modifications based on rules we set, so the web proxy tools will automatically apply them.</p>
+<hr>
+<h2 id="section-6-h2-1" class="anchored">Automatic Request Modification</h2>
+<p>Let us start with an example of automatic request modification. We can choose to match any text within our requests, either in the request header or request body, and then replace it with different text. For the sake of demonstration, let's replace our <code>User-Agent</code> with <code>HackTheBox Agent 1.0</code>, which may be handy in cases where we may be dealing with filters that block certain User-Agents.</p>
+<h4>Burp Match and Replace</h4>
+<p>We can go to (<code>Proxy&gt;Proxy settings&gt;HTTP match and replace rules</code>) and click on&nbsp;<code>Add</code>&nbsp;in Burp. As the screenshot below shows, we will set the following options:</p>
+<p><img class="md-image" src="../../assets/media/dd/ddbfc295796bce18.webp" alt="Match/replace rule dialog for request header, matching '^User-Agent.\*$', replacing with 'User-Agent: HackTheBox Agent 1.0', regex enabled, OK and Cancel buttons." width="897" height="444" loading="lazy" decoding="async" data-full="../../assets/media/dd/ddbfc295796bce18.webp" data-caption="Match/replace rule dialog for request header, matching '^User-Agent.\*$', replacing with 'User-Agent: HackTheBox Agent 1.0', regex enabled, OK and Cancel buttons."></p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Type</code>: <code>Request header</code></td>
+<td>Since the change we want to make will be in the request header and not in its body.</td>
+</tr>
+<tr>
+<td><code>Match</code>: <code>^User-Agent.*$</code></td>
+<td>The regex pattern that matches the entire line with <code>User-Agent</code> in it.</td>
+</tr>
+<tr>
+<td><code>Replace</code>: <code>User-Agent: HackTheBox Agent 1.0</code></td>
+<td>This is the value that will replace the line we matched above.</td>
+</tr>
+<tr>
+<td><code>Regex match</code>: True</td>
+<td>We don't know the exact User-Agent string we want to replace, so we'll use regex to match any value that matches the pattern we specified above.</td>
+</tr>
+</tbody>
+</table></div><p>Once we enter the above options and click <code>Ok</code>, our new Match and Replace option will be added and enabled and will start automatically replacing the <code>User-Agent</code> header in our requests with our new User-Agent. We can verify that by visiting any website using the pre-configured Burp browser and reviewing the intercepted request. We will see that our User-Agent has indeed been automatically replaced:</p>
+<p><img class="md-image" src="../../assets/media/0a/0ab9c4a933a35c80.webp" alt="HTTP request details with 'User-Agent: HackTheBox Agent 1.0', buttons: Forward, Drop, Intercept is on, Action, Open Browser." width="686" height="396" loading="lazy" decoding="async" data-full="../../assets/media/0a/0ab9c4a933a35c80.webp" data-caption="HTTP request details with 'User-Agent: HackTheBox Agent 1.0', buttons: Forward, Drop, Intercept is on, Action, Open Browser."></p>
+<h4>ZAP Replacer</h4>
+<p>ZAP has a similar feature called <code>Replacer</code>, which we can access by pressing [<code>CTRL+R</code>] or clicking on <code>Replacer</code> in ZAP's options menu. It is fairly similar to what we did above, so we can click on <code>Add</code> and add the same options we used earlier:</p>
+<p><img class="md-image" src="../../assets/media/bf/bfe2eb286b981fc5.webp" alt="Rule settings for 'HTB User-Agent', matching 'User-Agent' in request header, replacing with 'HackTheBox Agent 1.0', enabled, Save and Cancel buttons." width="500" height="350" loading="lazy" decoding="async" data-full="../../assets/media/bf/bfe2eb286b981fc5.webp" data-caption="Rule settings for 'HTB User-Agent', matching 'User-Agent' in request header, replacing with 'HackTheBox Agent 1.0', enabled, Save and Cancel buttons."></p>
+<ul>
+<li><code>Description</code>: <code>HTB User-Agent</code>.</li>
+<li><code>Match Type</code>: <code>Request Header (will add if not present)</code>.</li>
+<li><code>Match String</code>: <code>User-Agent</code>. We can select the header we want from the drop-down menu, and ZAP will replace its value.</li>
+<li><code>Replacement String</code>: <code>HackTheBox Agent 1.0</code>.</li>
+<li><code>Enable</code>: True.</li>
+</ul>
+<p>ZAP also has the <code>Request Header String</code> that we can use with a Regex pattern. <code>Try using this option with the same values we used for Burp to see how it works.</code></p>
+<p>ZAP also provides the option to set the <code>Initiators</code>, which we can access by clicking on the other tab in the windows shown above. Initiators enable us to select where our <code>Replacer</code> option will be applied. We will keep the default option of <code>Apply to all HTTP(S) messages</code> to apply everywhere.</p>
+<p>We can now enable request interception by pressing [<code>CTRL+B</code>], then can visit any page in the pre-configured ZAP browser:</p>
+<p><img class="md-image" src="../../assets/media/1a/1a2b3c1690684462.webp" alt="HTTP request details with 'User-Agent: HackTheBox Agent 1.0' highlighted." width="928" height="549" loading="lazy" decoding="async" data-full="../../assets/media/1a/1a2b3c1690684462.webp" data-caption="HTTP request details with 'User-Agent: HackTheBox Agent 1.0' highlighted."></p>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">Automatic Response Modification</h2>
+<p>The same concept can be used with HTTP responses as well. In the previous section, you may have noticed when we intercepted the response that the modifications we made to the <code>IP</code> field were temporary and were not applied when we refreshed the page unless we intercepted the response and added them again. To solve this, we can automate response modification similarly to what we did above to automatically enable any characters in the <code>IP</code> field for easier command injection.</p>
+<p>Let us go back to (<code>Proxy&gt;Options&gt;Match and Replace</code>) in Burp to add another rule. This time we will use the type of <code>Response body</code> since the change we want to make exists in the response's body and not in its headers. In this case, we do not have to use regex as we know the exact string we want to replace, though it is possible to use regex to do the same thing if we prefer.</p>
+<p><img class="md-image" src="../../assets/media/9d/9db8512bb1691e24.webp" alt="Match/replace rule dialog for response body, matching 'type=&quot;number&quot;', replacing with 'type=&quot;text&quot;', OK and Cancel buttons." width="892" height="597" loading="lazy" decoding="async" data-full="../../assets/media/9d/9db8512bb1691e24.webp" data-caption="Match/replace rule dialog for response body, matching 'type=&quot;number&quot;', replacing with 'type=&quot;text&quot;', OK and Cancel buttons."></p>
+<ul>
+<li><code>Type</code>: <code>Response body</code>.</li>
+<li><code>Match</code>: <code>type="number"</code>.</li>
+<li><code>Replace</code>: <code>type="text"</code>.</li>
+<li><code>Regex match</code>: False.</li>
+</ul>
+<p>Try adding another rule to change <code>maxlength="3"</code> to <code>maxlength="100"</code>.</p>
+<p>Now, once we refresh the page with [<code>CTRL+SHIFT+R</code>], we'll see that we can add any input to the input field, and this should persist between page refreshes as well:</p>
+<p><img class="md-image" src="../../assets/media/8d/8d4af0b6c7c02bd7.webp" alt="Ping interface with IP input '127.0.0.0' and 'Ping' button." width="1329" height="355" loading="lazy" decoding="async" data-full="../../assets/media/8d/8d4af0b6c7c02bd7.webp" data-caption="Ping interface with IP input '127.0.0.0' and 'Ping' button."></p>
+<p>We can now click on <code>Ping</code>, and our command injection should work without intercepting and modifying the request.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Exercise 1: Try applying the same rules with ZAP Replacer. You can click on the tab below to show the correct options.</p>
+    </div>
+<details>
+    <summary class="btn btn-sm btn-block mt-1 py-2 text-left btn-lighter">Click to show the answer</summary>
+    <br> Change input type to text:
+    <br>- <code>Match Type</code>: <code>Response Body String</code>.
+    <br>- <code>Match Regex</code>: <code>False</code>.
+    <br>- <code>Match String</code>: <code>type="number"</code>.
+    <br>- <code>Replacement String</code>: <code>type="text"</code>.
+    <br>- <code>Enable</code>: <code>True</code>.
+    <br>
+    <br> Change max length to 100:
+    <br>- <code>Match Type</code>: <code>Response Body String</code>.
+    <br>- <code>Match Regex</code>: <code>False</code>.
+    <br>- <code>Match String</code>: <code>maxlength="3"</code>.
+    <br>- <code>Replacement String</code>: <code>maxlength="100"</code>.
+    <br>- <code>Enable</code>: <code>True</code>.
+    <br>
+</details>
+</div>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Exercise 2: Try adding a rule that automatically adds <code>;ls;</code> when we click on <code>Ping</code>, by matching and replace the request body of the <code>Ping</code> request.</p>
+    </div>
+</div>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Repeating Requests<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In the previous sections, we successfully bypassed the input validation to use a non-numeric input to reach command injection on the remote server. If we want to repeat the same process with a different command, we would have to intercept the request again, provide a different payload, forward it again, and finally check our browser to get the final result.</p>
+<p>As you can imagine, if we would do this for each command, it would take us forever to enumerate a system, as each command would require 5-6 steps to get executed. However, for such repetitive tasks, we can utilize request repeating to make this process significantly easier.</p>
+<p>Request repeating allows us to resend any web request that has previously gone through the web proxy. This allows us to make quick changes to any request before we send it, then get the response within our tools without intercepting and modifying each request.</p>
+<hr>
+<h2 id="section-7-h2-1" class="anchored">Proxy History</h2>
+<p>To start, we can view the HTTP requests history in <code>Burp</code> at (<code>Proxy&gt;HTTP History</code>):</p>
+<p><img class="md-image" src="../../assets/media/f4/f4cc723d14c07a6a.webp" alt="Proxy HTTP history showing requests with methods POST and GET, status codes, and details like URL, MIME type, and IP address." width="1170" height="126" loading="lazy" decoding="async" data-full="../../assets/media/f4/f4cc723d14c07a6a.webp" data-caption="Proxy HTTP history showing requests with methods POST and GET, status codes, and details like URL, MIME type, and IP address."></p>
+<p>In <code>ZAP</code> HUD, we can find it in the bottom History pane or ZAP's main UI at the bottom <code>History</code> tab as well:</p>
+<p><img class="md-image" src="../../assets/media/0a/0aff32ddefd6017c.webp" alt="WebSockets history showing requests with methods POST and GET, status 200, and URLs, with filter option." width="1600" height="130" loading="lazy" decoding="async" data-full="../../assets/media/0a/0aff32ddefd6017c.webp" data-caption="WebSockets history showing requests with methods POST and GET, status 200, and URLs, with filter option."></p>
+<p>Both tools also provide filtering and sorting options for requests history, which may be helpful if we deal with a huge number of requests and want to locate a specific request. <code>Try to see how filters work on both tools.</code></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: Both tools also maintain WebSockets history, which shows all connections initiated by the web application even after being loaded, like asynchronous updates and data fetching. WebSockets can be useful when performing advanced web penetration testing, and are out of the scope of this module.</p>
+    </div>
+</div>
+<p>If we click on any request in the history in either tool, its details will be shown:</p>
+<p><code>Burp</code>:
+<img class="md-image" src="../../assets/media/83/839e373b3f0c987b.webp" alt="Request and response details: POST to /ping with headers and IP, response 200 OK with ping statistics." width="1110" height="316" loading="lazy" decoding="async" data-full="../../assets/media/83/839e373b3f0c987b.webp" data-caption="Request and response details: POST to /ping with headers and IP, response 200 OK with ping statistics."></p>
+<p><code>ZAP</code>:
+<img class="md-image" src="../../assets/media/d3/d304dc0a964e4e67.webp" alt="Request and response details: POST to /ping with headers and IP, response 200 OK with ping statistics." width="1217" height="405" loading="lazy" decoding="async" data-full="../../assets/media/d3/d304dc0a964e4e67.webp" data-caption="Request and response details: POST to /ping with headers and IP, response 200 OK with ping statistics."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Tip: While ZAP only shows the final/modified request that was sent, Burp provides the ability to examine both the original request and the modified request. If a request was edited, the pane header would say <code>Original Request</code>, and we can click on it and select <code>Edited Request</code> to examine the final request that was sent.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-7-h2-2" class="anchored">Repeating Requests</h2>
+<h4>Burp</h4>
+<p>Once we locate the request we want to repeat, we can click [<code>CTRL+R</code>] in Burp to send it to the <code>Repeater</code> tab, and then we can either navigate to the <code>Repeater</code> tab or click [<code>CTRL+SHIFT+R</code>] to go to it directly. Once in <code>Repeater</code>, we can click on <code>Send</code> to send the request:</p>
+<p><img class="md-image" src="../../assets/media/70/706d506c03f56b54.webp" alt="Repeater tab showing request and response: POST to /ping with headers and IP, response 200 OK with ping statistics." width="1145" height="420" loading="lazy" decoding="async" data-full="../../assets/media/70/706d506c03f56b54.webp" data-caption="Repeater tab showing request and response: POST to /ping with headers and IP, response 200 OK with ping statistics."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Tip: We can also right-click on the request and select <code>Change Request Method</code> to change the HTTP method between POST/GET without having to rewrite the entire request.</p>
+    </div>
+</div>
+<h4>ZAP</h4>
+<p>In ZAP, once we locate our request, we can right-click on it and select <code>Open/Resend with Request Editor</code>, which would open the request editor window, and allow us to resend the request with the <code>Send</code> button to send our request:
+<img class="md-image" src="../../assets/media/ad/addf39c4e0396253.webp" alt="Request and response details: POST to /ping with headers and IP, response 200 OK with ping statistics, time and length info." width="1242" height="464" loading="lazy" decoding="async" data-full="../../assets/media/ad/addf39c4e0396253.webp" data-caption="Request and response details: POST to /ping with headers and IP, response 200 OK with ping statistics, time and length info."></p>
+<p>We can also see the <code>Method</code> drop-down menu, allowing us to quickly switch the request method to any other HTTP method.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Tip: By default, the Request Editor window in ZAP has the Request/Response in different tabs. You can click on the display buttons to change how they are organized. To match the above look choose the same display options shown in the screenshot.</p>
+    </div>
+</div>
+<p>We can achieve the same result within the pre-configured browser with <code>ZAP HUD</code>. We can locate the request in the bottom History pane, and once we click on it, the <code>Request Editor</code> window will show, allowing us to resend it. We can select <code>Replay in Console</code> to get the response in the same <code>HUD</code> window, or select <code>Replay in Browser</code> to see the response rendered in the browser:</p>
+<p><img class="md-image" src="../../assets/media/e8/e8624bd11cf3160e.webp" alt="HTTP Message dialog showing POST request details with options to Active Scan, Replay in Console, and Replay in Browser." width="1277" height="581" loading="lazy" decoding="async" data-full="../../assets/media/e8/e8624bd11cf3160e.webp" data-caption="HTTP Message dialog showing POST request details with options to Active Scan, Replay in Console, and Replay in Browser."></p>
+<p>So, let us try to modify our request and send it. In all three options (<code>Burp Repeater</code>, <code>ZAP Request Editor</code>, and <code>ZAP HUD</code>), we see that the requests are modifiable, and we can select the text we want to change and replace it with whatever we want, and then click the <code>Send</code> button to send it again:</p>
+<p><img class="md-image" src="../../assets/media/96/96eb5f2f3a9e043a.webp" alt="Repeater tab showing POST request to /ping with headers and command injection, response 200 OK with ping statistics and file list." width="1142" height="463" loading="lazy" decoding="async" data-full="../../assets/media/96/96eb5f2f3a9e043a.webp" data-caption="Repeater tab showing POST request to /ping with headers and command injection, response 200 OK with ping statistics and file list."></p>
+<p>As we can see, we could easily modify the command and instantly get its output by using Burp <code>Repeater</code>. Try doing the same in <code>ZAP Request Editor</code> and <code>ZAP HUD</code> to see how they work.</p>
+<p>Finally, we can see in our previous POST request that the data is URL-encoded. This is an essential part of sending custom HTTP requests, which we will discuss in the next section.</p>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Encoding/Decoding<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>As we modify and send custom HTTP requests, we may have to perform various types of encoding and decoding to interact with the web server properly. Both tools have built-in encoders that can help us in quickly encoding and decoding various types of text.</p>
+<hr>
+<h2 id="section-8-h2-1" class="anchored">URL Encoding</h2>
+<p>It is essential to ensure that our request data is URL-encoded and our request headers are correctly set. Otherwise, we may get a server error in the response. This is why encoding and decoding data become essential as we modify and repeat web requests. Some of the key characters we need to encode are:</p>
+<ul>
+<li><code>Spaces</code>: May indicate the end of request data if not encoded</li>
+<li><code>&amp;</code>: Otherwise interpreted as a parameter delimiter</li>
+<li><code>#</code>: Otherwise interpreted as a fragment identifier</li>
+</ul>
+<p>To URL-encode text in Burp Repeater, we can select the text and right-click on it, then select (<code>Convert Selection&gt;URL&gt;URL-encode key characters</code>), or by selecting the text and clicking [<code>CTRL+U</code>]. Burp also supports URL-encoding as we type if we right-click and enable that option, which will encode all of our text as we type it. On the other hand, ZAP should automatically URL-encode all of our request data in the background before sending the request, though we may not see that explicitly.</p>
+<p>There are other types of URL-encoding, like <code>Full URL-Encoding</code> or <code>Unicode URL</code> encoding, which may also be helpful for requests with many special characters.</p>
+<hr>
+<h2 id="section-8-h2-2" class="anchored">Decoding</h2>
+<p>While URL-encoding is key to HTTP requests, it is not the only type of encoding we will encounter. It is very common for web applications to encode their data, so we should be able to quickly decode that data to examine the original text. On the other hand, back-end servers may expect data to be encoded in a particular format or with a specific encoder, so we need to be able to quickly encode our data before we send it.</p>
+<p>The following are some of the other types of encoders supported by both tools:</p>
+<ul>
+<li>HTML</li>
+<li>Unicode</li>
+<li>Base64</li>
+<li>ASCII hex</li>
+</ul>
+<p>To access the full encoder in Burp, we can go to the <code>Decoder</code> tab. In ZAP, we can use the <code>Encoder/Decoder/Hash</code> by clicking [<code>CTRL+E</code>]. With these encoders, we can input any text and have it quickly encoded or decoded. For example, perhaps we came across the following cookie that is base64 encoded, and we need to decode it: <code>eyJ1c2VybmFtZSI6Imd1ZXN0IiwgImlzX2FkbWluIjpmYWxzZX0=</code></p>
+<p>We can input the above string in Burp Decoder and select <code>Decode as &gt; Base64</code>, and we'll get the decoded value:</p>
+<p><img class="md-image" src="../../assets/media/bc/bc9cceda7ce6295e.webp" alt="Decoder tab showing encoded string and its decoded JSON output with options for text, hex, and smart decode." width="1060" height="305" loading="lazy" decoding="async" data-full="../../assets/media/bc/bc9cceda7ce6295e.webp" data-caption="Decoder tab showing encoded string and its decoded JSON output with options for text, hex, and smart decode."></p>
+<p>In recent versions of Burp, we can also use the <code>Burp Inspector</code> tool to perform encoding and decoding (among other things), which can be found in various places like <code>Burp Proxy</code> or <code>Burp Repeater</code>:</p>
+<p><img class="md-image" src="../../assets/media/96/9653225f077b2681.webp" alt="Request and response details with encoded IP in request, HTML response, and Inspector showing URL and Base64 decoding." width="1037" height="364" loading="lazy" decoding="async" data-full="../../assets/media/96/9653225f077b2681.webp" data-caption="Request and response details with encoded IP in request, HTML response, and Inspector showing URL and Base64 decoding."></p>
+<p>In ZAP, we can use the <code>Encoder/Decoder/Hash</code> tool, which will automatically decode strings using various decoders in the <code>Decode</code> tab:
+<img class="md-image" src="../../assets/media/eb/ebec72c48dff6006.webp" alt="Text encoding/decoding interface showing Base64 encoded string and its decoded JSON output." width="790" height="176" loading="lazy" decoding="async" data-full="../../assets/media/eb/ebec72c48dff6006.webp" data-caption="Text encoding/decoding interface showing Base64 encoded string and its decoded JSON output."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Tip: We can create customized tabs in ZAP's Encoder/Decoder/Hash with the "Add New Tab" button, and then we can add any type of encoder/decoder we want the text to be shown in. Try to create your own tab with a few encoders/decoders.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-8-h2-3" class="anchored">Encoding</h2>
+<p>As we can see, the text holds the value <code>{"username":"guest", "is_admin":false}</code>. So, if we were performing a penetration test on a web application and find that the cookie holds this value, we may want to test modifying it to see whether it changes our user privileges. So, we can copy the above value, change <code>guest</code> to <code>admin</code> and <code>false</code> to <code>true</code>, and try to encode it again using its original encoding method (<code>base64</code>):</p>
+<p><img class="md-image" src="../../assets/media/b3/b3dfd5b328788456.webp" alt="Decoder tab showing JSON with admin access and its Base64 encoded string, with options for text, hex, and smart decode." width="1063" height="305" loading="lazy" decoding="async" data-full="../../assets/media/b3/b3dfd5b328788456.webp" data-caption="Decoder tab showing JSON with admin access and its Base64 encoded string, with options for text, hex, and smart decode."></p>
+<p><img class="md-image" src="../../assets/media/b4/b40be711508c4dff.webp" alt="Text encoding interface showing JSON with admin access and its Base64 encoded output." width="791" height="163" loading="lazy" decoding="async" data-full="../../assets/media/b4/b40be711508c4dff.webp" data-caption="Text encoding interface showing JSON with admin access and its Base64 encoded output."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Tip: Burp Decoder output can be directly encoded/decoded with a different encoder. Select the new encoder method in the output pane at the bottom, and it will be encoded/decoded again. In ZAP, we can copy the output text and paste it into the input field above.</p>
+    </div>
+</div>
+<p>We can then copy the base64 encoded string and use it with our request in Burp <code>Repeater</code> or ZAP <code>Request Editor</code>. The same concept can be used to encode and decode various types of encoded text to perform effective web penetration testing without utilizing other tools to do the encoding.</p>
+</div></section>
+<section class="lesson" id="section-9" data-section="9"><div class="lesson-kicker">Bagian 09</div><h1>Proxying Tools<a class="anchor" href="#section-9" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>An important aspect of using web proxies is enabling the interception of web requests made by command-line tools and thick client applications. This gives us transparency into the web requests made by these applications and allows us to utilize all of the different proxy features we have used with web applications.</p>
+<p>To route all web requests made by a specific tool through our web proxy tools, we have to set them up as the tool's proxy  (i.e. <code>http://127.0.0.1:8080</code>), similarly to what we did with our browsers. Each tool may have a different method for setting its proxy, so we may have to investigate how to do so for each one.</p>
+<p>This section will cover a few examples of how to use web proxies to intercept web requests made by such tools. You may use either Burp or ZAP, as the setup process is the same.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: Proxying tools usually slows them down, therefore, only proxy tools when you need to investigate their requests, and not for normal usage.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-9-h2-1" class="anchored">Proxychains</h2>
+<p>One very useful tool in Linux is <a href="https://github.com/haad/proxychains" target="_blank" rel="noopener noreferrer">proxychains</a>, which routes all traffic coming from any command-line tool to any proxy we specify. <code>Proxychains</code> adds a proxy to any command-line tool and is hence the simplest and easiest method to route web traffic of command-line tools through our web proxies.</p>
+<p>To use <code>proxychains</code>, we first have to edit <code>/etc/proxychains.conf</code>, comment out the final line and add the following line at the end of it:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell"><span class="hljs-meta prompt_">#</span><span class="language-bash">socks4         127.0.0.1 9050</span>
+http 127.0.0.1 8080
+</code></pre></div><p>We should also make use of the <code>-q</code> option, which makes <code>proxychains</code> operate in "quiet" mode, suppressing the output of connection information to the console. This can be useful for reducing clutter in the terminal and focusing on the output of the application being proxied. For example, let's try using <code>cURL</code> on one of our previous exercises:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">proxychains -q curl http://SERVER_IP:PORT
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Ping IP&lt;/title&gt;
+    &lt;link rel="stylesheet" href="./style.css"&gt;
+&lt;/head&gt;
+...SNIP...
+&lt;/html&gt;     
+</code></pre></div><p>If we go back to our web proxy (Burp in this case), we will see that the request has indeed gone through it:</p>
+<p><img class="md-image" src="../../assets/media/da/da0aaa6140483b95.webp" alt="Proxy tab showing HTTP GET request details with buttons: Forward, Drop, Intercept is on, Action, Open Browser." width="867" height="377" loading="lazy" decoding="async" data-full="../../assets/media/da/da0aaa6140483b95.webp" data-caption="Proxy tab showing HTTP GET request details with buttons: Forward, Drop, Intercept is on, Action, Open Browser."></p>
+<hr>
+
+<h2 id="section-9-h2-2" class="anchored">Metasploit</h2>
+<p>Finally, let's try to proxy web traffic made by Metasploit modules to better investigate and debug them. We should begin by starting Metasploit with <code>msfconsole</code>. Then, to set a proxy for any exploit within Metasploit, we can use the <code>set PROXIES</code> flag. Let's try the <code>robots_txt</code> scanner as an example and run it against one of our previous exercises:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">msfconsole
+
+msf6 &gt; use auxiliary/scanner/http/robots_txt
+msf6 auxiliary(scanner/http/robots_txt) &gt; set PROXIES HTTP:127.0.0.1:8080
+
+PROXIES =&gt; HTTP:127.0.0.1:8080
+
+
+msf6 auxiliary(scanner/http/robots_txt) &gt; set RHOST SERVER_IP
+
+RHOST =&gt; SERVER_IP
+
+
+msf6 auxiliary(scanner/http/robots_txt) &gt; set RPORT PORT
+
+RPORT =&gt; PORT
+
+
+msf6 auxiliary(scanner/http/robots_txt) &gt; run
+
+[*] Scanned 1 of 1 hosts (100% complete)
+[*] Auxiliary module execution completed
+</code></pre></div><p>Once again, we can go back to our web proxy tool of choice and examine the proxy history to view all sent requests:</p>
+<p><img class="md-image" src="../../assets/media/aa/aaf7f2c7aee21371.webp" alt="Proxy HTTP history showing GET request to /robots.txt with 404 status, request and response details displayed." width="813" height="334" loading="lazy" decoding="async" data-full="../../assets/media/aa/aaf7f2c7aee21371.webp" data-caption="Proxy HTTP history showing GET request to /robots.txt with 404 status, request and response details displayed."></p>
+<p>We see that the request has indeed gone through our web proxy. The same method can be used with other scanners, exploits, and other features in Metasploit.</p>
+<p>We can similarly use our web proxies with other tools and applications, including scripts and thick clients. All we have to do is set the proxy of each tool to use our web proxy. This allows us to examine exactly what these tools are sending and receiving, and potentially repeat and modify their requests while performing web application penetration testing.</p>
+</div></section>
+<section class="lesson" id="section-10" data-section="10"><div class="lesson-kicker">Bagian 10</div><h1>Burp Intruder<a class="anchor" href="#section-10" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Both Burp and ZAP provide additional features other than the default web proxy, which are essential for web application penetration testing. Two of the most important extra features are <code>web fuzzers</code> and <code>web scanners</code>. The built-in web fuzzers are powerful tools that act as web fuzzing, enumeration, and brute-forcing tools. This may also act as an alternative for many of the CLI-based fuzzers we use, like <code>ffuf</code>, <code>dirbuster</code>, <code>gobuster</code>, <code>wfuzz</code>, among others.</p>
+<p>Burp's web fuzzer is called <code>Burp Intruder</code>, and can be used to fuzz pages, directories, sub-domains, parameters, parameters values, and many other things. Though it is much more advanced than most CLI-based web fuzzing tools, the free <code>Burp Community</code> version is throttled at a speed of 1 request per second, making it extremely slow compared to CLI-based web fuzzing tools, which can usually read up to 10k requests per second. This is why we would only use the free version of Burp Intruder for short queries. The <code>Pro</code> version has unlimited speed, which can rival common web fuzzing tools, in addition to the very useful features of Burp Intruder. This makes it one of the best web fuzzing and brute-forcing tools.</p>
+<p>In this section, we will demonstrate the various uses of Burp Intruder for web fuzzing and enumeration.</p>
+<hr>
+<h2 id="section-10-h2-1" class="anchored">Target</h2>
+<p>As usual, we'll start up Burp and its pre-configured browser and then visit the web application from the exercise at the end of this section. Once we do, we can go to the Proxy History, locate our request, then right-click on the request and select <code>Send to Intruder</code>, or use the shortcut [<code>CTRL+I</code>] to send it to <code>Intruder</code>.</p>
+<p>We can then go to <code>Intruder</code> by clicking on its tab or with the shortcut [<code>CTRL+SHIFT+I</code>], which takes us right to <code>Burp Intruder</code>:</p>
+<p><img class="md-image" src="../../assets/media/34/34118d3d7f4d37fc.webp" alt="Intruder tab showing Attack Target configuration with host 46.101.23.188 and port 31827, option to use HTTPS." width="579" height="157" loading="lazy" decoding="async" data-full="../../assets/media/34/34118d3d7f4d37fc.webp" data-caption="Intruder tab showing Attack Target configuration with host 46.101.23.188 and port 31827, option to use HTTPS."></p>
+<p>Looking at the <code>Target</code> text box, we can see the details of the target we will be fuzzing, which, in this case, was fed from the request we sent to&nbsp;<code>Intruder</code>.</p>
+<hr>
+<h2 id="section-10-h2-2" class="anchored">Positions</h2>
+<p>'<code>Positions</code>', is where we place the payload position pointer, which is the point where words from our wordlist will be placed and iterated over. We will be demonstrating how to fuzz web directories, which is similar to what's done by tools like&nbsp;<code>ffuf</code>&nbsp;or&nbsp;<code>gobuster</code>.</p>
+<p>To check whether a web directory exists, our fuzzing should be in '<code>GET /DIRECTORY/</code>', such that existing pages would return <code>200 OK</code>, otherwise we'd get <code>404 NOT FOUND</code>. So, we will need to select <code>DIRECTORY</code> as the payload position, by either wrapping it with <code>§</code> or by selecting the word <code>DIRECTORY</code> and clicking on the <code>Add §</code> button:</p>
+<p><img class="md-image" src="../../assets/media/41/410f79d5a83b8fc1.webp" alt="Intruder tab showing Payload Positions with attack type Sniper, displaying HTTP GET request details." width="580" height="402" loading="lazy" decoding="async" data-full="../../assets/media/41/410f79d5a83b8fc1.webp" data-caption="Intruder tab showing Payload Positions with attack type Sniper, displaying HTTP GET request details."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: Be sure to leave the extra two lines at the end of the request, otherwise we may get an error response from the server.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-10-h2-3" class="anchored">Payloads</h2>
+<p>On the '<code>Payloads</code>' section on the right-hand side, we get to choose and customize our payloads/wordlists. This payload/wordlist is what would be iterated over, and each element/line of it would be placed and tested one by one in the Payload Position we chose earlier. There are four main things we need to configure:</p>
+<ul>
+<li>Payload Position &amp; Payload Type</li>
+<li>Payload Configuration</li>
+<li>Payload Processing</li>
+<li>Payload Encoding</li>
+</ul>
+<h4>Payload Position &amp; Payload Type</h4>
+<p>The first thing we must configure is the&nbsp;<code>Payload Position</code> and <code>Payload Type</code>. The payload set identifies the Payload number, depending on the attack type and number of Payloads we used in the Payload Position Pointers:</p>
+<p><img class="md-image" src="../../assets/media/a9/a9bd7e2a1e5bfac4.webp" alt="Intruder tab showing Payload Sets configuration with payload set 1, type Simple list, and counts for payload and request." width="489" height="149" loading="lazy" decoding="async" data-full="../../assets/media/a9/a9bd7e2a1e5bfac4.webp" data-caption="Intruder tab showing Payload Sets configuration with payload set 1, type Simple list, and counts for payload and request."></p>
+<p>In this case, we only have one Payload Position, as we chose the '<code>Sniper</code>' Attack type with only one payload position. If we have chosen the '<code>Cluster Bomb</code>' attack type, for example, and added several payload positions, we would get more payload positions to choose from and choose different options for each. In our case, we'll select&nbsp;<code>1 - DIRECTORY</code>&nbsp;for the payload set.</p>
+<p>Next, we need to select the&nbsp;<code>Payload Type</code>, which is the type of payloads/wordlists we will be using. Burp provides a variety of Payload Types, each of which acts in a certain way. For example:</p>
+<ul>
+<li>
+<p><code>Simple List</code>: The basic and most fundamental type. We provide a wordlist, and Intruder iterates over each line in it.</p>
+</li>
+<li>
+<p><code>Runtime file</code>: Similar to&nbsp;<code>Simple List</code>, but loads line-by-line as the scan runs to avoid excessive memory usage by Burp.</p>
+</li>
+<li>
+<p><code>Character Substitution</code>: Lets us specify a list of characters and their replacements, and Burp Intruder tries all potential permutations.</p>
+</li>
+</ul>
+<p>There are many other Payload Types, each with its own options, and many of which can build custom wordlists for each attack. You can visit <a href="https://portswigger.net/burp/documentation/desktop/tools/intruder/configure-attack/payload-types" target="_blank" rel="noopener noreferrer">Burp Intruder payload types</a>, to learn more about each Payload Type. In our case, we'll be going with a basic&nbsp;<code>Simple List</code>.</p>
+<h4>Payload Configuration</h4>
+<p>Next, we must specify the <code>Payload Configuration</code>, which is different for each Payload Type we select in&nbsp;<code>Payload Type</code>. For a&nbsp;<code>Simple List</code>, we have to create or load a wordlist. To do so, we can input each item manually by clicking&nbsp;<code>Add</code>, which would build our wordlist on the fly. The other more common option is to click on&nbsp;<code>Load</code>, and then select a file to load into Burp Intruder.</p>
+<p>We will select&nbsp;<code>/opt/useful/seclists/Discovery/Web-Content/common.txt</code>&nbsp;as our wordlist. We can see that Burp Intruder loads all lines of our wordlist into the Payload Configuration table:</p>
+<p><img class="md-image" src="../../assets/media/4a/4a4b711d0b192eee.webp" alt="Payload Options for Simple list with file names, buttons for Paste, Load, Remove, Clear, and Add new item." width="488" height="300" loading="lazy" decoding="async" data-full="../../assets/media/4a/4a4b711d0b192eee.webp" data-caption="Payload Options for Simple list with file names, buttons for Paste, Load, Remove, Clear, and Add new item."></p>
+<p>We can add another wordlist or manually add a few items, and they would be appended to the same list of items. We can use this to combine multiple wordlists or create customized wordlists. In Burp Pro, we also can select from a list of existing wordlists contained within Burp by choosing from the <code>Add from list</code> menu option.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Tip: In case you wanted to use a very large wordlist, it's best to use <code>Runtime file</code> as the Payload Type instead of <code>Simple List</code>, so that Burp Intruder won't have to load the entire wordlist in advance, which may throttle memory usage.</p>
+    </div>
+</div>
+<h4>Payload Processing</h4>
+<p>Another option we can apply is <code>Payload Processing</code>, which allows us to determine fuzzing rules over the loaded wordlist. For example, if we wanted to add an extension after our payload item, or if we wanted to filter the wordlist based on specific criteria, we can do so with payload processing.</p>
+<p>Let's try adding a rule that skips any lines that start with a <code>.</code> (as shown in the wordlist screenshot earlier). We can do that by clicking on the <code>Add</code> button and then selecting <code>Skip if matches regex</code>, which allows us to provide a regex pattern for items we want to skip. Then, we can provide a regex pattern that matches lines starting with <code>.</code>, which is: <code>^\..*$</code>:</p>
+<p><img class="md-image" src="../../assets/media/b4/b40e7c6fa8c07bdb.webp" alt="Payload processing rule dialog with option 'Skip if matches regex' and regex pattern '^\..\*$', OK and Cancel buttons." width="718" height="237" loading="lazy" decoding="async" data-full="../../assets/media/b4/b40e7c6fa8c07bdb.webp" data-caption="Payload processing rule dialog with option 'Skip if matches regex' and regex pattern '^\..\*$', OK and Cancel buttons."></p>
+<p>We can see that our rule gets added and enabled:
+<img class="md-image" src="../../assets/media/c6/c6d4ab77d42d4874.webp" alt="Payload Processing with rule 'Skip if matches [^\..*$]', buttons for Add, Edit, Remove, Up, Down." width="488" height="251" loading="lazy" decoding="async" data-full="../../assets/media/c6/c6d4ab77d42d4874.webp" data-caption="Payload Processing with rule 'Skip if matches [^\..*$]', buttons for Add, Edit, Remove, Up, Down."></p>
+<h4>Payload Encoding</h4>
+<p>The fourth and final option we can apply is <code>Payload Encoding</code>, enabling us to enable or disable Payload URL-encoding.</p>
+<p><img class="md-image" src="../../assets/media/a7/a729310c652e289c.webp" alt="Payload Encoding settings with URL-encode option for characters: ./^=<>&amp;+?\*:;'{}|^" width="489" height="120" loading="lazy" decoding="async" data-full="../../assets/media/a7/a729310c652e289c.webp" data-caption="Payload Encoding settings with URL-encode option for characters: ./^=<>&amp;+?\*:;'{}|^"></p>
+<p>We'll leave it enabled.</p>
+<hr>
+<h2 id="section-10-h2-4" class="anchored">Settings</h2>
+<p>Finally, we can customize our attack options from the&nbsp;<code>Settings</code>&nbsp;tab. There are many options we can customize (or leave at default) for our attack. For example, we can set the <code>Number of&nbsp;retries on network failure</code>&nbsp;and&nbsp;<code>Pause before retry</code>&nbsp;to 0.</p>
+<p>Another useful option is the&nbsp;<code>Grep - Match</code>, which enables us to flag specific requests depending on their responses. As we are fuzzing web directories, we are only interested in responses with HTTP code&nbsp;<code>200 OK</code>. So, we'll first enable it and then click&nbsp;<code>Clear</code>&nbsp;to clear the current list. After that, we can type&nbsp;<code>200 OK</code>&nbsp;to match any requests with this string and click&nbsp;<code>Add</code>&nbsp;to add the new rule. Finally, we'll also disable&nbsp;<code>Exclude HTTP Headers</code>, as what we are looking for is in the HTTP header:</p>
+<p><img class="md-image" src="../../assets/media/98/9862815197499d0f.webp" alt="Grep - Match settings to flag items with expressions. Example: '200 OK'. Options: Simple string, Regex, Case sensitive, Exclude HTTP headers." width="489" height="417" loading="lazy" decoding="async" data-full="../../assets/media/98/9862815197499d0f.webp" data-caption="Grep - Match settings to flag items with expressions. Example: '200 OK'. Options: Simple string, Regex, Case sensitive, Exclude HTTP headers."></p>
+<p>We may also utilize the&nbsp;<code>Grep - Extract</code>&nbsp;option, which is useful if the HTTP responses are lengthy, and we're only interested in a certain part of the response. So, this helps us in only showing a specific part of the response. We are only looking for responses with HTTP Code&nbsp;<code>200 OK</code>, regardless of their content, so we will not opt for this option.</p>
+<p>Feel free to try other&nbsp;<code>Intruder</code>&nbsp;options, you can find the Burp Intruder documentation <a href="https://portswigger.net/burp/documentation/desktop/tools/intruder/getting-started" target="_blank" rel="noopener noreferrer">here</a>.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: We may also use the <code>Resource Pool</code> tab on the right side vertical bar to specify how much network resources Intruder will use, which may be useful for very large attacks. For our example, we'll leave it at its default values.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-10-h2-5" class="anchored">Attack</h2>
+<p>Now that everything is properly set up, we can click on the&nbsp;<code>Start Attack</code>&nbsp;button and wait for our attack to finish. Once again, in the free&nbsp;<code>Community Version</code>, these attacks would be very slow and take a considerable amount of time for longer wordlists.</p>
+<p>The first thing we will notice is that all lines starting with&nbsp;<code>.</code>&nbsp;were skipped, and we directly started with the lines after them:</p>
+<p><img class="md-image" src="../../assets/media/e1/e1d002dddfecea96.webp" alt="Results table showing requests with payloads, all with status 404, length 458." width="798" height="245" loading="lazy" decoding="async" data-full="../../assets/media/e1/e1d002dddfecea96.webp" data-caption="Results table showing requests with payloads, all with status 404, length 458."></p>
+<p>We can also see the&nbsp;<code>200 OK</code>&nbsp;column, which shows requests that match the&nbsp;<code>200 OK</code>&nbsp;grep value we specified in the Options tab. We can click on it to sort by it, such that we'll have matching results at the top. Otherwise, we can sort by&nbsp;<code>Status</code>&nbsp;or by&nbsp;<code>Length</code>. Once our scan is done, we see that we get one hit&nbsp;<code>/admin/</code>:</p>
+<p><img class="md-image" src="../../assets/media/80/807cec13d78f408f.webp" alt="Results table showing requests. 'admin' payload has status 200, length 244, marked 200 OK. Others have status 404, length 458." width="808" height="242" loading="lazy" decoding="async" data-full="../../assets/media/80/807cec13d78f408f.webp" data-caption="Results table showing requests. 'admin' payload has status 200, length 244, marked 200 OK. Others have status 404, length 458."></p>
+<p>We may now manually visit the page&nbsp;<code>&lt;http://SERVER_IP:PORT/admin/&gt;</code>, to make sure that it does exist.</p>
+<p>Similarly, we can use&nbsp;<code>Burp Intruder</code>&nbsp;to do any type of web fuzzing and brute-forcing, including brute-forcing for passwords, or fuzzing for certain PHP parameters, and so on. We can even use&nbsp;<code>Intruder</code>&nbsp;to perform password spraying against applications that use Active Directory (AD) authentication, such as Outlook Web Access (OWA), SSL VPN portals, Remote Desktop Services (RDS), Citrix, custom web applications that use AD authentication, and more. However, as the free version of&nbsp;<code>Intruder</code>&nbsp;is extremely throttled, in the next section, we will see ZAP's fuzzer and its various options, which do not have a paid tier.</p>
+</div></section>
+<section class="lesson" id="section-11" data-section="11"><div class="lesson-kicker">Bagian 11</div><h1>ZAP Fuzzer<a class="anchor" href="#section-11" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>ZAP's Fuzzer is called (<code>ZAP Fuzzer</code>). It can be very powerful for fuzzing various web endpoints, though it is missing some of the features provided by Burp Intruder. ZAP Fuzzer, however, does not throttle the fuzzing speed, which makes it much more useful than Burp's free Intruder.</p>
+<p>In this section, we will try to replicate what we did in the previous section using ZAP Fuzzer to have an "apples to apples" comparison and decide which one we like best.</p>
+<hr>
+<h2 id="section-11-h2-1" class="anchored">Fuzz</h2>
+<p>To start our fuzzing, we will visit the URL from the exercise at the end of this section to capture a sample request. As we will be fuzzing for directories, let's visit <code>&lt;http://SERVER_IP:PORT/test/&gt;</code> to place our fuzzing location on <code>test</code> later on. Once we locate our request in the proxy history, we will right-click on it and select (<code>Attack&gt;Fuzz</code>), which will open the <code>Fuzzer</code> window:</p>
+<p><img class="md-image" src="../../assets/media/ed/ed8ecff2ffbdefd7.webp" alt="Fuzz Locations interface with HTTP request details on the left and empty fuzz locations list on the right. Options to add, remove, and configure payloads and processors. 'Remove Without Confirmation' is checked." width="1189" height="362" loading="lazy" decoding="async" data-full="../../assets/media/ed/ed8ecff2ffbdefd7.webp" data-caption="Fuzz Locations interface with HTTP request details on the left and empty fuzz locations list on the right. Options to add, remove, and configure payloads and processors. 'Remove Without Confirmation' is checked."></p>
+<p>The main options we need to configure for our Fuzzer attack are:</p>
+<ul>
+<li>Fuzz Location</li>
+<li>Payloads</li>
+<li>Processors</li>
+<li>Options</li>
+</ul>
+<p>Let's try to configure them for our web directory fuzzing attack.</p>
+<hr>
+<h2 id="section-11-h2-2" class="anchored">Locations</h2>
+<p>The <code>Fuzz Location</code> is very similar to <code>Intruder Payload Position</code>, where our payloads will be placed. To place our location on a certain word, we can select it and click on the <code>Add</code> button on the right pane. So, let's select <code>test</code> and click on <code>Add</code>:</p>
+<p><img class="md-image" src="../../assets/media/de/de62d0e07069f826.webp" alt="Fuzz Locations interface with highlighted 'test' in HTTP request. Popup shows location 'Header 31, 35', value 'test', and empty payloads list. 'Remove Without Confirmation' is checked." width="1188" height="369" loading="lazy" decoding="async" data-full="../../assets/media/de/de62d0e07069f826.webp" data-caption="Fuzz Locations interface with highlighted 'test' in HTTP request. Popup shows location 'Header 31, 35', value 'test', and empty payloads list. 'Remove Without Confirmation' is checked."></p>
+<p>As we can see, this placed a <code>green</code> marker on our selected location and opened the <code>Payloads</code> window for us to configure our attack payloads.</p>
+<hr>
+<h2 id="section-11-h2-3" class="anchored">Payloads</h2>
+<p>The attack payloads in ZAP's Fuzzer are similar in concept to Intruder's Payloads, though they are not as advanced as Intruder's. We can click on the <code>Add</code> button to add our payloads and select from 8 different payload types. The following are some of them:</p>
+<ul>
+<li><code>File</code>: This allows us to select a payload wordlist from a file.</li>
+<li><code>File Fuzzers</code>: This allows us to select wordlists from built-in databases of wordlists.</li>
+<li><code>Numberzz</code>: Generates sequences of numbers with custom increments.</li>
+</ul>
+<p>One of the advantages of ZAP Fuzzer is that it has built-in wordlists we can choose from, so we do not have to provide our own. More databases can be installed from the ZAP Marketplace, as we will see in a later section. So, we can select <code>File Fuzzers</code> as the <code>Type</code>, and then we will select the first wordlist from <code>dirbuster</code>:</p>
+<p><img class="md-image" src="../../assets/media/bf/bf619b8eadba0d0d.webp" alt="File Fuzzers interface with 'dirbuster' and 'directory-list-1.0.txt' selected. Payloads preview shows directory names like 'cgi-bin', '.git', '.svn'." width="745" height="331" loading="lazy" decoding="async" data-full="../../assets/media/bf/bf619b8eadba0d0d.webp" data-caption="File Fuzzers interface with 'dirbuster' and 'directory-list-1.0.txt' selected. Payloads preview shows directory names like 'cgi-bin', '.git', '.svn'."></p>
+<p>Once we click the <code>Add</code> button, our payload wordlist will get added, and we can examine it with the <code>Modify</code> button.</p>
+<hr>
+<h2 id="section-11-h2-4" class="anchored">Processors</h2>
+<p>We may also want to perform some processing on each word in our payload wordlist. The following are some of the payload processors we can use:</p>
+<ul>
+<li>Base64 Decode/Encode</li>
+<li>MD5 Hash</li>
+<li>Postfix String</li>
+<li>Prefix String</li>
+<li>SHA-1/256/512 Hash</li>
+<li>URL Decode/Encode</li>
+<li>Script</li>
+</ul>
+<p>As we can see, we have a variety of encoders and hashing algorithms to select from. We can also add a custom string before the payload with <code>Prefix String</code> or a custom string with <code>Postfix String</code>. Finally, the <code>Script</code> type allows us to select a custom script that we built and run on every payload before using it in the attack.</p>
+<p>We will select the&nbsp;URL Encode&nbsp;processor for our exercise to ensure that our payload gets properly encoded and avoids server errors if our payload contains any special characters. We can click on the <code>Generate Preview</code> button to preview how our final payload will look in the request:</p>
+<p><img class="md-image" src="../../assets/media/bc/bc777e756111f79f.webp" alt="URL Encode interface with UTF-8 encoding. Current and processed payloads include 'cgi-bin', '.git', '.svn'. 'Lock Scroll' is checked." width="736" height="353" loading="lazy" decoding="async" data-full="../../assets/media/bc/bc777e756111f79f.webp" data-caption="URL Encode interface with UTF-8 encoding. Current and processed payloads include 'cgi-bin', '.git', '.svn'. 'Lock Scroll' is checked."></p>
+<p>Once that's done, we can click on <code>Add</code> to add the processor and click on <code>Ok</code> in the processors and payloads windows to close them.</p>
+<hr>
+<h2 id="section-11-h2-5" class="anchored">Options</h2>
+<p>Finally, we can set a few options for our fuzzers, similar to what we did with Burp Intruder. For example, we can set the <code>Concurrent Scanning Threads per Scan</code> to <code>20</code>, so our scan runs very quickly:</p>
+<p><img class="md-image" src="../../assets/media/40/40dabebc638ef77b.webp" alt="Options interface for fuzzing. Retries on IO error: 3. Limit max errors: 1000. Depth First strategy selected. 20 concurrent threads. No delay in fuzzing. Follow Redirects unchecked." width="887" height="561" loading="lazy" decoding="async" data-full="../../assets/media/40/40dabebc638ef77b.webp" data-caption="Options interface for fuzzing. Retries on IO error: 3. Limit max errors: 1000. Depth First strategy selected. 20 concurrent threads. No delay in fuzzing. Follow Redirects unchecked."></p>
+<p>The number of threads we set may be limited by how much computer processing power we want to use or how many connections the server allows us to establish.</p>
+<p>We may also choose to run through the payloads <code>Depth first</code>, which would attempt all words from the wordlist on a single payload position before moving to the next (e.g., try all passwords for a single user before brute-forcing the following user). We could also use <code>Breadth first</code>, which would run every word from the wordlist on all payload positions before moving to the next word (e.g., attempt every password for all users before moving to the following password).</p>
+<hr>
+<h2 id="section-11-h2-6" class="anchored">Start</h2>
+<p>With all of our options configured, we can finally click on the <code>Start Fuzzer</code> button to start our attack. Once our attack is started, we can sort the results by the <code>Response</code> code, as we are only interested in responses with code <code>200</code>:</p>
+<p><img class="md-image" src="../../assets/media/d1/d17599a0d68f5d53.webp" alt="Table showing task IDs, message types, HTTP codes, reasons, round-trip times, response sizes, states, and payloads. Example: Task ID 908, 200 OK, 109 ms, 246 bytes, state 'skills'." width="1600" height="244" loading="lazy" decoding="async" data-full="../../assets/media/d1/d17599a0d68f5d53.webp" data-caption="Table showing task IDs, message types, HTTP codes, reasons, round-trip times, response sizes, states, and payloads. Example: Task ID 908, 200 OK, 109 ms, 246 bytes, state 'skills'."></p>
+<p>As we can see, we got one hit with code <code>200</code> with the <code>skills</code> payload, meaning that the <code>/skills/</code> directory exists on the server and is accessible. We can click on the request in the results window to view its details:
+<img class="md-image" src="../../assets/media/92/92fa3b8ab6136801.webp" alt="Request and response details. Request: HTTP GET to /skills/. Response: 200 OK, includes Set-Cookie header, HTML content with 'Welcome' title." width="1316" height="461" loading="lazy" decoding="async" data-full="../../assets/media/92/92fa3b8ab6136801.webp" data-caption="Request and response details. Request: HTTP GET to /skills/. Response: 200 OK, includes Set-Cookie header, HTML content with 'Welcome' title."></p>
+<p>We can see from the response that this page is indeed accessible by us. There are other fields that may indicate a successful hit depending on the attack scenario, like <code>Size Resp. Body</code> which may indicate that we got a different page if its size was different than other responses, or <code>RTT</code> for attacks like <code>time-based SQL injections</code>, which are detected by a time delay in the server response.</p>
+</div></section>
+<section class="lesson" id="section-12" data-section="12"><div class="lesson-kicker">Bagian 12</div><h1>Burp Scanner<a class="anchor" href="#section-12" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>An essential feature of web proxy tools is their web scanners. Burp Suite comes with <code>Burp Scanner</code>, a powerful scanner for various types of web vulnerabilities, using a <code>Crawler</code> for building the website structure, and <code>Scanner</code> for passive and active scanning.</p>
+<p>Burp Scanner is a Pro-Only feature, and it is not available in the free Community version of Burp Suite. However, given the wide scope that Burp Scanner covers and the advanced features it includes, it makes it an enterprise-level tool, and as such, it is expected to be a paid feature.</p>
+<hr>
+<h2 id="section-12-h2-1" class="anchored">Target Scope</h2>
+<p>To start a scan in Burp Suite, we have the following options:</p>
+<ol>
+<li>Start scan on a specific request from Proxy History</li>
+<li>Start a new scan on a set of targets</li>
+<li>Start a scan on items in scope</li>
+</ol>
+<p>To start a scan on a specific request from Proxy History, we can right-click on it once we locate it in the history, and then select <code>Scan</code> to be able to configure the scan before we run it, or select <code>Passive/Active Scan</code> to quickly start a scan with the default configurations:</p>
+<p><img class="md-image" src="../../assets/media/a5/a528657b334d15a5.webp" alt="Proxy HTTP history showing requests. Selected GET request to http://142.93.35.92:30269/ with status 200, length 11297, HTML. Context menu options include 'Scan'" width="1300" height="257" loading="lazy" decoding="async" data-full="../../assets/media/a5/a528657b334d15a5.webp" data-caption="Proxy HTTP history showing requests. Selected GET request to http://142.93.35.92:30269/ with status 200, length 11297, HTML. Context menu options include 'Scan'"></p>
+<p>We may also click on the <code>New Scan</code> button on the <code>Dashboard</code> tab, which would open the <code>New Scan</code> configuration window to configure a scan on a set of custom targets. Instead of creating a custom scan from scratch, let's see how we can utilize the scope to properly define what's included/excluded from our scans using the <code>Target Scope</code>. The <code>Target Scope</code> can be utilized with all Burp features to define a custom set of targets that will be processed. Burp also allows us to limit Burp to in-scope items to save resources by ignoring any out-of-scope URLs.</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: We will be scanning the web application from the exercise found at the end of the next section. If you obtain a license to use Burp Pro, you may spawn the target at the end of the next section and follow along here.</p>
+    </div>
+</div>
+<p>If we go to (Target&gt;Site map), it will show a listing of all directories and files Burp has detected in various requests that went through its proxy:</p>
+<p><img class="md-image" src="../../assets/media/23/230631403c4a480d.webp" alt="Target site map showing directory structure for http://46.101.23.188:30760. Selected GET request to '/' with status 200, length 11315, HTML, title 'HTB Academy'." width="1485" height="386" loading="lazy" decoding="async" data-full="../../assets/media/23/230631403c4a480d.webp" data-caption="Target site map showing directory structure for http://46.101.23.188:30760. Selected GET request to '/' with status 200, length 11315, HTML, title 'HTB Academy'."></p>
+<p>To add an item to our scope, we can right-click on it and select <code>Add to scope</code>:</p>
+<p><img class="md-image" src="../../assets/media/aa/aaf0d8b508c4064d.webp" alt="Context menu for http://46.101.23.188:30760l with option to 'Add to scope'." width="401" height="75" loading="lazy" decoding="async" data-full="../../assets/media/aa/aaf0d8b508c4064d.webp" data-caption="Context menu for http://46.101.23.188:30760l with option to 'Add to scope'."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: When you add the first item to your scope, Burp will give you the option to restrict its features to in-scope items only, and ignore any out-of-scope items.</p>
+    </div>
+</div>
+<p>We may also need to exclude a few items from scope if scanning them may be dangerous or may end our session 'like a logout function'. To exclude an item from our scope, we can right-click on any in-scope item and select <code>Remove from scope</code>. Finally, we can go to (<code>Target&gt;Scope</code>) to view the details of our scope. Here, we may also add/remove other items and use advanced scope control to specify regex patterns to be included/excluded.</p>
+<p><img class="md-image" src="../../assets/media/02/0257cdbc13368757.webp" alt="Target Scope settings with 'Include in scope' for http://142.93.35.92:30269/ and 'Exclude from scope' for /xmlrpc.php. 'Use advanced scope control' is unchecked." width="1600" height="528" loading="lazy" decoding="async" data-full="../../assets/media/02/0257cdbc13368757.webp" data-caption="Target Scope settings with 'Include in scope' for http://142.93.35.92:30269/ and 'Exclude from scope' for /xmlrpc.php. 'Use advanced scope control' is unchecked."></p>
+<hr>
+<h2 id="section-12-h2-2" class="anchored">Crawler</h2>
+<p>Once we have our scope ready, we can go to the <code>Dashboard</code> tab and click on <code>New Scan</code> to configure our scan, which would be automatically populated with our in-scope items:</p>
+<p><img class="md-image" src="../../assets/media/3b/3bc8a421158f8588.webp" alt="Scan details with 'Crawl' selected. URL to scan: http://142.93.35.92:30269/. Protocol settings: Scan using HTTP &amp; HTTPS." width="1119" height="558" loading="lazy" decoding="async" data-full="../../assets/media/3b/3bc8a421158f8588.webp" data-caption="Scan details with 'Crawl' selected. URL to scan: http://142.93.35.92:30269/. Protocol settings: Scan using HTTP &amp; HTTPS."></p>
+<p>We see that Burp gives us two scanning options: <code>Crawl and Audit</code> and <code>Crawl</code>. A Web Crawler navigates a website by accessing any links found in its pages, accessing any forms, and examining any requests it makes to build a comprehensive map of the website. In the end, Burp Scanner presents us with a map of the target, showing all publicly accessible data in a single place. If we select <code>Crawl and Audit</code>, Burp will run its scanner after its Crawler (as we will see later).</p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: A Crawl scan only follows and maps links found in the page we specified, and any pages found on it. It does not perform a fuzzing scan to identify pages that are never referenced, like what dirbuster or ffuf would do. This can be done with Burp Intruder or Content Discovery, and then added to scope, if needed.</p>
+    </div>
+</div>
+<p>Let us select <code>Crawl</code> as a start and go to the <code>Scan configuration</code> tab to configure our scan. From here, we may choose to click on <code>New</code> to build a custom configuration, which would allow us to set the configurations like the crawling speed or limit, whether Burp will attempt to log in to any login forms, and a few other configurations. For the sake of simplicity, we will click on the <code>Select from library</code> button, which gives us a few preset configurations we can pick from (or custom configurations we previously defined):</p>
+<p><img class="md-image" src="../../assets/media/d5/d5c36d4ee10c9732.webp" alt="Table of crawl configurations with names like 'Crawl limit - 10 minutes' and 'Crawl strategy - fastest'. All marked as built-in." width="898" height="286" loading="lazy" decoding="async" data-full="../../assets/media/d5/d5c36d4ee10c9732.webp" data-caption="Table of crawl configurations with names like 'Crawl limit - 10 minutes' and 'Crawl strategy - fastest'. All marked as built-in."></p>
+<p>We will select the <code>Crawl strategy - fastest</code> option and continue to the <code>Application login</code> tab. In this tab, we can add a set of credentials for Burp to attempt in any Login forms/fields it can find. We may also record a set of steps by performing a manual login in the pre-configured browser, such that Burp knows what steps to follow to gain a login session. This can be essential if we were running our scan using an authenticated user, which would allow us to cover parts of the web application that Burp may otherwise not have access to. As we do not have any credentials, we'll leave it empty.</p>
+<p>With that, we can click on the <code>Ok</code> button to start our Crawl scan. Once our scan starts, we can see its progress in the <code>Dashboard</code> tab under <code>Tasks</code>:</p>
+<p><img class="md-image" src="../../assets/media/af/aff783d5d2542c20.webp" alt="Dashboard showing a task for crawling 46.101.23.188:30760 with 'fastest' strategy. Progress: 76 requests, 2 errors, 10 locations crawled, 4s remaining." width="1260" height="234" loading="lazy" decoding="async" data-full="../../assets/media/af/aff783d5d2542c20.webp" data-caption="Dashboard showing a task for crawling 46.101.23.188:30760 with 'fastest' strategy. Progress: 76 requests, 2 errors, 10 locations crawled, 4s remaining."></p>
+<p>We may also click on the <code>View details</code> button on the tasks to see more details about the running scan or click on the gear icon to customize our scan configurations further. Finally, once our scan is complete, we'll see <code>Crawl Finished</code> in the task info, and then we can go back to (<code>Target&gt;Site map</code>) to view the updated site map:</p>
+<p><img class="md-image" src="../../assets/media/cc/cc5b299adb8351ec.webp" alt="Site map for http://46.101.23.188:30760 showing directories like 'devtools' and 'index.php'. Contents list GET requests with status 200, HTML, and titles like 'HTB Academy'." width="1350" height="171" loading="lazy" decoding="async" data-full="../../assets/media/cc/cc5b299adb8351ec.webp" data-caption="Site map for http://46.101.23.188:30760 showing directories like 'devtools' and 'index.php'. Contents list GET requests with status 200, HTML, and titles like 'HTB Academy'."></p>
+<hr>
+<h2 id="section-12-h2-3" class="anchored">Passive Scanner</h2>
+<p>Now that the site map is fully built, we may select to scan this target for potential vulnerabilities. When we choose the <code>Crawl and Audit</code> option in the <code>New Scan</code> dialog, Burp will perform two types of scans: A <code>Passive Vulnerability Scan</code> and an <code>Active Vulnerability Scan</code>.</p>
+<p>Unlike an Active Scan, a Passive Scan does not send any new requests but analyzes the source of pages already visited in the target/scope and then tries to identify <code>potential</code> vulnerabilities. This is very useful for a quick analysis of a specific target, like missing HTML tags or potential DOM-based XSS vulnerabilities. However, without sending any requests to test and verify these vulnerabilities, a Passive Scan can only suggest a list of potential vulnerabilities. Still, Burp Passive Scanner does provide a level of <code>Confidence</code> for each identified vulnerability, which is also helpful for prioritizing potential vulnerabilities.</p>
+<p>Let's start by trying to perform a Passive Scan only. To do so, we can once again select the target in (<code>Target&gt;Site map</code>) or a request in Burp Proxy History, then right-click on it and select <code>Do passive scan</code> or <code>Passively scan this target</code>. The Passive Scan will start running, and its task can be seen in the <code>Dashboard</code> tab as well. Once the scan finishes, we can click on <code>View Details</code> to review identified vulnerabilities and then select the <code>Issue activity</code> tab:</p>
+<p><img class="md-image" src="../../assets/media/fc/fc6f65bfb7b0693d.webp" alt="Issue activity table showing issues like 'Cookie without HttpOnly flag set' and 'Frameable response (potential Clickjacking)'. Severity: Information. Confidence: Certain or Firm." width="1600" height="171" loading="lazy" decoding="async" data-full="../../assets/media/fc/fc6f65bfb7b0693d.webp" data-caption="Issue activity table showing issues like 'Cookie without HttpOnly flag set' and 'Frameable response (potential Clickjacking)'. Severity: Information. Confidence: Certain or Firm."></p>
+<p>Alternately, we can view all identified issues in the <code>Issue activity</code> pane on the <code>Dashboard</code> tab. As we can see, it shows the list of potential vulnerabilities, their severity, and their confidence. Usually, we want to look for vulnerabilities with <code>High</code> severity and <code>Certain</code> confidence. However, we should include all levels of severity and confidence for very sensitive web applications, with a special focus on <code>High</code> severity and <code>Confident/Firm</code> confidence.</p>
+<hr>
+<h2 id="section-12-h2-4" class="anchored">Active Scanner</h2>
+<p>We finally reach the most powerful part of Burp Scanner, which is its Active Vulnerability Scanner. An active scan runs a more comprehensive scan than a Passive Scan, as follows:</p>
+<ol>
+<li>
+<p>It starts by running a Crawl and a web fuzzer (like dirbuster/ffuf) to identify all possible pages</p>
+</li>
+<li>
+<p>It runs a Passive Scan on all identified pages</p>
+</li>
+<li>
+<p>It checks each of the identified vulnerabilities from the Passive Scan and sends requests to verify them</p>
+</li>
+<li>
+<p>It performs a JavaScript analysis to identify further potential vulnerabilities</p>
+</li>
+<li>
+<p>It fuzzes various identified insertion points and parameters to look for common vulnerabilities like XSS, Command Injection, SQL Injection, and other common web vulnerabilities</p>
+</li>
+</ol>
+<p>The Burp Active scanner is considered one of the best tools in that field and is frequently updated to scan for newly identified web vulnerabilities by the Burp research team.</p>
+<p>We can start an Active Scan similarly to how we began a Passive Scan by selecting the <code>Do active scan</code> from the right-click menu on a request in Burp Proxy History. Alternatively, we can run a scan on our scope with the <code>New Scan</code> button in the <code>Dashboard</code> tab, which would allow us to configure our active scan. This time, we will select the&nbsp;<code>Crawl and Audit</code>&nbsp;option, which will perform all of the above points and everything we have discussed so far.</p>
+<p>We may also set the Crawl configurations (as we discussed earlier) and the Audit configurations. The Audit configurations enable us to select what type of vulnerabilities we want to scan (defaults to all), where the scanner would attempt to insert its payloads, in addition to many other useful configurations. Once again, we can select a configuration preset with the <code>Select from library</code> button. For our test, as we are interested in <code>High</code> vulnerabilities that may allow us to gain control over the backend server, we will select the <code>Audit checks - critical issues only</code> option. Finally, we may add login details, as we previously saw with the Crawl configurations.</p>
+<p>Once we select our configurations, we can click on the <code>Ok</code> button to start the scan, and the active scan task should be added in the <code>Tasks</code> pane in the <code>Dashboard</code> tab:</p>
+<p><img class="md-image" src="../../assets/media/54/54d677dbf6e42af2.webp" alt="Dashboard showing a running task for crawl and audit of 142.93.35.92:32729. Audit checks for critical issues only. Progress: 3749 requests, 10 errors, 28 locations crawled, 1h 16m remaining." width="1276" height="237" loading="lazy" decoding="async" data-full="../../assets/media/54/54d677dbf6e42af2.webp" data-caption="Dashboard showing a running task for crawl and audit of 142.93.35.92:32729. Audit checks for critical issues only. Progress: 3749 requests, 10 errors, 28 locations crawled, 1h 16m remaining."></p>
+<p>The scan will run all of the steps mentioned above, which is why it will take significantly longer to finish than our earlier scans depending on the configurations we selected. As the scan is running, we can view the various requests it is making by clicking on the <code>View details</code> button and selecting the <code>Logger</code> tab, or by going to the <code>Logger</code> tab in Burp, which shows all requests that went through or were made by Burp:</p>
+<p><img class="md-image" src="../../assets/media/cb/cb6dd426b53056c3.webp" alt="Logger showing captured GET requests to 142.93.35.92. Paths include '/index.php/search/18508'. Status: 404. Capture filter: memory limit 100MB, requests and responses up to 1MB." width="1243" height="376" loading="lazy" decoding="async" data-full="../../assets/media/cb/cb6dd426b53056c3.webp" data-caption="Logger showing captured GET requests to 142.93.35.92. Paths include '/index.php/search/18508'. Status: 404. Capture filter: memory limit 100MB, requests and responses up to 1MB."></p>
+<p>Once the scan is done, we can look at the <code>Issue activity</code> pane in the <code>Dashboard</code> tab to view and filter all of the issues identified so far. From the filter above the results, let's select <code>High</code> and <code>Certain</code> and see our filtered results:</p>
+<p><img class="md-image" src="../../assets/media/3e/3e2478bd49f6fae7.webp" alt="Issue activity showing OS command injection on host http://142.93.35.92:32729l. Insertion point: ip parameter. Severity: High. Confidence: Firm." width="1600" height="108" loading="lazy" decoding="async" data-full="../../assets/media/3e/3e2478bd49f6fae7.webp" data-caption="Issue activity showing OS command injection on host http://142.93.35.92:32729l. Insertion point: ip parameter. Severity: High. Confidence: Firm."></p>
+<p>We see that Burp identified an <code>OS command injection</code> vulnerability, which is ranked with a <code>High</code> severity and <code>Firm</code> confidence. As Burp is firmly confident that this severe vulnerability exists, we can read about it by clicking on it and reading the advisory shown, and view the sent request and received response, to be able to know whether the vulnerability can be exploited or how it poses a threat to the web server:</p>
+<p><img class="md-image" src="../../assets/media/30/3059cdd9430a4869.webp" alt="OS command injection issue with high severity and firm confidence on host http://142.93.35.92:32729. Details mention vulnerability to command injection using pipe character." width="1495" height="365" loading="lazy" decoding="async" data-full="../../assets/media/30/3059cdd9430a4869.webp" data-caption="OS command injection issue with high severity and firm confidence on host http://142.93.35.92:32729. Details mention vulnerability to command injection using pipe character."></p>
+<hr>
+<h2 id="section-12-h2-5" class="anchored">Reporting</h2>
+<p>Finally, once all of our scans are completed, and all potential issues have been identified, we can go to (<code>Target&gt;Site map</code>), right-click on our target, and select (<code>Issue&gt;Report issues for this host</code>). We will get prompted to select the export type for the report and what information we would like to include in the report. Once we export the report, we can open it in any web browser to view its details:</p>
+<p><img class="md-image" src="../../assets/media/fb/fb0d826bb9d13496.webp" alt="Burp Scanner Report summary table showing issue counts by severity and confidence. High: 1 firm. Medium: 0. Low: 1 certain. Information: 2 certain, 3 firm. Total issues: 5." width="974" height="409" loading="lazy" decoding="async" data-full="../../assets/media/fb/fb0d826bb9d13496.webp" data-caption="Burp Scanner Report summary table showing issue counts by severity and confidence. High: 1 firm. Medium: 0. Low: 1 certain. Information: 2 certain, 3 firm. Total issues: 5."></p>
+<p>As we can see, Burp's report is very organized and can be customized to only include select issues by severity/confidence. It also shows proof-of-concept details of how to exploit the vulnerability and information on how to remediate it. These reports may be used as supplementary data for the detailed reports that we prepare for our clients or the web application developers when performing a web penetration test or can be stored for our future reference. We should never merely export a report from any penetration tool and submit it to a client as the final deliverable. Instead, the reports and data generated by tools can be helpful as appendix data for clients who may need the raw scan data for remediation efforts or to import into a tracking dashboard.</p>
+</div></section>
+<section class="lesson" id="section-13" data-section="13"><div class="lesson-kicker">Bagian 13</div><h1>ZAP Scanner<a class="anchor" href="#section-13" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>ZAP also comes bundled with a Web Scanner similar to Burp Scanner. ZAP Scanner is capable of building site maps using ZAP Spider and performing both passive and active scans to look for various types of vulnerabilities.</p>
+<hr>
+<h2 id="section-13-h2-1" class="anchored">Spider</h2>
+<p>Let's start with <code>ZAP Spider</code>, which is similar to the Crawler feature in Burp. To start a Spider scan on any website, we can locate a request from our History tab and select (<code>Attack&gt;Spider</code>) from the right-click menu. Another option is to use the HUD in the pre-configured browser. Once we visit the page or website we want to start our Spider scan on, we can click on the second button on the right pane (<code>Spider Start</code>), which would prompt us to start the scan:</p>
+<p><img class="md-image" src="../../assets/media/72/72ea3b78cc19064c.webp" alt="HTB Academy Customer Support page with contact info: http://academy.htb/customer-support.php and support@academy.htb." width="1600" height="604" loading="lazy" decoding="async" data-full="../../assets/media/72/72ea3b78cc19064c.webp" data-caption="HTB Academy Customer Support page with contact info: http://academy.htb/customer-support.php and support@academy.htb."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: When we click on the Spider button, ZAP may tell us that the current website is not in our scope, and will ask us to automatically add it to the scope before starting the scan, to which we can say 'Yes'. The Scope is the set of URLs ZAP will test if we start a generic scan, and it can be customized by us to scan multiple websites and URLs. Try to add multiple targets to the scope to see how the scan would run differently.</p>
+    </div>
+</div>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: In some versions of browsers, the ZAP's HUD might not work as intended.</p>
+    </div>
+</div>
+<p>Once we click on <code>Start</code> on the pop-up window, our Spider scan should start spidering the website by looking for links and validating them, very similar to how Burp Crawler works. We can see the progress of the spider scan both in the HUD on the <code>Spider</code> button or in the main ZAP UI, which should automatically switch to the current Spider tab to show the progress and sent requests. When our scan is complete, we can check the Sites tab on the main ZAP UI, or we can click on the first button on the right pane (<code>Sites Tree</code>), which should show us an expandable tree-list view of all identified websites and their sub-directories:
+<img class="md-image" src="../../assets/media/2a/2ac834b7008dbd67.webp" alt="Sites Tree showing URLs and files: http://46.101.23.188:30873, devtools, index.php, robots.txt, sitemap.xml, wp-comments-post.php." width="1600" height="621" loading="lazy" decoding="async" data-full="../../assets/media/2a/2ac834b7008dbd67.webp" data-caption="Sites Tree showing URLs and files: http://46.101.23.188:30873, devtools, index.php, robots.txt, sitemap.xml, wp-comments-post.php."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Tip: ZAP also has a different type of Spider called <code>Ajax Spider</code>, which can be started from the third button on the right pane. The difference between this and the normal scanner is that Ajax Spider also tries to identify links requested through JavaScript AJAX requests, which may be running on the page even after it loads. Try running it after the normal Spider finishes its scan, as this may give a better output and add a few links the normal Spider may have missed, though it may take a little bit longer to finish.</p>
+    </div>
+</div>
+<hr>
+<h2 id="section-13-h2-2" class="anchored">Passive Scanner</h2>
+<p>As ZAP Spider runs and makes requests to various endpoints, it is automatically running its passive scanner on each response to see if it can identify potential issues from the source code, like missing security headers or DOM-based XSS vulnerabilities. This is why, even before running the Active Scanner, we may see the alerts button start to get populated with a few identified issues. The alerts on the left pane show us issues identified in the current page we are visiting, while the right pane shows us the overall alerts on this web application, which includes alerts found on other pages:</p>
+<p><img class="md-image" src="../../assets/media/2f/2f1441d31d318841.webp" alt="HTB Academy Customer Support page with contact info: http://academy.htb/customer-support.php, support@academy.htb. Page alerts: Medium." width="1600" height="608" loading="lazy" decoding="async" data-full="../../assets/media/2f/2f1441d31d318841.webp" data-caption="HTB Academy Customer Support page with contact info: http://academy.htb/customer-support.php, support@academy.htb. Page alerts: Medium."></p>
+<p>We can also check the <code>Alerts</code> tab on the main ZAP UI to see all identified issues. If we click on any alert, ZAP will show us its details and the pages it was found on:</p>
+<p><img class="md-image" src="../../assets/media/42/4290510fb33b91ef.webp" alt="Site Alerts: Medium. X-Frame-Options Header Not Set for multiple URLs including http://46.101.23.188:30873/ and related paths." width="1600" height="632" loading="lazy" decoding="async" data-full="../../assets/media/42/4290510fb33b91ef.webp" data-caption="Site Alerts: Medium. X-Frame-Options Header Not Set for multiple URLs including http://46.101.23.188:30873/ and related paths."></p>
+<hr>
+<h2 id="section-13-h2-3" class="anchored">Active Scanner</h2>
+<p>Once our site's tree is populated, we can click on the <code>Active Scan</code> button on the right pane to start an active scan on all identified pages. If we have not yet run a Spider Scan on the web application, ZAP will automatically run it to build a site tree as a scan target. Once the Active Scan starts, we can see its progress similarly to how we did with the Spider Scan:</p>
+<p><img class="md-image" src="../../assets/media/0d/0d08d26d633d6a44.webp" alt="HTB Academy Customer Support page with contact info: http://academy.htb/customer-support.php, support@academy.htb. Active Scan at 4%." width="1600" height="604" loading="lazy" decoding="async" data-full="../../assets/media/0d/0d08d26d633d6a44.webp" data-caption="HTB Academy Customer Support page with contact info: http://academy.htb/customer-support.php, support@academy.htb. Active Scan at 4%."></p>
+<p>The Active Scanner will try various types of attacks against all identified pages and HTTP parameters to identify as many vulnerabilities as it can. This is why the Active Scanner will take longer to complete. As the Active Scan runs, we will see the alerts button start to get populated with more alerts as ZAP uncovers more issues. Furthermore, we can check the main ZAP UI for more details on the running scan and can view the various requests sent by ZAP:</p>
+<p><img class="md-image" src="../../assets/media/34/34caa342e74ec680.webp" alt="Active scan at 42% on http://46.101.23.188:30873, showing request details including method, URL, status code, and response time." width="1600" height="310" loading="lazy" decoding="async" data-full="../../assets/media/34/34caa342e74ec680.webp" data-caption="Active scan at 42% on http://46.101.23.188:30873, showing request details including method, URL, status code, and response time."></p>
+<p>Once the Active Scan finishes, we can view the alerts to see which ones to follow up on. While all alerts should be reported and taken into consideration, the <code>High</code> alerts are the ones that usually lead to directly compromising the web application or the back-end server. If we click on the <code>High Alerts</code> button, it will show us the identified High Alert:
+<img class="md-image" src="../../assets/media/ee/ee6696d487387ec6.webp" alt="Site Alerts: High. Remote OS Command Injection detected." width="1600" height="611" loading="lazy" decoding="async" data-full="../../assets/media/ee/ee6696d487387ec6.webp" data-caption="Site Alerts: High. Remote OS Command Injection detected."></p>
+<p>We can also click on it to see more details about it and see how we may replicate and patch this vulnerability:</p>
+<p><img class="md-image" src="../../assets/media/d8/d8f946a43c149468.webp" alt="Remote OS Command Injection alert. High risk, medium confidence. Attack example: 127.0.0.1&amp;cat /etc/passwd&amp;. Evidence: root:x:0:0." width="1600" height="634" loading="lazy" decoding="async" data-full="../../assets/media/d8/d8f946a43c149468.webp" data-caption="Remote OS Command Injection alert. High risk, medium confidence. Attack example: 127.0.0.1&amp;cat /etc/passwd&amp;. Evidence: root:x:0:0."></p>
+<p>In the alert details window, we can also click on the URL to see the request and response details that ZAP used to identify this vulnerability, and we may also repeat the request through ZAP HUD or ZAP Request Editor:</p>
+<p><img class="md-image" src="../../assets/media/a1/a1b70e7d17e75c89.webp" alt="HTTP Message showing user account details from /etc/passwd. Options: Active Scan, Replay in Console, Replay in Browser." width="1600" height="652" loading="lazy" decoding="async" data-full="../../assets/media/a1/a1b70e7d17e75c89.webp" data-caption="HTTP Message showing user account details from /etc/passwd. Options: Active Scan, Replay in Console, Replay in Browser."></p>
+<hr>
+<h2 id="section-13-h2-4" class="anchored">Reporting</h2>
+<p>Finally, we can generate a report with all of the findings identified by ZAP through its various scans. To do so, we can select (<code>Report&gt;Generate HTML Report</code>) from the top bar, which would prompt us for the save location to save the report. We may also export the report in other formats like <code>XML</code> or <code>Markdown</code>. Once we generate our report, we can open it in any browser to view it:</p>
+<p><img class="md-image" src="../../assets/media/66/6635102c89398877.webp" alt="Summary of Alerts: 1 High, 3 Medium, 8 Low, 6 Informational. Alerts include Remote OS Command Injection, Cross-Domain Misconfiguration, Directory Browsing, and others." width="1232" height="736" loading="lazy" decoding="async" data-full="../../assets/media/66/6635102c89398877.webp" data-caption="Summary of Alerts: 1 High, 3 Medium, 8 Low, 6 Informational. Alerts include Remote OS Command Injection, Cross-Domain Misconfiguration, Directory Browsing, and others."></p>
+<p>As we can see, the report shows all identified details in an organized manner, which may be helpful to keep as a log for various web applications we run our scans on during a penetration test.</p>
+</div></section>
+<section class="lesson" id="section-14" data-section="14"><div class="lesson-kicker">Bagian 14</div><h1>Extensions<a class="anchor" href="#section-14" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Both Burp and ZAP have extension capabilities, such that the community of Burp users can develop extensions for Burp for everyone to use. Such extensions can perform specific actions on any captured requests, for example, or add new features, like decoding and beautifying code. Burp allows extensibility through its <code>Extensions</code> feature and its <a href="https://portswigger.net/bappstore" target="_blank" rel="noopener noreferrer">BApp Store</a>, while ZAP has its <a href="https://www.zaproxy.org/addons/" target="_blank" rel="noopener noreferrer">ZAP Marketplace</a> to install new plugins.</p>
+<hr>
+<h2 id="section-14-h2-1" class="anchored">BApp Store</h2>
+<p>To find all available extensions, we can click on the <code>Extensions</code> tab within Burp and select the <code>BApp Store</code> sub-tab. Once we do this, we will see a host of extensions. We can sort them by <code>Popularity</code> so that we know which ones users are finding most useful:</p>
+<p><img class="md-image" src="../../assets/media/1a/1ad94da6a6ca5025.webp" alt="BApp Store showing Burp extensions. Active Scan++ highlighted, last updated 25 Mar 2021. Features include host header attacks, edge side includes, XML input handling." width="1065" height="251" loading="lazy" decoding="async" data-full="../../assets/media/1a/1ad94da6a6ca5025.webp" data-caption="BApp Store showing Burp extensions. Active Scan++ highlighted, last updated 25 Mar 2021. Features include host header attacks, edge side includes, XML input handling."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: Some extensions are for Pro users only, while most others are available to everyone.</p>
+    </div>
+</div>
+<p>We see many useful extensions, take some time to go through them and see which are most useful to you, and then try installing and testing them. Let's try installing the <code>Decoder Improved</code> extension:</p>
+<p><img class="md-image" src="../../assets/media/19/1934bdf733088744.webp" alt="BApp Store showing Burp extensions. Decoder Improved installed, last updated 19 Feb 2021. Features include encoding, decoding, hashing, tabs, Unicode support, and hex editor." width="1039" height="300" loading="lazy" decoding="async" data-full="../../assets/media/19/1934bdf733088744.webp" data-caption="BApp Store showing Burp extensions. Decoder Improved installed, last updated 19 Feb 2021. Features include encoding, decoding, hashing, tabs, Unicode support, and hex editor."></p>
+<div class="card bg-light">
+    <div class="card-body">
+        <p class="mb-0">Note: Some extensions have requirements that are not usually installed on Linux/macOS/Windows by default, like `Jython`, so you have to install them before being able to install the extension.</p>
+    </div>
+</div>
+<p>Once we install <code>Decoder Improved</code>, we will see its new tab added to Burp. Each extension has a different usage, so we may click on any extension's documentation in <code>BApp Store</code> to read more about it or visit its GitHub page for more information about its usage. We can use this extension just as we would use Burp's Decoder, with the benefit of having many additional encoders included. For example, we can input text we want to be hashed with <code>MD5</code>, and select <code>Hash With&gt;MD5</code>:</p>
+<p><img class="md-image" src="../../assets/media/17/17922902a9515b0f.webp" alt="Decoder Improved interface showing 'HTB Academy' text, hex view, and options for hashing with MD5 and encoding as plain text." width="1498" height="482" loading="lazy" decoding="async" data-full="../../assets/media/17/17922902a9515b0f.webp" data-caption="Decoder Improved interface showing 'HTB Academy' text, hex view, and options for hashing with MD5 and encoding as plain text."></p>
+<p>Similarly, we can perform other types of encoding and hashing. There are many other Burp Extensions that can be utilized to further extend the functionality of Burp.</p>
+<p>Some extensions worth checking out include, but are not limited to:</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>.NET Beautifier</td>
+<td>J2EEScan</td>
+<td>Software Vulnerability Scanner</td>
+</tr>
+<tr>
+<td>Software Version Reporter</td>
+<td>Active Scan++</td>
+<td>Additional Scanner Checks</td>
+</tr>
+<tr>
+<td>AWS Security Checks</td>
+<td>Backslash Powered Scanner</td>
+<td>Wsdler</td>
+</tr>
+<tr>
+<td>Java Deserialization Scanner</td>
+<td>C02</td>
+<td>Cloud Storage Tester</td>
+</tr>
+<tr>
+<td>CMS Scanner</td>
+<td>Error Message Checks</td>
+<td>Detect Dynamic JS</td>
+</tr>
+<tr>
+<td>Headers Analyzer</td>
+<td>HTML5 Auditor</td>
+<td>PHP Object Injection Check</td>
+</tr>
+<tr>
+<td>JavaScript Security</td>
+<td>Retire.JS</td>
+<td>CSP Auditor</td>
+</tr>
+<tr>
+<td>Random IP Address Header</td>
+<td>Autorize</td>
+<td>CSRF Scanner</td>
+</tr>
+<tr>
+<td>JS Link Finder</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div><hr>
+<h2 id="section-14-h2-2" class="anchored">ZAP Marketplace</h2>
+<p>ZAP also has its own extensibility feature with the <code>Marketplace</code> that allows us to install various types of community-developed add-ons. To access ZAP's marketplace, we can click on the <code>Manage Add-ons</code> button and then select the <code>Marketplace</code> tab:</p>
+<p><img class="md-image" src="../../assets/media/15/1570d1661d9603f7.webp" alt="Toolbar with 'Standard Mode' selected, 'Sites' section, and 'Manage Add-ons' button highlighted." width="774" height="93" loading="lazy" decoding="async" data-full="../../assets/media/15/1570d1661d9603f7.webp" data-caption="Toolbar with 'Standard Mode' selected, 'Sites' section, and 'Manage Add-ons' button highlighted."></p>
+<p>In this tab, we can see the different available add-ons for ZAP. Some add-ons may be in their <code>Release</code> build, meaning that they should be stable to be used, while others are in their <code>Beta/Alpha</code> builds, which means that they may experience some issues in their use. Let's try installing the&nbsp;FuzzDB Files&nbsp;and&nbsp;FuzzDB Offensive&nbsp;add-ons, which add new wordlists to be used in ZAP's fuzzer:&nbsp;
+<img class="md-image" src="../../assets/media/72/72f55b2139764865.webp" alt="Marketplace tab showing add-ons. Selected: FuzzDB Files and FuzzDB Offensive, both in Release status. Options to install or get more info." width="802" height="521" loading="lazy" decoding="async" data-full="../../assets/media/72/72f55b2139764865.webp" data-caption="Marketplace tab showing add-ons. Selected: FuzzDB Files and FuzzDB Offensive, both in Release status. Options to install or get more info."></p>
+<p>Now, we will have the option to pick from the various wordlists and payloads provided by FuzzDB when performing an attack. For example, suppose we were to perform a Command Injection fuzzing attack on one of the exercises we previously used in this module. In that case, we will see that we have more options in the <code>File Fuzzers</code> wordlists, including an OS Command Injection wordlist under (<code>fuzzdb&gt;attack&gt;os-cmd-execution</code>), which would be perfect for this attack:</p>
+<p><img class="md-image" src="../../assets/media/51/51e31b3258b15cb1.webp" alt="File Fuzzers type selected. Files listed with 'command_execution-unix.txt' checked. Payloads preview shows command execution examples." width="775" height="404" loading="lazy" decoding="async" data-full="../../assets/media/51/51e31b3258b15cb1.webp" data-caption="File Fuzzers type selected. Files listed with 'command_execution-unix.txt' checked. Payloads preview shows command execution examples."></p>
+<p>Now, if we run the fuzzer on our exercise using the above wordlist, we will see that it was able to exploit it in various ways, which would be very helpful if we were dealing with a WAF protected web application:</p>
+<p><img class="md-image" src="../../assets/media/ba/bab6e3f142f8fc2a.webp" alt="Fuzzer progress at 62% on http://139.59.6.56:31133/ping. Messages sent: 34, Errors: 8. Task IDs with status 200 OK, showing payloads like ';id' and '/usr/bin/id'." width="1600" height="346" loading="lazy" decoding="async" data-full="../../assets/media/ba/bab6e3f142f8fc2a.webp" data-caption="Fuzzer progress at 62% on http://139.59.6.56:31133/ping. Messages sent: 34, Errors: 8. Task IDs with status 200 OK, showing payloads like ';id' and '/usr/bin/id'."></p>
+<p>Try to repeat the above with the first exercise in this module to see how add-ons can help in making your penetration test easier.</p>
+<hr>
+<h2 id="section-14-h2-3" class="anchored">Closing Thoughts</h2>
+<p>Throughout this module, we have demonstrated the power of both Burp Suite and ZAP proxies and analyzed the differences and similarities between the free and pro versions of Burp and the free and open-source ZAP proxy. These tools are essential for penetration testers focused on web application security assessments, but have many applications for all offensive security practitioners, as well as blue team practitioners and developers. After working through each of the examples and exercises in this module, attempt some web attack-focused boxes on the main Hack The Box platform and other web application security-related modules within HTB Academy to strengthen your skillsets around both of these tools. They are must-haves in your toolbox alongside Nmap, Hashcat, Wireshark, tcpdump, sqlmap, Ffuf, Gobuster, etc.</p>
+</div></section>
+<section class="lesson" id="section-15" data-section="15"><div class="lesson-kicker">Bagian 15</div><h1>Skills Assessment - Using Web Proxies<a class="anchor" href="#section-15" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>We are performing internal penetration testing for a local company. As you come across their internal web applications, you are presented with different situations where Burp/ZAP may be helpful. Read each of the scenarios in the questions below, and determine the features that would be the most useful for each case. Then, use it to help you in reaching the specified goal.</p>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">15 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Intro to Web Proxies</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">What Are Web Proxies?</a></li><li><a href="#section-1-h2-2" data-toc-link="section-1-h2-2">Uses of Web Proxies</a></li><li><a href="#section-1-h2-3" data-toc-link="section-1-h2-3">Burp Suite</a></li><li><a href="#section-1-h2-4" data-toc-link="section-1-h2-4">OWASP Zed Attack Proxy (ZAP)</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Setting Up</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Burp Suite</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">ZAP</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Proxy Setup</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Pre-Configured Browser</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Proxy Setup</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">Installing CA Certificate</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Intercepting Web Requests</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Intercepting Requests</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Manipulating Intercepted Requests</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Intercepting Responses</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Burp</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">ZAP</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Automatic Modification</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Automatic Request Modification</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Automatic Response Modification</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Repeating Requests</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">Proxy History</a></li><li><a href="#section-7-h2-2" data-toc-link="section-7-h2-2">Repeating Requests</a></li></ol></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Encoding/Decoding</span></a><ol class="toc-sub"><li><a href="#section-8-h2-1" data-toc-link="section-8-h2-1">URL Encoding</a></li><li><a href="#section-8-h2-2" data-toc-link="section-8-h2-2">Decoding</a></li><li><a href="#section-8-h2-3" data-toc-link="section-8-h2-3">Encoding</a></li></ol></li><li><a href="#section-9" data-toc-link="section-9"><span class="toc-num">09</span><span>Proxying Tools</span></a><ol class="toc-sub"><li><a href="#section-9-h2-1" data-toc-link="section-9-h2-1">Proxychains</a></li><li><a href="#section-9-h2-2" data-toc-link="section-9-h2-2">Metasploit</a></li></ol></li><li><a href="#section-10" data-toc-link="section-10"><span class="toc-num">10</span><span>Burp Intruder</span></a><ol class="toc-sub"><li><a href="#section-10-h2-1" data-toc-link="section-10-h2-1">Target</a></li><li><a href="#section-10-h2-2" data-toc-link="section-10-h2-2">Positions</a></li><li><a href="#section-10-h2-3" data-toc-link="section-10-h2-3">Payloads</a></li><li><a href="#section-10-h2-4" data-toc-link="section-10-h2-4">Settings</a></li><li><a href="#section-10-h2-5" data-toc-link="section-10-h2-5">Attack</a></li></ol></li><li><a href="#section-11" data-toc-link="section-11"><span class="toc-num">11</span><span>ZAP Fuzzer</span></a><ol class="toc-sub"><li><a href="#section-11-h2-1" data-toc-link="section-11-h2-1">Fuzz</a></li><li><a href="#section-11-h2-2" data-toc-link="section-11-h2-2">Locations</a></li><li><a href="#section-11-h2-3" data-toc-link="section-11-h2-3">Payloads</a></li><li><a href="#section-11-h2-4" data-toc-link="section-11-h2-4">Processors</a></li><li><a href="#section-11-h2-5" data-toc-link="section-11-h2-5">Options</a></li><li><a href="#section-11-h2-6" data-toc-link="section-11-h2-6">Start</a></li></ol></li><li><a href="#section-12" data-toc-link="section-12"><span class="toc-num">12</span><span>Burp Scanner</span></a><ol class="toc-sub"><li><a href="#section-12-h2-1" data-toc-link="section-12-h2-1">Target Scope</a></li><li><a href="#section-12-h2-2" data-toc-link="section-12-h2-2">Crawler</a></li><li><a href="#section-12-h2-3" data-toc-link="section-12-h2-3">Passive Scanner</a></li><li><a href="#section-12-h2-4" data-toc-link="section-12-h2-4">Active Scanner</a></li><li><a href="#section-12-h2-5" data-toc-link="section-12-h2-5">Reporting</a></li></ol></li><li><a href="#section-13" data-toc-link="section-13"><span class="toc-num">13</span><span>ZAP Scanner</span></a><ol class="toc-sub"><li><a href="#section-13-h2-1" data-toc-link="section-13-h2-1">Spider</a></li><li><a href="#section-13-h2-2" data-toc-link="section-13-h2-2">Passive Scanner</a></li><li><a href="#section-13-h2-3" data-toc-link="section-13-h2-3">Active Scanner</a></li><li><a href="#section-13-h2-4" data-toc-link="section-13-h2-4">Reporting</a></li></ol></li><li><a href="#section-14" data-toc-link="section-14"><span class="toc-num">14</span><span>Extensions</span></a><ol class="toc-sub"><li><a href="#section-14-h2-1" data-toc-link="section-14-h2-1">BApp Store</a></li><li><a href="#section-14-h2-2" data-toc-link="section-14-h2-2">ZAP Marketplace</a></li><li><a href="#section-14-h2-3" data-toc-link="section-14-h2-3">Closing Thoughts</a></li></ol></li><li><a href="#section-15" data-toc-link="section-15"><span class="toc-num">15</span><span>Skills Assessment - Using Web Proxies</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../using-the-metasploit-framework/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Using the Metasploit Framework</strong></a>
+  <a class="module-nav-link next" href="../vulnerability-assessment/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Vulnerability Assessment</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

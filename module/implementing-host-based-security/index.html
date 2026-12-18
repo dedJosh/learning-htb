@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Implementing Host-Based Security · HTB Academy Library</title>
+<meta name="description" content="In the &quot;Hardening Strategies for Security+&quot; module, we learned how to reduce common risks to systems and devices. This module will explain important security features that are installed and set up on systems to make…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Implementing Host-Based Security</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Implementing Host-Based Security</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a><a class="badge cat-path" href="../../modules/?path=comptia-security-plus-preparation">CompTIA Security+ Preparation</a></div>
+    <h1>Implementing Host-Based Security</h1>
+    <p class="module-summary">In the &quot;Hardening Strategies for Security+&quot; module, we learned how to reduce common risks to systems and devices. This module will explain important security features that are installed and set up on systems to make…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>9 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±26 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>3 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>5.778 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="implementing-host-based-security" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/implementing-host-based-security.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In the "<a href="https://app.letsdefend.io/training/sections/hardening-strategies-for-security-plus" target="_blank" rel="noopener noreferrer">Hardening Strategies for Security+</a>" module, we learned how to reduce common risks to systems and devices. This module will explain important security features that are installed and set up on systems to make them more secure, such as:</p>
+<ul>
+<li>
+<p>Endpoint Protections</p>
+</li>
+<li>
+<p>Boot Security</p>
+</li>
+<li>
+<p>Database Security</p>
+</li>
+<li>
+<p>Firewalls</p>
+</li>
+<li>
+<p>HIDS / HIPS</p>
+</li>
+<li>
+<p>Patch Management</p>
+</li>
+<li>
+<p>Mobile Device Security</p>
+</li>
+</ul>
+<p>The next section of the module will cover <code>Securing Host and Applications</code>.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Securing Host and Applications<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>A core Security+ exam objective involves identifying system risks and implementing appropriate mitigations. For example, an organization might have worries about sensitive data being leaked or stolen, and need help to reduce that risk. In this case, you can suggest turning off USB ports on computers so that removable drives can't be used, and using a data loss prevention (DLP) solution to monitor emails.</p>
+<p>This section covers host system and application security using critical tools like endpoint protection, boot integrity mechanisms, and database security features.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Endpoint Protection</h2>
+<p>Endpoint protection, also called endpoint security, refers to technology that protects client devices like desktops, laptops, tablets, and mobile devices (these devices are called endpoints). Here are some examples:</p>
+<ul>
+<li>
+<p><code>Antivirus:</code> Viruses were discussed in the "<a href="https://app.letsdefend.io/training/sections/identifying-threats-and-malicious-software" target="_blank" rel="noopener noreferrer">Identifying Threats and Malicious Software</a>" module. To protect against various types of viruses, install antivirus software on client endpoints and keep the virus definitions up to date.</p>
+</li>
+<li>
+<p><code>Anti-Malware:</code> To protect against other types of malware, install anti-malware software. In most cases, this will also be your antivirus software.</p>
+</li>
+<li>
+<p><code>Endpoint Detection and Response (EDR):</code> EDR is a security technology that monitors activity and events on endpoint devices, sends collected data to a central database, analyzes it, and finds any possible cybersecurity threats. If EDR software identifies a threat, it notifies the user with instructions on how to address the issue.</p>
+</li>
+<li>
+<p><code>Data Loss Prevention (DLP):</code>DLP was covered in the “<a href="https://app.letsdefend.io/training/sections/identifying-threats-and-malicious-software" target="_blank" rel="noopener noreferrer">Identifying Threats and Malicious Software</a>” module. DLP monitors sensitive data to prevent it from being leaked outside the organization. For example, you could set up a DLP solution in your email software to stop employees from sharing credit card numbers in an email.</p>
+</li>
+<li>
+<p><code>Host-Based Firewall:</code> A host-based firewall is software on the computer that controls what traffic can reach the system. For example, if there is a server on the network that delivers web pages to clients, you could enable a host-based firewall on that system to only allow HTTP or HTTPS traffic. This protects the system from malicious traffic caused by attackers or malware on the system. You can also use it when connecting your laptop to untrusted networks, like wireless networks or those found in coffee shops.</p>
+</li>
+<li>
+<p><code>Host-Based Intrusion Detection System (HIDS):</code>A HIDS looks at logs and events on a system to see if there is an attack. The intrusion detection system sends a notification that a possible attack happened but does not try to fix the problem.</p>
+</li>
+<li>
+<p><code>Host-Based Intrusion Prevention System (HIPS)</code>: A HIPS is similar to a HIDS because it detects possible attacks on the system. However, HIPS can also take action to stop the attack, such as blocking connections from the IP address causing the suspicious traffic. HIDS and HIPS will be explained in detail later.</p>
+</li>
+<li>
+<p><code>Next-Generation Firewall (NGFW)</code>: NGFW works similarly to a traditional firewall by filtering traffic, but it also has features like intrusion prevention and deep packet inspection, which examines the content of the packet.</p>
+</li>
+</ul>
+<p>It's important to note that each security solution strengthens your endpoint devices in its own way, making them more secure for your Security+ exam preparation.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Boot Integrity</h2>
+<p>Attackers can get sensitive data by finding or stealing a laptop and then using a different operating system from a bootable USB drive or DVD drive to start the laptop. Once they start their own system, they can look at the files on the laptop (if it's not encrypted). To prevent this type of attack, you should use full disk encryption (FDE) and boot integrity features to ensure that the boot environment hasn't changed (booting from a USB or live disk changes the boot environment). Here are some solutions to ensure boot integrity:</p>
+<ul>
+<li>
+<p><code>Boot Security/Unified Extensible Firmware Interface (UEFI) Secure Boot</code>: Secure Boot is a feature in UEFI BIOS systems that detects changes to the boot environment. If changes are detected, it halts the boot process. This feature ensures startup security by storing cryptographic hash values of boot files and verifying them during system initialization.</p>
+</li>
+<li>
+<p><code>Measured Boot</code>: Similar to Secure Boot, Measured Boot verifies boot environment integrity before system startup. However, Measured Boot stores these verification hashes in the system's Trusted Platform Module (TPM) chip.</p>
+</li>
+<li>
+<p><code>Boot Attestation</code>: Boot Attestation occurs when a system provides remote verification of its software's trustworthiness. Unlike Secure Boot or Measured Boot, this process confirms verification after the software is already running.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Database</h2>
+<p>For the Security+ exam, candidates must understand database security solutions for sensitive data, including tokenization, hashing, and salting.</p>
+<h4>Tokenization</h4>
+<p>Tokenization involves storing sensitive data with a dedicated token service rather than directly in applications. The service generates substitute values that conceal the original data while maintaining a secure reference between tokens and actual values. Here’s how a website might use tokenization for online purchases:</p>
+<ul>
+<li>
+<p>The website requests the user's credit card number.</p>
+</li>
+<li>
+<p>Upon entry, the website transmits the number to the token service via a secure connection.</p>
+</li>
+<li>
+<p>The token service generates a substitute value and returns it for storage in the e-commerce database.</p>
+</li>
+<li>
+<p>The original credit card number remains securely stored in the token service's database.</p>
+</li>
+<li>
+<p>For subsequent purchases, the e-commerce system uses the token to retrieve the actual card number.</p>
+</li>
+</ul>
+<p>The advantage of tokenization is that e-commerce data doesn't store the actual credit card number; it's kept in the token service. The tokenization system and its database (where the credit card number is stored) are on a secure network that only the website and authorized applications can access. This lowers the risk of your credit card information being stolen if the e-commerce site is hacked, because if the database is hacked, the token service database is not.</p>
+<p>Security+ Exam Note: Tokenization is essential for protecting reusable sensitive data like credit card information.</p>
+<h4>Hashing</h4>
+<p>Hashing applies cryptographic algorithms to convert data into fixed-length hash values. Common applications include password storage, where systems store password hashes instead of plaintext credentials.</p>
+<p><code>Authentication Process</code>:</p>
+<ul>
+<li>
+<p>User enters password during login</p>
+</li>
+<li>
+<p>System hashes the input using the same algorithm</p>
+</li>
+<li>
+<p>Compares the generated hash with the stored value</p>
+</li>
+<li>
+<p>Grants access if values match</p>
+</li>
+</ul>
+<p>Unfortunately, attackers use tools that use words from a dictionary file to crack a password and find a match in a database to pass this authentication process. These tools hash the words, and then compare the hash values to the ones in the database.</p>
+<h4>Salting</h4>
+<p>Salting is a way to make hashed passwords more secure. It adds a random value to the plain text password before hashing it. The combination of the salt and password is hashed, and this result is stored in the database. The salt value is stored separately. When a user logs in, their password is combined with the salt value and hashed again. If this new hash matches the one in the database, the user is authenticated.</p>
+<p>For the Security+ exam, Remember to always protect database passwords using hashed values with salting.</p>
+<p>In summary, Salting is a security measure that protects against password cracking without the knowledge of the salt value. Additionally, it guarantees that authentication is executed only if the application logic includes the salt value.</p>
+<p>The next section of the module will cover <code>Host-Based Firewalls</code>.</p>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/puobukamwoyh/quiz/securing-host-and-applications" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/puobukamwoyh/quiz/securing-host-and-applications" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Host-Based Firewalls<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Creating a secure environment means making sure every system is securely set up—this includes desktops, servers, mobile devices, and especially laptops used by employees moving between different networks.</p>
+<p>One of the first security measures to set up on a system is a host-based firewall, also called a personal firewall. A host-based firewall is software that controls incoming and outgoing communication to the system. Most networks have a firewall at the edge to control what traffic enters and leaves, but you should also set up host-based firewalls on workstations and servers.</p>
+<p>Many network administrators do not configure host-based firewalls on all systems in the network, and I understand why. Configuring a host-based firewall on all systems can make it hard to remotely connect and solve issues. The host-based firewall should allow proper inbound traffic in a corporate environment.</p>
+<p>Still, it is important that certain systems have a host-based firewall installed and configured. For example, if an employee travels a lot and connects their company laptop to hotel or airport networks, you should set up a host-based firewall on that laptop to protect it from malicious activity on those networks.</p>
+<p>For the exam, remember that a system connected to an untrusted network, should be protected by a host-based firewall.</p>
+<p>You can also install a host-based firewall on a specific server to make sure only certain types of traffic are allowed. For example, if you have an FTP server and its only job is FTP, you can enable a host-based firewall and open only the FTP ports. This helps protect the server from any malicious traffic.</p>
+<p>Most host-based firewalls have some common features:</p>
+<ul>
+<li>
+<p><code>Block incoming traffic</code> : Packets sent to the system from the network or Internet can be blocked.</p>
+</li>
+<li>
+<p><code>Block outgoing traffic</code> : Packets leaving the system to the network or Internet can be blocked.</p>
+</li>
+<li>
+<p><code>Notification</code> : Host-based firewalls can show a message if someone tries to connect to your system or if a program on your system tries to send data out.</p>
+</li>
+<li>
+<p><code>A default rule</code> : Most firewalls deny all traffic unless you allow it. You can change this to allow all traffic except specified packets, but this is rare.</p>
+</li>
+<li>
+<p><code>Create rules</code> : Most firewalls let you add rules on top of the default rule to customize what traffic is allowed or denied.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Configuration Overview</h2>
+<p>When setting up a host-based firewall, you either install the software from a third-party company or enable the firewall that comes with the operating system.</p>
+<p>When the firewall is enabled, it usually denies all traffic unless it is a response to a request from the system with the firewall. For example, you can still browse the Internet with Windows Firewall enabled because you request the web page by typing the URL of a website (sending an HTTP GET request), so the response (the web page) is allowed through the firewall.</p>
+<p>If you are hosting services on the system, you need to open the ports on the host-based firewall to allow those requests through. For example, if you want to access a server by remote desktop and have enabled the host-based firewall, you will need to open the remote desktop port (TCP port 3389).</p>
+<h4>Open Windows Firewall:</h4>
+<ul>
+<li>
+<p>Press “Win + R”, type “control”, and press Enter to open the “Control Panel”.</p>
+</li>
+<li>
+<p>Click on “System and Security”.</p>
+</li>
+<li>
+<p>Click on “Windows Defender Firewall”.</p>
+</li>
+</ul>
+<h4>Allow an App or Feature Through the Firewall:</h4>
+<ul>
+<li>
+<p>Click on Allow an app or feature through Windows Defender Firewall in the left pane.</p>
+</li>
+<li>
+<p>Click on Change settings.</p>
+</li>
+<li>
+<p>Check the boxes for the apps or features you want to allow, both on private and public networks.</p>
+</li>
+<li>
+<p>Click OK.</p>
+</li>
+</ul>
+<h4>Create an Inbound or Outbound Rule:</h4>
+<ul>
+<li>
+<p>In the Windows Defender Firewall window, click on Advanced settings in the left pane.</p>
+</li>
+<li>
+<p>In the Windows Firewall with Advanced Security window, click on Inbound Rules or Outbound Rules in the left pane.</p>
+</li>
+<li>
+<p>Click on New Rule... in the right pane.</p>
+</li>
+<li>
+<p>Follow the wizard to create a rule. You can specify the rule type (program, port, predefined, or custom), and define the action (allow, block, or allow if secure).</p>
+</li>
+</ul>
+<p>Windows is not the only operating system with a firewall feature; most operating systems let you enable a host-based firewall. If you want to enable the firewall feature in Linux, you can follow these steps:</p>
+<h4>Install TCP Wrappers (if not already installed):</h4>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">sudo dnf install tcp_wrappers
+</code></pre></div><h4>Edit “/etc/hosts.allow” file to Allow Specific Services:</h4>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">sudo nano /etc/hosts.allow
+</code></pre></div><h4>Add lines for the services you want to allow. For example:</h4>
+<div class="code-block"><div class="code-head"><span>yaml</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-yaml"><span class="hljs-attr">sshd:</span> <span class="hljs-number">192.168</span><span class="hljs-number">.1</span><span class="hljs-number">.0</span><span class="hljs-string">/24</span>
+<span class="hljs-attr">httpd:</span> <span class="hljs-string">ALL</span>
+</code></pre></div><h4>Edit “/etc/hosts.deny” file to Deny All Other Services:</h4>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">sudo nano /etc/hosts.deny
+</code></pre></div><h4>Add a line to deny all other services:</h4>
+<div class="code-block"><div class="code-head"><span>yaml</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-yaml"><span class="hljs-attr">ALL:</span> <span class="hljs-string">ALL</span>
+</code></pre></div><h4>Restart Services to Apply TCP Wrappers Rules:</h4>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">sudo systemctl restart sshd
+sudo systemctl restart httpd
+</code></pre></div><p>By properly configuring and managing these firewalls, you can control traffic, protect against malicious activities, and maintain a security posture. For the Security+ exam, remember the importance of host-based firewalls and their configuration to secure endpoints and servers effectively.</p>
+<p>The next section of the module will cover <code>Host-Based Intrusion Detection and Prevention Systems</code>.</p>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/puobukamwoyh/quiz/host-based-firewalls" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/puobukamwoyh/quiz/host-based-firewalls" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>HIDS and HIPS<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Another important part of system security is installing and setting up a host-based intrusion detection system (HIDS) or a host-based intrusion prevention system (HIPS) on the computer.</p>
+<ul>
+<li><code>Host-Based IDS (HIDS)</code> : This watches the system for any suspicious activity and alerts you if something unusual happens.</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/11/11e0feb40d7a8df9.webp" alt="" width="800" height="761" loading="lazy" decoding="async" data-full="../../assets/media/11/11e0feb40d7a8df9.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://www.geeksforgeeks.org/difference-between-hids-and-nids/" target="_blank" rel="noopener noreferrer">https://www.geeksforgeeks.org/difference-between-hids-and-nids/</a> )</p>
+<ul>
+<li><code>Host-Based IPS (HIPS)</code> : This also watches for suspicious activity but takes action, like locking the system or stopping network connections, if something bad is detected.</li>
+</ul>
+<p><code>Important to Remember</code> : HIDS/HIPS only works on the system where it is installed. If you want to monitor five systems, you need to install HIDS/HIPS on each one of them.</p>
+<p><code>What HIDS/HIPS Monitors</code> :</p>
+<ul>
+<li>
+<p><code>Memory</code> : It checks memory for suspicious programs running on the system.</p>
+</li>
+<li>
+<p><code>System Files</code> : It creates and stores hash values of system files. If a file is accessed or run, it calculates a new hash and compares it with the stored hash to see if the file has been changed.</p>
+</li>
+<li>
+<p><code>Log Files</code> : It reads log files from applications to find any suspicious activity.</p>
+</li>
+<li>
+<p><code>File System</code> : It monitors changes to files, such as changes in permissions, owner, size, and last access time.</p>
+</li>
+<li>
+<p><code>Connections</code> : It checks network connections to the system for unauthorized access or port scans.</p>
+</li>
+</ul>
+<p>For the certification exam, remember that a network-based IDS (NIDS) cannot analyze encrypted network traffic because it cannot decrypt it. This is a limitation of NIDS.</p>
+<p>A Host-Based IDS (HIDS) is software installed on a system. It can monitor encrypted communication to or from the system because the system decrypts the communication. The HIDS then checks the unencrypted logs to find any suspicious activity.</p>
+<p>The next section of the module will cover <code>Securing Systems</code>.</p>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/puobukamwoyh/quiz/hids-and-hips" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/puobukamwoyh/quiz/hids-and-hips" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Securing Systems<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>With the increasing prevalence of malicious software—including viruses, spyware, and spam—it is essential to implement robust protections. This includes blocking disruptive ads and pop-ups that degrade the user experience.</p>
+<p>Patch management plays a critical role in preventing systems against vulnerabilities. Software and operating systems often contain vulnerabilities that attackers can exploit. To mitigate these risks, vendors like Microsoft release fixes, patches, or updates. Regularly applying these updates (e.g., via Windows Update) ensures systems remain secure by addressing known vulnerabilities, maintaining integrity, and preventing breaches.</p>
+<p><img class="md-image" src="../../assets/media/54/54d1ed315ba7ea27.webp" alt="" width="550" height="355" loading="lazy" decoding="async" data-full="../../assets/media/54/54d1ed315ba7ea27.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://cocosenor.com/articles/windows-7/what-should-i-do-before-upgrade-windows-7-to-windows-10.html" target="_blank" rel="noopener noreferrer">https://cocosenor.com/articles/windows-7/what-should-i-do-before-upgrade-windows-7-to-windows-10.html</a> )</p>
+<p>Windows Update delivers various types of updates to enhance and secure your system. These include:</p>
+<ul>
+<li>
+<p><code>Security Hotfix:</code> This is a critical update aimed at addressing severe security vulnerabilities. It should be applied immediately to protect your system from potential threats and breaches.</p>
+</li>
+<li>
+<p><code>Patch:</code> A patch is designed to fix specific issues in software or operating system code that do not pose a security risk but may cause functionality problems within the system or application.</p>
+</li>
+<li>
+<p><code>Service Pack:</code> Bundles all updates (patches, hotfixes) released up to its publication. Installing a service pack eliminates the need for individual patches, though subsequent updates must still be applied separately.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Managing Updates with Windows Server Update Services (WSUS)</h2>
+<p>Managing updates across a large network of systems can be challenging. To streamline this process, Microsoft offers Windows Server Update Services (WSUS). WSUS enables administrators to create a central WSUS server that downloads updates from the Internet. These updates can be tested on a subset of systems to ensure compatibility before being deployed network-wide.</p>
+<p>The WSUS server provides a web-based management interface, allowing administrators to manually approve updates. Once approved, updates are distributed from the WSUS server to the various systems in the network. WSUS also supports the creation of computer groups, enabling tailored update deployment to different segments of the network. This centralized approach helps ensure that all systems remain current with necessary patches and hotfixes, enhancing overall network security and efficiency.</p>
+<p><img class="md-image" src="../../assets/media/e2/e2fda89b90cf88b1.webp" alt="" width="629" height="393" loading="lazy" decoding="async" data-full="../../assets/media/e2/e2fda89b90cf88b1.webp" data-caption=""></p>
+<p>( Image Source : <a href="https://www.itarian.com/patch-management/wsus-patch-management.php" target="_blank" rel="noopener noreferrer">https://www.itarian.com/patch-management/wsus-patch-management.php</a> )</p>
+<p>Windows Server Update Services (WSUS) provides several benefits for managing updates over a network. By centralizing the update process, WSUS reduces the amount of bandwidth that would otherwise be consumed by each system individually downloading updates from the Internet. Clients receive only those updates that have been approved by administrators because they are configured to obtain updates only from the WSUS server, not directly from the Internet. This setup ensures that only approved updates are installed, and the installation process is handled automatically by the system, bypassing the need for user intervention-who typically do not have the necessary privileges to install software.</p>
+<p>To install WSUS on a Windows server, navigate to Server Manager and use the Add Roles and Features wizard. After WSUS is set up and updates are downloaded, administrators must approve the updates before they are deployed. The final step is to configure client systems to connect to the WSUS server for updates, so that they no longer need to obtain updates from the Windows Update site. It's important to note that WSUS is designed to work only with Microsoft software updates.</p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Utilizing Antivirus and Anti-Spam Software</h2>
+<p>Installing antivirus software on all client and server systems is essential to protecting against malicious software. Each system, from individual desktops to specialized servers such as email servers, should have antivirus software tailored to its specific role. For example, email servers require specialized anti-virus protection, not standard desktop solutions.</p>
+<p>An effective anti-virus policy should require the installation and proper configuration of anti-virus software throughout the network, including both client and server systems. Antivirus software plays a critical role in defending against a variety of threats, including viruses that can disrupt system operations and use features such as email address books to spread malicious content.</p>
+<p>Antivirus software can be automatically deployed and managed through tools such as Group Policy. Popular antivirus products, such as Symantec Norton Antivirus, McAfee Antivirus, Bitdefender Antivirus, Avast Antivirus, and Trend Micro Antivirus, provide similar core features. These features help detect, quarantine, and remove malicious software to maintain the security and integrity of your systems.</p>
+<p>To effectively protect your systems from malware, it's important to use an antivirus software that offers certain features:</p>
+<ul>
+<li>
+<p><code>Scheduled Scans</code> : Most antivirus products provide a scheduling feature that allows you to automate virus scans. Regular scans help identify and resolve potential infections before they can cause significant damage.</p>
+</li>
+<li>
+<p><code>Scheduled Definition Updates</code> : Antivirus software should allow users to schedule virus definition updates. Virus definitions are lists of known threats that enable the software to recognize and combat new viruses. Regular updates ensure your system is protected against the latest threats.</p>
+</li>
+<li>
+<p><code>Real-Time Protection</code> : This feature scans files as they are accessed, offering immediate protection against threats. Real-time protection operates automatically, eliminating the need for manual scans. The software can be configured to clean or quarantine any detected viruses.</p>
+</li>
+<li>
+<p><code>Email Integration</code> : Many antivirus products integrate with email software to scan incoming and outgoing messages for malicious content. Server-class antivirus solutions should be installed on email servers to scan emails before they reach user mailboxes, providing an additional layer of security.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">Configuring Anti-Spam Software and Spam Filters</h2>
+<p>Spam is often the result of spammers harvesting email addresses from websites or forms. To combat this problem, it's vital for organizations to implement effective spam filtering solutions on their email servers. For example, a well-configured spam filter can prevent thousands of unwanted messages from reaching your organization's mail server each day, as demonstrated by one organization that blocks 40,000 spam messages daily.</p>
+<p>In addition to standalone spam filters, organizations may want to consider investing in all-in-one security appliances. These devices integrate multiple security functions such as firewalls, intrusion detection systems, virus scanners, and spam filters to provide comprehensive protection.</p>
+<p>Typically installed at the network perimeter, these appliances prevent malicious traffic from entering the network. Key features of these all-in-one security appliances include:</p>
+<ul>
+<li>
+<p><code>URL Filter</code> : This feature restricts access to specific websites, helping to block non-essential sites like social media platforms and improve employee productivity.</p>
+</li>
+<li>
+<p><code>Content Inspection</code> : The appliance can inspect the payload of network packets, allowing it to filter traffic based on content and block potentially harmful commands or data transfers.</p>
+</li>
+<li>
+<p><code>Malware Inspection</code> : These appliances also offer built-in malware protection, defending against a range of threats including viruses, adware, spam, and other malicious software.</p>
+</li>
+</ul>
+<p>By utilizing these tools, organizations can significantly reduce the risk of spam and other forms of cyber threats.</p>
+<hr>
+<h2 id="section-5-h2-4" class="anchored">Understanding and Managing Spyware and Adware</h2>
+<p>Spyware is malicious software that monitors your Internet activity without your consent, while adware generates unwanted advertisements, often promoting various products or websites. These types of software often find their way onto systems through compromised or malicious websites.</p>
+<p>To prevent spyware and adware, you can use specialized anti-spyware tools. Prominent examples include Spybot, Ad-Aware, and Microsoft's Windows Defender. Anti-spyware software has evolved to include features similar to those found in antivirus programs, such as real-time protection and scheduled scans. For example, Windows Defender provides comprehensive protection with the following features:</p>
+<ul>
+<li>
+<p><code>Antivirus and Anti-Malware</code> : Provides protection against viruses, spyware, and other types of malware.</p>
+</li>
+<li>
+<p><code>Real-Time Protection</code> : Continuously monitors system activity to block threats as they occur.</p>
+</li>
+<li>
+<p><code>Scheduled Scans</code> : Allows you to set regular scans to detect and remove malware.</p>
+</li>
+<li>
+<p><code>Browser Hijack Protection</code> : Prevents unauthorized changes to your browser settings and homepage.</p>
+</li>
+<li>
+<p><code>Automatic Updates of Malicious Software Definitions</code> : Ensures that your software stays up-to-date with the latest threat definitions.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-5-h2-5" class="anchored">Configuring Phishing Filters and Pop-Up Blockers</h2>
+<p>Web browsers come with important features such as phishing filters and pop-up blockers to help improve your online security and browsing experience.</p>
+<p><code>Pop-Up Blocker</code> : To configure the Pop-up Blocker in Microsoft Edge, go to the Settings and More (...) menu, and then select Settings | Cookies and Site Permissions | Pop-ups and Redirects. By default, pop-ups and redirects are blocked to prevent unwanted interruptions. However, you can whitelist specific sites that require pop-ups for legitimate functions to ensure that you can still view necessary content without compromising security.</p>
+<p><code>Phishing Filter</code> : Microsoft Edge includes the SmartScreen Filter, designed to protect users from phishing attacks and malicious downloads. If you visit a potentially harmful site, SmartScreen Filter displays a warning to alert you. You can also manually report suspicious sites to improve the accuracy of the filter and protect others.</p>
+<p>By configuring these features properly, you can prevent and minimize disruptions caused by unwanted pop-ups and phishing attempts while you browse.</p>
+<p>The next section of the module will cover <code>Hardware and Mobile Security</code>.</p>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/puobukamwoyh/quiz/securing-systems" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/puobukamwoyh/quiz/securing-systems" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Hardware and Mobile Security<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>This section covers essential security practices for protecting systems like laptops, mobile devices, and organizational data. Security must extend beyond the office, requiring robust measures to safeguard resources used remotely. Effective protection involves understanding and mitigating risks associated with portable devices and sensitive information.</p>
+<hr>
+<h2 id="section-6-h2-1" class="anchored">Hardware Security</h2>
+<p>Securing hardware devices—such as switches, routers, and laptops—is vital to prevent theft and tampering.</p>
+<h4>Best Practices</h4>
+<ul>
+<li>
+<p><code>Network Equipment:</code> Store routers and switches in locked server rooms with restricted access.</p>
+</li>
+<li>
+<p><code>Portable Devices:</code>Use lockdown cables to secure laptops, monitors, and projectors to desks. (<code>Note:</code>While cables deter opportunistic theft, they can be cut.)</p>
+</li>
+<li>
+<p><code>High-Security Environments:</code>Store removable drives and mobile devices in safes or locking cabinets when unused.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">Mobile Device Security</h2>
+<p>Mobile devices, such as smartphones and tablets, pose significant security concerns because they store local copies of corporate data and messages. Implementing strong policies for the use of mobile devices and ensuring compliance with those policies is critical to protecting sensitive information.</p>
+<h4>Connection Methods and Receivers</h4>
+<p>Mobile devices connect to networks and the Internet through various methods, each with its own security considerations:</p>
+<ul>
+<li>
+<p><code>Cellular</code>: Mobile devices typically use cellular networks provided by their service providers to connect to the Internet and networks.</p>
+</li>
+<li>
+<p><code>Wi-Fi</code>: Devices can connect to corporate Wi-Fi networks to access the Internet and use network resources. The security of Wi-Fi networks must be managed to prevent unauthorized access.</p>
+</li>
+<li>
+<p><code>SATCOM (Satellite Communication)</code>: Used to send and receive small amounts of data, such as in point-of-sale systems. SATCOM provides connectivity where cellular networks are not available.</p>
+</li>
+<li>
+<p><code>Bluetooth</code>: Allows devices in close proximity (within 10 meters) to connect using the 2.4 GHz frequency. Bluetooth security must be managed to prevent unauthorized connections and data transfer.</p>
+</li>
+<li>
+<p><code>NFC (Near Field Communication)</code>: Enables data exchange between devices within two centimeters of each other, used to share contacts or make payments. NFC security is critical to prevent unauthorized data exchange.</p>
+</li>
+<li>
+<p><code>ANT</code>: A low-power wireless communication protocol that transmits data between devices using the 2.4 GHz frequency. ANT is more power efficient than Bluetooth, making it suitable for smart devices.</p>
+</li>
+<li>
+<p><code>Infrared (IR)</code>: A wireless communication method that requires line of sight between devices. IR is less commonly used but can be secure if the physical connection is controlled.</p>
+</li>
+<li>
+<p><code>USB</code>: Connects mobile devices to computers via USB cables to transfer data, such as videos and pictures. Make sure USB connections are secure to prevent data breaches.</p>
+</li>
+<li>
+<p><code>Point-to-Point</code>: Direct communication between two devices. Security measures should be in place to prevent unauthorized access during these interactions.</p>
+</li>
+<li>
+<p><code>Point-to-Multipoint</code>: Involves sending data from one device to multiple others simultaneously. Security must be maintained to protect data during distribution.</p>
+</li>
+<li>
+<p><code>GPS (Global Positioning System)</code>: Mobile devices use GPS to provide location-based services. Protecting GPS data is important to prevent unauthorized tracking and disclosure of location information.</p>
+</li>
+<li>
+<p><code>RFID (Radio-Frequency Identification)</code>: RFID technology involves attaching tags to objects and tracking them using radio waves. While useful for inventory management and asset tracking, RFID can pose security risks if not managed properly. Unauthorized RFID readers can potentially access data from tags.</p>
+</li>
+</ul>
+<h4>Security Considerations</h4>
+<p>There are a variety of connectivity methods available for mobile devices (listed above), and managing their security is critical. Consider the following practices to leverage mobile device security:</p>
+<ul>
+<li>
+<p><code>Disable Unnecessary Connectivity</code>: If certain connectivity features (e.g., Bluetooth, NFC, or RFID) are not needed, disable them to reduce the risk of unauthorized access and data breaches.</p>
+</li>
+<li>
+<p><code>Implement Strong Authentication</code>: Ensure that mobile devices are secured with strong authentication methods such as PINs, passwords, biometric authentication, or multi-factor authentication (MFA).</p>
+</li>
+<li>
+<p><code>Keep Software Up-to-Date</code>: Regularly update mobile operating systems and applications to protect against vulnerabilities and security threats.</p>
+</li>
+<li>
+<p><code>Encrypt Data</code>: Use encryption to protect sensitive data stored on mobile devices and during transmission.</p>
+</li>
+<li>
+<p><code>Use Mobile Device Management (MDM)</code>: Implement MDM solutions to enforce security policies, manage app installations, and remotely wipe devices if necessary.</p>
+</li>
+<li>
+<p><code>Educate Users</code>: Provide training on safe mobile device usage practices, including avoiding suspicious links and apps, and understanding the risks of connecting to unsecured networks.</p>
+</li>
+</ul>
+<p>The next section of the module will cover <code>Enforcement and Monitoring in Mobile Device Management</code>.</p>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/puobukamwoyh/quiz/hardware-and-mobile-security" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/puobukamwoyh/quiz/hardware-and-mobile-security" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Monitoring in Mobile Device Management<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Effective management of mobile devices requires robust policy enforcement and continuous monitoring to ensure security and compliance. Key considerations include:</p>
+<ul>
+<li>
+<p><code>Third-Party Application Stores:</code> Disable access to third-party app stores to control the applications installed on devices and prevent the installation of potentially harmful or unauthorized software.</p>
+</li>
+<li>
+<p><code>Rooting/Jailbreaking:</code> Monitor for rooting or jailbreaking, which grants users privileged access and can compromise device security by allowing unauthorized modifications.</p>
+</li>
+<li>
+<p><code>Sideloading:</code> Restrict sideloading of applications by allowing installations only from approved sources to maintain control over the software on devices.</p>
+</li>
+<li>
+<p><code>Custom Firmware:</code> Keep devices up-to-date with the latest firmware and monitor for unauthorized firmware upgrades to ensure devices remain secure and functional.</p>
+</li>
+<li>
+<p><code>Carrier Unlocking:</code> Monitor devices for carrier unlocking, which can compromise device security and compatibility. Carrier unlocking typically involves fees and should be managed according to organizational policy.</p>
+</li>
+<li>
+<p><code>Over-the-Air (OTA) Firmware Updates:</code> Use OTA updates to keep devices current with the latest firmware and OS updates, ensuring they benefit from security patches and enhancements.</p>
+</li>
+<li>
+<p><code>Camera Use:</code> Establish policies on camera use in the workplace. Disable cameras if not permitted to prevent unauthorized photo capturing, which could pose security risks.</p>
+</li>
+<li>
+<p><code>SMS/MMS/RCS:</code> Implement policies SMS, MMS, and RCS use policies to control when and how employees can send messages, especially to prevent distractions or misuse.</p>
+</li>
+<li>
+<p><code>External Media:</code> Disable slots for external media such as SD or MicroSD cards to control data transfer and prevent the introduction of potentially harmful external media.</p>
+</li>
+<li>
+<p><code>USB On-the-Go (OTG):</code> Manage USB OTG functionality to control what types of devices can connect to mobile devices, potentially limiting the risk of data breaches or malware.</p>
+</li>
+<li>
+<p><code>Recording Microphone:</code> For privacy reasons, consider disabling the recording microphone on devices to prevent unauthorized audio recordings.</p>
+</li>
+<li>
+<p><code>GPS Tagging:</code> Evaluate and control GPS tagging capabilities to prevent unwanted tracking of employee locations through photos or other means.</p>
+</li>
+<li>
+<p><code>Wi-Fi Direct/Ad Hoc:</code> Monitor and manage wireless networking features to control connectivity modes and ensure secure access to networks.</p>
+</li>
+<li>
+<p><code>Tethering:</code> Restrict tethering capabilities to prevent users from sharing their mobile Internet connection with other devices, potentially exposing them to security risks.</p>
+</li>
+<li>
+<p><code>Hotspot:</code> Disable the hotspot feature to prevent devices from being used as wireless access points, which could expose the network to potential attacks.</p>
+</li>
+<li>
+<p><code>Payment Methods:</code> Control and monitor payments on mobile devices to safeguard against unauthorized transactions and potential fraud.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-7-h2-1" class="anchored">Deployment Models for Mobile Devices</h2>
+<p>When integrating mobile devices into the workplace, organizations can choose from several deployment models, each with its own benefits and considerations. Here are the main deployment models:</p>
+<ul>
+<li>
+<p><code>Bring Your Own Device (BYOD):</code> In the BYOD model, employees use their personal mobile devices for work purposes. This approach reduces costs for the organization by eliminating the expense of purchasing devices. However, it requires clear policies for device management, security and access control.</p>
+</li>
+<li>
+<p><code>Corporate-Owned, Personally Enabled (COPE):</code> In the COPE model, the organization provides devices to employees while allowing personal use. This model enhances security over BYOD because the devices are owned and managed by IT. Employees benefit from having a company-issued device that can be configured and monitored according to corporate policies.</p>
+</li>
+<li>
+<p><code>Choose Your Own Device (CYOD):</code> With CYOD, the organization provides a list of approved devices from which employees can choose their preferred option. This model provides flexibility and ensures that selected devices meet corporate security standards, as all options are pre-approved by IT.</p>
+</li>
+<li>
+<p><code>Corporate-Owned:</code> In the corporate-owned model, the organization fully manages and controls the devices. Employees are required to strictly adhere to corporate policies regarding device use. This model provides the highest level of control and security, as the organization has complete oversight of both hardware and software configurations.</p>
+</li>
+</ul>
+<p>Each deployment model offers different benefits depending on the organization's needs for security, control, and employee flexibility.</p>
+<p>For the Security+ exam, it's important to understand the different deployment models for mobile devices.</p>
+<p>The next section will cover <code>Recap of Implementing Host-Based Security</code>.</p>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/puobukamwoyh/quiz/monitoring-in-mobile-device-management" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/puobukamwoyh/quiz/monitoring-in-mobile-device-management" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Recap of Implementing Host-Based Security<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-8-h2-1" class="anchored">Endpoint Protection</h2>
+<ul>
+<li>
+<p><code>Antivirus</code>: Install and update antivirus software on endpoints to protect against viruses.</p>
+</li>
+<li>
+<p><code>Anti-malware</code>: Use anti-malware software, often bundled with antivirus solutions, to protect against other types of malware.</p>
+</li>
+<li>
+<p><code>Endpoint Detection and Response (EDR)</code>: Monitors endpoint activity to detect, investigate, and remediate threats.</p>
+</li>
+<li>
+<p><code>Data Loss Prevention (DLP)</code>: Monitors and prevents sensitive data from being leaked or sent through unauthorized channels.</p>
+</li>
+<li>
+<p><code>Host-Based Firewall</code>: Controls traffic to and from a system to protect it from unauthorized access and threats.</p>
+</li>
+<li>
+<p><code>Host-Based Intrusion Detection System (HIDS)</code>: Monitors system logs and events to detect possible attacks, but does not actively block threats.</p>
+</li>
+<li>
+<p><code>Host-Based Intrusion Prevention System (HIPS)</code>: Actively blocks threats detected in system activity.</p>
+</li>
+<li>
+<p><code>Next-Generation Firewall (NGFW)</code>: Filters traffic with deep packet inspection and includes intrusion prevention features.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-8-h2-2" class="anchored">Boot Integrity</h2>
+<ul>
+<li>
+<p><code>Secure Boot</code>: A UEFI feature that ensures the boot environment hasn't been tampered with by validating boot files at startup.</p>
+</li>
+<li>
+<p><code>Measured Boot</code>: Checks the integrity of the boot environment and stores hashes in a Trusted Platform Module (TPM).</p>
+</li>
+<li>
+<p><code>Boot Attestation</code>: Proves to a remote system that the software running on it is trustworthy after boot.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-8-h2-3" class="anchored">Data Security in Databases</h2>
+<ul>
+<li>
+<p><code>Tokenization</code>: Replaces sensitive data with substitute values (tokens) that are mapped to the original data in a secure token service.</p>
+</li>
+<li>
+<p><code>Hashing</code>: Converts data to fixed-length values (e.g., for password storage). Commonly used for storing passwords securely.</p>
+</li>
+<li>
+<p><code>Salting</code>: Adds random data to passwords before hashing to thwart rainbow table attacks.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-8-h2-4" class="anchored">Host-Based Firewalls</h2>
+<ul>
+<li>Host-based firewalls are software-based firewalls installed on individual systems (e.g., desktops, laptops, servers) that control incoming and outgoing network traffic.</li>
+</ul>
+<hr>
+<h2 id="section-8-h2-5" class="anchored">Host-Based Intrusion Detection System (HIDS)</h2>
+<p><code>Function</code>: Monitors and analyzes activities on a specific system to detect suspicious behavior and generate alerts.</p>
+<p><code>HIDS Monitors</code>:</p>
+<ul>
+<li>
+<p><code>Memory</code>: It checks for unusual or suspicious programs running in memory.</p>
+</li>
+<li>
+<p><code>System Files</code>: It uses hash values to monitor system files for unauthorized changes.</p>
+</li>
+<li>
+<p><code>Log Files</code>: It analyzes application logs for signs of suspicious activity.</p>
+</li>
+<li>
+<p><code>File System</code>: It monitors changes to file attributes such as permissions, ownership, size, and last access time.</p>
+</li>
+<li>
+<p><code>Connections</code>: It examines network connections for unauthorized access attempts or port scans.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-8-h2-6" class="anchored">Host-Based Intrusion Prevention System (HIPS)</h2>
+<p><code>Function</code>: Similar to HIDS. However, it also actively prevents malicious activities by taking actions like locking the system or stopping network connections when suspicious behavior is detected.</p>
+<p><code>Capabilities</code>: Can block connections, terminate processes, or apply other preventive measures to protect the system.</p>
+<hr>
+<h2 id="section-8-h2-7" class="anchored">Patch Management</h2>
+<p><code>Updates</code>:</p>
+<ul>
+<li>
+<p><code>Security Hotfix</code>: Critical patches for vulnerabilities.</p>
+</li>
+<li>
+<p><code>Patch</code>: Fixes specific non-security issues.</p>
+</li>
+<li>
+<p><code>Service Pack</code>: Bundles all prior updates.</p>
+</li>
+</ul>
+<p><code>WSUS</code>: Centralizes update deployment to conserve bandwidth and ensure compliance.</p>
+<hr>
+<h2 id="section-8-h2-8" class="anchored">Antivirus and Anti-Spam Software</h2>
+<p><code>Antivirus</code>:</p>
+<ul>
+<li>
+<p><code>Features</code>: Scheduled scans, real-time protection, scheduled definition updates, and email integration.</p>
+</li>
+<li>
+<p><code>Examples</code>: Symantec Norton, McAfee, Bitdefender.</p>
+</li>
+</ul>
+<p><code>Anti-Spam</code>:</p>
+<ul>
+<li>
+<p><code>Spam Filters</code>: Block unwanted emails.</p>
+</li>
+<li>
+<p><code>All-in-One Appliances</code>: Combine firewall, IDS, antivirus, and spam filtering.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-8-h2-9" class="anchored">Spyware and Adware</h2>
+<ul>
+<li>
+<p><code>Spyware</code>: Monitors user activities without consent.</p>
+</li>
+<li>
+<p><code>Adware</code>: Generates unwanted ads.</p>
+</li>
+<li>
+<p><code>Prevention Tools</code>: Anti-spyware software (e.g., Spybot, Ad-Aware) with features like real-time protection and scheduled scans.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-8-h2-10" class="anchored">Phishing Filters and Pop-Up Blockers</h2>
+<ul>
+<li>
+<p><code>Pop-Up Blocker</code>: Blocks unwanted pop-ups; customizable to allow trusted sites.</p>
+</li>
+<li>
+<p><code>Phishing Filter</code>: Protects against phishing attacks; alerts on suspicious sites.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-8-h2-11" class="anchored">Hardware Security</h2>
+<ul>
+<li>
+<p><code>Secure Facilities</code>: Store routers and switches in secure rooms with restricted access.</p>
+</li>
+<li>
+<p><code>Lockdown Cables</code>: Use cables to secure portable devices like laptops; store in safes or cabinets when not in use for added security.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-8-h2-12" class="anchored">Mobile Device Security</h2>
+<p><code>Policies</code>: Implement strong policies for mobile device use.</p>
+<p><code>Connection Methods</code>:</p>
+<ul>
+<li>
+<p><code>Cellular</code>: Use cellular networks for internet access.</p>
+</li>
+<li>
+<p><code>Wi-Fi</code>: Manage Wi-Fi security to prevent unauthorized access.</p>
+</li>
+<li>
+<p><code>SATCOM</code>: Use for data transfer in remote areas.</p>
+</li>
+<li>
+<p><code>Bluetooth</code>: Secure Bluetooth connections to prevent unauthorized data transfer.</p>
+</li>
+<li>
+<p><code>NFC</code>: Protect NFC data exchanges.</p>
+</li>
+<li>
+<p><code>ANT</code>: Efficient for low-power devices.</p>
+</li>
+<li>
+<p><code>Infrared (IR)</code>: Secure line-of-sight communication.</p>
+</li>
+<li>
+<p><code>USB</code>: Ensure secure USB connections.</p>
+</li>
+<li>
+<p><code>Point-to-Point/MultiPoint</code>: Secure direct and broadcast communications.</p>
+</li>
+<li>
+<p><code>GPS</code>: Protect location data from unauthorized access.</p>
+</li>
+<li>
+<p><code>RFID</code>: Manage RFID tags to prevent unauthorized reading.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-8-h2-13" class="anchored">Security Considerations</h2>
+<ul>
+<li>
+<p><code>Disable Unnecessary Features</code>: Turn off unused connectivity options to minimize risks.</p>
+</li>
+<li>
+<p><code>Strong Authentication</code>: Use PINs, passwords, biometrics, or MFA.</p>
+</li>
+<li>
+<p><code>Keep Software Updated</code>: Regularly update mobile OS and apps.</p>
+</li>
+<li>
+<p><code>Encrypt Data</code>: Protect sensitive data with encryption.</p>
+</li>
+<li>
+<p><code>Mobile Device Management (MDM)</code>: Enforce policies and manage devices remotely.</p>
+</li>
+<li>
+<p><code>User Education</code>: Train users on secure device use and risks of unsecured networks.</p>
+</li>
+</ul>
+</div></section>
+<section class="lesson" id="section-9" data-section="9"><div class="lesson-kicker">Bagian 09</div><h1>Implementing Host-Based Security<a class="anchor" href="#section-9" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/implementing-host-based-security" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/implementing-host-based-security" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">9 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Securing Host and Applications</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Endpoint Protection</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Boot Integrity</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Database</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Host-Based Firewalls</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Configuration Overview</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>HIDS and HIPS</span></a></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Securing Systems</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Managing Updates with Windows Server Update Services (WSUS)</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Utilizing Antivirus and Anti-Spam Software</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Configuring Anti-Spam Software and Spam Filters</a></li><li><a href="#section-5-h2-4" data-toc-link="section-5-h2-4">Understanding and Managing Spyware and Adware</a></li><li><a href="#section-5-h2-5" data-toc-link="section-5-h2-5">Configuring Phishing Filters and Pop-Up Blockers</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Hardware and Mobile Security</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Hardware Security</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Mobile Device Security</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Monitoring in Mobile Device Management</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">Deployment Models for Mobile Devices</a></li></ol></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Recap of Implementing Host-Based Security</span></a><ol class="toc-sub"><li><a href="#section-8-h2-1" data-toc-link="section-8-h2-1">Endpoint Protection</a></li><li><a href="#section-8-h2-2" data-toc-link="section-8-h2-2">Boot Integrity</a></li><li><a href="#section-8-h2-3" data-toc-link="section-8-h2-3">Data Security in Databases</a></li><li><a href="#section-8-h2-4" data-toc-link="section-8-h2-4">Host-Based Firewalls</a></li><li><a href="#section-8-h2-5" data-toc-link="section-8-h2-5">Host-Based Intrusion Detection System (HIDS)</a></li><li><a href="#section-8-h2-6" data-toc-link="section-8-h2-6">Host-Based Intrusion Prevention System (HIPS)</a></li><li><a href="#section-8-h2-7" data-toc-link="section-8-h2-7">Patch Management</a></li><li><a href="#section-8-h2-8" data-toc-link="section-8-h2-8">Antivirus and Anti-Spam Software</a></li></ol></li><li><a href="#section-9" data-toc-link="section-9"><span class="toc-num">09</span><span>Implementing Host-Based Security</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../identity-and-access-management/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Identity and Access Management</strong></a>
+  <a class="module-nav-link next" href="../incident-management-101/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Incident Management 101</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

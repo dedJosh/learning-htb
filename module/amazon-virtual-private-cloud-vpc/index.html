@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Amazon Virtual Private Cloud (VPC) · HTB Academy Library</title>
+<meta name="description" content="In this module, we’ll delve into Amazon Virtual Private Networks. Amazon VPC is an AWS service that enables the use of AWS resources in a virtual network that is isolated and customized according to specific…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Amazon Virtual Private Cloud (VPC)</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Amazon Virtual Private Cloud (VPC)</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>Amazon Virtual Private Cloud (VPC)</h1>
+    <p class="module-summary">In this module, we’ll delve into Amazon Virtual Private Networks. Amazon VPC is an AWS service that enables the use of AWS resources in a virtual network that is isolated and customized according to specific…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>6 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±26 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>25 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>5.821 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="amazon-virtual-private-cloud-vpc" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/amazon-virtual-private-cloud-vpc.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction to This Module<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In this module, we’ll delve into Amazon Virtual Private Networks. Amazon VPC is an AWS service that enables the use of AWS resources in a virtual network that is isolated and customized according to specific requirements. Users have full control over their virtual networking environment, including defining their IP address range, creating subnets, and configuring route tables and network gateways. Most resources in the VPC support both IPv4 and IPv6, ensuring secure and convenient access to applications and resources. Amazon VPC offers the flexibility to customize the network configuration, allowing the creation of public-facing subnets for web servers with Internet access and private-facing subnets for backend systems like databases or application servers without Internet access. Additionally, Amazon VPC provides multiple layers of security, such as security groups and network access control lists, to manage access to Amazon EC2 instances in each subnet.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Introduction to Amazon VPC<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Amazon Virtual Private Cloud (VPC) is a web service that allows you to launch AWS resources in a virtual network that you define. It provides you with complete control over your virtual networking environment, including selecting your IP address range, creating subnets, and configuring route tables and network gateways. Amazon VPC offers several benefits, including enhanced security through network isolation, scalability, and easy integration with other AWS services.</p>
+<p>As a core AWS service, Amazon VPC offers the flexibility to customize your VPC's network configuration. You can set up a public-facing subnet for web servers with Internet access and a private-facing subnet for backend systems such as databases or application servers without Internet access. Amazon VPC also provides multiple layers of security, such as security groups and network access control lists, to manage access to Amazon Elastic Compute Cloud (Amazon EC2) instances within each subnet.</p>
+<p>The diagram below illustrates a sample VPC featuring a subnet in every Availability Zone within the Region. It shows EC2 instances assigned to each subnet and an internet gateway facilitating communication between the VPC resources and the internet.</p>
+<p><img class="md-image" src="../../assets/media/06/0655bc0ff6c539c3.webp" alt="" width="1106" height="662" loading="lazy" decoding="async" data-full="../../assets/media/06/0655bc0ff6c539c3.webp" data-caption=""></p>
+<p>(Image Source : <a href="https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html</a> )</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">VPC Features</h2>
+<p>A Virtual Private Cloud (VPC) mirrors your physical data center networks in a digital space. Let’s suppose you are creating a VPC for your network masterpiece in this virtual space. Once the groundwork is set, adding subnets becomes the brushstrokes that will define the limits and functions of your digital realm.</p>
+<h4>Building Blocks: Subnets, IP Addressing, and Routing</h4>
+<p>Subnets, the building blocks within your VPC, define ranges of IP addresses and reside within a single Availability Zone. These not only provide segmentation but also serve as the groundwork for using AWS resources, like EC2 instances, adding depth and functionality to your network canvas.</p>
+<p>IP Addressing is key, enabling you to assign IPv4 and IPv6 addresses to your VPCs and subnets. You can even import your public IPv4 and IPv6 Global Unicast Addresses (GUA) to AWS, and strategically allocate them to resources such as EC2 instances, NAT gateways, and Network Load Balancers.</p>
+<p>Routing guides network traffic by using route tables to ensure that it reaches its intended destination, a fundamental aspect of orchestrating an efficient and secure VPC.</p>
+<h4>Gateways, Endpoints, and Seamless Connections</h4>
+<p>Navigating beyond the borders of your VPC, Gateways become the bridges connecting your digital haven to external networks. An internet gateway opens the door to the online world, while VPC endpoints establish private connections to AWS services, eliminating the need for traditional internet gateways or NAT devices.</p>
+<h4>Advanced Features: Peering Connections, Traffic Mirroring, and Transit Gateways</h4>
+<p>Delve deeper into VPC Peering Connections, a mechanism facilitating smooth traffic routing between resources in two distinct VPCs. Explore Traffic Mirroring, a realm where network traffic is duplicated and directed to security and monitoring appliances for thorough inspection.</p>
+<p>Introduce the concept of Transit Gateways, acting as central hubs orchestrating the symphony of traffic between your VPCs, VPN connections, and AWS Direct Connect connections.</p>
+<h4>Monitoring and Connectivity: VPC Flow Logs and VPN Connections</h4>
+<p>To enhance visibility and analysis, let's explore VPC Flow Logs, capturing valuable data regarding IP traffic moving to and from network interfaces within your VPC.</p>
+<p>Cap off this exploration by looking at VPN Connections, using AWS Virtual Private Network (AWS VPN) to connect your VPCs to on-premises networks seamlessly.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">How to Create VPC</h2>
+<h4>AWS Management Console</h4>
+<p>It gives a web interface for accessing your VPCs. Click Services &gt; Networking &amp; Content Delivery &gt; VPC</p>
+<p><img class="md-image" src="../../assets/media/d4/d4da365aeb0d5785.webp" alt="" width="1600" height="1374" loading="lazy" decoding="async" data-full="../../assets/media/d4/d4da365aeb0d5785.webp" data-caption=""></p>
+<h4>AWS Command Line Interface</h4>
+<p>This interface (AWS CLI) involves commands for many AWS services, like Amazon VPC, and works on Windows, Mac, and Linux. You can find more details in the <a href="https://aws.amazon.com/cli/" target="_blank" rel="noopener noreferrer">AWS Command Line Interface.</a></p>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Benefits of Using VPC</h2>
+<h4>Security Isolation</h4>
+<p><code>Isolation of Logical Networks</code> : The VPC enables the creation of a logically isolated section within the AWS Cloud for launching resources. This isolation ensures the security and separation of your resources from those of others.</p>
+<h4>Network Environment Control</h4>
+<p><code>Customizable IP Addressing</code> : You can define your IP address range, providing flexibility to create a network environment that meets your specific requirements.</p>
+<p><code>Control of Routing</code> : Using route tables, you can control the flow of network traffic within your VPC to ensure it follows the desired paths.</p>
+<h4>Scalability</h4>
+<p><code>Provisioning of Elastic Resources</code> : Easily scale your infrastructure by adding or removing resources within your VPC, allowing you to adapt to changing workloads and demands.</p>
+<h4>High Availability</h4>
+<p><code>Distribution Across Availability Zones</code> : Distribute your resources across multiple Availability Zones (AZs) to achieve high availability, minimizing the risk of downtime due to failures in a specific AZ.</p>
+<h4>Cost Optimization</h4>
+<p><code>Pay-as-You-Go Model</code> : VPC follows a pay-as-you-go model, enabling you to pay only for the resources you consume, optimizing expenses based on actual usage.</p>
+<h4>Customization</h4>
+<p><code>Multiple VPCs</code> : Create multiple VPCs within your AWS account, each with its unique network configuration, providing valuable customization for different projects or departments within an organization.</p>
+<h4>Enhanced Security Features</h4>
+<p><code>Security Groups and Network ACLs</code> : Implement security groups and network access control lists (NACLs) to control inbound and outbound traffic at the instance and subnet levels, enhancing overall security posture.</p>
+<h4>Compliance and Audit</h4>
+<p><code>Logging and Monitoring</code> : Capture information about IP traffic using VPC Flow Logs. This will help you monitor, audit, and troubleshoot, ensuring compliance with security policies and regulations.</p>
+<p>In summary, Amazon VPC provides a strong foundation for building and managing network infrastructure in the AWS Cloud, offering a balance of security, scalability, and customization to meet diverse organizational needs.</p>
+<hr>
+<h2 id="section-2-h2-4" class="anchored">How Amazon VPC works?</h2>
+<p>Amazon Virtual Private Cloud (Amazon VPC) allows you to use AWS resources within a logically isolated virtual network that you have defined. This virtual network closely resembles a traditional network that you would operate in your own data center, with the added benefits of leveraging AWS's scalable infrastructure.</p>
+<p>When creating a VPC using the AWS Management Console, a visual representation of the VPC and its resources is displayed in the Preview pane. For existing VPCs, this visualization can be accessed on the Resource Map tab. This illustration showcases the initially selected resources on the Create VPC page, including networking resources. The VPC is configured with an IPv4 CIDR and an Amazon-provided IPv6 CIDR, subnets across two Availability Zones, three route tables, an internet gateway, and a gateway endpoint. By selecting the internet gateway, the visualization indicates that traffic from the public subnets is routed to the internet through the corresponding route table.</p>
+<p><img class="md-image" src="../../assets/media/ce/ceada3030e26730e.webp" alt="" width="1330" height="518" loading="lazy" decoding="async" data-full="../../assets/media/ce/ceada3030e26730e.webp" data-caption=""></p>
+<p>(Image Source : <a href="https://docs.aws.amazon.com/" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/</a> )</p>
+<p>In this section of the module, we have covered VPC features, the process of creating a VPC, the advantages it offers, and a detailed explanation of how Amazon VPC operates. Moving on to the next part of the module, we'll delve into "Key Components of Amazon VPC".</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Key Components of Amazon VPC<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-3-h2-1" class="anchored">Subnets</h2>
+<p>Subnets are segmented IP address ranges within a VPC, enabling you to logically segment your VPC's IP address space to isolate resources.</p>
+<p><img class="md-image" src="../../assets/media/a5/a5b38ee75c888ab8.webp" alt="" width="721" height="321" loading="lazy" decoding="async" data-full="../../assets/media/a5/a5b38ee75c888ab8.webp" data-caption=""></p>
+<p>(Image Source: <a href="https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html</a> )</p>
+<h4>Purpose</h4>
+<p><code>Resource Segregation</code> : Group similar resources together.</p>
+<p><code>Traffic Control</code> : Define access and control between resources.</p>
+<p><code>High Availability</code> : Distribute resources across different availability zones for fault tolerance.</p>
+<h4>Key Points</h4>
+<p><code>Public vs. Private Subnets</code> : Public subnets have a route to an internet gateway, allowing resources to connect to the internet whereas private subnets do not have direct internet access.</p>
+<p><code>CIDR Blocks</code> : Classless Inter-Domain Routing blocks define the IP address range for a subnet.</p>
+<p><code>Availability Zones</code> : Subnets should span multiple availability zones for redundancy and fault tolerance.</p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Route Tables</h2>
+<p>Route tables in AWS VPCs control the routing of network traffic between subnets, internet gateways, virtual private gateways, and other connected networks.</p>
+<h4>Purpose</h4>
+<p><code>Traffic Direction</code> : Manage the flow of incoming and outgoing traffic within the VPC and beyond.</p>
+<p><code>Connectivity</code> : Establish paths for communication between different network components.</p>
+<p><code>Routing Decisions</code> : Outline how traffic is forwarded based on defined rules.</p>
+<h4>Key Points</h4>
+<p><code>Association</code> : Subnets are associated with specific route tables.</p>
+<p><code>Default vs. Custom Route Tables</code> : Default route tables are automatically created; custom route tables offer greater control.</p>
+<p><code>Routing Priority</code> : Routes are evaluated based on the most specific match.</p>
+<h4>Route Table Configuration</h4>
+<p><code>1. Default Route</code> :</p>
+<p><code>0.0.0.0/0 Route</code> : Typically used for internet-bound traffic, directing it to an internet gateway.</p>
+<p><code>Custom Routes</code> : Define specific destinations for specialized traffic management.</p>
+<p><img class="md-image" src="../../assets/media/23/23f4fb944a6e35c2.webp" alt="" width="468" height="227" loading="lazy" decoding="async" data-full="../../assets/media/23/23f4fb944a6e35c2.webp" data-caption=""></p>
+<p><code>2. Routing Priority</code> :</p>
+<p><code>Route Evaluation Order</code> : Route evaluation is determined by specificity; routes with greater specificity are prioritized.</p>
+<p><code>Implicit vs. Explicit Routes</code> : Implicit local routes for VPC CIDR blocks and explicit custom routes.</p>
+<p><img class="md-image" src="../../assets/media/f3/f33e30026112f707.webp" alt="" width="1070" height="631" loading="lazy" decoding="async" data-full="../../assets/media/f3/f33e30026112f707.webp" data-caption=""></p>
+<p>(Image Source: <a href="https://docs.aws.amazon.com/" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/</a> )</p>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">Network Access Control Lists (NACLs)</h2>
+<p>NACLs in AWS are stateless network-level security measures applied at the subnet level to control inbound and outbound traffic.</p>
+<p>A network access control list (ACL) regulates specific inbound or outbound traffic at the subnet level within your VPC. You have the option to use the default network ACL provided for your VPC, or you can create a custom network ACL. This custom ACL enables you to implement rules akin to those applied in your security groups, enhancing the overall security measures within your VPC.</p>
+<p><img class="md-image" src="../../assets/media/24/24ebdac342fa1a68.webp" alt="" width="484" height="373" loading="lazy" decoding="async" data-full="../../assets/media/24/24ebdac342fa1a68.webp" data-caption=""></p>
+<p>(Image Source: <a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html</a> )</p>
+<h4>Purpose</h4>
+<p><code>Traffic Filtering</code> : Control inbound and outbound traffic based on defined rules.</p>
+<p><code>Subnet Level Security</code> : Provide an additional layer of defense at the network level.</p>
+<p><code>Complement Security Groups</code> : Offer broader control over traffic.</p>
+<h4>Key Points</h4>
+<p><code>Rule Evaluation</code> : Rules are processed in an order from lowest to highest number.</p>
+<p><code>Allow/Deny Rules</code> : Specify rules to accept or deny traffic based on protocols, ports, and IP addresses.</p>
+<p><code>Stateless Nature</code> : Unlike security groups, NACLs do not track the state of connections.</p>
+<h4>Default Network ACL Configuration</h4>
+<p>The default network ACL is set to permit unrestricted traffic both entering and leaving the subnets it's linked to. Additionally, it contains a catch-all rule marked with an asterisk (*), ensuring that any packet failing to meet the criteria of preceding rules will be denied passage. Importantly, this specific rule remains unmodifiable or removable.</p>
+<p><img class="md-image" src="../../assets/media/60/603f54f24105937b.webp" alt="" width="701" height="189" loading="lazy" decoding="async" data-full="../../assets/media/60/603f54f24105937b.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/77/77732551dd3eef84.webp" alt="" width="720" height="189" loading="lazy" decoding="async" data-full="../../assets/media/77/77732551dd3eef84.webp" data-caption=""></p>
+<hr>
+<h2 id="section-3-h2-4" class="anchored">Security Groups</h2>
+<p>Security Groups in AWS act as virtual firewalls for EC2 instances and control inbound and outbound traffic at the instance level.</p>
+<p>Upon VPC creation, a default security group is provided. For enhanced control, additional security groups can be generated within the VPC, each having distinct inbound and outbound rules. Inbound rules allow specification of source, port range, and protocol, while outbound rules permit defining destination, port range, and protocol for traffic.</p>
+<p><img class="md-image" src="../../assets/media/cf/cfa7884ccb2763ea.webp" alt="" width="512" height="261" loading="lazy" decoding="async" data-full="../../assets/media/cf/cfa7884ccb2763ea.webp" data-caption=""></p>
+<p>(Image Source: <a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html</a> )</p>
+<h4>Purpose</h4>
+<p><code>Instance-Level Security</code> : Regulate traffic for specific instances based on defined rules.</p>
+<p><code>Stateful Filtering</code> : Track the state of connections and allow return traffic automatically.</p>
+<p><code>Ease of Management</code> : Apply and manage rules for multiple instances collectively.</p>
+<h4>Key Points</h4>
+<p><code>1. Stateful Nature</code> :</p>
+<p><code>Connection Tracking</code> : Automatically permits return traffic for allowed inbound connections.</p>
+<p><code>Simplicity</code> : Create rules for allowing specific traffic without considering return traffic explicitly.</p>
+<p><code>2. Inbound and Outbound Rules</code> :</p>
+<p><code>Inbound Rules</code> : Regulate inbound traffic to instances by specifying protocols, ports, and source IP addresses.</p>
+<p><code>Outbound Rules</code> : Regulate outgoing traffic from instances to external destinations.</p>
+<p><img class="md-image" src="../../assets/media/a5/a5b38ee75c888ab8.webp" alt="" width="721" height="321" loading="lazy" decoding="async" data-full="../../assets/media/a5/a5b38ee75c888ab8.webp" data-caption=""></p>
+<p>(Image Source: <a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html</a> )</p>
+<hr>
+<h2 id="section-3-h2-5" class="anchored">NAT Gateways</h2>
+<p>NAT Gateways in AWS provide outbound internet connectivity for instances within private subnets while offering enhanced security through managing traffic initiated by the instances.</p>
+<h4>NAT Gateway Connectivity Types</h4>
+<h4>Public Connectivity</h4>
+<p><code>Usage</code> : Allows instances in private subnets to access the internet via a public NAT gateway.</p>
+<p><code>Configuration</code> : Created in a public subnet, this requires an associated Elastic IP address.</p>
+<p><code>Routing</code> : Directs traffic from the NAT gateway to the VPC's internet gateway for internet access.</p>
+<p><code>Additional Use</code> : It can facilitate connections to other VPCs or on-premises networks via transit or virtual private gateways.</p>
+<h4>Private Connectivity</h4>
+<p><code>Usage</code> : Enables instances in private subnets to connect to other VPCs or on-premises networks.</p>
+<p><code>Configuration</code> : Implemented without an associated Elastic IP address.</p>
+<p><code>Routing</code> : Routes traffic through transit or virtual private gateways; however, direct internet access is restricted.</p>
+<p><code>Limitation</code> : Simultaneously attaching an internet gateway and a private NAT gateway results in dropped traffic from the NAT gateway to the internet.</p>
+<h4>Purpose</h4>
+<p><code>Outbound Internet Access</code> : Facilitate instances in private subnets to access the internet for updates, patches, and external services.</p>
+<p><code>Security Enhancement</code> : Restrict inbound traffic by default, allowing initiated outbound traffic only.</p>
+<p><code>Scalability and High Availability</code> : Automatically scale to meet demand and ensure high availability.</p>
+<h4>Key Points</h4>
+<p><code>1. Outbound Traffic Management</code> :</p>
+<p><code>Elastic IP Association</code> : NAT Gateways are associated with Elastic IPs for outbound traffic initiation.</p>
+<p><code>Stateful Traffic</code> : Track the state of outbound connections, allowing return traffic for initiated connections.</p>
+<p><code>2. Subnet Integration</code> :</p>
+<p><code>Private Subnet Association</code> : Use NAT Gateways within private subnets to manage outbound traffic.</p>
+<p><code>Routing Configuration</code> : Update route tables to direct outbound traffic through NAT Gateways.</p>
+<p><img class="md-image" src="../../assets/media/da/daba172cb5cf3c16.webp" alt="" width="581" height="510" loading="lazy" decoding="async" data-full="../../assets/media/da/daba172cb5cf3c16.webp" data-caption=""></p>
+<p>(Image Source: <a href="https://docs.aws.amazon.com/" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/</a> )</p>
+<hr>
+<h2 id="section-3-h2-6" class="anchored">Internet Gateways</h2>
+<p>An internet gateway, a highly available and horizontally scalable component within a VPC, facilitates communication between your VPC and the internet. It effectively supports both IPv4 and IPv6 traffic without imposing any risks to availability or limitations on network bandwidth.</p>
+<p>The internet gateway allows connectivity between resources within your public subnets, like EC2 instances, and the internet when those resources possess either a public IPv4 or IPv6 address. Likewise, it accepts incoming connections from internet-based resources to your subnet using the public IPv4 or IPv6 address. For instance, it facilitates accessing an AWS EC2 instance from your local computer.</p>
+<p><img class="md-image" src="../../assets/media/63/632bbf9b704025f1.webp" alt="" width="486" height="511" loading="lazy" decoding="async" data-full="../../assets/media/63/632bbf9b704025f1.webp" data-caption=""></p>
+<p>(Image Source: <a href="https://docs.aws.amazon.com/" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/</a> )</p>
+<p>The instances in the public subnet must have public IP addresses or Elastic IP addresses to enable communication with the internet over the internet gateway.</p>
+<h4>Purpose</h4>
+<p><code>Internet Connectivity</code> : Acts as a gateway, enabling resources within a VPC to access the internet and vice versa.</p>
+<p><code>IPv4 and IPv6 Support</code> : Supports both IPv4 and IPv6 traffic for seamless communication.</p>
+<p><code>Network Traffic Management</code> : Facilitates unrestricted traffic flow between the VPC and the internet.</p>
+<h4>Key Points</h4>
+<p><code>Attachment to VPC</code> : Each VPC can have only one internet gateway attached.</p>
+<p><code>Route Table Association</code> : Explicitly associate the internet gateway with the route table for public subnets.</p>
+<p><code>Security Considerations</code> : Carefully manage access to ensure secure communication.</p>
+<hr>
+<h2 id="section-3-h2-7" class="anchored">Virtual Private Gateways</h2>
+<p>Virtual Private Gateways in AWS establish secure and encrypted connections between VPCs, on-premises data centers, or remote networks using VPN connections.</p>
+<h4>Purpose</h4>
+<p><code>Secure Communication</code> : Enable encrypted communication between different networks.</p>
+<p><code>Hybrid Cloud Connectivity</code> : Facilitate connections between on-premises data centers and AWS resources.</p>
+<p><code>Cross-Account VPC Peering</code> : Connect VPCs across different AWS accounts securely.</p>
+<h4>Key Points</h4>
+<p><code>VPN Connections and IPSec Tunnels</code> : Create secure tunnels for data transmission.</p>
+<p><code>Integration with On-Premises Networks</code> : Use VPN connections to establish connectivity with existing infrastructure.</p>
+<p><code>Cross-Account VPC Peering</code> : Establish connections between VPCs in different accounts securely.</p>
+<p><img class="md-image" src="../../assets/media/10/10055d61da1c473d.webp" alt="" width="561" height="241" loading="lazy" decoding="async" data-full="../../assets/media/10/10055d61da1c473d.webp" data-caption=""></p>
+<p>(Image Source: <a href="https://docs.aws.amazon.com/" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/</a> )</p>
+<p>Understanding these components is important for designing secure, and efficiently functioning VPC architectures in AWS. They provide the framework for controlling network traffic, securing resources, and enabling connectivity within the cloud environment.</p>
+<hr>
+<h2 id="section-3-h2-8" class="anchored">Creating Security Groups</h2>
+<p>By default, when you create a new security group, it initially allows all traffic to leave the resource through an outbound rule. To enable inbound traffic or restrict outbound traffic, you need to add specific rules.</p>
+<p>To make a security group using the console:</p>
+<ul>
+<li>
+<p>Go to the Amazon VPC console at <a href="https://console.aws.amazon.com/vpc/" target="_blank" rel="noopener noreferrer">https://console.aws.amazon.com/vpc/</a> .</p>
+</li>
+<li>
+<p>In the side menu, select "Security groups."</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/94/944f87c01fafec6e.webp" alt="" width="1600" height="795" loading="lazy" decoding="async" data-full="../../assets/media/94/944f87c01fafec6e.webp" data-caption=""></p>
+<ul>
+<li>
+<p>Click on "Create security group."</p>
+</li>
+<li>
+<p>Provide a name and description for the security group. Keep in mind that you can't change this information after the group is created.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/43/43b22c7dd1beec1f.webp" alt="" width="1600" height="795" loading="lazy" decoding="async" data-full="../../assets/media/43/43b22c7dd1beec1f.webp" data-caption=""></p>
+<ul>
+<li>From the VPC dropdown, choose the VPC where you want to use the security group. Each security group is specific to the VPC it's created in.</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/b4/b4e48da97baae2ac.webp" alt="" width="1600" height="795" loading="lazy" decoding="async" data-full="../../assets/media/b4/b4e48da97baae2ac.webp" data-caption=""></p>
+<ul>
+<li>
+<p>At this point, you can add security group rules now or later.</p>
+</li>
+<li>
+<p>Tags can also be added now or later. To add a tag, select "Add new tag" and enter the tag key and value.</p>
+</li>
+<li>
+<p>Finally, click on "Create security group."</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/65/65dfca510dd7f0ac.webp" alt="" width="1600" height="795" loading="lazy" decoding="async" data-full="../../assets/media/65/65dfca510dd7f0ac.webp" data-caption=""></p>
+<p>Once the security group is created, you can assign it to an EC2 instance during the instance launch or change the currently assigned security group.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>VPC Peering Connections<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>A VPC peering connection establishes a network link between two VPCs, enabling private traffic routing between them. Resources within peered VPCs communicate seamlessly, appearing as part of a unified network. You can create VPC peering connections between your own VPCs, across different AWS accounts, or even between VPCs in distinct AWS Regions. Importantly, traffic exchanged between peered VPCs remains within private AWS networks and never travels through the public internet.</p>
+<p><img class="md-image" src="../../assets/media/f3/f3baadaca9205194.webp" alt="" width="499" height="161" loading="lazy" decoding="async" data-full="../../assets/media/f3/f3baadaca9205194.webp" data-caption=""></p>
+<p>(Image Source: <a href="https://docs.aws.amazon.com/" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/</a> )</p>
+<p><code>Infrastructure Utilization</code> : VPC peering leverages existing VPC infrastructure without additional hardware, avoiding single points of failure or bandwidth limitations.</p>
+<p><code>Data Transfer and Sharing</code> : Facilitates data transfer across multiple AWS accounts by peering VPCs, enabling file sharing networks or resource access between VPCs.</p>
+<p><code>Inter-Region Communication</code> : Enables secure communication between VPCs in different AWS Regions using private IP addresses, without relying on gateways or VPN connections. Traffic remains encrypted within the AWS backbone, reducing threats like DDoS attacks.</p>
+<p><code>Redundancy and Geographic Replication</code> : Allows resource sharing and data replication across different regions for geographic redundancy, providing a cost-effective way to ensure high availability.</p>
+<p><code>Security and Traffic Isolation</code> : All communication within VPC peering connections remains within the private IP space, enhancing security by avoiding exposure to common exploits and threats from the public internet.</p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">Key Concepts</h2>
+<h4>1. Direct Connections</h4>
+<p><code>Private Connectivity</code> : Creates a direct link between VPCs without relying on gateways or VPN connections.</p>
+<p><code>Inter-Account and Inter-Region Peering</code> : Allows connections between VPCs across different AWS accounts and regions.</p>
+<h4>2. Traffic Routing and Security</h4>
+<p><code>Routing Configuration</code> : Directs traffic between peered VPCs through updated route tables.</p>
+<p><code>Security Groups and Network ACLs</code> : Applies security controls for traffic within VPC peering connections.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">VPC Peering Connection Lifecycle</h2>
+<p><img class="md-image" src="../../assets/media/97/973cd0fe9df3e26b.webp" alt="" width="507" height="264" loading="lazy" decoding="async" data-full="../../assets/media/97/973cd0fe9df3e26b.webp" data-caption=""></p>
+<p>(Image Source: <a href="https://docs.aws.amazon.com/" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/</a> )</p>
+<h4>1. Initiation</h4>
+<p><code>Identification</code> : Identify the VPCs to be peered and ensure non-overlapping CIDR blocks for successful peering.</p>
+<p><code>Request Sent</code> : Initiate a peering connection request from one VPC to another VPC.</p>
+<h4>2. Request Acceptance</h4>
+<p><code>Acceptance</code> : Review and accept the peering request from the receiving VPC.</p>
+<p><code>Status Update</code> : The peering connection transitions to an active or pending status upon acceptance.</p>
+<h4>3. Configuration and Routing</h4>
+<p><code>Route Table Update</code> : Configure route tables in both peered VPCs to allow traffic exchange through the peering connection.</p>
+<p><code>Security Settings</code> : Apply necessary security groups and network ACLs to control traffic within the peering connection.</p>
+<h4>4. Traffic Exchange</h4>
+<p><code>Data Transfer</code> : Facilitate seamless communication between resources in the peered VPCs as if they were part of the same network.</p>
+<p><code>Secure Communication</code> : Ensure secure and private traffic flow within the peering connection using private IP addresses.</p>
+<h4>5. Monitoring and Maintenance</h4>
+<p><code>Traffic Monitoring</code> : Regularly monitor traffic and network activity between peered VPCs for security and performance.</p>
+<p><code>Security Updates</code> : Implement updates and security measures as needed to maintain a secure peering connection.</p>
+<h4>6. Modification or Termination</h4>
+<p><code>Modification</code> : Modify the peering connection settings if network requirements change, such as updating route tables or security configurations.</p>
+<p><code>Termination</code> : Terminate the peering connection if it's no longer required or if the VPCs involved are decommissioned.</p>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">Multiple VPC Peering Connections</h2>
+<p>A VPC peering connection establishes a direct, singular relationship between two VPCs. While it's possible to create multiple peering connections for each owned VPC, the system does not support transitive peering relationships.</p>
+<p><img class="md-image" src="../../assets/media/f3/f3baadaca9205194.webp" alt="" width="499" height="161" loading="lazy" decoding="async" data-full="../../assets/media/f3/f3baadaca9205194.webp" data-caption=""></p>
+<p>(Image Source: <a href="https://docs.aws.amazon.com/" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/</a> )</p>
+<h4>Limitations and Considerations</h4>
+<p><code>Transitive Peering</code> : Understand limitations regarding transitive peering relationships between multiple VPCs.</p>
+<p><code>CIDR Block Conflicts</code> : Resolve and prevent CIDR block conflicts between peered VPCs for successful connections.</p>
+<hr>
+<h2 id="section-4-h2-4" class="anchored">Use Cases</h2>
+<h4>Shared Services Use Case</h4>
+<p><code>Example</code> : Shared Database</p>
+<p><code>Scenario</code> : Company A operates separate VPCs for its web application and database services.</p>
+<p><code>Use Case</code> : Create a VPC peering connection between the web application VPC and the database VPC.</p>
+<p><code>Benefit</code> : The web servers securely access the database without exposing it to the public internet, ensuring data integrity and security.</p>
+<h4>Development and Testing Environments</h4>
+<p><code>Example</code> : DevOps Testing Setup</p>
+<p><code>Scenario</code> : An organization maintains separate VPCs for development, testing, and production environments.</p>
+<p><code>Use Case</code> : Establish VPC peering connections between development and testing VPCs.</p>
+<p><code>Benefit</code> : Enables developers to test new features in a controlled environment without impacting the production infrastructure.</p>
+<h4>Segmented Environments for Security</h4>
+<p><code>Example</code> : Compliance Requirements</p>
+<p><code>Scenario</code> : A financial institution requires strict segmentation for compliance reasons.</p>
+<p><code>Use Case</code> : Utilize VPC peering to isolate the finance department's VPC from other departments' VPCs.</p>
+<p><code>Benefit</code> : Ensures sensitive financial data is isolated while allowing necessary communication within the finance department.</p>
+<h4>Cross-Account Access</h4>
+<p><code>Example</code> : Partner Collaboration</p>
+<p><code>Scenario</code> : Company A collaborates with an external partner (Company B) for data analytics.</p>
+<p><code>Use Case</code> : Set up VPC peering between Company A's VPC and Company B's VPC.</p>
+<p><code>Benefit</code> : Allows secure data exchange and collaboration between the two entities while maintaining network isolation.</p>
+<h4>Disaster Recovery and Redundancy</h4>
+<p><code>Example</code> : Multi-Region Backup</p>
+<p><code>Scenario</code> : An e-commerce company seeks redundancy for critical services across different regions.</p>
+<p><code>Use Case</code> : Implement VPC peering between VPCs in primary and backup regions.</p>
+<p><code>Benefit</code> : Facilitates data replication and ensures continuity of services in case of a region-wide failure.</p>
+<h4>Microservices Communication</h4>
+<p><code>Example</code> : Microservices Architecture</p>
+<p><code>Scenario</code> : An application is built using microservices architecture, each in a separate VPC.</p>
+<p><code>Use Case</code> : Create VPC peering connections between VPCs hosting various microservices.</p>
+<p><code>Benefit</code> : Allows seamless communication between microservices while maintaining isolation and scalability.</p>
+<h4>Cross-Region Communication</h4>
+<p><code>Example</code> : Global Application Deployment</p>
+<p><code>Scenario</code> : A global company hosts services in different AWS regions for low-latency access.</p>
+<p><code>Use Case</code> : Establish VPC peering connections between VPCs across different regions.</p>
+<p><code>Benefit</code> : Enables global communication without compromising security or performance.</p>
+<h4>Mergers and Acquisitions</h4>
+<p><code>Example</code> : Integration of Networks</p>
+<p><code>Scenario</code> : Two companies merge and need to integrate their networks.</p>
+<p><code>Use Case</code> : Implement VPC peering connections to allow controlled communication between the merged infrastructures.</p>
+<p><code>Benefit</code> : Facilitates the sharing of resources and services while maintaining security boundaries.</p>
+<h4>Partner Collaboration</h4>
+<p><code>Example</code> : Vendor Access</p>
+<p><code>Scenario</code> : An organization needs to grant limited access to a vendor for specific services.</p>
+<p><code>Use Case</code> : Set up VPC peering to allow the vendor's VPC access to selected resources.</p>
+<p><code>Benefit</code> : Enables secure access to designated services without exposing the entire network.</p>
+<h4>Traffic Segmentation</h4>
+<p><code>Example</code> : Service Isolation</p>
+<p><code>Scenario</code> : A company separates its development and production services for security reasons.</p>
+<p><code>Use Case</code> : Utilize VPC peering to enable communication only between specified services in the separate VPCs.</p>
+<p><code>Benefit</code> : Enhances security by restricting communication to necessary services while maintaining isolation.</p>
+<hr>
+<h2 id="section-4-h2-5" class="anchored">Best Practises</h2>
+<h4>Careful VPC Design and Planning</h4>
+<p>Design VPC architectures with scalability and future requirements in mind.</p>
+<ul>
+<li>Create separate VPCs for different environments like development, testing, and production to ensure better resource management and isolation.</li>
+</ul>
+<h4>Avoid Overlapping CIDR Blocks</h4>
+<p>Ensure CIDR blocks of peered VPCs do not overlap to prevent routing conflicts.</p>
+<ul>
+<li>If VPC A uses CIDR block 10.0.0.0/16, ensure that VPC B doesn’t have a conflicting CIDR block like 10.0.0.0/24.</li>
+</ul>
+<h4>Security Controls with Security Groups and NACLs</h4>
+<p>Implement robust security measures using AWS security groups and Network ACLs.</p>
+<ul>
+<li>Apply security groups to allow only necessary ports and protocols between peered VPCs, enhancing network security.</li>
+</ul>
+<h4>Regular Monitoring and Traffic Analysis</h4>
+<p>Monitor traffic between peered VPCs for anomalies and potential security threats.</p>
+<ul>
+<li>Use VPC Flow Logs to analyze traffic patterns and detect any unexpected or unauthorized communication.</li>
+</ul>
+<h4>Consistent Naming Conventions and Documentation</h4>
+<p>Maintain consistent naming conventions and thorough documentation for VPCs and peering connections.</p>
+<ul>
+<li>Use descriptive names for VPCs and peering connections to facilitate easy identification and management.</li>
+</ul>
+<h4>Plan for Scaling and Growth</h4>
+<p>Plan for future growth and scalability when setting up VPC peering connections.</p>
+<ul>
+<li>Consider potential expansion needs by allowing additional CIDR blocks for future VPCs to be peered.</li>
+</ul>
+<h4>Avoid Transitive Peering Dependencies</h4>
+<p>Understand and avoid relying on transitive peering relationships for communication between VPCs.</p>
+<ul>
+<li>Instead of expecting VPC A to communicate with VPC C through VPC B, establish a direct peering connection between VPC A and VPC C.</li>
+</ul>
+<h4>Regularly Review and Update Peering Configurations</h4>
+<p>Regularly review and update peering configurations based on changing network requirements.</p>
+<ul>
+<li>Modify route tables or security configurations when new services are added or when network policies change.</li>
+</ul>
+<h4>Document and Test Disaster Recovery Plans</h4>
+<p>Document and test disaster recovery plans involving VPC peering connections.</p>
+<ul>
+<li>Simulate region failures and test failover scenarios to ensure continuity and data integrity across peered VPCs.</li>
+</ul>
+<h4>Periodic Security Audits and Compliance Checks</h4>
+<p>Conduct periodic security audits and compliance checks on peered VPCs.</p>
+<ul>
+<li>Ensure that security measures meet industry standards and perform audits to maintain compliance.</li>
+</ul>
+<p>In this part of the module, what VPC Peering Connection is, VPC Peering Connection Lifecycle, Multiple VPC Peering Connections, use cases and best practices on this topic are mentioned. In the next part of the module, <code>VPC Security Best Practices</code> is explained.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>VPC Security Best Practices<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Nowadays, ensuring the security of your cloud infrastructure is crucial. Below we've outlined some general guidelines for improving the security of your AWS VPC. However, these best practices should be considered helpful tips rather than strict rules. They're general guidelines, not a one-size-fits-all security solution, so keep in mind that what works well in one setting might not be perfect for your specific situation.</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Use Multiple Availability Zones</h2>
+<p>Using subnets across multiple Availability Zones enhances the availability, fault tolerance, and scalability of your applications. This architecture ensures that if one Availability Zone becomes unavailable, the application can continue running in another.</p>
+<p><img class="md-image" src="../../assets/media/eb/eb60dc30203b7a31.webp" alt="" width="1600" height="794" loading="lazy" decoding="async" data-full="../../assets/media/eb/eb60dc30203b7a31.webp" data-caption=""></p>
+<p>(Image Source: <a href="https://docs.aws.amazon.com/" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/</a> )</p>
+<p><code>Availability Zones are distinct locations within an AWS Region that are engineered to be isolated from failures in other Availability Zones.</code></p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Security Groups for EC2 Instances</h2>
+<p>Utilize Security Groups to control traffic to EC2 instances within your subnets. Security Groups act as virtual firewalls at the instance level, allowing you to define inbound and outbound rules for traffic based on port and source/destination.</p>
+<p><img class="md-image" src="../../assets/media/fa/fae3e814d46605b1.webp" alt="" width="1078" height="564" loading="lazy" decoding="async" data-full="../../assets/media/fa/fae3e814d46605b1.webp" data-caption=""></p>
+<p>(Image Source: <a href="https://docs.aws.amazon.com/" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/</a> )</p>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">Network ACLs for Subnet-Level Traffic Control</h2>
+<p>Use Network Access Control Lists (NACL) to control inbound and outbound traffic at the subnet level. NACLs are stateless and operate at the subnet level, providing an additional layer of security to complement Security Groups.</p>
+<p><img class="md-image" src="../../assets/media/4d/4d34032012eea602.webp" alt="" width="1026" height="782" loading="lazy" decoding="async" data-full="../../assets/media/4d/4d34032012eea602.webp" data-caption=""></p>
+<p>(Image Source: <a href="https://docs.aws.amazon.com/" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/</a> )</p>
+<hr>
+<h2 id="section-5-h2-4" class="anchored">IAM for Access Management</h2>
+<p>Manage access to AWS resources within your VPC using AWS Identity and Access Management (IAM). IAM allows you to control who (users, roles, or federated identities) can access specific resources and what actions they can perform.</p>
+<hr>
+<h2 id="section-5-h2-5" class="anchored">VPC Flow Logs for Traffic Monitoring</h2>
+<p>Use VPC Flow Logs to monitor IP traffic going to and from your VPC, subnets, or network interfaces. Flow Logs provide detailed information about traffic patterns, helping you identify and respond to security threats or anomalous behavior.</p>
+<p><img class="md-image" src="../../assets/media/a4/a46ac07bbaa2ae8b.webp" alt="" width="1090" height="1112" loading="lazy" decoding="async" data-full="../../assets/media/a4/a46ac07bbaa2ae8b.webp" data-caption=""></p>
+<p>(Image Source: <a href="https://docs.aws.amazon.com/" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/</a> )</p>
+<hr>
+<h2 id="section-5-h2-6" class="anchored">Network Access Analyzer</h2>
+<p>Leverage Network Access Analyzer to identify unintended network access to resources within your VPCs. This tool enables you to ensure that your network configurations align with security policies and helps detect potential security risks.</p>
+<hr>
+<h2 id="section-5-h2-7" class="anchored">AWS Network Firewall</h2>
+<p>Consider using AWS Network Firewall to monitor and protect your VPC by filtering inbound and outbound traffic. Network Firewall provides an additional layer of protection, allowing you to define and enforce rules to control traffic based on IP addresses, ports, and protocols.</p>
+<hr>
+<h2 id="section-5-h2-8" class="anchored">Additional Resources</h2>
+<p>Refer to the <a href="https://aws.amazon.com/vpc/faqs/" target="_blank" rel="noopener noreferrer">Security and Filtering section in the Amazon VPC FAQs</a> for answers to frequently asked questions related to VPC security. This resource can provide additional insights and guidance to VPC security considerations.</p>
+<p>It's important to note that while these best practices offer valuable guidelines, the specific security measures you implement should be tailored to the unique requirements and characteristics of your environment. Regularly review and update your security posture to adapt to changing needs and emerging threats.</p>
+<p>In this part of the module, we have covered essential best practices for VPC Security. Moving forward in the module, we'll dive into the details of <code>VPC Flow Logs</code> .</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>VPC Flow Logs<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>VPC Flow Logs is a useful function allowing you to gather details on the IP traffic moving between network interfaces within your VPC. The data from flow logs can be sent to various destinations, such as Amazon CloudWatch Logs, Amazon S3, or Amazon Kinesis Data Firehose. Once a flow log is established, you can access and review the log records in the group, bucket, or stream you've set up.</p>
+<p>Flow logs serve several purposes, including:</p>
+<ol>
+<li>Identifying issues with extremely restrictive security group rules</li>
+<li>Monitoring the traffic reaching your instance</li>
+<li>Understanding the direction of traffic to and from network interfaces</li>
+</ol>
+<p>It's essential to note that flow log data is collected independently from the path of your network traffic. Therefore, it has no impact on network throughput or latency. Creating or deleting flow logs does not pose any risk to network performance. You can create a flow log for a VPC, a subnet, or a network interface. If you create flow logging for a subnet or VPC, every network interface in that subnet or VPC is monitored.</p>
+<p>To generate a flow log, you need to provide;</p>
+<ol>
+<li>Source from which to create the flow log</li>
+<li>Type of traffic to capture (accepted traffic, rejected traffic, or all traffic)</li>
+<li>Destinations to which you want to publish flow log data</li>
+</ol>
+<p>Let’s see some flow log examples;</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">2 123456789010 eni-0d14a8f66abcd1234 172.31.16.21 203.0.113.10 49234 443 6 10 3210 1637044452 1637044512 REJECT OK
+</code></pre></div><ul>
+<li>
+<p><code>2</code> : Represents the version of the flow log record.</p>
+</li>
+<li>
+<p><code>eni-0d14a8f66abcd1234</code> : Network interface ID associated with the traffic.</p>
+</li>
+<li>
+<p><code>172.31.16.21</code> : Source IP address.</p>
+</li>
+<li>
+<p><code>203.0.113.10</code> : Destination IP address.</p>
+</li>
+<li>
+<p><code>49234</code> : Source port.</p>
+</li>
+<li>
+<p><code>443</code> : Destination port.</p>
+</li>
+<li>
+<p><code>6</code> : IP protocol number (6 represents TCP).</p>
+</li>
+<li>
+<p><code>10</code> : The number of packets transferred during the flow.</p>
+</li>
+<li>
+<p><code>3210</code> : Number of bytes sent from source to destination.</p>
+</li>
+<li>
+<p><code>1637044452</code> : Start time of the flow log record in Unix timestamp format.</p>
+</li>
+<li>
+<p><code>1637044512</code> : End time of the flow log record in Unix timestamp format.</p>
+</li>
+<li>
+<p><code>REJECT</code> : Status of the flow log record, indicating that the traffic was rejected.</p>
+</li>
+<li>
+<p><code>OK</code> : Data is logging normally to the chosen destinations.</p>
+</li>
+</ul>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">2 123456789010 eni-0d14a8f66abcd5678 192.168.1.100 54.240.3.200 54321 22 6 150 9876 1637050123 1637050183 REJECT OK
+</code></pre></div><ul>
+<li>
+<p><code>2</code> : Version of the flow log record.</p>
+</li>
+<li>
+<p><code>eni-0d14a8f66abcd5678</code> : Network interface ID associated with the traffic.</p>
+</li>
+<li>
+<p><code>192.168.1.100</code> : Source IP address.</p>
+</li>
+<li>
+<p><code>54.240.3.200</code> : Destination IP address.</p>
+</li>
+<li>
+<p><code>54321</code> : Source port.</p>
+</li>
+<li>
+<p><code>22</code> : Destination port (commonly used for SSH).</p>
+</li>
+<li>
+<p><code>6</code> : IP protocol number (6 represents TCP).</p>
+</li>
+<li>
+<p><code>150</code> : The number of packets transferred during the flow.</p>
+</li>
+<li>
+<p><code>9876</code> : Number of bytes sent from source to destination.</p>
+</li>
+<li>
+<p><code>1637050123</code> : Start time of the flow log record in Unix timestamp format.</p>
+</li>
+<li>
+<p><code>1637050183</code> : End time of the flow log record in Unix timestamp format.</p>
+</li>
+<li>
+<p><code>REJECT OK</code> : Status of the flow log record, indicating that the traffic was rejected.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-6-h2-1" class="anchored">Use Cases and Benefits</h2>
+<p>VPC Flow Logs have various uses, covering aspects like security, compliance, troubleshooting, and performance optimization. Organizations can boost their security measures by identifying and addressing potential threats using the extensive data from Flow Logs. The process of compliance audits is made more efficient with detailed records of network activity. Administrators find it easier to troubleshoot network issues as they gain insights into traffic patterns and possible bottlenecks. Additionally, understanding how resources interact within the VPC provides valuable information for efforts to optimize performance.</p>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">Setting Up and Analyzing VPC Flow Logs</h2>
+<p>Configuring VPC Flow Logs is a straightforward process. By navigating through the AWS Management Console or using AWS CLI commands, you can enable Flow Logs for specific network interfaces, subnets, or the entire VPC. Once activated, these logs can be stored in Amazon S3 buckets or streamed to Amazon CloudWatch Logs for real-time analysis.</p>
+<p><a href="https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html" target="_blank" rel="noopener noreferrer">Please check the detailed document from the AWS official website</a> .</p>
+<p><code>Example</code> :</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt"># VPC Flow Log File
+# Version: 2
+
+2 eni-0123456789abcdef0 192.168.1.200 203.0.113.70 54321 22 6 500 30000 1637066000 1637066030 REJECT OK
+2 eni-0123456789abcdef1 192.168.1.200 203.0.113.70 54322 80 6 550 32000 1637066050 1637066080 REJECT OK
+2 eni-0123456789abcdef2 192.168.1.200 203.0.113.70 54323 443 6 600 34000 1637066100 1637066130 REJECT OK
+2 eni-0123456789abcdef3 192.168.1.200 203.0.113.70 54324 3389 6 650 36000 1637066150 1637066180 REJECT OK
+2 eni-0123456789abcdef4 192.168.1.200 203.0.113.70 54325 21 6 700 38000 1637066200 1637066230 REJECT OK
+2 eni-0123456789abcdef5 192.168.1.200 203.0.113.70 54326 3306 6 750 40000 1637066250 1637066280 REJECT OK
+2 eni-0123456789abcdef6 192.168.1.200 203.0.113.70 54327 8080 6 800 42000 1637066300 1637066330 REJECT OK
+2 eni-0123456789abcdef7 192.168.1.200 203.0.113.70 54328 1234 6 850 44000 1637066350 1637066380 REJECT OK
+2 eni-0123456789abcdef8 192.168.1.200 203.0.113.70 54329 5900 6 900 46000 1637066400 1637066430 REJECT OK
+2 eni-0123456789abcdef9 192.168.1.200 203.0.113.70 54330 8081 6 950 48000 1637066450 1637066480 REJECT OK
+2 eni-0123456789abcdef0 192.168.1.200 203.0.113.70 54331 2222 6 1000 50000 1637066500 1637066530 REJECT OK
+2 eni-0123456789abcdef1 192.168.1.200 203.0.113.70 54332 3307 6 1050 52000 1637066550 1637066580 REJECT OK
+2 eni-0123456789abcdef2 192.168.1.200 203.0.113.70 54333 5901 6 1100 54000 1637066600 1637066630 REJECT OK
+2 eni-0123456789abcdef3 192.168.1.200 203.0.113.70 54334 10000 6 1150 56000 1637066650 1637066680 REJECT OK
+2 eni-0123456789abcdef4 192.168.1.200 203.0.113.70 54335 54321 6 1200 58000 1637066700 1637066730 REJECT OK
+2 eni-0123456789abcdef5 192.168.1.200 203.0.113.70 54336 4321 6 1250 60000 1637066750 1637066780 REJECT OK
+2 eni-0123456789abcdef6 192.168.1.200 203.0.113.70 54337 8082 6 1300 62000 1637066800 1637066830 REJECT OK
+2 eni-0123456789abcdef7 192.168.1.200 203.0.113.70 54338 5678 6 1350 64000 1637066850 1637066880 REJECT OK
+2 eni-0123456789abcdef8 192.168.1.200 203.0.113.70 54339 9090 6 1400 66000 1637066900 1637066930 REJECT OK
+2 eni-0123456789abcdef9 192.168.1.200 203.0.113.70 54340 4444 6 1450 68000 1637066950 1637066980 REJECT OK
+</code></pre></div><p>This flow log appears to be a record of network flows in an Amazon VPC (Virtual Private Cloud). Each line in the log represents a network flow between two IP addresses over a specific period and provides details about the traffic, such as source and destination IP addresses, ports, protocols, and timestamps. Let's break down the information in a typical flow log entry:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">2 123456789010 eni-0123456789abcdef0 192.168.1.200 203.0.113.70 54321 22 6 500 30000 1637066000 1637066030 REJECT OK
+</code></pre></div><ul>
+<li>
+<p><code>2</code> : The version of the flow log.</p>
+</li>
+<li>
+<p><code>eni-0123456789abcdef0</code> : The ID of the Elastic Network Interface (ENI) associated with the flow.</p>
+</li>
+<li>
+<p><code>192.168.1.200</code> : Source IP address.</p>
+</li>
+<li>
+<p><code>203.0.113.70</code> : Destination IP address.</p>
+</li>
+<li>
+<p><code>54321</code> : Source port.</p>
+</li>
+<li>
+<p><code>22</code> : Destination port.</p>
+</li>
+<li>
+<p><code>6</code> : Protocol (TCP in this case).</p>
+</li>
+<li>
+<p><code>500</code> : Number of packets transmitted from source to destination.</p>
+</li>
+<li>
+<p><code>30000</code> : Number of bytes transmitted from source to destination.</p>
+</li>
+<li>
+<p><code>1637066000</code> : Start time of the flow (Unix timestamp).</p>
+</li>
+<li>
+<p><code>1637066030</code> : End time of the flow (Unix timestamp).</p>
+</li>
+<li>
+<p><code>REJECT</code> : Action taken on the traffic (in this case, the traffic was rejected).</p>
+</li>
+<li>
+<p><code>OK</code> : Additional information about the action (in this case, it was successful).</p>
+</li>
+</ul>
+<p>It seems that the flows are being rejected, possibly due to a security group or network ACL rule denying the traffic. The flows cover various ports and protocols, such as SSH (port 22), HTTP (port 80), HTTPS (port 443), RDP (port 3389), and others. So, this example simulates consecutive scan attempts from the same source (IP 192.168.1.200) to different destination ports (22, 80, 443, etc.). This may represent a potential port scanning attack. It's important to remember that this is just a simulation.</p>
+<hr>
+<h2 id="section-6-h2-3" class="anchored">Conclusion</h2>
+<p>This module provides participants with a comprehensive understanding of Virtual Private Clouds, providing insights into creating, configuring, and managing network resources on AWS infrastructure. Through a combination of theoretical information and hands-on practical exercises, participants can gain the skills needed to design secure and scalable VPC architectures. This module not only covers the basics of VPC, but also covers advanced topics such as subnetting, security considerations, and implementing VPC peering. After completing the training, participants are well prepared to design and optimize VPC environments, providing a solid foundation for managing applications in the AWS cloud.</p>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">6 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction to This Module</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Introduction to Amazon VPC</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">VPC Features</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">How to Create VPC</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Benefits of Using VPC</a></li><li><a href="#section-2-h2-4" data-toc-link="section-2-h2-4">How Amazon VPC works?</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Key Components of Amazon VPC</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Subnets</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Route Tables</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">Network Access Control Lists (NACLs)</a></li><li><a href="#section-3-h2-4" data-toc-link="section-3-h2-4">Security Groups</a></li><li><a href="#section-3-h2-5" data-toc-link="section-3-h2-5">NAT Gateways</a></li><li><a href="#section-3-h2-6" data-toc-link="section-3-h2-6">Internet Gateways</a></li><li><a href="#section-3-h2-7" data-toc-link="section-3-h2-7">Virtual Private Gateways</a></li><li><a href="#section-3-h2-8" data-toc-link="section-3-h2-8">Creating Security Groups</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>VPC Peering Connections</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Key Concepts</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">VPC Peering Connection Lifecycle</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">Multiple VPC Peering Connections</a></li><li><a href="#section-4-h2-4" data-toc-link="section-4-h2-4">Use Cases</a></li><li><a href="#section-4-h2-5" data-toc-link="section-4-h2-5">Best Practises</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>VPC Security Best Practices</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Use Multiple Availability Zones</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Security Groups for EC2 Instances</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Network ACLs for Subnet-Level Traffic Control</a></li><li><a href="#section-5-h2-4" data-toc-link="section-5-h2-4">IAM for Access Management</a></li><li><a href="#section-5-h2-5" data-toc-link="section-5-h2-5">VPC Flow Logs for Traffic Monitoring</a></li><li><a href="#section-5-h2-6" data-toc-link="section-5-h2-6">Network Access Analyzer</a></li><li><a href="#section-5-h2-7" data-toc-link="section-5-h2-7">AWS Network Firewall</a></li><li><a href="#section-5-h2-8" data-toc-link="section-5-h2-8">Additional Resources</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>VPC Flow Logs</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Use Cases and Benefits</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Setting Up and Analyzing VPC Flow Logs</a></li><li><a href="#section-6-h2-3" data-toc-link="section-6-h2-3">Conclusion</a></li></ol></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../ai-privacy/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>AI Privacy</strong></a>
+  <a class="module-nav-link next" href="../android-forensics-letsdefend/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Android Forensics (LetsDefend)</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

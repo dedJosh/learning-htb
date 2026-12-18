@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Introduction to IDA · HTB Academy Library</title>
+<meta name="description" content="This module is designed to take you deeper into the world of binary analysis through IDA Free, the industry standard interactive disassembler. Building on foundational reverse engineering concepts, we will explore the…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Introduction to IDA</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Introduction to IDA</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a></div>
+    <h1>Introduction to IDA</h1>
+    <p class="module-summary">This module is designed to take you deeper into the world of binary analysis through IDA Free, the industry standard interactive disassembler. Building on foundational reverse engineering concepts, we will explore the…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>7 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±16 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>63 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>3.431 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="introduction-to-ida" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/introduction-to-ida.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>Introduction<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-1-h2-1" class="anchored">Overview</h2>
+<p>This module is designed to take you deeper into the world of binary analysis through IDA Free, the industry-standard interactive disassembler. Building on foundational reverse engineering concepts, we will explore the powerful features of IDA to transform compiled code into readable assembly language and pseudocode, utilizing its cloud-based decompiler for in-depth analysis.</p>
+<p>The module focuses on understanding program structure and behavior through static and dynamic analysis techniques. You will learn to navigate the IDA Free interface and utilize its extensive features to examine compiled binaries. By the end, you'll have developed essential skills required for malware analysis and vulnerability research which are core competencies for professional reverse engineers.</p>
+<p>Throughout this module, you'll engage in numerous practical exercises to apply your IDA skills to binaries. These hands-on practices will let you put techniques into practice right away as you learn them, which reinforces theoretical concepts through direct application.</p>
+<hr>
+<h2 id="section-1-h2-2" class="anchored">Prerequisites</h2>
+<p>Before diving into IDA, you should have a good grasp of the following key concepts:</p>
+<ul>
+<li>
+<p><code>Programming Fundamentals:</code> Familiarity with programming concepts in languages such as C/C++ can greatly improve your ability to identify compiled code patterns and grasp the underlying logic of the binaries you analyze.</p>
+</li>
+<li>
+<p><code>Assembly Language Proficiency:</code> A working knowledge of x86/x64 assembly language is essential. You should be able to recognize standard instructions, addressing modes, and register purposes in order to effectively navigate through disassembled code.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-1-h2-3" class="anchored">Installation</h2>
+<p>If you’re using Ubuntu, run the following command to reinstall <code>libqxcb.so</code> and avoid errors when running IDA.</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">sudo apt-get install --reinstall libxcb-xinerama0
+</code></pre></div><p>To download IDA Freeware:</p>
+<ul>
+<li>
+<p>Create a Hex-Rays account and log in at <a href="https://my.hex-rays.com/login" target="_blank" rel="noopener noreferrer">https://my.hex-rays.com/login</a> <a href="https://my.hex-rays.com/login" target="_blank" rel="noopener noreferrer">https://my.hex-rays.com/login</a> .</p>
+</li>
+<li>
+<p>Visit the IDA Free page ( <a href="https://hex-rays.com/ida-free" target="_blank" rel="noopener noreferrer">https://hex-rays.com/ida-free</a> ) and enter your email to request a license key.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/3b/3b7edb17d710f185.webp" alt="" width="713" height="388" loading="lazy" decoding="async" data-full="../../assets/media/3b/3b7edb17d710f185.webp" data-caption=""></p>
+<p>After requesting a license, you can download the "hexlic" file for the “IDA Free” license from <a href="https://my.hex-rays.com/dashboard/licenses" target="_blank" rel="noopener noreferrer">https://my.hex-rays.com/dashboard/licenses</a> .</p>
+<p><img class="md-image" src="../../assets/media/ef/efee59af7b3ae29a.webp" alt="" width="502" height="160" loading="lazy" decoding="async" data-full="../../assets/media/ef/efee59af7b3ae29a.webp" data-caption=""></p>
+<p>Download the IDA Free installer for your platform from <a href="https://my.hex-rays.com/dashboard/download-center/9.1/ida-free" target="_blank" rel="noopener noreferrer">https://my.hex-rays.com/dashboard/download-center/9.1/ida-free</a> . Once you've installed it, copy the ".hexlic" file into IDA's installation directory.</p>
+<p><img class="md-image" src="../../assets/media/c8/c8fdfe26a6b49176.webp" alt="" width="679" height="345" loading="lazy" decoding="async" data-full="../../assets/media/c8/c8fdfe26a6b49176.webp" data-caption=""></p>
+<p>In this section, we introduced IDA and how to install it. In the next section, we will explore working with different IDA views.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>IDA Views and Cross-References<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-2-h2-1" class="anchored">Overview</h2>
+<p>Building on our previous installation of IDA, this section explores view modes and cross-references to analyze program flow effectively.</p>
+<hr>
+<h2 id="section-2-h2-2" class="anchored">Disassembly View</h2>
+<p><code>Note</code> : Connect to the lab machine and open the example binary to start.</p>
+<p><code>File Location</code> : C:\Users\LetsDefend\Desktop\CourseFiles\hello\</p>
+<p>IDA provides three primary modes for examining binaries:</p>
+<ul>
+<li>
+<p>Graph View</p>
+</li>
+<li>
+<p>Linear View</p>
+</li>
+<li>
+<p>Proximity view</p>
+</li>
+</ul>
+<h4>Graph View</h4>
+<p>Graph View is the default visualization mode when opening a binary in IDA. Below is the Graph View of the primary function in the provided binary:</p>
+<p><img class="md-image" src="../../assets/media/e6/e641307368be6858.webp" alt="" width="1157" height="992" loading="lazy" decoding="async" data-full="../../assets/media/e6/e641307368be6858.webp" data-caption=""></p>
+<p>Graph View displays instructions organized into basic blocks, which are sequences of instructions with a single entry point and a single exit point. This layout improves control flow understanding by visually representing branches, loops, and conditional jumps as arrows between these blocks.</p>
+<h4>Linear View</h4>
+<p>Press Space to quickly switch between Graph and Linear view. Another way to examine the binary in IDA is through Linear View, which complements Graph View. The Graph View emphasizes control flow, while the Linear View organizes instructions and data according to their memory addresses, as the binary is laid out in memory.</p>
+<p><img class="md-image" src="../../assets/media/3f/3fa0581b42fbb665.webp" alt="" width="883" height="761" loading="lazy" decoding="async" data-full="../../assets/media/3f/3fa0581b42fbb665.webp" data-caption=""></p>
+<h4>Proximity View</h4>
+<p>Proximity View offers a high-level visual overview of relationships between different program components, such as functions, global variables, and cross-references.</p>
+<p>To open it:</p>
+<ul>
+<li>Right-click in the Linear View and select “Proximity browser”.</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/3b/3b1cba511e235bd2.webp" alt="" width="715" height="603" loading="lazy" decoding="async" data-full="../../assets/media/3b/3b1cba511e235bd2.webp" data-caption=""></p>
+<p>The image below illustrates the Proximity View in IDA, which visually represents the relationships between the primary function and the other parts of the program. In this view, you can see that the “main” function is central and connects to multiple functions and variables, such as "__isoc99_scanf", "puts", "__stack_chk_fail", "unk_2008", and "aBye".</p>
+<p><img class="md-image" src="../../assets/media/0b/0b67938acc424f78.webp" alt="" width="1600" height="579" loading="lazy" decoding="async" data-full="../../assets/media/0b/0b67938acc424f78.webp" data-caption=""></p>
+<hr>
+<h2 id="section-2-h2-3" class="anchored">Decompiler View</h2>
+<p>Decompiler View (also called Pseudocode View) shows a C-like representation of assembly code, making it easier to understand logic and control structures.</p>
+<ul>
+<li>
+<p><code>Shortcut</code> : Press F5 while inside a function to open it.</p>
+</li>
+<li>
+<p><code>Switch View</code> : Press Tab to toggle between disassembly and pseudocode.</p>
+</li>
+</ul>
+<p>This view is especially helpful for beginners and for quickly identifying loops, conditions, and the overall structure of functions.</p>
+<p><img class="md-image" src="../../assets/media/0c/0c63424199250caf.webp" alt="" width="624" height="280" loading="lazy" decoding="async" data-full="../../assets/media/0c/0c63424199250caf.webp" data-caption=""></p>
+<h4>Hex View</h4>
+<p>In hex view, you can view all of the program's data.</p>
+<p>There are two highlighting modes:</p>
+<ul>
+<li>
+<p><code>Text Match Highlight:</code> It shows matches of selected text across 3 sections.</p>
+</li>
+<li>
+<p><code>Current Item Highlight</code> : It highlights the byte group related to the current item.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/54/54384e254e3e7646.webp" alt="" width="619" height="487" loading="lazy" decoding="async" data-full="../../assets/media/54/54384e254e3e7646.webp" data-caption=""></p>
+<p>Hex View can sync with the IDA View or Pseudocode View using the “Synchronize with” option in the context menu. When enabled, cursor positions stay aligned across views.</p>
+<p><img class="md-image" src="../../assets/media/37/377d3ea45c6f9052.webp" alt="" width="983" height="653" loading="lazy" decoding="async" data-full="../../assets/media/37/377d3ea45c6f9052.webp" data-caption=""></p>
+<h4>Import and Export View</h4>
+<p>In IDA, the Import and Export views help analyze how a binary interacts with external functions and exposes its own:</p>
+<ul>
+<li><code>Import View</code> : Lists all functions or symbols the binary imports from external libraries (e.g., Windows DLLs or shared objects). This view helps identify API calls or library functions used.</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/3d/3d2ccd7de6d66ff5.webp" alt="" width="942" height="225" loading="lazy" decoding="async" data-full="../../assets/media/3d/3d2ccd7de6d66ff5.webp" data-caption=""></p>
+<ul>
+<li><code>Export View</code> : Displays functions or symbols that the binary exports for use by other programs. Common in DLLs or shared libraries that provide an Application Programming Interface (API).</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/04/04bd4cab052b9c77.webp" alt="" width="513" height="193" loading="lazy" decoding="async" data-full="../../assets/media/04/04bd4cab052b9c77.webp" data-caption=""></p>
+<h4>Strings View</h4>
+<p>The Strings View in IDA displays all the strings detected (ASCII, Unicode, etc.) in the binary. You can use it to find hardcoded messages, file paths, function names, or hints. When combined with xrefs, you can quickly jump to code using a string, which is useful for rapidly locating key functions.</p>
+<ul>
+<li><code>Shortcut</code> : Shift + F12</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/39/39ce29307d0f986f.webp" alt="" width="528" height="245" loading="lazy" decoding="async" data-full="../../assets/media/39/39ce29307d0f986f.webp" data-caption=""></p>
+<hr>
+<h2 id="section-2-h2-4" class="anchored">Cross-References</h2>
+<p>Cross-references (xrefs) indicate where a function, variable, or address is used elsewhere in the binary. They are essential for understanding program flow and relationships between components.</p>
+<h4>How to Use:</h4>
+<ul>
+<li>
+<p>Place the cursor on a function, instruction, or variable.</p>
+</li>
+<li>
+<p>Go to Jump -&gt; Jump to xref to operand... or press X.</p>
+</li>
+<li>
+<p>In the dialog that appears, choose an xref and click OK to navigate.</p>
+</li>
+</ul>
+<p>In the example below, the pseudocode for the “main” function requires the global variable “global_choice” to equal 1. We'll use xrefs to see where this variable is referenced.</p>
+<p><img class="md-image" src="../../assets/media/bc/bc689de15ab81581.webp" alt="" width="492" height="194" loading="lazy" decoding="async" data-full="../../assets/media/bc/bc689de15ab81581.webp" data-caption=""></p>
+<p>As shown, “global_choice” is referenced in both the “check” and “main” functions, helping you trace its usage across the program.</p>
+<p><img class="md-image" src="../../assets/media/29/2943390b747f7742.webp" alt="" width="668" height="397" loading="lazy" decoding="async" data-full="../../assets/media/29/2943390b747f7742.webp" data-caption=""></p>
+<p>In this section, we covered various views in IDA and techniques for cross-referencing. The next section will cover data types and structures. We'll cover topics such as creating and using structures, renaming variables, and modifying data types to improve the clarity and readability of the program.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>Data Types and Structures<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In this section, you will learn how to create and apply structures, rename variables, and change data types to improve code readability during binary analysis with IDA.</p>
+<hr>
+<h2 id="section-3-h2-1" class="anchored">IDA Type System</h2>
+<p>IDA uses a C-like type system, which includes:</p>
+<ul>
+<li>
+<p><code>Structures</code> : Aggregate data types that group multiple members.</p>
+</li>
+<li>
+<p><code>Unions</code> : Allow overlapping of the same memory with different data types.</p>
+</li>
+<li>
+<p><code>Enums</code> : Provide named integer constants.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-3-h2-2" class="anchored">Type Definitions Sources</h2>
+<ul>
+<li>
+<p>Built-in or custom-type libraries (til files)</p>
+</li>
+<li>
+<p>Custom types</p>
+</li>
+<li>
+<p>Debug information (e.g., PDB or DWARF)</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-3-h2-3" class="anchored">Type Libraries</h2>
+<p>IDA includes type libraries for common platforms and operating systems, providing predefined data types to facilitate analysis.</p>
+<p>To view the loaded type libraries, open the Type Libraries window by navigating to “View → Open subviews → Type Libraries”, or by pressing “Shift + F11”.</p>
+<p><code>Load Additional Type Libraries</code> : Go to the “Type Libraries” window. Right-click on the libraries list and select “Load type library…”, or press the “Ins” key, and then select the type library from the list and click “OK”.</p>
+<p><img class="md-image" src="../../assets/media/8b/8ba8211563b96fa1.webp" alt="" width="1030" height="784" loading="lazy" decoding="async" data-full="../../assets/media/8b/8ba8211563b96fa1.webp" data-caption=""></p>
+<hr>
+<h2 id="section-3-h2-4" class="anchored">Local Types View</h2>
+<p>The Local Types View offers a centralized hub for managing and customizing type definitions directly within the IDA user interface (UI). To access this view, navigate to “View -&gt; Open subviews -&gt; Local Types” or press the “Shift + F1” keys.</p>
+<p><img class="md-image" src="../../assets/media/70/705b7b43ed630750.webp" alt="" width="795" height="660" loading="lazy" decoding="async" data-full="../../assets/media/70/705b7b43ed630750.webp" data-caption=""></p>
+<hr>
+<h2 id="section-3-h2-5" class="anchored">Add New Types</h2>
+<p>You can define custom structures, unions, and enumerations or import them from the loaded libraries. To add a new type, either press the “Insert” key or right-click the types list and choose “Add Type…” from the context menu.</p>
+<h4>Create a Structure (struct)</h4>
+<p>To create a new structure, open the “Add Type” dialog and go to the “Struct” tab. Configure the following:</p>
+<ul>
+<li>
+<p><code>Name</code> : A unique identifier for your struct.</p>
+</li>
+<li>
+<p><code>Fixed layout (Default: Enabled)</code> : Locks the struct's size and member layout to prevent accidental changes (e.g., while editing related types). Requires you to specify the structure size in bytes manually.</p>
+</li>
+<li>
+<p><code>Make type choosable (Default: Enabled)</code> : Makes the struct available in the type list.</p>
+</li>
+<li>
+<p><code>Pack fields (Default: Disabled)</code> : Removes padding between fields to reduce memory usage.</p>
+</li>
+<li>
+<p><code>Create union:</code> Leave this <code>unchecked</code> when creating a structure. Check only if you're defining a “union” instead.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/e3/e3dfd8eccc713e21.webp" alt="" width="362" height="445" loading="lazy" decoding="async" data-full="../../assets/media/e3/e3dfd8eccc713e21.webp" data-caption=""></p>
+<h4>Create a Union</h4>
+<p>To create a new union, open the "Add Type" dialog box and select the "Struct" tab. On the "Struct" tab, configure the union settings.</p>
+<ul>
+<li>
+<p>Enter a unique name for the union.</p>
+</li>
+<li>
+<p>Check the <code>Create Union</code> checkbox.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/db/db681820c7ed91a9.webp" alt="" width="353" height="441" loading="lazy" decoding="async" data-full="../../assets/media/db/db681820c7ed91a9.webp" data-caption=""></p>
+<h4>Create an Enumeration (enum)</h4>
+<p>To create an enum, open the "Add type" dialog box, switch to the "Enum" tab, and configure it:</p>
+<ul>
+<li>
+<p><code>Name</code> : Enter a unique name for your enum.</p>
+</li>
+<li>
+<p><code>Size (Default: Auto)</code> : The memory size of the enum values. Select size (1, 2, 4, 8 bytes, or Auto). “Auto” allows the compiler to decide based on the values.</p>
+</li>
+<li>
+<p><code>Number Representation</code> : How the enum values are displayed in IDA. Choose from Hexadecimal, Decimal, Octal, Binary, or Character (ASCII/Unicode).</p>
+</li>
+<li>
+<p><code>Signed (Default: Disabled)</code> : Determines whether enum values can be negative.</p>
+</li>
+<li>
+<p><code>Bitmask (Default: Disabled)</code> : When enabled, turns the enum into a bitfield, allowing multiple flags to be represented in a single value using bitwise operations (e.g., OR, AND).</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/6a/6a6bf3dc6ffc54ef.webp" alt="" width="358" height="443" loading="lazy" decoding="async" data-full="../../assets/media/6a/6a6bf3dc6ffc54ef.webp" data-caption=""></p>
+<hr>
+<h2 id="section-3-h2-6" class="anchored">Example</h2>
+<p>This example will demonstrate how adding data types and structures can make the code more organized and easier to understand, which is an important skill for any analyst to have.</p>
+<p><code>Note</code> : Connect to the lab machine and access the files.</p>
+<p><code>File Location</code> : C:\Users\LetsDefend\Desktop\CourseFiles\user\</p>
+<p>When you open it in IDA, you’ll notice the logic is hard to understand due to an unidentified “User” struct.</p>
+<p><img class="md-image" src="../../assets/media/68/68a69b418dc9914c.webp" alt="" width="641" height="347" loading="lazy" decoding="async" data-full="../../assets/media/68/68a69b418dc9914c.webp" data-caption=""></p>
+<h4>Modifying or Deleting Existing Types</h4>
+<p><code>To modify an existing type</code> : Press “Ctrl+E” or right-click on the list of existing types and select “Edit type…” from the context menu.</p>
+<p><code>To delete an existing type</code> : Press “Del” or right-click on the list of existing types and select “Delete type…” from the context menu.</p>
+<h4>C Syntax Tab</h4>
+<p>The C syntax tab in IDA lets you define and edit structures, enums, and typedefs using C-like syntax. Witch C syntax tab, you can:</p>
+<ul>
+<li>
+<p>Declare enums, structs, and typedefs that can be referenced throughout the disassembly.</p>
+</li>
+<li>
+<p>Use C-style syntax instead of scripting (like IDC or Python).</p>
+</li>
+<li>
+<p>Help IDA interpret custom data types used in the binary.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/d3/d3a9858ee62f9c58.webp" alt="" width="600" height="444" loading="lazy" decoding="async" data-full="../../assets/media/d3/d3a9858ee62f9c58.webp" data-caption=""></p>
+<hr>
+<h2 id="section-3-h2-7" class="anchored">Renaming Variables (Stack)</h2>
+<p>To enhance readability, you can assign meaningful names to local or global variables and functions, registers, and other objects that IDA initially assigned a dummy name.</p>
+<ul>
+<li>
+<p>In the IDA View, right-click on the variable you want to rename and click “Rename” or press “N” when the variable is cursor-highlighted.</p>
+</li>
+<li>
+<p>In the newly opened dialog, enter a new name and click “OK”.</p>
+</li>
+</ul>
+<p>To revert to the original dummy name provided by IDA, leave the field blank and click "OK." This will reset the name to the default.</p>
+<p><img class="md-image" src="../../assets/media/34/34642448c1cb851b.webp" alt="" width="605" height="347" loading="lazy" decoding="async" data-full="../../assets/media/34/34642448c1cb851b.webp" data-caption=""></p>
+<hr>
+<h2 id="section-3-h2-8" class="anchored">Changing Data Types</h2>
+<p>You can change the data type of any variable by right-clicking on it and choosing “Set item type…” or using the shortcut “Y”.</p>
+<p><img class="md-image" src="../../assets/media/11/11556094c42f7f9d.webp" alt="" width="549" height="448" loading="lazy" decoding="async" data-full="../../assets/media/11/11556094c42f7f9d.webp" data-caption=""></p>
+<p>Then enter the desired data type you want. For example:</p>
+<p><img class="md-image" src="../../assets/media/34/349d1d85b82a709e.webp" alt="" width="756" height="383" loading="lazy" decoding="async" data-full="../../assets/media/34/349d1d85b82a709e.webp" data-caption=""></p>
+<p>Once types are applied, the pseudocode closely resembles the original source code, greatly aiding reverse engineering.</p>
+<p><img class="md-image" src="../../assets/media/7b/7b6eb1a8d42306c3.webp" alt="" width="665" height="265" loading="lazy" decoding="async" data-full="../../assets/media/7b/7b6eb1a8d42306c3.webp" data-caption=""></p>
+<hr>
+<h2 id="section-3-h2-9" class="anchored">Adding Comments</h2>
+<p>Adding comments helps annotate analysis. To do this:</p>
+<ul>
+<li>
+<p>Highlight the line where you want to insert a comment and press “/”:</p>
+</li>
+<li>
+<p>In the dialog box, type your comment (you can use multiple lines) and click “OK”. A regular (non-repeatable) comment will be added to the selected line or lines.</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/84/84d73cf179fe9808.webp" alt="" width="520" height="290" loading="lazy" decoding="async" data-full="../../assets/media/84/84d73cf179fe9808.webp" data-caption=""></p>
+<p>This section focused on creating and applying custom structures and enumerations (enums), renaming variables for clarity, and changing data types to improve the readability of disassembly in IDA and to better understand memory.</p>
+<p>The next section will cover identifying function parameters and return values, understanding calling conventions, and applying function prototypes to improve decompilation accuracy and streamline the analysis process.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Dynamic Analysis and Customization of IDA<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>This section covers how to improve IDA's functionality by modifying its user interface, as well as how to perform dynamic analysis through debugging with IDA.</p>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">User Interface (UI) Customization</h2>
+<p>IDA’s UI is highly flexible. You can rearrange and align widgets to suit your workflow and save your custom layout for future sessions.</p>
+<ul>
+<li><code>Save Layout:</code></li>
+</ul>
+<p>Navigate to “Windows” → “Save desktop” to save your current UI configuration.</p>
+<ul>
+<li><code>Change Theme or Colors:</code></li>
+</ul>
+<p>Go to “Options” → “Colors” to adjust the UI’s color scheme.</p>
+<p><img class="md-image" src="../../assets/media/5b/5b4e09727f77648e.webp" alt="" width="964" height="723" loading="lazy" decoding="async" data-full="../../assets/media/5b/5b4e09727f77648e.webp" data-caption=""></p>
+<p>To modify font size or style, go to Options → Fonts.</p>
+<p><img class="md-image" src="../../assets/media/c5/c5086e8e22ce8fcb.webp" alt="" width="498" height="384" loading="lazy" decoding="async" data-full="../../assets/media/c5/c5086e8e22ce8fcb.webp" data-caption=""></p>
+<hr>
+<h2 id="section-4-h2-2" class="anchored">Dynamic Analysis with IDA Debugger</h2>
+<p>IDA includes built-in debugging capabilities that allow you to observe program behavior through local or remote debugging. With local debugging, you can run the program on your machine and trace its execution. You can also set breakpoints and inspect memory or registers in real time.</p>
+<h4>Common Debugging Shortcuts in IDA</h4>
+<ul>
+<li>
+<p><code>F9 – Run/Continue</code> : Starts the program or continues execution after a breakpoint.</p>
+</li>
+<li>
+<p><code>F8 – Step Over</code> : Executes the current instruction. However, if it’s a function call, it runs the entire function and then moves to the next line—great when you don’t care about what’s inside the function.</p>
+</li>
+<li>
+<p><code>F7 – Step Into</code> : Executes the current instruction and enters the function if the instruction is a call—useful when you want to see what’s happening inside.</p>
+</li>
+<li>
+<p><code>F4 – Run to Cursor</code> : Runs the program until it hits the line where your cursor is. It’s handy for skipping over chunks of code.</p>
+</li>
+<li>
+<p><code>F2 – Toggle Breakpoint</code> : Adds or removes a breakpoint at the current line.</p>
+</li>
+</ul>
+<h4>Local Debugging</h4>
+<p>In this module, we will be using Windows.</p>
+<p><code>Note</code> : Connect to the lab machine and access the files.</p>
+<p><code>File Location</code> : C:\Users\LetsDefend\Desktop\CourseFiles\debugging\</p>
+<p>Open it in IDA to begin analysis.</p>
+<p><img class="md-image" src="../../assets/media/85/85a28bfe1bfad421.webp" alt="" width="649" height="303" loading="lazy" decoding="async" data-full="../../assets/media/85/85a28bfe1bfad421.webp" data-caption=""></p>
+<p>As you can see, the program reads your input and compares it with “check_string”. Upon inspection, "check_string" appears to be encrypted.</p>
+<p><img class="md-image" src="../../assets/media/d0/d0f650c08005c2bb.webp" alt="" width="908" height="95" loading="lazy" decoding="async" data-full="../../assets/media/d0/d0f650c08005c2bb.webp" data-caption=""></p>
+<p>To understand how it's decrypted, use xrefs to locate where “check_string” is used.</p>
+<p><img class="md-image" src="../../assets/media/d2/d24de9ff39854a3f.webp" alt="" width="573" height="249" loading="lazy" decoding="async" data-full="../../assets/media/d2/d24de9ff39854a3f.webp" data-caption=""></p>
+<p>Now let’s learn how to debug the binary and observe the decryption process.</p>
+<p>First, set a breakpoint at address 0x140001481:</p>
+<ul>
+<li>
+<p><code>Method 1:</code> Right-click the desired line → Add Breakpoint</p>
+</li>
+<li>
+<p><code>Method 2:</code> Click the dot at the beginning of the line</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/3e/3e2b4b27a63be61f.webp" alt="" width="1600" height="708" loading="lazy" decoding="async" data-full="../../assets/media/3e/3e2b4b27a63be61f.webp" data-caption=""></p>
+<p>After setting a breakpoint, you must select a debugger.</p>
+<p>Select "Local Windows Debugger" if you're using Windows, or "Local Linux Debugger" if you're using Linux.</p>
+<p><img class="md-image" src="../../assets/media/05/05d372a1dfefec0d.png" alt="" width="1600" height="705" loading="lazy" decoding="async" data-full="../../assets/media/05/05d372a1dfefec0d.png" data-caption=""></p>
+<p>Press F9, input any value, and the program will halt at the breakpoint.</p>
+<p><img class="md-image" src="../../assets/media/ec/ecd122a8c303a4e4.webp" alt="" width="1529" height="555" loading="lazy" decoding="async" data-full="../../assets/media/ec/ecd122a8c303a4e4.webp" data-caption=""></p>
+<p>On the right, you can see the current values of the CPU registers. For instance, RDX points to "check_string," the encrypted string that we are trying to decrypt.</p>
+<p>On the left, the program has paused right before the instruction "movzx eax, byte ptr [rdx+rcx]," meaning it is about to read a byte from "check_string."</p>
+<p>From here, we can step through the code and observe the decryption process one instruction at a time.</p>
+<p>If you want to see what "check_string" looks like after decryption, you can set a breakpoint on this line in the "main" function (decompiler view) and continue debugging.</p>
+<p><img class="md-image" src="../../assets/media/e9/e97e6eba7e1f786d.webp" alt="" width="724" height="384" loading="lazy" decoding="async" data-full="../../assets/media/e9/e97e6eba7e1f786d.webp" data-caption=""></p>
+<p>Once the program reaches the breakpoint, we can view the decrypted string in the "check_string" global variable.</p>
+<p>The decrypted string is "Simple&amp;Xor&amp;Check".</p>
+<p><img class="md-image" src="../../assets/media/c1/c1128b490fb33ec5.webp" alt="" width="1600" height="665" loading="lazy" decoding="async" data-full="../../assets/media/c1/c1128b490fb33ec5.webp" data-caption=""></p>
+<p>You can now enter this string into the input field, and the program will display the “Congrats!!!” message.</p>
+<p><img class="md-image" src="../../assets/media/57/57cce64e54e3c1f7.webp" alt="" width="1600" height="654" loading="lazy" decoding="async" data-full="../../assets/media/57/57cce64e54e3c1f7.webp" data-caption=""></p>
+<p>This section provided valuable insights into how customizing IDA and debugging can significantly improve the analysis process. The next section will explore patching binaries to alter program behavior.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Basic Binary Patching<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In this section, we explore how binary patching can alter a program’s behavior during reverse engineering. By modifying a binary, you can bypass protections, fix errors, or control program flow. This is achieved by editing assembly instructions, such as changing opcodes or using NOPs (no-operations).</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">Patching</h2>
+<p><code>Note</code> : Connect to the lab machine and access the files.</p>
+<p><code>File Location</code> : C:\Users\LetsDefend\Desktop\CourseFiles\patching\</p>
+<p>Open the “patching” binary in IDA.</p>
+<p><img class="md-image" src="../../assets/media/cc/ccbfc6a844c8aaa4.webp" alt="" width="659" height="445" loading="lazy" decoding="async" data-full="../../assets/media/cc/ccbfc6a844c8aaa4.webp" data-caption=""></p>
+<p>The program requires our role to be “Admin”, but as you can see, it is currently assigned as “user”. In the graph view, after calling “_strcmp”, the instruction “jnz” (jump if not zero) is executed, and “_strcmp” will return zero if the two strings are equal. Now, patching becomes a good idea to alter the program flow by changing “jnz -&gt; jz”.</p>
+<p><img class="md-image" src="../../assets/media/56/562ec923931fe146.webp" alt="" width="662" height="628" loading="lazy" decoding="async" data-full="../../assets/media/56/562ec923931fe146.webp" data-caption=""></p>
+<p>Click on the instruction line you want to change, then go to “Edit -&gt; Patch program -&gt; Assemble”.</p>
+<p><img class="md-image" src="../../assets/media/f0/f0b0a99727131538.webp" alt="" width="1244" height="783" loading="lazy" decoding="async" data-full="../../assets/media/f0/f0b0a99727131538.webp" data-caption=""></p>
+<p>Change “jnz” to “jz”, then click “OK”.</p>
+<p>Lastly, apply changes to the binary via “Edit tab -&gt; Patch program -&gt; Apply patches to the input file”.</p>
+<p><img class="md-image" src="../../assets/media/c1/c12a18c61ddd11f6.webp" alt="" width="1019" height="590" loading="lazy" decoding="async" data-full="../../assets/media/c1/c12a18c61ddd11f6.webp" data-caption=""></p>
+<p>Now, rerun the binary. You should see that it grants Admin access.</p>
+<p><img class="md-image" src="../../assets/media/0b/0b78cd6b56f340e4.webp" alt="" width="697" height="202" loading="lazy" decoding="async" data-full="../../assets/media/0b/0b78cd6b56f340e4.webp" data-caption=""></p>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">NOP-ing Instructions</h2>
+<p>NOP-ing instructions are a “no-op”, meaning they don't affect the program's execution in any significant way.</p>
+<p>Instead of patching “jnz” to “jz”, an alternative approach is to NOP out the “_strcmp” call and replace “test eax, eax” with “xor eax, eax”.</p>
+<p>After applying this method, you may encounter junk bytes that cannot be disassembled. This occurs because instructions vary in length, and when patching code with NOPs, it's crucial to maintain proper instruction alignment.</p>
+<p><img class="md-image" src="../../assets/media/2d/2dc4aa7a8659853a.webp" alt="" width="927" height="648" loading="lazy" decoding="async" data-full="../../assets/media/2d/2dc4aa7a8659853a.webp" data-caption=""></p>
+<p>You can change multiple bytes by selecting “Edit → Patch Program → Change Byte”.</p>
+<p>We know that the NOP instruction corresponds to the byte “\x90”. You can check “xor eax, eax” by using: <a href="https://defuse.ca/online-x86-assembler.htm#disassembly" target="_blank" rel="noopener noreferrer">https://defuse.ca/online-x86-assembler.htm#disassembly</a></p>
+<p><img class="md-image" src="../../assets/media/2e/2ee002d9d47aadba.webp" alt="" width="881" height="820" loading="lazy" decoding="async" data-full="../../assets/media/2e/2ee002d9d47aadba.webp" data-caption=""></p>
+<p><code>Note:</code> Also, you can use the radare2 tool for this operation.</p>
+<div class="code-block"><div class="code-head"><span>txt</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-txt">rasm2 -a x86 -b 32 "xor eax, eax"
+</code></pre></div><p>Change the byte sequence in the image to: <code>90 90 90 90 90 31 C0 75 20 48 8D 05 15 0E 00 00</code>.</p>
+<p><img class="md-image" src="../../assets/media/7b/7bfae15d028be16d.webp" alt="" width="845" height="527" loading="lazy" decoding="async" data-full="../../assets/media/7b/7bfae15d028be16d.webp" data-caption=""></p>
+<p>Click OK then apply the patch.</p>
+<p><img class="md-image" src="../../assets/media/96/96e95beda2c6764a.webp" alt="" width="729" height="652" loading="lazy" decoding="async" data-full="../../assets/media/96/96e95beda2c6764a.webp" data-caption=""></p>
+<p>Rerun the program, and you should obtain the same result as with the first method.</p>
+<p><img class="md-image" src="../../assets/media/e5/e52e9ff8a1619a3b.webp" alt="" width="707" height="204" loading="lazy" decoding="async" data-full="../../assets/media/e5/e52e9ff8a1619a3b.webp" data-caption=""></p>
+<p>In this section, we’ve now covered the basics of binary patching, including:</p>
+<ul>
+<li>
+<p>Modifying assembly instructions,</p>
+</li>
+<li>
+<p>Changing opcodes,</p>
+</li>
+<li>
+<p>NOP-ing instructions to alter program behavior.</p>
+</li>
+</ul>
+<p>These techniques are essential for reverse engineering and customizing binaries. In the next section, we’ll explore <code>IDC Scripting Fundamentals</code>.</p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>IDA Scripting Fundamentals<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>IDC is IDA’s native scripting language, designed to extend basic IDA functionality. With a syntax similar to C/C++, IDC allows you to write scripts that automate complex or repetitive tasks.</p>
+<p><a href="https://idc.docs.hex-rays.com/" target="_blank" rel="noopener noreferrer">This reference documentation</a> provides a detailed overview of all IDC functions (including those related to debugging), describing their parameters, return values, and usage guidelines.</p>
+<hr>
+<h2 id="section-6-h2-1" class="anchored">Creating an IDC Script</h2>
+<p>The following simple script demonstrates the essential structure of any IDC code:</p>
+<ul>
+<li>
+<p>Include the IDC standard library</p>
+</li>
+<li>
+<p>Define a main function</p>
+</li>
+<li>
+<p>Use built-in functions like Message()</p>
+</li>
+<li>
+<p>Return a value</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/ba/bae90415f510eab4.webp" alt="" width="1430" height="558" loading="lazy" decoding="async" data-full="../../assets/media/ba/bae90415f510eab4.webp" data-caption=""></p>
+<p>There are two ways to run this script:</p>
+<ul>
+<li>
+<p>Save it as a file, then select “File” → “Script file”</p>
+</li>
+<li>
+<p>Run it directly using “File” → “Script command”</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/b0/b054d971192ffa45.webp" alt="" width="744" height="444" loading="lazy" decoding="async" data-full="../../assets/media/b0/b054d971192ffa45.webp" data-caption=""></p>
+<p>We will use the Script command option to execute the code.</p>
+<p><img class="md-image" src="../../assets/media/62/6277cac419389061.webp" alt="" width="995" height="418" loading="lazy" decoding="async" data-full="../../assets/media/62/6277cac419389061.webp" data-caption=""></p>
+<p>Now that we covered how to create a basic IDC script, next we will develop one that assists with reverse engineering.</p>
+<hr>
+<h2 id="section-6-h2-2" class="anchored">Automation with Scripting</h2>
+<p><code>Note</code> : Connect to the lab machine and access the files.</p>
+<p><code>File Location</code> : C:\Users\LetsDefend\Desktop\CourseFiles\scripting\</p>
+<p>Open the example binary and examine it. You'll notice that it is a stripped binary, which does not contain any debugging symbols.</p>
+<p><img class="md-image" src="../../assets/media/ce/ceb3074b8b9bffd0.webp" alt="" width="1100" height="83" loading="lazy" decoding="async" data-full="../../assets/media/ce/ceb3074b8b9bffd0.webp" data-caption=""></p>
+<p>Decompile the "main" function. There are many function calls, but since the binary is stripped, their purpose is unclear. We will use reverse engineering to find out.</p>
+<p><img class="md-image" src="../../assets/media/c9/c9ed212ebbfb1081.webp" alt="" width="960" height="808" loading="lazy" decoding="async" data-full="../../assets/media/c9/c9ed212ebbfb1081.webp" data-caption=""></p>
+<p>Open the first function called in the “main” function, named “sub_1149();”. It simply executes “printf("%d", 0);”.</p>
+<p><img class="md-image" src="../../assets/media/54/5463930057414491.webp" alt="" width="369" height="552" loading="lazy" decoding="async" data-full="../../assets/media/54/5463930057414491.webp" data-caption=""></p>
+<p>Upon checking the subsequent functions, you'll notice that the printed number increases by one each time. All these functions are defined before the “main” function. So, we can write a simple IDC script to iterate over all functions in that range.</p>
+<p><img class="md-image" src="../../assets/media/c5/c5404dfde74e5060.webp" alt="" width="866" height="756" loading="lazy" decoding="async" data-full="../../assets/media/c5/c5404dfde74e5060.webp" data-caption=""></p>
+<p>First, we need to declare the “main” function in our script and define the following variables:</p>
+<ul>
+<li>
+<p><code>addr</code> : Current function address.</p>
+</li>
+<li>
+<p><code>funcName</code> : Name we will assign (like "print_0").</p>
+</li>
+<li>
+<p><code>Count</code> : Counter for naming the functions.</p>
+</li>
+</ul>
+<p>The first function starts at address “0x1149”, and the counter begins with “0”.</p>
+<p><img class="md-image" src="../../assets/media/fb/fb29b3ba6ad5e301.webp" alt="" width="1430" height="596" loading="lazy" decoding="async" data-full="../../assets/media/fb/fb29b3ba6ad5e301.webp" data-caption=""></p>
+<p>Check all functions starting with "addr." "BADADDR" is a special constant that represents an "invalid address." Ensure that the “addr” value doesn't exceed “0x9DE9,” which corresponds to the address of the “main” function:</p>
+<p><img class="md-image" src="../../assets/media/4a/4a4371d3266d680b.webp" alt="" width="1430" height="410" loading="lazy" decoding="async" data-full="../../assets/media/4a/4a4371d3266d680b.webp" data-caption=""></p>
+<p>Next, we check if the address contains code. If not, we tell IDA to convert the bytes at that address into code:</p>
+<p><img class="md-image" src="../../assets/media/81/81b4cfcda3ab3e8d.webp" alt="" width="1430" height="484" loading="lazy" decoding="async" data-full="../../assets/media/81/81b4cfcda3ab3e8d.webp" data-caption=""></p>
+<p>First, check if a function already exists at the specified address.</p>
+<p>If not, use "MakeFunction()" to define a function starting there and let IDA determine where it ends:</p>
+<p><img class="md-image" src="../../assets/media/de/de094b096c4821aa.webp" alt="" width="1430" height="484" loading="lazy" decoding="async" data-full="../../assets/media/de/de094b096c4821aa.webp" data-caption=""></p>
+<p>If all checks pass, we format the name, rename the function, move to the next one:</p>
+<p><img class="md-image" src="../../assets/media/43/435b7c1df2a56477.webp" alt="" width="1430" height="520" loading="lazy" decoding="async" data-full="../../assets/media/43/435b7c1df2a56477.webp" data-caption=""></p>
+<p>Finally, we print the number of renamed functions:</p>
+<p><img class="md-image" src="../../assets/media/d4/d4729956d9f2a9d9.webp" alt="" width="1430" height="446" loading="lazy" decoding="async" data-full="../../assets/media/d4/d4729956d9f2a9d9.webp" data-caption=""></p>
+<p>The final script is as follows, with all the elements combined:</p>
+<p><img class="md-image" src="../../assets/media/5b/5b4ffe4262ccb5a5.webp" alt="" width="1430" height="1116" loading="lazy" decoding="async" data-full="../../assets/media/5b/5b4ffe4262ccb5a5.webp" data-caption=""></p>
+<p>After running the script, we get the following result.</p>
+<p><img class="md-image" src="../../assets/media/a5/a56eb9ca9f0a4d70.webp" alt="" width="1063" height="985" loading="lazy" decoding="async" data-full="../../assets/media/a5/a56eb9ca9f0a4d70.webp" data-caption=""></p>
+<p>IDC scripting is a powerful tool for automating analysis in IDA. By mastering these fundamentals, you can develop custom scripts that significantly improve your reverse engineering speed and accuracy.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Introduction to IDA<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<div style="width:100%;display:flex;flex-direction:column;gap:8px;min-height:635px"><div class="embed-wrap"><iframe src="https://app.letsdefend.io/gtbiodrbmpsl/quiz/introduction-to-ida" style="flex:1" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" title="Konten interaktif eksternal"></iframe><div class="embed-note">Konten interaktif dimuat dari sumber eksternal. <a href="https://app.letsdefend.io/gtbiodrbmpsl/quiz/introduction-to-ida" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></div></div></div>
+</div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">7 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>Introduction</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">Overview</a></li><li><a href="#section-1-h2-2" data-toc-link="section-1-h2-2">Prerequisites</a></li><li><a href="#section-1-h2-3" data-toc-link="section-1-h2-3">Installation</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>IDA Views and Cross-References</span></a><ol class="toc-sub"><li><a href="#section-2-h2-1" data-toc-link="section-2-h2-1">Overview</a></li><li><a href="#section-2-h2-2" data-toc-link="section-2-h2-2">Disassembly View</a></li><li><a href="#section-2-h2-3" data-toc-link="section-2-h2-3">Decompiler View</a></li><li><a href="#section-2-h2-4" data-toc-link="section-2-h2-4">Cross-References</a></li></ol></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>Data Types and Structures</span></a><ol class="toc-sub"><li><a href="#section-3-h2-1" data-toc-link="section-3-h2-1">IDA Type System</a></li><li><a href="#section-3-h2-2" data-toc-link="section-3-h2-2">Type Definitions Sources</a></li><li><a href="#section-3-h2-3" data-toc-link="section-3-h2-3">Type Libraries</a></li><li><a href="#section-3-h2-4" data-toc-link="section-3-h2-4">Local Types View</a></li><li><a href="#section-3-h2-5" data-toc-link="section-3-h2-5">Add New Types</a></li><li><a href="#section-3-h2-6" data-toc-link="section-3-h2-6">Example</a></li><li><a href="#section-3-h2-7" data-toc-link="section-3-h2-7">Renaming Variables (Stack)</a></li><li><a href="#section-3-h2-8" data-toc-link="section-3-h2-8">Changing Data Types</a></li></ol></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Dynamic Analysis and Customization of IDA</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">User Interface (UI) Customization</a></li><li><a href="#section-4-h2-2" data-toc-link="section-4-h2-2">Dynamic Analysis with IDA Debugger</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Basic Binary Patching</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">Patching</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">NOP-ing Instructions</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>IDA Scripting Fundamentals</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Creating an IDC Script</a></li><li><a href="#section-6-h2-2" data-toc-link="section-6-h2-2">Automation with Scripting</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Introduction to IDA</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../introduction-to-dynamic-analysis-with-windbg/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Introduction to Dynamic Analysis with WinDbg</strong></a>
+  <a class="module-nav-link next" href="../introduction-to-linux-forensics/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Introduction to Linux Forensics</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>

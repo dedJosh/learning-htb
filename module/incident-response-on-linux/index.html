@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Incident Response on Linux · HTB Academy Library</title>
+<meta name="description" content="Incident response is an approach to managing a security incident process. An incident response plan is needed to approach security incidents systematically. A successful incident response plan includes the following 6…">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/main.css">
+<link rel="stylesheet" href="../../assets/css/components.css">
+<link rel="stylesheet" href="../../assets/css/pages.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<link rel="stylesheet" href="../../assets/css/responsive.css">
+<script>
+try{var t=localStorage.getItem('htb-portal-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+</head>
+<body class="page-module" data-base="../../" data-page="module">
+<a class="skip-link" href="#main">Lewati ke konten</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-inner">
+      <a class="brand" href="../../index.html" aria-label="HTB Academy Library, dashboard">
+        <span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.4 2.9 8.2 7 10 4.1-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="brand-prompt">&gt;_</span></span>
+        <span class="brand-text"><strong>HTB Academy</strong><small>Learning Library</small></span>
+      </a>
+      <nav class="nav-main"><a href="../../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Dashboard</span></a><a href="../../modules/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg><span>Modul</span></a><a href="../../paths/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h5a3 3 0 0 0 3-3V8"/><path d="M6 17V9a4 4 0 0 1 4-4h2"/></svg><span>Learning Path</span></a><a href="../../bookmarks/"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmark</span></a></nav>
+      <div class="side-section">
+        <div class="side-label">Kategori</div>
+        <div class="side-cats"><a class="side-cat" href="../../modules/?category=defensive"><span class="cat-dot cat-defensive"></span>Defensive</a><a class="side-cat" href="../../modules/?category=offensive"><span class="cat-dot cat-offensive"></span>Offensive</a><a class="side-cat" href="../../modules/?category=general"><span class="cat-dot cat-general"></span>General</a><a class="side-cat" href="../../modules/?category=purple"><span class="cat-dot cat-purple"></span>Purple</a></div>
+      </div>
+      <div class="side-section side-paths">
+        <div class="side-label">Learning path</div>
+        <a class="side-link" href="../../paths/">Lihat semua path <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="side-actions">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <span class="local-badge"><span class="dot"></span> Bookmark tersimpan lokal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-menu-toggle aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
+      <div class="topbar-title">Incident Response on Linux</div>
+      <button class="search-trigger" type="button" data-search-open aria-label="Cari modul dan materi">
+        <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cari modul atau materi…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="topbar-right">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Ganti tema"><svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg><svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </header>
+    <main id="main" class="main">
+<nav class="breadcrumb"><a href="../../index.html">Dashboard</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/">Modul</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><a href="../../modules/?category=defensive">Defensive</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg><span>Incident Response on Linux</span></nav>
+
+<header class="module-hero">
+  <div class="module-hero-main">
+    <div class="module-badges"><a class="badge cat-defensive" href="../../modules/?category=defensive">Defensive</a><a class="badge cat-path" href="../../modules/?path=google-cybersecurity-certificate-preparation">Google Cybersecurity Certificate Preparation</a></div>
+    <h1>Incident Response on Linux</h1>
+    <p class="module-summary">Incident response is an approach to managing a security incident process. An incident response plan is needed to approach security incidents systematically. A successful incident response plan includes the following 6…</p>
+    <div class="module-meta">
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>13 bagian</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>±46 menit</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>91 gambar</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>10.138 kata</span>
+    </div>
+    <div class="module-actions">
+      <button class="btn btn-primary" type="button" data-bookmark="incident-response-on-linux" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> <span>Bookmark</span></button>
+      <a class="btn btn-ghost" href="../../downloads/incident-response-on-linux.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh .md</a>
+      <button class="btn btn-ghost" type="button" data-print><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg> Cetak</button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-layout">
+  <article class="article" id="article">
+    <section class="lesson" id="section-1" data-section="1"><div class="lesson-kicker">Bagian 01</div><h1>How to Create Incident Response Plan?<a class="anchor" href="#section-1" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h2 id="section-1-h2-1" class="anchored">What is incident response?</h2>
+<p>Incident response is an approach to managing a security incident process. An incident response plan is needed to approach security incidents systematically. A successful incident response plan includes the following 6 stages:</p>
+<p>1- Preparation</p>
+<p>2- Identification</p>
+<p>3- Scope</p>
+<p>4- Eradication</p>
+<p>5- Recovery</p>
+<p>6- Sections Learned</p>
+<hr>
+<h2 id="section-1-h2-2" class="anchored">1- Preparation</h2>
+<p>Creating a Central Registration System</p>
+<p>It is important in terms of saving time that all data can be examined from a single point with a central log collection system that can manage large files.</p>
+<p>Time Synchronization</p>
+<p>Enabling NTP on all devices in the network is important for matching the time information of the logs collected.</p>
+<p>User Account Management</p>
+<p>The fact that the user names of different accounts belonging to personnel are the same and different from other personnel makes it easy to monitor user activities in the event of an incident.</p>
+<p>Management of System and Service Accounts</p>
+<p>The administrators of the services and systems used should be appointed and a document should be created on how to reach these managers if needed.</p>
+<p>Asset Management</p>
+<p>Instant access to information such as devices, operating systems, patch versions, and critical status should be available.</p>
+<p>Secure Communication</p>
+<p>If necessary, the team may need to communicate independently of the internal network, for such cases mobile phone or secondary emails can be used.</p>
+<p>Legal Transactions</p>
+<p>The method of who will initiate the judicial process and in which situations should be determined before the incident occurs.</p>
+<hr>
+<h2 id="section-1-h2-3" class="anchored">2- Identification</h2>
+<p>Review</p>
+<p>For a potential suspicious incident, preliminary information about the incident should be gathered. Then it must be decided whether the situation is a suspicious event or not.</p>
+<p>Assignment</p>
+<p>The first person to examine the incident must be determined. The person should take notes about the review.</p>
+<p>Using the Checklist</p>
+<p>There should be checklists for the analysis to be made in order to ensure consistent responses to incidents.</p>
+<hr>
+<h2 id="section-1-h2-4" class="anchored">3- Scope</h2>
+<p>Characterize the event</p>
+<p>Since determining the event will determine the actions to be taken, it is important to determine the type of the incoming event. EX: DDoS, malware infection, data leak …</p>
+<p>Taking Action</p>
+<p>Action should be taken according to the technique used to intercept the attacker's method quickly. If there is an account that it has captured, simple measures such as account deactivation and IP blocking should be done quickly.</p>
+<p>Data collecting</p>
+<p>The image of the volatile memory along with the firewall, network traffic and other logs will be required for the investigation.</p>
+<p>Isolation</p>
+<p>Unplugging the compromised system  could be a solution, isolating it is a more viable solution.</p>
+<p>After the systems affected by the incident are determined, the possibility of the attacker's spread in the network is cut and volatile information is collected, the next step can be passed.</p>
+<hr>
+<h2 id="section-1-h2-5" class="anchored">4- Eradication</h2>
+<p>Identifying the Root Cause</p>
+<p>With the information obtained in the 2nd and 3rd stages, the root cause of the event should be determined. The attacker must then be completely eliminated.</p>
+<p>Determining Rootkit Potential</p>
+<p>If rootkits are suspected in the system, the disk should be cleaned and a clean backup installed. After the installation, the latest updates of the existing applications and systems should be installed.</p>
+<p>Improve Defense</p>
+<p>Operating systems, applications used, network, DMZ etc. The deficiencies of defense in areas should be determined and work should be done on how to make improvement.</p>
+<p>Vulnerability Scan</p>
+<p>Potential attack points on networks and systems should be identified and corrected by performing vulnerability scans.</p>
+<p>When the necessary arrangements are prepared to prevent the event from recurring, the recovery phase can be started.</p>
+<hr>
+<h2 id="section-1-h2-6" class="anchored">5- Recovery</h2>
+<p>Verification</p>
+<p>Verify that logging, systems, applications, databases, and other operations work correctly.</p>
+<p>Restore</p>
+<p>At this stage, the restore operation is coordinated.</p>
+<p>Monitoring</p>
+<p>Systems should be monitored for recurring events.</p>
+<p>When there is no repetitive harmful situation or unusual activity, the next step is taken.</p>
+<hr>
+<h2 id="section-1-h2-7" class="anchored">6- Sections Learned</h2>
+<p>Writing a Follow-up Report</p>
+<p>The report includes the examinations with the expert and the executive, the stages of good and bad working in the intervention plan, and the recommendations regarding the process. The report should be written in a way that the manager is sure that the incident has been closed.</p>
+</div></section>
+<section class="lesson" id="section-2" data-section="2"><div class="lesson-kicker">Bagian 02</div><h1>Incident Response Procedure<a class="anchor" href="#section-2" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<h4>How Does the Procedure Proceed?</h4>
+<p>In a SOC (Security Operation Center) environment, the action taken against an incident is important. Everyone should not use their own method they came up with, but methods that have had their frameworks previously determined should be used so there is consistency and everything proceeds accurately during a time of crisis. In this section, we will talk about how we can keep the base of consistency in response to incidents. This section is important to understand the big picture.</p>
+<p><img class="md-image" src="../../assets/media/88/8826f990364d8b55.webp" alt="" width="1287" height="207" loading="lazy" decoding="async" data-full="../../assets/media/88/8826f990364d8b55.webp" data-caption=""></p>
+<h4>Alert</h4>
+<p>After the logs collected through the EDR, IDS, IPS, WAF, and similar security tools that are found in the SOC, rule correlation sets are formed through the SIEM to determine suspicious activity. Thus, in the case of an unwanted situation, a new alert is created.</p>
+<h4>Analyze</h4>
+<p>In an ideal SOC environment, there are Tier 1 analysts present to conduct the preliminary analysis on alerts that come through the security tools. This analyst analyzes the incoming alert and determines whether it is a false positive or not. For example, an alert can be formed after sending a request to a malicious URL address; however, the URL address is not actually malicious. The Tier 1 analyst controls this procedure and eliminates incoming alerts.</p>
+<h4>Investigate</h4>
+<p>After it is determined that the incoming alert is not a false positive, the investigation procedure begins, and the source of the attack is investigated. In addition, the amount of progress the attacker has made since the beginning of the attack is investigated.</p>
+<h4>Assess Impact</h4>
+<p>The systems that have been affected by the attack are determined and the amount of damage present in the current situation is assessed and evaluated. For example, a system that has been affected by ransomware may not have had all its data encrypted. Determinations similar to this have to be conducted to have an assessment of the current situation.</p>
+<h4>Contain</h4>
+<p>After determining the systems affected from the attack, it is crucial that the situation is handled with control and prevented from spreading. Thus, the affected devices must immediately be isolated from the network. Let’s continue with the ransomware example. A dangerous ransomware will want to spread itself to other devices. In order to prevent the interaction with the other devices, the device must be isolated from the network.</p>
+<h4>Respond</h4>
+<p>After all the mentioned steps above are completed, the response process is initiated. At this step, the root cause of the situation is determined, the present dangers are removed, the systems are brought back to a working state, and sections are learned from the situation that has occurred. The main topic of this training will be the details listed under this title. In future topics, we have showed you how to do this with details.</p>
+</div></section>
+<section class="lesson" id="section-3" data-section="3"><div class="lesson-kicker">Bagian 03</div><h1>3 Important Things<a class="anchor" href="#section-3" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>When analyzing a system that has been hacked or believed to have been hacked, regardless of the processing system, there are 3 questions that must be answered. The responses to these questions may change or end the continuation of the analysis.</p>
+<p><img class="md-image" src="../../assets/media/f7/f7b75e5d63ce732e.webp" alt="" width="487" height="369" loading="lazy" decoding="async" data-full="../../assets/media/f7/f7b75e5d63ce732e.webp" data-caption=""></p>
+<p>Is there a malware that is actively in the system?</p>
+<p>Is there any suspicious internal or external communication?</p>
+<p>Is there any persistence?</p>
+<h4>Is there a malware that is actively in the system?</h4>
+<p>If there is anything malicious that is actively running in the system, you may conduct a backward analysis to investigate how it came there in the first place. The easiest way to do this is conducting a process analysis. We will teach you the details of process analysis in the future. However, to give a short example: a “powershell.exe” childprocess under an “excel.exe” process is suspicious and must be investigated.</p>
+<h4>Is there any suspicious internal or external communication?</h4>
+<p>An attacker must form an interaction with the server in order complete procedures like controlling the system or extracting data from it. This interaction will form network traffic. An anomaly determination can be conducted by analyzing the connections made in that system currently and in the past. For example, in the case of a connection being established with an IP with a bad reputation, or data traffic at rates of large GBs between a certain IP, or connections made between abnormal ports can be cases that should be carefully investigated.</p>
+<h4>Is there any persistence?</h4>
+<p>When the actions of the attacker until this day are observed, it can clearly be seen that the attacker aims to be permanently present in the system that has been taken over. The reason behind this can be the fact that the attacker may not have been able to complete a certain transaction quickly and may need to return to complete it later and the thought that he/she should leave an open door because he/she might need it in the future again.</p>
+<p>During your analysis, you may not be able to determine an active malicious presence or suspicious traffic. Maybe the attacker has kept a backdoor that can trigger itself once a week. Thus, you must know the procedures used for permanence and you must examine these within the system.</p>
+<p>Answering the 3 mentioned questions is important. The responses to these questions may change the continuation of the analysis. To answer these questions, there are certain places you must technically analyze. We will start talking about these in the upcoming chapter.</p>
+</div></section>
+<section class="lesson" id="section-4" data-section="4"><div class="lesson-kicker">Bagian 04</div><h1>Users and Groups<a class="anchor" href="#section-4" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Users are a must in an operating system. User systems are present in all operating systems in order to ensure the safety of the system, to identify the data, and to provide a better user experience.</p>
+<p>In this article, we will examine the user system included in the Linux operating system.</p>
+<p>When we examine the APT attack reports, we can observe that cyber attackers aim to take over the authorized user in order to completely compromise the domain. In ransomware attacks that have been very popular in today’s world, cyber attackers take over the domain admin accounts and download ransomware into all devices within the domain.</p>
+<p><img class="md-image" src="../../assets/media/66/6653c683aeaf5612.webp" alt="" width="1585" height="703" loading="lazy" decoding="async" data-full="../../assets/media/66/6653c683aeaf5612.webp" data-caption=""></p>
+<p>Most system administrators won’t periodically conduct check-up’s regarding the devices under their responsibility. Thus, when a user is taken over or a new user is added into the operating system, it is very rarely recognized. Since the possibility of it being recognized is very low, attackers frequently choose this method in order to maintain persistence.</p>
+<p>In addition, since the passwords that are included for users by default are not changed/forgotten during set-up, attackers can easily access the operating system.</p>
+<p>If the general anatomy of a cyber attack is examined, attackers access the system as a result of exploiting the vulnerability on a service that is open to the Internet, and since these services are mostly unauthorized service accounts, the attackers compromise the users on the operating system in order to increase their privileges on the system.</p>
+<p>As an incident responder, we must be able to detect the users that have been taken over, added or removed from the operating system by the cyber-attackers.</p>
+<h4>“Everything is a file”</h4>
+<p>Everything is a file describes one of the defining features of Unix, and its derivatives—that a wide range of input/output resources such as documents, directories, hard-drives, modems, keyboards, printers and even some inter-process and network communications are simple streams of bytes exposed through the filesystem name space. (Wikipedia)</p>
+<p>The UNIX file system contains critical files that contain information about users and groups. As an incident responder, it is necessary to gain the ability to detect the existence of these files, their file structures, and the anomaly on these files.</p>
+<p>The files containing the information of users and groups are as seen below:</p>
+<h4>/etc/passwd</h4>
+<p>Undoubtedly, one of the most crucial files in UNIX operating systems is /etc/passwd. This file contains usernames, the user's password (depracated), UID/GID, the user's home directory and the user's shell information.</p>
+<p><img class="md-image" src="../../assets/media/ab/abff501a841e5751.webp" alt="" width="521" height="62" loading="lazy" decoding="async" data-full="../../assets/media/ab/abff501a841e5751.webp" data-caption=""></p>
+<p>The file named <code>passwd</code> belongs to the root user and everyone has permission to read the file. For this reason, even if the attacker compromises the user with the lowest privilege in the system, they can still collect information about the users on the device.</p>
+<p>You can read the <code>passwd</code> file like any other file with the <code>cat</code> command.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cat /etc/passwd
+</code></pre></div><p><img class="md-image" src="../../assets/media/68/68df79be6dc691d5.webp" alt="" width="790" height="337" loading="lazy" decoding="async" data-full="../../assets/media/68/68df79be6dc691d5.webp" data-caption=""></p>
+<p>At first glance, the <code>/etc/passwd</code> file may seem confusing. However, each line in this file has a specific format.</p>
+<p><img class="md-image" src="../../assets/media/c4/c4aa4fa14f4f10d7.webp" alt="" width="576" height="297" loading="lazy" decoding="async" data-full="../../assets/media/c4/c4aa4fa14f4f10d7.webp" data-caption=""></p>
+<p>When we analyze the file format, we can see that:</p>
+<ul>
+<li>
+<p>The username is written in the beginning of each prior to the first colon,</p>
+</li>
+<li>
+<p>The password is written in between the first colon and the second colon (this part is a legacy and is generally not used anymore.)</p>
+</li>
+<li>
+<p>The UID is written in between the second colon and the third colon,</p>
+</li>
+<li>
+<p>The GID is written in between the third colon and the fourth colon,</p>
+</li>
+<li>
+<p>The comment is included in between the fourth colon and the fifth colon,</p>
+</li>
+<li>
+<p>The home directory of the user is written in between the fifth colon and the sixth colon,</p>
+</li>
+<li>
+<p>The shell used by the user is written in between the sixth colon and the seventh colon</p>
+</li>
+</ul>
+<p>If a user's shell is "/usr/sbin/nologin" in the passwd file, it means that the user will not be able to login to the operating system.</p>
+<p><img class="md-image" src="../../assets/media/d4/d44d929149435d25.webp" alt="" width="523" height="18" loading="lazy" decoding="async" data-full="../../assets/media/d4/d44d929149435d25.webp" data-caption=""></p>
+<p>The fact that the user cannot login to the system does not mean that the user cannot run commands on the system. For example, the shell of the www-data user is "/usr/sbin/nologin", however when a web application is compromised, attackers generally execute commands on the system with the www-data user.</p>
+<h4>/etc/shadow</h4>
+<p>In the shadow file, there are encrypted versions of user passwords. Thus, it has become one of the most popular files by attackers.</p>
+<p><img class="md-image" src="../../assets/media/ae/ae4e93ce65cd2e50.webp" alt="" width="539" height="57" loading="lazy" decoding="async" data-full="../../assets/media/ae/ae4e93ce65cd2e50.webp" data-caption=""></p>
+<p>You may think that including user passwords in a file may pose a security risk. The shadow file is readable only by the <code>root</code> user and users in the <code>shadow</code> group and passwords are kept encrypted. Reading this file doesn't make any sense on its own. An attacker who wants to discover a user's password must brute force it to find the password.</p>
+<p><img class="md-image" src="../../assets/media/f1/f1cebe2b79d811fb.webp" alt="" width="1045" height="30" loading="lazy" decoding="async" data-full="../../assets/media/f1/f1cebe2b79d811fb.webp" data-caption=""></p>
+<p>Let’s take a look at the shadow file format.</p>
+<p><img class="md-image" src="../../assets/media/fa/fae7277a48ac9e01.webp" alt="" width="748" height="320" loading="lazy" decoding="async" data-full="../../assets/media/fa/fae7277a48ac9e01.webp" data-caption=""></p>
+<p>When we analyze the file format, we can see that:</p>
+<ul>
+<li>
+<p>The username is written in the beginning prior to the first colon,</p>
+</li>
+<li>
+<p>The encrypted password is written in between the first colon and the second colon,</p>
+</li>
+<li>
+<p>The last password change date is written in between the second colon and the third colon,</p>
+</li>
+<li>
+<p>Information about the time needed in order for the user to change the password is written in between the third colon and the fourth colon,</p>
+</li>
+<li>
+<p>Information about the required password change time is written in between the fourth colon and the fifth colon,</p>
+</li>
+<li>
+<p>Information about when the user will be notified before the password is expired is written in between the fifth colon and the sixth colon,</p>
+</li>
+<li>
+<p>Information about how many days will be provided for the user to change the expired password before the user is disabled is written in between the sixth colon and seventh colon,</p>
+</li>
+<li>
+<p>Information about when the account will be expired is written in between the seventh and eight colon,</p>
+</li>
+<li>
+<p>The section after the eighth colon is created for future use but is left empty because it is not currently used</p>
+</li>
+</ul>
+<h4>/etc/group</h4>
+<p>The /etc/group file contains the groups and information about which users are included in these groups.</p>
+<p>Identifying compromised users is not enough to understand the risk in a cybersecurity incident. User groups should also be checked.</p>
+<p>If a special configuration is not made, the <code>www-data</code> user is a user with low privilege. However, when determining the risk of a cyber incident, it would be wrong to adopt a point of view such as "The <code>www-data</code> user has been compromised, but the risk is low since the level of privileges is low". If the attacker includes the <code>www-data</code> user in an high privilege group, the www-data user can have almost as much privilege as the root user.</p>
+<p><img class="md-image" src="../../assets/media/7a/7a119b529d1d1622.webp" alt="" width="523" height="58" loading="lazy" decoding="async" data-full="../../assets/media/7a/7a119b529d1d1622.webp" data-caption=""></p>
+<p>The file named <code>group</code> belongs to the root user and everyone has read permission. For this reason, even if the attacker accesses the system through the user with the lowest privileges, they can still collect information about the groups on the device.</p>
+<p><img class="md-image" src="../../assets/media/d5/d553409834f1e0b3.webp" alt="" width="529" height="187" loading="lazy" decoding="async" data-full="../../assets/media/d5/d553409834f1e0b3.webp" data-caption=""></p>
+<p>Let’s take a look at the file format.</p>
+<p><img class="md-image" src="../../assets/media/6f/6ff799d97c237e65.webp" alt="" width="526" height="296" loading="lazy" decoding="async" data-full="../../assets/media/6f/6ff799d97c237e65.webp" data-caption=""></p>
+<p>When we analyze the file format, we can see that:</p>
+<ul>
+<li>
+<p>The group name is written in the beginning of each prior to the first colon,</p>
+</li>
+<li>
+<p>The password is written in between the first colon and the second colon (this part is a legacy and is generally not used anymore.)</p>
+</li>
+<li>
+<p>The GID is written in between the second colon and the third colon,</p>
+</li>
+<li>
+<p>The users and usernames who are group members are written after the third colon</p>
+</li>
+</ul>
+<h4>/etc/sudoers</h4>
+<p>The sudoers file contains information about who can run the sudo command under which conditions.</p>
+<p><img class="md-image" src="../../assets/media/69/6982b058ab6a1631.webp" alt="" width="884" height="492" loading="lazy" decoding="async" data-full="../../assets/media/69/6982b058ab6a1631.webp" data-caption=""></p>
+<p>Unlike other files, the <code>sudoers</code> file contains comments about the file format by default.</p>
+<p><img class="md-image" src="../../assets/media/b3/b35ffaa240ae1a87.webp" alt="" width="588" height="58" loading="lazy" decoding="async" data-full="../../assets/media/b3/b35ffaa240ae1a87.webp" data-caption=""></p>
+<ul>
+<li>
+<p><code>User List:</code> Determines which users will have certain authorizations</p>
+</li>
+<li>
+<p><code>Host List:</code> Determines which hosts will have certain authorizations</p>
+</li>
+<li>
+<p><code>Operator List:</code> Determines which user the users in  will run commands on behalf of</p>
+</li>
+<li>
+<p><code>Tag List:</code> Can have the “PASSWD”, “NOPASSWD” and “NOEXEC” values and determines whether they need passwords to run the command or not</p>
+</li>
+<li>
+<p><code>Command List:</code> Contains commands</p>
+</li>
+</ul>
+<p><img class="md-image" src="../../assets/media/62/62259af5418aed34.webp" alt="" width="286" height="55" loading="lazy" decoding="async" data-full="../../assets/media/62/62259af5418aed34.webp" data-caption=""></p>
+<h4>Other Important Files</h4>
+<p>Apart from these files, there are also different files that contain information about user logon processes.</p>
+<ul>
+<li>
+<p><code>/var/run/utmp</code>: maintains a full accounting of the current status of the system, system boot time (used by uptime), recording user logins at which terminals, logouts, system events etc.</p>
+</li>
+<li>
+<p><code>/var/log/wtmp</code>: acts as a historical utmp</p>
+</li>
+<li>
+<p><code>/var/log/btmp</code>: records failed login attempts</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-4-h2-1" class="anchored">Incident Response</h2>
+<h4>Analyze</h4>
+<h4>Determining the Users on the System</h4>
+<p>Attackers add new users and modify existing users to ensure persistence. As an incident responder, it is necessary to identify these users and to remove/edit these users in a way that does not pose a risk during the eradication step.</p>
+<p>While controlling the users on the system during the incident response process, it may be necessary to compare the compromised system with clean system by obtaining the list of users that should be on the device from the application/server owner. It will be more accurate to use snapshots from the pre-cyber incident while obtaining the user list.</p>
+<p>In order to make our analysis specific to the users on the system, we first need to identify the users on the system.</p>
+<p>By reading the <code>/etc/passwd</code> file, users defined on the system can be determined.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cat /etc/passwd
+</code></pre></div><p><img class="md-image" src="../../assets/media/68/68df79be6dc691d5.webp" alt="" width="790" height="337" loading="lazy" decoding="async" data-full="../../assets/media/68/68df79be6dc691d5.webp" data-caption=""></p>
+<p>Attackers prefer names such <code>as support, service, dev, admin and sysadmin</code> for the users they create in order to prevent themselves from being detected. We should pay attention to users with these names.</p>
+<p>If the <code>passwd</code> file has incorrect permissions, users can be compromised by editing the passwd file. Attackers can take over users by replacing the "x" value next to their username with the password they created. For this reason, the information in the password field in the <code>passwd</code> file should be carefully checked during the incident response.</p>
+<p>In addition, the shell information of the users should be checked. Shell information of users who should not have shell should be double-checked.</p>
+<p>If the attacker has not cleaned the <code>auth.log</code> file, it is possible to detect newly created users via the auth.log file.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">tail /var/log/auth.log
+</code></pre></div><p><img class="md-image" src="../../assets/media/eb/eb594b290f014073.webp" alt="" width="911" height="275" loading="lazy" decoding="async" data-full="../../assets/media/eb/eb594b290f014073.webp" data-caption=""></p>
+<p>You can find newly created users by searching for the word “useradd” in the auth.log file.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">grep useradd /var/log/auth.log
+</code></pre></div><p><img class="md-image" src="../../assets/media/13/13a768b4db14b3f5.webp" alt="" width="909" height="80" loading="lazy" decoding="async" data-full="../../assets/media/13/13a768b4db14b3f5.webp" data-caption=""></p>
+<p>You can identify users whose passwords have been changed by searching for the word “passwd” in the Auth.log file.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">grep passwd /var/log/auth.log
+</code></pre></div><p><img class="md-image" src="../../assets/media/16/16a81a193ff0b734.webp" alt="" width="912" height="100" loading="lazy" decoding="async" data-full="../../assets/media/16/16a81a193ff0b734.webp" data-caption=""></p>
+<h4>Identifying User’s Permissions</h4>
+<p>As we mentioned earlier in our article, detecting compromised users is not enough to determine the risk. After identifying the users, the groups that these users are included in, and the authorizations defined specifically for these users should also be determined.</p>
+<p>A good starting point is to examine the groups that the users belong to and check the permissions of the user.</p>
+<p>We have to examine the groups and the users included in the groups through the <code>/etc/group</code> file. The contents of the group file can be viewed using the cat command.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cat /etc/group
+</code></pre></div><p><img class="md-image" src="../../assets/media/18/1896e71e341c98a2.webp" alt="" width="475" height="131" loading="lazy" decoding="async" data-full="../../assets/media/18/1896e71e341c98a2.webp" data-caption=""></p>
+<p>While conducting our examinations, we must pay attention to the critical groups and the users included in these groups. Users who should not be included in these groups should be identified. For example, the <code>www-data</code> user being included in the sudo group is certainly suspicious. Some of the critical groups are as stated below:</p>
+<ul>
+<li>
+<p>root</p>
+</li>
+<li>
+<p>adm</p>
+</li>
+<li>
+<p>shadow</p>
+</li>
+<li>
+<p>sudo</p>
+</li>
+</ul>
+<p>Another file that needs to be checked in order to understand the authorizations of users or groups is <code>“/etc/sudoers”.</code> There is information on which users and groups can use sudo authority to what extent on this file.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cat /etc/sudoers
+</code></pre></div><p><img class="md-image" src="../../assets/media/4a/4a96e19ce98dd890.webp" alt="" width="769" height="300" loading="lazy" decoding="async" data-full="../../assets/media/4a/4a96e19ce98dd890.webp" data-caption=""></p>
+<p>In the sudoers file, unauthorized users and the sudo authorizations that may cause a system compromise should not be defined. In addition, incorrect configurations on this file should be determined.</p>
+<p>You can list group processes by searching for the words <code>“groupadd” and “usermod”</code> in the auth.log file. Listing the group changes in the date range of the attack will make it easier to track the actions taken by the attacker.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">grep groupadd /var/log/auth.log
+</code></pre></div><p><img class="md-image" src="../../assets/media/bc/bcfb0197245c3566.webp" alt="" width="803" height="96" loading="lazy" decoding="async" data-full="../../assets/media/bc/bcfb0197245c3566.webp" data-caption=""></p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">grep usermod /var/log/auth.log
+</code></pre></div><p><img class="md-image" src="../../assets/media/0a/0a79b282c36fb50f.webp" alt="" width="913" height="149" loading="lazy" decoding="async" data-full="../../assets/media/0a/0a79b282c36fb50f.webp" data-caption=""></p>
+<h4>Identifying Users That Have Logged into the System</h4>
+<p>With the help of some tools that are installed by default in most linux systems, users with an active connection on the operating system can be listed. We recommend installing as few new tools as possible in order to preserve the integrity of the device during the incident response process. There are several different tools that we can use to detect logon users on GNU/Linux.</p>
+<p>The w, who, users and last tools are included by default in GNU/Linux. With the help of these tools, you can identify users who have logged into the system.</p>
+<p>These tools have their own advantages and disadvantages. However, choosing the "last" tool will speed up the incident response process, as it provides more information and historical data. If no parameter is given, it will give the login history of all users.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">last
+</code></pre></div><p><img class="md-image" src="../../assets/media/5d/5da8df976c3df819.webp" alt="" width="709" height="256" loading="lazy" decoding="async" data-full="../../assets/media/5d/5da8df976c3df819.webp" data-caption=""></p>
+<p>The last command obtains this information from the <code>"/var/log/wtmp"</code> file. You can get the same information by reading this file, but the <code>last</code> command provides it in a more readable format.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cat /var/log/wtmp
+</code></pre></div><p><img class="md-image" src="../../assets/media/75/756080d5aef6f0b1.webp" alt="" width="928" height="209" loading="lazy" decoding="async" data-full="../../assets/media/75/756080d5aef6f0b1.webp" data-caption=""></p>
+<p>The /var/log/auth.log file can be examined to detect users logged into the system via SSH. This file includes successful logins as well as unsuccessful logons. In this way, we can detect brute-force attacks from within the auth.log file.</p>
+<p>You can list the failed login attempts with the following command.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">grep "Failed password" /var/log/auth.log
+</code></pre></div><p><img class="md-image" src="../../assets/media/ab/abd05529b6d510fa.webp" alt="" width="982" height="153" loading="lazy" decoding="async" data-full="../../assets/media/ab/abd05529b6d510fa.webp" data-caption=""></p>
+<p>As an alternative, failed SSH logins can be determined with the journalctl command.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">journalctl _SYSTEMD_UNIT=ssh.service | egrep "Failed|Failure"
+</code></pre></div><h4>Identification of Users That Can Conduct SSH</h4>
+<p>During the incident response it may be necessary to detect users who can remotely conduct SSH to the device. You can learn about users who can conduct RDP on Windows operating systems by listing the users included in the "Remote Desktop Users" group. However, there is no similar group on Linux. The following steps should be followed in order to detect users who can conduct SSH.</p>
+<ol>
+<li>By reading the /etc/passwd file, the users on the system are detected.</li>
+<li>Users who do not have a valid shell are removed from the list.</li>
+<li>Users who do not have valid passwords are removed from the list.</li>
+<li>Users with SSH permissions are detected in /etc/ssh/sshd_config. If "AllowUsers" is specified in this file, it means that other users cannot use the SSH service.</li>
+</ol>
+<h4>Eradication</h4>
+<p>At the end of the incident response, the system must be restored to its working condition in a way that has not been affected by the cyber-attack.</p>
+<p>Users added by the attacker should be deleted from the system. You can delete the user and the user's home directory with the following command.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">userdel -r USERNAME
+</code></pre></div><p><img class="md-image" src="../../assets/media/8c/8cefb25370e55914.webp" alt="" width="563" height="64" loading="lazy" decoding="async" data-full="../../assets/media/8c/8cefb25370e55914.webp" data-caption=""></p>
+<p>Unauthorized users should be removed from groups with high authorizations. You can remove the user from the group with the command below.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">gpasswd -d USERNAME GROUP
+</code></pre></div><p><img class="md-image" src="../../assets/media/58/584688dc8a5397af.webp" alt="" width="575" height="63" loading="lazy" decoding="async" data-full="../../assets/media/58/584688dc8a5397af.webp" data-caption=""></p>
+<p>The sudo authorization given to the user must be removed. You can edit sudo authorizations with the visudo command.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">visudo
+</code></pre></div><p><img class="md-image" src="../../assets/media/a7/a77e6eed31b96789.webp" alt="" width="907" height="326" loading="lazy" decoding="async" data-full="../../assets/media/a7/a77e6eed31b96789.webp" data-caption=""></p>
+<p>Passwords of users that should not be deleted should be changed and their SSH keys should be regenerated.</p>
+<p>You can use the passwd command to change the user's password.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">passwd USERNAME
+</code></pre></div><p><img class="md-image" src="../../assets/media/9d/9d2c42ed07d875ba.webp" alt="" width="527" height="62" loading="lazy" decoding="async" data-full="../../assets/media/9d/9d2c42ed07d875ba.webp" data-caption=""></p>
+<p>In order to regenerate the user's SSH Keys, the old keys must be deleted first. Then a new SSH Key must be created.</p>
+</div></section>
+<section class="lesson" id="section-5" data-section="5"><div class="lesson-kicker">Bagian 05</div><h1>Processes<a class="anchor" href="#section-5" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p><img class="md-image" src="../../assets/media/10/105685c0c2dadbae.webp" alt="" width="505" height="330" loading="lazy" decoding="async" data-full="../../assets/media/10/105685c0c2dadbae.webp" data-caption=""></p>
+<p>Unarguably, the most important piece of an operating system is its process. As an incident responder, we must have the ability to identify and analyze the suspicious processes.</p>
+<p>While conducting a process analysis, we can identify the motivation, goal, and which activities the attacker has conducted in the system. Undoubtedly, process analysis plays an important role during the incident response procedure.</p>
+<hr>
+<h2 id="section-5-h2-1" class="anchored">What Is Process?</h2>
+<p>Process is a program in the file system that is actively running.</p>
+<p>Let’s say an attacker downloaded malware to the victim machine, this is called a program. A program is ineffective against the operating system unless it is executed. When an attacker executes a program, this is now a process.</p>
+<p><img class="md-image" src="../../assets/media/5e/5edce8b70563a8b3.webp" alt="" width="757" height="352" loading="lazy" decoding="async" data-full="../../assets/media/5e/5edce8b70563a8b3.webp" data-caption=""></p>
+<p>Operating systems assign a PID (Process Identifier) value for each process in order to track each process. Each process has its own unique PID value. More than one process cannot have the same PID value at the same time.. However, when the process is terminated, the PID value can be assigned to another process.</p>
+<p>The <code>init</code>process is the first process created by the kernel when the operating system is initiated. For this reason, the<code>init</code>process does not have a parent and always has a PID value of<code>1</code>.</p>
+<p>The highest PID value that the operating system can assign is located within the <code>/proc/sys/kernel/pid_max</code>file. By reading this file, you can see the highest PID value that the operating system can assign.</p>
+<p><img class="md-image" src="../../assets/media/1b/1b8d8e2d91ab2f75.webp" alt="" width="615" height="64" loading="lazy" decoding="async" data-full="../../assets/media/1b/1b8d8e2d91ab2f75.webp" data-caption=""></p>
+<p>We had mentioned that processes are created after a program is run. However, must a process only be actively running?</p>
+<p>There are 4 different states for a process.</p>
+<ol>
+<li><code>Running</code>: When a process is running or is prepared to run.</li>
+<li><code>Waiting</code>: When a process is waiting for an event or resource.</li>
+<li><code>Stopped</code>: When a process is stopped.</li>
+<li><code>Zombie</code>: When a process has ended but the “tast_struct” data structure has not been deleted yet for certain reasons.</li>
+</ol>
+<hr>
+<h2 id="section-5-h2-2" class="anchored">Process Creation – fork&amp;exec</h2>
+<p>A new process creation in UNIX operating systems is conducted with the fork and exec system calls.</p>
+<p><img class="md-image" src="../../assets/media/e3/e367a965a98a8779.webp" alt="" width="607" height="362" loading="lazy" decoding="async" data-full="../../assets/media/e3/e367a965a98a8779.webp" data-caption=""></p>
+<p>Fork creates a new child process by duplicating a running process.</p>
+<ol>
+<li>The newly created process has a PID value of its own.</li>
+<li>The parent of the newly created process is the process that has conducted the fork command.</li>
+<li>The newly created process cannot access the memory of the forked process.</li>
+</ol>
+<p>Exec replaces the image of the running process with a new image and ensures that it is run from the entrypoint address.</p>
+<p>After the fork and exec commands are completed, the new process is created and running.</p>
+<hr>
+<h2 id="section-5-h2-3" class="anchored">Process Tree</h2>
+<p>In our articles, we spoke of parent and child processes. However, what are parent and child processes?</p>
+<p>As we have mentioned previously, the <code>init</code> process is created first by the kernel. The other processes are created from the init process and according to its needs, each process creates a new process.</p>
+<h4>Parent Process</h4>
+<p>The process responsible for the creation of the process is called the parent process. In UNIX operating systems, all processes have a parent except the <code>init</code> process.</p>
+<h4>Child Process</h4>
+<p>When a new process is created, the newly created process is the child process. All processes outside of the <code>init</code> process are child processes.</p>
+<p>We must understand the process tree in order to understand the attacker’s goal, motivation, and actions within the system.</p>
+<p>For example, let’s examine the <code>pstree</code> command output below.</p>
+<p><img class="md-image" src="../../assets/media/64/6411415a2d9b080a.webp" alt="" width="645" height="397" loading="lazy" decoding="async" data-full="../../assets/media/64/6411415a2d9b080a.webp" data-caption=""></p>
+<p>The process named <code>sshd</code> belongs to the SSH service. It is important to examine the process called sshd in Incident response processes. In this way, it can be determined which shell is logged in and what kind of activity it performs on the system.</p>
+<p>When the child processes of the process named sshd is examined, we can see that it is running through two different bash shell’s ssh services. This means that there are two different ssh sessions. When the sshd process above is examined, we can see that the pstree command was run (since the processes are running when the pstree command is run, it can list the active processes on the operating system), and when the sshd process below is examined, we can see that the user has connected with bash shell and that the user has run the “yes” command.</p>
+<hr>
+<h2 id="section-5-h2-4" class="anchored">Incident Response</h2>
+<h4>List Processes</h4>
+<p>Before entering the process analysis, the processes running on the device must be determined. In order to preserve the integrity of the system as much as possible, we need to use tools that provide the same functionality and are available by default, besides, installing a new tool will waste time during incident response. The tools that come by default will mostly be sufficient for incident response.</p>
+<p><code>ps</code></p>
+<p>The <code>ps</code> command shows the information relating to the chosen active processes. Without given any parameters, it shows the information only relating to its own process.</p>
+<p><img class="md-image" src="../../assets/media/91/91d9b6d111774be6.webp" alt="" width="597" height="89" loading="lazy" decoding="async" data-full="../../assets/media/91/91d9b6d111774be6.webp" data-caption=""></p>
+<p>When no parameter is given, the <code>ps</code> tool will not be of any use. However, with the help of parameters, the ps tool will be one of the most crucial tools we can use during our process analysis procedure.</p>
+<p><img class="md-image" src="../../assets/media/66/663a217127b33a0d.webp" alt="" width="849" height="378" loading="lazy" decoding="async" data-full="../../assets/media/66/663a217127b33a0d.webp" data-caption=""></p>
+<p>Commonly used parameters are as shown below</p>
+<ul>
+<li>
+<p><code>a:</code> shows processes for all users</p>
+</li>
+<li>
+<p><code>u:</code> displays the process's user/owner</p>
+</li>
+<li>
+<p><code>x:</code> shows processes not attached to a terminal</p>
+</li>
+<li>
+<p><code>-u username</code>: Only lists processes owned by the specified user</p>
+</li>
+<li>
+<p><code>-C process_name</code>: Only lists the processes under the specified process</p>
+</li>
+<li>
+<p><code>--forest</code>: Shows the process tree</p>
+</li>
+<li>
+<p><code>–ppid PPID</code>: Only lists the processes with the specified PPID values</p>
+</li>
+</ul>
+<p>With the command below, you can see all active processes in the form of a process tree.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ps aux --forest
+</code></pre></div><p><img class="md-image" src="../../assets/media/89/892f25b17e95f2f4.webp" alt="" width="984" height="184" loading="lazy" decoding="async" data-full="../../assets/media/89/892f25b17e95f2f4.webp" data-caption=""></p>
+<h4>pstree</h4>
+<p>With the <code>pstree</code>tool, you can see the active processes in the format of a process tree.</p>
+<p><img class="md-image" src="../../assets/media/a2/a2a92c64a4dc1302.webp" alt="" width="639" height="395" loading="lazy" decoding="async" data-full="../../assets/media/a2/a2a92c64a4dc1302.webp" data-caption=""></p>
+<h4>top</h4>
+<p><code>Top</code> is one of the tools that help us list active processes. Its difference from the other tools is the fact that it allows us to watch the active processes in real time.</p>
+<p><img class="md-image" src="../../assets/media/4a/4a676c57809a1cfc.webp" alt="" width="823" height="367" loading="lazy" decoding="async" data-full="../../assets/media/4a/4a676c57809a1cfc.webp" data-caption=""></p>
+<p>In the case of a suspicion of a malicious crypto mining software, we can use the <code>top</code> tool to watch the processes that are using the most CPU in real time. When the top tool is run, with the “P” letter you can list the processes according to their CPU usage.</p>
+<p>Some filters that will help us during the incident response procedure are as follows.</p>
+<ul>
+<li>
+<p><code>P:</code> sort the process list by cpu usage</p>
+</li>
+<li>
+<p><code>N:</code> sort the list by process id</p>
+</li>
+<li>
+<p><code>T:</code> sort by the running time</p>
+</li>
+<li>
+<p><code>R:</code> reverse the sorting order</p>
+</li>
+<li>
+<p><code>C:</code> display full command path and arguments of process</p>
+</li>
+</ul>
+<h4>Analyze</h4>
+<p>At this stage, we have the active process list on the device. It is necessary to make a detailed analysis of the suspects from this list we have obtained.</p>
+<p>If we have a high number of processes to examine, a good point to start at would be to analyze the processes that have interesting names like (shell, reverse, miner, etc) and processes that run with service accounts (www-data).</p>
+<h4>/proc</h4>
+<p>In the /proc directory, there are details about processes, kernels, and the Linux system. This directory is a directory that is not actually there and is made up of virtual files. When the content of a file in the /proc directory is read, the operating system will create the content of the file and present it for you.</p>
+<p><img class="md-image" src="../../assets/media/84/84b3e020aade26b0.webp" alt="" width="604" height="198" loading="lazy" decoding="async" data-full="../../assets/media/84/84b3e020aade26b0.webp" data-caption=""></p>
+<p>When a new process is created, a new directory is created under the /proc directory for the process.</p>
+<p><code>Format:</code> /proc/PID/</p>
+<p>There are virtual files with detailed information about the process under the /proc/PID directory. With the help of these files, we can get detailed information about the process.</p>
+<p><img class="md-image" src="../../assets/media/1d/1d03814fa252bc74.webp" alt="" width="606" height="272" loading="lazy" decoding="async" data-full="../../assets/media/1d/1d03814fa252bc74.webp" data-caption=""></p>
+<p>In this directory, there are certain files that are beneficial to incident responders. Examples of these files are as stated below.</p>
+<ul>
+<li>
+<p><code>Status</code>: Contains the status of the process, the user and group identity of the person running the process, the entire list of group memberships by the user, and the PID and PPID information.</p>
+</li>
+<li>
+<p><code>Cmdline</code>: Contains the command line parameters used to initiate the process.</p>
+</li>
+<li>
+<p><code>Environ:</code> The environ file shows the environment variables that are in effect.</p>
+</li>
+<li>
+<p><code>Fd:</code> The fd file shows the file descriptors.</p>
+</li>
+</ul>
+<p>For example, let’s try to learn the command line parameters for the ssh process. First, we must learn the PID values of the ssh process. For this, we can get help from the tools mentioned in the article.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">ps aux | grep ssh
+</code></pre></div><p><img class="md-image" src="../../assets/media/06/06a79eff8633bc12.webp" alt="" width="987" height="117" loading="lazy" decoding="async" data-full="../../assets/media/06/06a79eff8633bc12.webp" data-caption=""></p>
+<p>Now that we know the PID values of the ssh process, let’s read the file named cmdline located under the /proc directory.</p>
+<p><img class="md-image" src="../../assets/media/b1/b13ef0a2d8a32167.webp" alt="" width="652" height="52" loading="lazy" decoding="async" data-full="../../assets/media/b1/b13ef0a2d8a32167.webp" data-caption=""></p>
+<h4>Binary</h4>
+<p>Process image is an executable file required while executing the program.</p>
+<p>Information like the name and which directory the binary is located in the file system can help us quickly identify the malicious process. For example, if the executable relating to the process is “/tmp/reverse”, it has a very high chance of being malicious.</p>
+<p>When analyzing the binary, you can mainly understand whether the file is malicious or not. To analyze the file, you can use the static and dynamic malware analysis methods. However, quickly checking the reputation of the file will gain you speed in the incident response process.</p>
+<p>VirusTotal is one of the greatest tools that has helped analysts that work in the defensive field. You can see whether the file you have uploaded has been identified by antivirus engines in addition to its metadata information and the comments that the other users have made.</p>
+<p><img class="md-image" src="../../assets/media/ac/ac3fcab62a59c6c5.webp" alt="" width="1600" height="585" loading="lazy" decoding="async" data-full="../../assets/media/ac/ac3fcab62a59c6c5.webp" data-caption=""></p>
+<h4>Command Line</h4>
+<p>The command line parameters relating the process might give you information on the goal of the process and whether the process is malicious or not. In general, if the Command Line parameters include personal information and keywords like <code>password, login, URL, IP Address, port,</code>this is a sign that the process should be examined in detail.</p>
+<p>When APT attacks are analyzed, it has been observed that cyber attackers choose to use tools that are included by default in operating systems in contrast to custom malicious tools in order to prevent being identified. For example, when stealing data, it has been observed that they prefer the “netcat” tool instead of downloading a separate tool to exfiltrate the data stolen. To access the information about the default tools that attackers prefer, you can look at the project named GTFOBins.</p>
+<p>During the incident response procedure while looking into the process lists, we may disregard tools that we may believe to be safe because they are included in the operating system by default. However, attackers use these tools to their advantage very frequently. It can be understood whether these tools are being used maliciously or not from the Command Line parameters.</p>
+<p><img class="md-image" src="../../assets/media/ac/ac8fe7bb398e4480.webp" alt="" width="870" height="93" loading="lazy" decoding="async" data-full="../../assets/media/ac/ac8fe7bb398e4480.webp" data-caption=""></p>
+<p>Considering the image above; find is a tool created for searching, but the command can be run thanks to the -exec parameter. An attacker who abuses this feature of the find tool can run commands within the operating system with the help of the find command. An inexperienced analyst may not be able to detect the command that the attacker ran because the find command is included in the operating system by default. However, when the command line parameters are examined, it can be seen that there is definitely a suspicious situation.</p>
+<h4>Memory Analysis</h4>
+<p>This section will be explained in more detail under Memory Analysis. However, to quickly take a look, we can use the <code>pmap</code> command.</p>
+<p><img class="md-image" src="../../assets/media/13/13976c865acb997d.webp" alt="" width="611" height="187" loading="lazy" decoding="async" data-full="../../assets/media/13/13976c865acb997d.webp" data-caption=""></p>
+<h4>Eradication</h4>
+<p>In the eradication step of incident response, we must end the processes created by the attacker.</p>
+<p>You can terminate a running process through the tools that come installed by default.</p>
+<h4>kill</h4>
+<p>The kill tool helps us send a SIGNAL to a process. Its use is as below.</p>
+<p><code>Usage</code>: kill SIGNAL PID</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">kill `SIGNAL PID`
+</code></pre></div><p>When you send a “SIGKILL” signal to the process you want to end, the process will be terminated.</p>
+<p><img class="md-image" src="../../assets/media/d7/d71ba3063db4de88.webp" alt="" width="572" height="40" loading="lazy" decoding="async" data-full="../../assets/media/d7/d71ba3063db4de88.webp" data-caption=""></p>
+<h4>killall</h4>
+<p>The killall tool will help us end processes based on process name. It can terminate more than one process running under the same name at once.</p>
+<p><code>Usage:</code> killall PROCESS_NAME</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">killall `PROCESS_NAME`
+</code></pre></div><p>During the incident response procedure, we can easily kill more than one malicious software that is under the same process with the killall command.</p>
+<p><img class="md-image" src="../../assets/media/15/15c2cfed13d554d8.webp" alt="" width="567" height="46" loading="lazy" decoding="async" data-full="../../assets/media/15/15c2cfed13d554d8.webp" data-caption=""></p>
+</div></section>
+<section class="lesson" id="section-6" data-section="6"><div class="lesson-kicker">Bagian 06</div><h1>Files and File System<a class="anchor" href="#section-6" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In a cyber attack event, various files are written to the file system. The attacker writes the malicious software he will use, the information he collects, the programs he will use to collect information into the file system at the time of the attack. It also makes changes on the files for purposes such as increasing rights and ensuring permanence.</p>
+<p>After the incident response, the device must be restored to its former working condition. If it will not be restored via snapshot or base image, the attacker's movements in the file system should be detected and these files should be cleaned.</p>
+<p>Before moving on to our analysis, let’s take a look at the Linux File System.</p>
+<p><img class="md-image" src="../../assets/media/0a/0a6bbfa4615b4e14.webp" alt="" width="1077" height="342" loading="lazy" decoding="async" data-full="../../assets/media/0a/0a6bbfa4615b4e14.webp" data-caption=""></p>
+<ul>
+<li>
+<p><code>boot</code>: Contains all necessary files in order for the operating system to start</p>
+</li>
+<li>
+<p><code>opt</code>: Contains the files owned by the software that have been optionally added</p>
+</li>
+<li>
+<p><code>etc:</code> Contains the configuration files</p>
+</li>
+<li>
+<p><code>bin</code>: Contains the executable files</p>
+</li>
+<li>
+<p><code>sbin</code>: Contains the files needed by the Superuser</p>
+</li>
+<li>
+<p><code>var</code>: Contains the log files</p>
+</li>
+<li>
+<p><code>dev</code>: Contains device files</p>
+</li>
+<li>
+<p><code>home</code>: Contains the home files owned by users</p>
+</li>
+<li>
+<p><code>root</code>: Is the home file for the root user</p>
+</li>
+<li>
+<p><code>usr</code>: Contains the application and library files</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-6-h2-1" class="anchored">Incident Response</h2>
+<h4>Find Suspicious Files</h4>
+<h4>Suspicious Directories</h4>
+<p>In order to identify the files the attacker has written into the file system, a good way to start would be to examine the commonly used directories by attackers.</p>
+<p>The /tmp directory is one of the directories that must be examined during the time of the incident. The /tmp directory is a commonly used directory by attackers because it is an directory that every user has authorization to read and write. In addition, the files located in the /tmp directory are deleted after a certain amount of time. Thus, a late incident response means that we lose access to the evidence.</p>
+<p><img class="md-image" src="../../assets/media/9c/9c22864fd28db9c0.webp" alt="" width="1006" height="311" loading="lazy" decoding="async" data-full="../../assets/media/9c/9c22864fd28db9c0.webp" data-caption=""></p>
+<p>Another good point to start at would be to examine the directories that are open to the internet. For example, we may be able to identify the webshell files by examining the directories owned by the application for a server that serves web services.</p>
+<p>In order to be able to identify directories that are open to the internet, we must initially need to identify these services. To identify the services open to the internet, we can get help from the <code>netstat</code>command.</p>
+<p>For example, we can examine files that we believe look suspicious in the <code>/var/www</code> directory relating to a server that serves web services.</p>
+<h4>Suspicious File Extensions</h4>
+<p>We must identify the malicious software, webshell’s, and files that are able to be run that the attacker has written into the file system. It is easier to identify these files because they have standard file extensions.</p>
+<p>With the help of the find command below, we can identify the files with .sh, .php, .php7 and .elf extensions in the file system.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">find / -type f \( -iname \*.php -o -iname \*.php7 -o -iname \*.sh -o -iname \*.elf \)
+</code></pre></div><p><img class="md-image" src="../../assets/media/42/429608da16b91c3d.webp" alt="" width="916" height="112" loading="lazy" decoding="async" data-full="../../assets/media/42/429608da16b91c3d.webp" data-caption=""></p>
+<h4>Modification Time</h4>
+<p>We can search files within the file system based on their modification time.</p>
+<p>If the time period for the cyber-attack is known, examining the modified files during this time period would make it easier to find the files that have been modified by the attacker.</p>
+<p>By using the find tool, we can search for the files within the file system based on modification time. For example, with the help of the <code>find</code>tool below, we can list the files below the /tmp directory that have been modified between the dates of 10/25/2021 00:00:00 and 10/25/2021 23:59:00.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">find /tmp -newermt "2021-10-25 00:00:00" ! -newermt "2021-10-25 23:59:00"
+</code></pre></div><p><img class="md-image" src="../../assets/media/3c/3c6660f3aae31545.webp" alt="" width="807" height="116" loading="lazy" decoding="async" data-full="../../assets/media/3c/3c6660f3aae31545.webp" data-caption=""></p>
+<p>Instead of determining a certain time frame, we can also filter by modification date prior to X or after X.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">find / -mtime +X
+</code></pre></div><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">find / -mtime -X
+</code></pre></div><h4>Owner</h4>
+<p>While searching suspicious files, if we know the compromised users, conducting an analysis on files owned by compromised users may help you get quick results.</p>
+<p>It is impossible to identify files modified by X user. However, we can identify files owned by X user.</p>
+<p>By use of the find tool, we can identify all of the files owned by a certain user. For example, with the help of the command below, the files owned by the www-data user is listed under the /tmp directory.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">find /tmp -user www-data
+</code></pre></div><p><img class="md-image" src="../../assets/media/6c/6c6699624529f1a9.webp" alt="" width="687" height="66" loading="lazy" decoding="async" data-full="../../assets/media/6c/6c6699624529f1a9.webp" data-caption=""></p>
+<h4>Change Date</h4>
+<p>When the ownership of a file, the directories in a file or the content of a file is changed by the attacker, the Change Date of the file changes. For various reasons, the attacker may change the authorizations and ownership of the file.</p>
+<p>With the help of the find command, we can search based on change date.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">find / -ctime +X
+</code></pre></div><h4>Analyze</h4>
+<p>When the suspicious files are identified, now these files must be analyzed.</p>
+<p>Before putting the file into a static or dynamic analysis, we must first get more information about the file.</p>
+<p>By use of the stat tool, we can get detailed information about the file.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">stat FILENAME
+</code></pre></div><p><img class="md-image" src="../../assets/media/de/dec821119f9f0c96.webp" alt="" width="765" height="189" loading="lazy" decoding="async" data-full="../../assets/media/de/dec821119f9f0c96.webp" data-caption=""></p>
+<p>After getting information about the file, we can move on to static analysis, dynamic analysis and code analysis.</p>
+<h4>Remediation</h4>
+<p>In the remediation step of incident response, the modifications the attacker has made to the file system must be reverted to its normal state. The files that the attacker has written into the file system must be deleted and the files the attacker has modified must be reverted to its normal state.</p>
+<p>If possible, it is healthier to revert the system with a clean image or a snapshot that was taken before the cyber-attack.</p>
+</div></section>
+<section class="lesson" id="section-7" data-section="7"><div class="lesson-kicker">Bagian 07</div><h1>Mounts<a class="anchor" href="#section-7" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In UNIX operating systems, you can mount a different file system to your own device. Of course, attackers develop methods to use this feature for their own purposes.</p>
+<p>Ransomware attacks currently make up a significant number of cyber-attacks today. Cyber threat actors, by uploading ransomware to all devices located in the network, stop the system from working and by blocking the owners’ access to important information, force the victims to pay a ransom.</p>
+<p>When we examine corporate network topologies, we can see that almost every company has a file share server. During ransomware attacks, file share servers have become the main targets of attackers.</p>
+<p>Attackers use the file share servers during ransomware attacks for two goals:</p>
+<ol>
+<li>Since file share servers generally have critical data, ransomware is uploaded to these servers to block the owners’ access to important information and force them to pay a ransom.</li>
+<li>By hosting the ransomware malicious software in the file share servers, to upload ransomware malicious software through the file share server from the devices that the attacker has made access to.</li>
+</ol>
+<p>One of the checks that an incident responder must do during a cyber-attack is to check whether any of the file systems that have been mounted by the compromised devices has been affected by the cyber-attack.</p>
+<p>Unfortunately, there is no mount/unmount log. Thus, if the attacker conducted a mount procedure and then unmounted it, we cannot identify this. However, sometimes, we can see logs regarding mounts within the dmesg.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">dmesg | grep mount
+</code></pre></div><p><img class="md-image" src="../../assets/media/45/456ab99052b6c9a1.webp" alt="" width="896" height="187" loading="lazy" decoding="async" data-full="../../assets/media/45/456ab99052b6c9a1.webp" data-caption=""></p>
+<p>Since the mount procedures are not logged, we cannot conduct a backward search. However, we can still conduct our analysis by identifying the file systems that are still mounted to the device.</p>
+<h4>Mount</h4>
+<p>You can list the mounted file systems with the mount command.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">mount
+</code></pre></div><p><img class="md-image" src="../../assets/media/d4/d4677f0c89852aae.webp" alt="" width="880" height="290" loading="lazy" decoding="async" data-full="../../assets/media/d4/d4677f0c89852aae.webp" data-caption=""></p>
+<h4>Findmnt</h4>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">Findmnt is another tool we can use to list the file systems that have been mounted. Since it is a more visually pleasing output than the other options, instead of wasting time to understand the other outputs, we can use the findmnt command.
+</code></pre></div><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">Findmnt
+</code></pre></div><p><img class="md-image" src="../../assets/media/79/79957d636207ae6d.webp" alt="" width="902" height="383" loading="lazy" decoding="async" data-full="../../assets/media/79/79957d636207ae6d.webp" data-caption=""></p>
+<p><code>Df</code></p>
+<p>Df is a tool that we can use to get information about disks. With the -aTh parameter we can list the file systems that have been mounted.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">df -aTh
+</code></pre></div><p><img class="md-image" src="../../assets/media/11/11714c69466ab585.webp" alt="" width="729" height="256" loading="lazy" decoding="async" data-full="../../assets/media/11/11714c69466ab585.webp" data-caption=""></p>
+<h4>/proc/mounts</h4>
+<p>In order to identify the actively mounted file systems we can read the /proc/mounts file.</p>
+</div></section>
+<section class="lesson" id="section-8" data-section="8"><div class="lesson-kicker">Bagian 08</div><h1>Network<a class="anchor" href="#section-8" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>The attackers establish a network connection between the systems they have seized and their own systems, thus ensuring the communication of two devices. With this connection, the attacker is able to send and receive data to the system he/she has hacked.</p>
+<p>Attackers often prefer to receive a reverse shell over the device, even if they have Webshell in order to move more easily in the system they have seized. In addition to being able to move more easily, the victim device is connected to the attacker's device with a reverse shell, thus bypassing security products more easily.</p>
+<p>As an incident responder, we must identify these connections and analyze the traffic running through these connections.</p>
+<h4>Listing Active Network Connections</h4>
+<p>Due to its ease of use and since it is usually already installed by default, <code>netstat</code> is probably the most preferred tool.</p>
+<p>You can list all network connection with the <code>netstat -a</code> command.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">netstat -a
+</code></pre></div><p><img class="md-image" src="../../assets/media/9c/9c35b97c311d5834.webp" alt="" width="830" height="311" loading="lazy" decoding="async" data-full="../../assets/media/9c/9c35b97c311d5834.webp" data-caption=""></p>
+<p>You can only list the network connections of the TCP protocol with the "netstat -at" command. The "-n" parameter allows you to get faster results by turning off the reverse DNS lookup.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">netstat -ant
+</code></pre></div><p><img class="md-image" src="../../assets/media/f0/f06b0e389c1edc9a.webp" alt="" width="727" height="309" loading="lazy" decoding="async" data-full="../../assets/media/f0/f06b0e389c1edc9a.webp" data-caption=""></p>
+<p>In order to maintain persistence in a system, attackers choose to upload a backdoor in the system. When attackers want to access the system again, they use the backdoor they have created and can easily continue to access the system. The easiest way to identify backdoors like these is to examine the ports that device has listened to.</p>
+<p>With the “netstat -l” command, we can list the ports that the device has listened to.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">netstat -l
+</code></pre></div><p><img class="md-image" src="../../assets/media/0b/0b5cff1b8eb90c1d.webp" alt="" width="676" height="119" loading="lazy" decoding="async" data-full="../../assets/media/0b/0b5cff1b8eb90c1d.webp" data-caption=""></p>
+<p>During the incident response procedure, we must pay attention to all ports listened to from all interfaces. A good point to start the analysis is to analyze the ports that are not used by default by known applications.</p>
+<p>As can be seen in the image above, by default, there is no information about which processes make these connections.</p>
+<p>When we provide the "-p" parameter to the netstat command, the information about which processes the network connections are made is also printed.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">netstat -nlpt
+</code></pre></div><p><img class="md-image" src="../../assets/media/8c/8cbcb911b6820723.webp" alt="" width="872" height="151" loading="lazy" decoding="async" data-full="../../assets/media/8c/8cbcb911b6820723.webp" data-caption=""></p>
+<h4>IPTables</h4>
+<p>The attacker may have made changes to the firewall rules. These rules must be examined.</p>
+<p>You can list all iptables rules with the “iptables -L” command.</p>
+</div></section>
+<section class="lesson" id="section-9" data-section="9"><div class="lesson-kicker">Bagian 09</div><h1>Service<a class="anchor" href="#section-9" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Attackers use various persistence techniques in order to be able to access the compromised system at a later time. One of these methods is to ensure that the malicious programs, command or codes they have prepared are activated in the background.</p>
+<p>Since the services are activated in the background, they give the attackers the option to re-start or activate with a different command in the case of the service not working properly. Thus, it is a commonly chosen method to ensure persistence.</p>
+<p>Services can have different status according to their activation status. These status and their explanations are as stated below.</p>
+<p><img class="md-image" src="../../assets/media/22/2257805c446dac0c.webp" alt="" width="901" height="402" loading="lazy" decoding="async" data-full="../../assets/media/22/2257805c446dac0c.webp" data-caption=""></p>
+<ul>
+<li>
+<p><code>Active (running):</code> The service is running in the background.</p>
+</li>
+<li>
+<p><code>Active (exited):</code> Is the case of a service being successfully run but there is no daemon to be monitored.</p>
+</li>
+<li>
+<p><code>Active (waiting):</code> The service is running but is waiting for an event.</p>
+</li>
+<li>
+<p><code>Inactive:</code> The service is not working.</p>
+</li>
+<li>
+<p><code>Enabled:</code> Service is enabled at boot time.</p>
+</li>
+<li>
+<p><code>Disabled:</code> Service is disabled and will not be started at Linux server boot time.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-9-h2-1" class="anchored">Understanding Service Configuration Files</h2>
+<p>During the analysis procedure, we must be able to identify the anomalies and malicious behavior relating to suspicious services. For this reason, we must first understand what kind of a format the service configuration file has and what these variables mean.</p>
+<p>Configuration files owned by services have the “.service” extension. You can make changes to these files with text editor.</p>
+<p><img class="md-image" src="../../assets/media/22/22b990ffe610b3fa.webp" alt="" width="445" height="167" loading="lazy" decoding="async" data-full="../../assets/media/22/22b990ffe610b3fa.webp" data-caption=""></p>
+<p>Let’s examine the file structure through an example unit file.</p>
+<p><img class="md-image" src="../../assets/media/10/10e1b96162658d06.webp" alt="" width="524" height="205" loading="lazy" decoding="async" data-full="../../assets/media/10/10e1b96162658d06.webp" data-caption=""></p>
+<p>Unit files are made up of sections. The sections are identified between the “[“ and “]” signs and are valid until the next section or until the end of the file.</p>
+<h4>[Unit] Section</h4>
+<p>The “unit” section is usually used to complete the meta data in the unit or to configure the connection between the other units. The directives we will usually come across in the unit section is as follows:</p>
+<ul>
+<li>
+<p><code>Description</code>: Is used to complete the explanations regarding the unit.</p>
+</li>
+<li>
+<p><code>Requires</code>: Contains the other required units in order for the unit to run successfully. If any of the units identified here are not running properly, the relevant unit is ended.</p>
+</li>
+<li>
+<p><code>Before</code>: Contains the units that must be run prior to the relevant unit being initiated.</p>
+</li>
+</ul>
+<h4>[Install] Section</h4>
+<p>This section is optional and is used to identify the actions when a unit is activated or deactivated. The directives you will usually come across in the install section is as below:</p>
+<ul>
+<li><code>WantedBy:</code> Is used to identify how the Unit is activated.</li>
+</ul>
+<h4>[Service] Section</h4>
+<p>This section is used to define the configurations of the service. The directives you will usually come across in the service section is as below:</p>
+<ul>
+<li>
+<p><code>ExecStart:</code> Contains commands and arguments to initiate a service.</p>
+</li>
+<li>
+<p><code>ExecStartPre:</code> Contains the commands and arguments needed prior to a service being initiated.</p>
+</li>
+<li>
+<p><code>Restart:</code> Contains information relating to which circumstances the system will restart.</p>
+</li>
+</ul>
+<hr>
+<h2 id="section-9-h2-2" class="anchored">Incident Response</h2>
+<h4>List All Services</h4>
+<p>A list of services on the device should be obtained prior to analyzing the suspicious services. There is more than one method to obtain the services.</p>
+<p>You may list all services on the device by using the <code>service</code> tool.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">service --status-all
+</code></pre></div><p><img class="md-image" src="../../assets/media/80/80c8029746057295.webp" alt="" width="710" height="275" loading="lazy" decoding="async" data-full="../../assets/media/80/80c8029746057295.webp" data-caption=""></p>
+<p>You can also list all of the services on the device by using the systemctl tool.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">systemctl list-units --type=service
+</code></pre></div><p><img class="md-image" src="../../assets/media/da/daebb863359d446d.webp" alt="" width="921" height="307" loading="lazy" decoding="async" data-full="../../assets/media/da/daebb863359d446d.webp" data-caption=""></p>
+<h4>Find Historical Data</h4>
+<p>If the attacker will not use the service that he/she has created again, he/she may have deleted it from the device. In a situation like this, listing the recorded services might not be enough to identify the actions that the attacker has conducted on the services.</p>
+<p>If the time frame of the cyber-attack is known, examining the services executed during this timeframe will help us accurately identify the TTP of the attacker.</p>
+<p>Since we do not know the name of the service, we cannot conduct a specific search in the logs. At this point, we must evaluate the logs that have occurred during the attack’s timeframe.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo journalctl --since "2021-05-07 00:00" --until "2021-05-07 23:59"
+</code></pre></div><p><img class="md-image" src="../../assets/media/0f/0f6f0cf961a92ea1.webp" alt="" width="928" height="455" loading="lazy" decoding="async" data-full="../../assets/media/0f/0f6f0cf961a92ea1.webp" data-caption=""></p>
+<p>Due to the high number of logs, we may not be able to access the information we want easily. However, by filtering various words like unit or service we can continue our analysis with a less number of logs.</p>
+<p>If we do have the name of the service, we can conduct our research in an easier manner.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo journalctl -u cron --since "2021-05-07 00:00" --until "2021-05-07 23:59"
+</code></pre></div><p><img class="md-image" src="../../assets/media/87/877043b3eacc95a8.webp" alt="" width="898" height="166" loading="lazy" decoding="async" data-full="../../assets/media/87/877043b3eacc95a8.webp" data-caption=""></p>
+<h4>Analyze</h4>
+<p>Now that we have suspicious services, we can start our analysis.</p>
+<p>Initially, we must collect information about the status of the service. We can access information about the status of the service and the location of the configuration file with the <code>service``SERVICE_NAME``status</code> command.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">service SERVICE_NAME status
+</code></pre></div><p><img class="md-image" src="../../assets/media/a3/a35b7a7dda3b4420.webp" alt="" width="897" height="407" loading="lazy" decoding="async" data-full="../../assets/media/a3/a35b7a7dda3b4420.webp" data-caption=""></p>
+<p>As a result of this command, we can access information relating to whether the service is actively running, where the configuration file is located, the PID value of the running process and the last couple of log information of the service.</p>
+<p>We can access the same information through systemctl.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">systemctl status SERVICE_NAME
+</code></pre></div><p><img class="md-image" src="../../assets/media/6d/6d10b4ec8612118e.webp" alt="" width="903" height="405" loading="lazy" decoding="async" data-full="../../assets/media/6d/6d10b4ec8612118e.webp" data-caption=""></p>
+<p>After learning the current status of the service and the location of the configuration file, we can now start to collect information about the service.</p>
+<p>We can collect information regarding the service by opening the configuration file through any text editor.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cat /lib/systemd/system/cron.service
+</code></pre></div><p><img class="md-image" src="../../assets/media/9d/9dbf3930c352287c.webp" alt="" width="666" height="293" loading="lazy" decoding="async" data-full="../../assets/media/9d/9dbf3930c352287c.webp" data-caption=""></p>
+<p>The sections that we should specifically pay attention to in the configuration file is in the “service” section. Within the “ExecStart” directive of this section, the commands and programs that will execute when the service is activated are present. Attackers can input their own malicious commands into the “ExecStart” directive, and these commands can run in the background.</p>
+<p>In addition, it is critically important that we identify when the services will run, and which users can run it.</p>
+<p>We can identify when the configuration file for the system has been edited with the “stat” command. If you suspect that the attacker has changed a service or has created a new service, you can examine the information relating to the configuration file.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">stat /lib/systemd/system/cron.service
+</code></pre></div><p><img class="md-image" src="../../assets/media/c7/c73a3d4b382285b7.webp" alt="" width="777" height="186" loading="lazy" decoding="async" data-full="../../assets/media/c7/c73a3d4b382285b7.webp" data-caption=""></p>
+<p>We must examine whether this service has been activated before, and if it has, we must examine its service logs. In order to view the logs for the service, we can use the journalctl tool. You can view logs relating to a specific service by using the “-u” parameter and inputting the name of the unit.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">journalctl -u service-name.service
+</code></pre></div><p><img class="md-image" src="../../assets/media/85/8500147dfd37f076.webp" alt="" width="929" height="540" loading="lazy" decoding="async" data-full="../../assets/media/85/8500147dfd37f076.webp" data-caption=""></p>
+<p>If you want to limit your search to a determined time period, you can use the <code>--since</code>and<code>--until</code> parameters.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo journalctl -u cron --since "2021-05-07 00:00" --until "2021-05-07 23:59"
+</code></pre></div><p><img class="md-image" src="../../assets/media/3e/3e2bd14c6b667156.webp" alt="" width="904" height="172" loading="lazy" decoding="async" data-full="../../assets/media/3e/3e2bd14c6b667156.webp" data-caption=""></p>
+<h4>Eradication</h4>
+<p>In the Eradication step of the incident response, the services created and changed by the attacker must be deleted and the system must be restored to its former state.</p>
+<p>In addition, we must stop the services created and changed by the attacker. We can stop the service with the commands below.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo systemctl stop SERVICE_NAME
+</code></pre></div><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo service SERVICE_NAME stop
+</code></pre></div><p><img class="md-image" src="../../assets/media/71/7101021f27cc0e35.webp" alt="" width="907" height="367" loading="lazy" decoding="async" data-full="../../assets/media/71/7101021f27cc0e35.webp" data-caption=""></p>
+<p>In order to prevent the service from running automatically when the system is started, it must be disabled. You can disable the service with the help of the following command.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">sudo systemctl disable SERVICE_NAME
+</code></pre></div><p><img class="md-image" src="../../assets/media/cf/cf25c31a57313dfd.webp" alt="" width="913" height="96" loading="lazy" decoding="async" data-full="../../assets/media/cf/cf25c31a57313dfd.webp" data-caption=""></p>
+<p>We must remove the configurations and programs relating to the service from the file system.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">rm FILE_NAME
+</code></pre></div><p>The following command must be run for the changed configurations to take effect.</p>
+</div></section>
+<section class="lesson" id="section-10" data-section="10"><div class="lesson-kicker">Bagian 10</div><h1>Crontab<a class="anchor" href="#section-10" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>Cron is a tool for scheduling a task in UNIX operating systems. System administrators make frequent use of cron.</p>
+<p>This kind of feature is of course abused by attackers to ensure persistence.</p>
+<p>Terms like cron, crontab and cronjob are usually mixed up. First, let’s look at the differences in these terms.</p>
+<ul>
+<li>
+<p><code>Cron</code>: The name of the tool that ensures the timing of jobs</p>
+</li>
+<li>
+<p><code>Cron job</code>: Timed jobs are given the name of cron job</p>
+</li>
+<li>
+<p><code>Crontab</code>: Is the configuration file that includes the cron jobs and that identifies when the cron jobs are supposed to work.</p>
+</li>
+</ul>
+<p>In short; Cron is the tool that executes the jobs (cron jobs) when they are scheduled and works with the help of the configuration file named crontab.</p>
+<hr>
+<h2 id="section-10-h2-1" class="anchored">Understanding Crontab</h2>
+<p>Before we start our analysis, let’s look at how a crontab file looks.</p>
+<p><img class="md-image" src="../../assets/media/e7/e79217ae75c0c9a5.webp" alt="" width="626" height="409" loading="lazy" decoding="async" data-full="../../assets/media/e7/e79217ae75c0c9a5.webp" data-caption=""></p>
+<p>This crontab file is made up of 6 areas. These are:</p>
+<ol>
+<li>At what minute the cron job will be executed</li>
+<li>At what hour the cron job will be executed</li>
+<li>On which days of the month the cron job will be executed</li>
+<li>Which months the cron job will be executed</li>
+<li>Which days of the week the cron job will be executed</li>
+<li>And finally, the command that will be executed</li>
+</ol>
+<h4>Examples:</h4>
+<p>If we want a bashscript (for example <code>/root/delete_backup.sh</code>) to execute at the beginning of every hour, we must add a crontab like the example below.</p>
+<p><img class="md-image" src="../../assets/media/db/db38bece9d2405d5.webp" alt="" width="435" height="50" loading="lazy" decoding="async" data-full="../../assets/media/db/db38bece9d2405d5.webp" data-caption=""></p>
+<p>If we want to time the job to execute on the 1st of every month, we must add a crontab like the example below.</p>
+<p><img class="md-image" src="../../assets/media/e8/e81c66238bf9c7d2.webp" alt="" width="425" height="63" loading="lazy" decoding="async" data-full="../../assets/media/e8/e81c66238bf9c7d2.webp" data-caption=""></p>
+<p>In devices with a crontab entry like the one below, the bashscript “/root/delete_backup.sh” will execute every 15 minutes.</p>
+<p><img class="md-image" src="../../assets/media/d1/d1b41dc268414b6b.webp" alt="" width="467" height="70" loading="lazy" decoding="async" data-full="../../assets/media/d1/d1b41dc268414b6b.webp" data-caption=""></p>
+<hr>
+<h2 id="section-10-h2-2" class="anchored">Incident Response</h2>
+<h4>List All Cron Jobs</h4>
+<p>Since each crontab file is different for each user, in order to identify all cron jobs, we must examine each crontab file separately.</p>
+<h4>Checking the system crontab</h4>
+<p>We can first check the system crontab. Since only the authorized users can edit the system crontab, this file usually has the cron jobs that will help the system work normally.</p>
+<p>With the help of the command line below, we can see the content of the crontab.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cat /etc/crontab
+</code></pre></div><p><img class="md-image" src="../../assets/media/8b/8b60740aa4b1a9cf.webp" alt="" width="919" height="416" loading="lazy" decoding="async" data-full="../../assets/media/8b/8b60740aa4b1a9cf.webp" data-caption=""></p>
+<h4>Checking The System Drop-In Directory</h4>
+<p>The system’s crontab files are located in the /<code>etc/cron.d/</code>directory. To list all of the crontab files in this directory, you can use the command below.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cat /etc/cron.d/*
+</code></pre></div><p><img class="md-image" src="../../assets/media/64/64febe27ddb677fd.webp" alt="" width="928" height="328" loading="lazy" decoding="async" data-full="../../assets/media/64/64febe27ddb677fd.webp" data-caption=""></p>
+<h4>User’s Crontab</h4>
+<p>Each user has their own crontab file. To list all cron jobs by all users, you can use the command below.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cat /var/spool/cron/crontabs/*
+</code></pre></div><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cat /var/spool/cron/*
+</code></pre></div><p><img class="md-image" src="../../assets/media/96/96f0918cc65ed02e.webp" alt="" width="812" height="59" loading="lazy" decoding="async" data-full="../../assets/media/96/96f0918cc65ed02e.webp" data-caption=""></p>
+<h4>Historical Data</h4>
+<p>Detecting only active cron jobs may not be sufficient to detect attacker cron job activities. In a situation where the attacker deletes the cron jobs he created because there is no need, it will not be possible to detect the activities of the attacker through active cron jobs.</p>
+<p>We can list the cron executions from the syslog. With the command below, we can filter the word CRON in the logs from the syslog.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cat /var/log/syslog | grep CRON
+</code></pre></div><p><img class="md-image" src="../../assets/media/e3/e3c11695b6c5bf3f.webp" alt="" width="905" height="114" loading="lazy" decoding="async" data-full="../../assets/media/e3/e3c11695b6c5bf3f.webp" data-caption=""></p>
+<p>With the Journalctl tool, you can detect cron jobs running through the logs of the cron service.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">journalctl -u cron
+</code></pre></div><p><img class="md-image" src="../../assets/media/9a/9af3b2688a10aef1.webp" alt="" width="900" height="272" loading="lazy" decoding="async" data-full="../../assets/media/9a/9af3b2688a10aef1.webp" data-caption=""></p>
+<p>By using the <code>--since</code>ve<code>--until</code> parameters with the journaltcl tool, we can list the Cron executions during the time frame of the attack.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">journalctl -u cron --since "2021-05-07 00:00" --until "2021-05-07 23:59"
+</code></pre></div><p><img class="md-image" src="../../assets/media/e5/e5208ad6e59397be.webp" alt="" width="900" height="167" loading="lazy" decoding="async" data-full="../../assets/media/e5/e5208ad6e59397be.webp" data-caption=""></p>
+<h4>Analyze</h4>
+<p>After the cron jobs in the system are identified, we can start analyzing these cron jobs.</p>
+<p>First we need to understand when the cron job will run. Crontab files have a specific format. As we mentioned in the "Understanding Crontab" title, it is possible to schedule a cron job in various ways.</p>
+<p>Then the command/script to be run should be examined. Attackers often add the reverse shell command as a cron job. Such commands must be determined in the crontab.</p>
+<p>A good starting point for our cron job examination is to analyze the cron jobs that have been executed from suspicious locations. For example, a bash script that is being executed under a /tmp directory is suspicious.</p>
+<p><img class="md-image" src="../../assets/media/61/61fbc0338f942383.webp" alt="" width="390" height="56" loading="lazy" decoding="async" data-full="../../assets/media/61/61fbc0338f942383.webp" data-caption=""></p>
+<p>In addition, the names and parameters of the program that will be executed must be carefully examined. The scripts with names like “backdoor”, “rev”, or “shell” must be quickly examined.</p>
+<p>After identifying the malicious cron jobs, we must check whether these cron jobs have been executed before or not. By examining the cron logs, we can identify whether these cron jobs have been executed in the past or not.</p>
+<p>We can list cron logs with the commands below.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cat /var/log/syslog | grep CRON
+</code></pre></div><div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">journalctl -u cron --since "2021-05-07 00:00" --until "2021-05-07 23:59"
+</code></pre></div><h4>Eradication</h4>
+<p>During the eradication step of incident response, we must delete the cron jobs added by the attacker and revert the cron jobs that have been changed by the attacker.</p>
+<p>We can conduct changes on the crontab with the command below.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">crontab -e
+</code></pre></div><p>To edit a crontab owned by a different user, we can use the “-u” parameter.</p>
+</div></section>
+<section class="lesson" id="section-11" data-section="11"><div class="lesson-kicker">Bagian 11</div><h1>SSH Authorized Keys<a class="anchor" href="#section-11" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>The SSH server allows access to the system with more than one authentication method.</p>
+<p>The most commonly used method is to provide authentication with the username and password pair. However, this method is not more reliable than other methods. SSH keys are a more reliable and secure authentication method.</p>
+<p>After the user creates the key pairs on his own device, he/she writes the public key to the "~/.ssh/authorized_keys" file on the server that he/she will access. Thus, the user can now access the server without using the username-password pair.</p>
+<p>This feature is used by attackers to ensure persistence. By adding their own key to the "authorized_keys" file, the attackers can access the device whenever they want.</p>
+<p>During the incident response procedure, we must identify the SSH keys added by the attacker, and we must delete these keys in order to block the attacker from accessing the device.</p>
+<p>The <code>“authorized_keys”</code>file is located in the “.ssh” directory in the main directory of users. We can use the command below to identify all <code>“authorized_keys”</code>files.</p>
+</div></section>
+<section class="lesson" id="section-12" data-section="12"><div class="lesson-kicker">Bagian 12</div><h1>Bash_rc &amp; Bash_profile<a class="anchor" href="#section-12" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>In order to maintain persistence, attackers change the .bashrc and .bash_profile files for their own benefit.</p>
+<p>During the incident response procedure, all the methods that the attackers have made to maintain persistence must be identified. Any methods of persistence that are not identified will mean that the attacker can access the system again. Thus, the incident response procedure will have been unsuccessful.</p>
+<p>Within the .bashrc and .bash_profile files have commands within them that will run when the shell is activated. Attackers often add reverse shell commands within these files in order to maintain permanence.</p>
+<ul>
+<li>
+<p><code>.bashrc</code>: executed by bash for non-login shells.</p>
+</li>
+<li>
+<p><code>.bash_profile</code>: executed for login shells</p>
+</li>
+</ul>
+<p>You can see these files with the cat command or any text editor.</p>
+<div class="code-block"><div class="code-head"><span>shell</span><button class="copy-code" type="button" data-copy="" aria-label="Salin kode">Salin</button></div><pre><code class="hljs language-shell">cat .bashrc
+</code></pre></div><p><img class="md-image" src="../../assets/media/8d/8dbf5aeaf2f368cf.webp" alt="" width="774" height="381" loading="lazy" decoding="async" data-full="../../assets/media/8d/8dbf5aeaf2f368cf.webp" data-caption=""></p>
+<p>Since each user has different .bashrc and .bash_profile files, all .bashrc and .bash profile files must be identified and examined.</p>
+</div></section>
+<section class="lesson" id="section-13" data-section="13"><div class="lesson-kicker">Bagian 13</div><h1>Useful Log Files<a class="anchor" href="#section-13" aria-label="Tautan ke bagian ini">#</a></h1><div class="lesson-body"><hr>
+<p>As an incident responder, we must know which actions on the system are recorded, where these actions are stored, and how we can use this information during our incident response procedure.</p>
+<p>Below, you can find a table that shows commonly used log files during incident response procedures and what information is stored in each file.</p>
+<div class="table-wrap"><table><thead>
+<tr>
+<th><strong>File</strong></th>
+<th><strong>Location</strong></th>
+<th><strong>Contents</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>syslog</td>
+<td>/var/log/syslog, /var/log/messages</td>
+<td>Execution of cron jobs, Execution of services</td>
+</tr>
+<tr>
+<td>access.log</td>
+<td>/var/log/apache2/access.log, /var/log/nginx/access.log</td>
+<td>Web requests</td>
+</tr>
+<tr>
+<td>auth.log</td>
+<td>/var/log/auth.log, /var/log/secure</td>
+<td>Logon events, User creation events, Group events, User change events</td>
+</tr>
+<tr>
+<td>lastlog</td>
+<td>/var/log/lastlog</td>
+<td>Last logon information</td>
+</tr>
+<tr>
+<td>bash_history</td>
+<td>~/.bash_history</td>
+<td>Executed commands through terminal</td>
+</tr>
+</tbody>
+</table></div></div></section>
+  </article>
+  <aside class="toc" aria-label="Daftar isi modul">
+    <div class="toc-head"><span>Daftar isi</span><span class="toc-count">13 bagian</span></div>
+      <div class="toc-filter"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="toc-filter" placeholder="Cari bagian…" aria-label="Cari bagian"></div>
+      <ol class="toc-list" id="toc-list"><li><a href="#section-1" data-toc-link="section-1"><span class="toc-num">01</span><span>How to Create Incident Response Plan?</span></a><ol class="toc-sub"><li><a href="#section-1-h2-1" data-toc-link="section-1-h2-1">What is incident response?</a></li><li><a href="#section-1-h2-2" data-toc-link="section-1-h2-2">1- Preparation</a></li><li><a href="#section-1-h2-3" data-toc-link="section-1-h2-3">2- Identification</a></li><li><a href="#section-1-h2-4" data-toc-link="section-1-h2-4">3- Scope</a></li><li><a href="#section-1-h2-5" data-toc-link="section-1-h2-5">4- Eradication</a></li><li><a href="#section-1-h2-6" data-toc-link="section-1-h2-6">5- Recovery</a></li><li><a href="#section-1-h2-7" data-toc-link="section-1-h2-7">6- Sections Learned</a></li></ol></li><li><a href="#section-2" data-toc-link="section-2"><span class="toc-num">02</span><span>Incident Response Procedure</span></a></li><li><a href="#section-3" data-toc-link="section-3"><span class="toc-num">03</span><span>3 Important Things</span></a></li><li><a href="#section-4" data-toc-link="section-4"><span class="toc-num">04</span><span>Users and Groups</span></a><ol class="toc-sub"><li><a href="#section-4-h2-1" data-toc-link="section-4-h2-1">Incident Response</a></li></ol></li><li><a href="#section-5" data-toc-link="section-5"><span class="toc-num">05</span><span>Processes</span></a><ol class="toc-sub"><li><a href="#section-5-h2-1" data-toc-link="section-5-h2-1">What Is Process?</a></li><li><a href="#section-5-h2-2" data-toc-link="section-5-h2-2">Process Creation – fork&amp;exec</a></li><li><a href="#section-5-h2-3" data-toc-link="section-5-h2-3">Process Tree</a></li><li><a href="#section-5-h2-4" data-toc-link="section-5-h2-4">Incident Response</a></li></ol></li><li><a href="#section-6" data-toc-link="section-6"><span class="toc-num">06</span><span>Files and File System</span></a><ol class="toc-sub"><li><a href="#section-6-h2-1" data-toc-link="section-6-h2-1">Incident Response</a></li></ol></li><li><a href="#section-7" data-toc-link="section-7"><span class="toc-num">07</span><span>Mounts</span></a></li><li><a href="#section-8" data-toc-link="section-8"><span class="toc-num">08</span><span>Network</span></a></li><li><a href="#section-9" data-toc-link="section-9"><span class="toc-num">09</span><span>Service</span></a><ol class="toc-sub"><li><a href="#section-9-h2-1" data-toc-link="section-9-h2-1">Understanding Service Configuration Files</a></li><li><a href="#section-9-h2-2" data-toc-link="section-9-h2-2">Incident Response</a></li></ol></li><li><a href="#section-10" data-toc-link="section-10"><span class="toc-num">10</span><span>Crontab</span></a><ol class="toc-sub"><li><a href="#section-10-h2-1" data-toc-link="section-10-h2-1">Understanding Crontab</a></li><li><a href="#section-10-h2-2" data-toc-link="section-10-h2-2">Incident Response</a></li></ol></li><li><a href="#section-11" data-toc-link="section-11"><span class="toc-num">11</span><span>SSH Authorized Keys</span></a></li><li><a href="#section-12" data-toc-link="section-12"><span class="toc-num">12</span><span>Bash_rc &amp; Bash_profile</span></a></li><li><a href="#section-13" data-toc-link="section-13"><span class="toc-num">13</span><span>Useful Log Files</span></a></li></ol>
+    <div class="toc-foot"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg> Daftar isi mengikuti posisi baca Anda.</span></div>
+  </aside>
+</div>
+
+<nav class="module-nav" aria-label="Navigasi modul">
+  <a class="module-nav-link prev" href="../incident-management-101/"><span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg> Sebelumnya</span><strong>Incident Management 101</strong></a>
+  <a class="module-nav-link next" href="../incident-response-on-windows/"><span>Berikutnya <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><strong>Incident Response on Windows</strong></a>
+</nav>
+    </main>
+    <footer class="site-footer">
+      <span>HTB Academy Library · arsip pembelajaran cybersecurity</span>
+      <span><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Bookmark disimpan di browser ini</span>
+    </footer>
+  </div>
+</div>
+
+<div class="search-modal" id="search-modal" hidden>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <div class="search-head">
+      <svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search-input" type="search" placeholder="Cari modul, topik, atau isi materi…" autocomplete="off" spellcheck="false" aria-label="Cari modul, topik, atau isi materi">
+      <button class="icon-btn" type="button" data-search-close aria-label="Tutup pencarian"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    </div>
+    <div class="search-body" id="search-results">
+      <div class="search-hint"><span>Ketik minimal 2 karakter.</span><span><kbd>↑</kbd><kbd>↓</kbd> navigasi <kbd>Enter</kbd> buka</span></div>
+    </div>
+    <div class="search-foot">Pencarian mencakup seluruh modul dan judul bagian materi.</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <figure class="lightbox-figure">
+    <button class="icon-btn lightbox-close" type="button" data-lightbox-close aria-label="Tutup gambar"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button>
+    <img id="lightbox-img" alt="">
+    <figcaption><span id="lightbox-caption"></span><a id="lightbox-download" href="#" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg> Unduh gambar</a></figcaption>
+  </figure>
+</div>
+
+<script src="../../assets/js/catalog.js"></script>
+<script src="../../assets/js/app.js"></script>
+</body>
+</html>
